@@ -1,0 +1,89 @@
+{
+  "ticker": "TNC",
+  "company": "Tennant Company",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T19:50:11.161Z",
+  "sector": "Industrials",
+  "industry": "Specialty Industrial Machinery",
+  "price": {
+    "current": 77.80500030517578,
+    "open": 78.86000061035156,
+    "high": 78.66000366210938,
+    "low": 76.70500183105469,
+    "prev_close": 78.9000015258789,
+    "change_pct": -1.387834219932136,
+    "change_pct_1w": 5.156105624479726,
+    "change_pct_1m": 4.422222620422018,
+    "change_pct_1y": 6.3927296968950875,
+    "volume": 79934,
+    "avg_volume_30d": 5382734
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 85,
+    "fundamental_score": 61.55,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.89243884509139,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 74.54158579095375,
+    "ema_50": 72.23372604526674,
+    "ema_200": 74.30603119657115,
+    "ema_stack_bullish": false,
+    "bb_upper": 81.69525032043457,
+    "bb_middle": 77.80500030517578,
+    "bb_lower": 73.914750289917,
+    "bb_width": 10,
+    "atr": 2.5,
+    "atr_pct": 3.21,
+    "rvol": 0.6389697131606354,
+    "52w_high": 91.93000030517578,
+    "52w_low": 60.18000030517578
+  },
+  "fundamental": {
+    "pe_ratio": 55.97482,
+    "pb_ratio": 2.418182,
+    "gross_margin": 0.38728002,
+    "operating_margin": 0.043130003,
+    "net_margin": 0.01853,
+    "market_cap": 1323450240,
+    "revenue_growth_ttm": 0.063,
+    "fcf_yield": 0.012127392111092896,
+    "institutional_ownership_pct": 1.1224099,
+    "dividend_rate": 1.3,
+    "dividend_yield": 0.0165
+  },
+  "scores_detail": {
+    "entry_range_low": 76.31,
+    "entry_range_high": 78.05,
+    "target_range_low": 81.04,
+    "target_range_high": 88.76,
+    "target_1": 81.04,
+    "target_2": 85.91,
+    "target_3": 88.76,
+    "stop_loss": 73.91,
+    "risk_reward_ratio": 2.67,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $76.31 – $78.05 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $79.29 direnci veya $75.81 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $73.91 olarak belirlenmiştir. Fiyatın EMA200 ($74.31) veya günlük VWAP ($77.64) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($72.23) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($77.64) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 65 seviyesinde pozitif momentumu destekliyor."
+  }
+}
