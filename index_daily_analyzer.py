@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from datetime import datetime, timezone as dt_timezone
 
 import index_analysis_common as common
@@ -67,7 +68,16 @@ def analyze_symbol(
         f"tz={idx.timezone} yerel_saat={now_local.strftime('%H:%M')} session={session}..."
     )
 
-    df = common.fetch_history(idx.yahoo_ticker)
+    # 2026-11-30: dizüstü uykudan uyanınca kaçırılan görevler hep birlikte başlıyor; ağ/Yahoo o anda
+    # hazır olmayabiliyor. Tek denemede vazgeçip endeksi "eksik" saymak yerine 3 kez dene.
+    df = None
+    for attempt in range(3):
+        df = common.fetch_history(idx.yahoo_ticker)
+        if df is not None:
+            break
+        if attempt < 2:
+            common.logger.warning(f"[{symbol}] fiyat verisi alinamadi (deneme {attempt + 1}/3) — 30 sn sonra tekrar.")
+            time.sleep(30)
     if df is None:
         common.logger.error(f"[{symbol}] fiyat verisi alinamadi — ANALIZ EKSIK.")
         return FAILED

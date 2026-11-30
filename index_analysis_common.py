@@ -33,10 +33,21 @@ from ta.volatility import AverageTrueRange
 
 import config
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger("index_analysis")
-
 REPO_ROOT = Path(__file__).resolve().parent
+
+# 2026-11-30: Task Scheduler koşuları konsola yazdığı için hata nedeni hiçbir yerde kalmıyordu
+# (görevler LastTaskResult=1 ile bitiyor, 23 Kas'tan beri satır yazılmamıştı). Artık logs/ altına da yazılır.
+_LOG_DIR = REPO_ROOT / "logs"
+_LOG_DIR.mkdir(exist_ok=True)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s [pid %(process)d] %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler(_LOG_DIR / "index_analyzer.log", encoding="utf-8"),
+    ],
+)
+logger = logging.getLogger("index_analysis")
 ENV = dotenv_values(REPO_ROOT / "frontend" / ".env.local")
 
 SUPABASE_URL = ENV.get("NEXT_PUBLIC_SUPABASE_URL")

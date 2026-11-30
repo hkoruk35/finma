@@ -38,12 +38,12 @@ const STR: Record<Locale, {
   tabs: Record<TabId, string>;
   cols: { ticker: string; date: string; sector: string; price: string; chg: string; detail: string };
 }> = {
-  tr: { title: "Listeler", all: "Tüm detaylar", detail: "Detay", empty: "Veri bulunamadı", loading: "Yükleniyor…", tabs: { swing: "Trend Hisseleri", top7: "Top 7", gainers: "Artanlar", losers: "Düşenler", mostActive: "En Aktif" }, cols: { ticker: "Ticker", date: "Eklenme", sector: "Sektör", price: "Fiyat", chg: "1G %", detail: "" } },
-  en: { title: "Lists", all: "Full details", detail: "Detail", empty: "No data available", loading: "Loading…", tabs: { swing: "Trending", top7: "Top 7", gainers: "Gainers", losers: "Losers", mostActive: "Most Active" }, cols: { ticker: "Ticker", date: "Date Added", sector: "Sector", price: "Price", chg: "1D %", detail: "" } },
-  es: { title: "Listas", all: "Ver detalles", detail: "Detalle", empty: "Sin datos", loading: "Cargando…", tabs: { swing: "En Tendencia", top7: "Top 7", gainers: "Alzas", losers: "Bajas", mostActive: "Más Activas" }, cols: { ticker: "Ticker", date: "Añadido", sector: "Sector", price: "Precio", chg: "1D %", detail: "" } },
-  fr: { title: "Listes", all: "Tous les détails", detail: "Détail", empty: "Aucune donnée", loading: "Chargement…", tabs: { swing: "Tendance", top7: "Top 7", gainers: "Hausses", losers: "Baisses", mostActive: "Plus Actives" }, cols: { ticker: "Ticker", date: "Ajouté", sector: "Secteur", price: "Prix", chg: "1J %", detail: "" } },
-  pt: { title: "Listas", all: "Ver detalhes", detail: "Detalhe", empty: "Sem dados", loading: "Carregando…", tabs: { swing: "Em Tendência", top7: "Top 7", gainers: "Altas", losers: "Baixas", mostActive: "Mais Ativas" }, cols: { ticker: "Ticker", date: "Adicionado", sector: "Setor", price: "Preço", chg: "1D %", detail: "" } },
-  id: { title: "Daftar", all: "Detail lengkap", detail: "Detail", empty: "Tidak ada data", loading: "Memuat…", tabs: { swing: "Tren", top7: "Top 7", gainers: "Naik", losers: "Turun", mostActive: "Teraktif" }, cols: { ticker: "Ticker", date: "Ditambahkan", sector: "Sektor", price: "Harga", chg: "1H %", detail: "" } },
+  tr: { title: "Listeler", all: "Tüm detaylar", detail: "Detay", empty: "Veri bulunamadı", loading: "Yükleniyor…", tabs: { swing: "Trend Hisseleri", top7: "Top 7", gainers: "Artanlar", losers: "Düşenler", mostActive: "En Aktif" }, cols: { ticker: "Ticker", date: "Ekl.", sector: "Sektör", price: "Fiyat", chg: "1G %", detail: "" } },
+  en: { title: "Lists", all: "Full details", detail: "Detail", empty: "No data available", loading: "Loading…", tabs: { swing: "Trending", top7: "Top 7", gainers: "Gainers", losers: "Losers", mostActive: "Most Active" }, cols: { ticker: "Ticker", date: "Added", sector: "Sector", price: "Price", chg: "1D %", detail: "" } },
+  es: { title: "Listas", all: "Ver detalles", detail: "Detalle", empty: "Sin datos", loading: "Cargando…", tabs: { swing: "En Tendencia", top7: "Top 7", gainers: "Alzas", losers: "Bajas", mostActive: "Más Activas" }, cols: { ticker: "Ticker", date: "Añad.", sector: "Sector", price: "Precio", chg: "1D %", detail: "" } },
+  fr: { title: "Listes", all: "Tous les détails", detail: "Détail", empty: "Aucune donnée", loading: "Chargement…", tabs: { swing: "Tendance", top7: "Top 7", gainers: "Hausses", losers: "Baisses", mostActive: "Plus Actives" }, cols: { ticker: "Ticker", date: "Ajout", sector: "Secteur", price: "Prix", chg: "1J %", detail: "" } },
+  pt: { title: "Listas", all: "Ver detalhes", detail: "Detalhe", empty: "Sem dados", loading: "Carregando…", tabs: { swing: "Em Tendência", top7: "Top 7", gainers: "Altas", losers: "Baixas", mostActive: "Mais Ativas" }, cols: { ticker: "Ticker", date: "Adic.", sector: "Setor", price: "Preço", chg: "1D %", detail: "" } },
+  id: { title: "Daftar", all: "Detail lengkap", detail: "Detail", empty: "Tidak ada data", loading: "Memuat…", tabs: { swing: "Tren", top7: "Top 7", gainers: "Naik", losers: "Turun", mostActive: "Teraktif" }, cols: { ticker: "Ticker", date: "Tgl", sector: "Sektor", price: "Harga", chg: "1H %", detail: "" } },
 };
 
 interface RawRow {
@@ -166,15 +166,23 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full text-[12px]">
+        <table className="w-full table-fixed text-[12px]">
+          <colgroup>
+            <col className="w-[62px]" />
+            {showDate && <col className="w-[46px]" />}
+            <col />
+            <col className="w-[70px]" />
+            <col className="w-[60px]" />
+            <col className="w-[74px]" />
+          </colgroup>
           <thead>
             <tr className="text-[9px] uppercase tracking-wider text-[#58a6ff] border-b border-[#1e2a3a]">
-              <th className="text-left font-semibold px-3 py-1.5">{t.cols.ticker}</th>
-              {showDate && <th className="text-left font-semibold px-2 py-1.5">{t.cols.date}</th>}
-              <th className="text-left font-semibold px-2 py-1.5">{t.cols.sector}</th>
-              <th className="text-right font-semibold px-2 py-1.5">{t.cols.price}</th>
-              <th className="text-right font-semibold px-2 py-1.5">{t.cols.chg}</th>
-              <th className="px-3 py-1.5" />
+              <th className="text-left font-semibold pl-3 pr-1 py-1.5 whitespace-nowrap">{t.cols.ticker}</th>
+              {showDate && <th className="text-left font-semibold px-1 py-1.5 whitespace-nowrap">{t.cols.date}</th>}
+              <th className="text-left font-semibold px-1 py-1.5 whitespace-nowrap">{t.cols.sector}</th>
+              <th className="text-right font-semibold px-1 py-1.5 whitespace-nowrap">{t.cols.price}</th>
+              <th className="text-right font-semibold px-1 py-1.5 whitespace-nowrap">{t.cols.chg}</th>
+              <th className="pr-2 py-1.5" />
             </tr>
           </thead>
           <tbody>
@@ -190,7 +198,7 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
                 const detailHref = locked ? listHref : `/global/${locale}/graphic/${r.ticker}`;
                 return (
                   <tr key={`${r.ticker}-${idx}`} className="border-b border-[#161b22] last:border-0 hover:bg-white/[0.03]">
-                    <td className="px-3 py-1.5 whitespace-nowrap">
+                    <td className="pl-3 pr-1 py-1.5 whitespace-nowrap overflow-hidden">
                       {locked ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#fbbf24]">
                           <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d="M11.5 1A3.5 3.5 0 0 0 8 4.5V6H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H9.5V4.5A2 2 0 0 1 11.5 2.5h.5v-1h-.5zM8 9a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" /></svg>
@@ -202,18 +210,18 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
                         </TickerHoverChart>
                       )}
                     </td>
-                    {showDate && <td className="px-2 py-1.5 text-slate-500 font-mono whitespace-nowrap">{fmtDate(r.date_added, locale)}</td>}
-                    <td className="px-2 py-1.5 text-slate-400 max-w-[140px] truncate" title={translateSector(r.sector, locale)}>{translateSector(r.sector, locale)}</td>
-                    <td className="px-2 py-1.5 text-right font-mono font-semibold text-white whitespace-nowrap">
+                    {showDate && <td className="px-1 py-1.5 text-slate-500 font-mono whitespace-nowrap">{fmtDate(r.date_added, locale)}</td>}
+                    <td className="px-1 py-1.5 text-slate-400 truncate" title={translateSector(r.sector, locale)}>{translateSector(r.sector, locale)}</td>
+                    <td className="px-1 py-1.5 text-right font-mono font-semibold text-white whitespace-nowrap">
                       {r.price ? `$${formatNumber(r.price, 2, locale)}` : "—"}
                     </td>
-                    <td className="px-2 py-1.5 text-right font-mono font-bold whitespace-nowrap" style={{ color: chgColor }}>
+                    <td className="px-1 py-1.5 text-right font-mono font-bold whitespace-nowrap" style={{ color: chgColor }}>
                       {r.change_pct == null ? "—" : `${chg >= 0 ? "+" : ""}${formatNumber(chg, 2, locale)}%`}
                     </td>
-                    <td className="px-3 py-1.5 text-right">
+                    <td className="pr-2 py-1.5 text-right">
                       <Link
                         href={detailHref}
-                        className="inline-block text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border border-[#38bdf8]/50 text-[#38bdf8] hover:bg-[#38bdf8]/10"
+                        className="inline-block text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border border-[#38bdf8]/50 text-[#38bdf8] hover:bg-[#38bdf8]/10"
                       >
                         {t.detail}
                       </Link>

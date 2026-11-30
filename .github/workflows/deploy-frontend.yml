@@ -54,7 +54,16 @@ jobs:
             set -e
             cd /root/finma
             git fetch origin main
+            # 2026-11-30: Trend (swing) verisini sunucunun kendi cron'u üretiyor; Windows botu origin'e
+            # push edemediğinde GitHub'daki kopya günlerce eski kalıyor. "reset --hard" bu dosyaları eski
+            # kopyayla eziyordu → her frontend deploy'unda Trend listesi bir sonraki tam taramaya kadar
+            # 1 hafta önceki hisseleri gösteriyordu. Sunucunun güncel dosyalarını yedekleyip geri koy.
+            SWING_KEEP="frontend/public/swing_picks.json frontend/public/swing_all_picks.json frontend/public/swing_table.json frontend/public/watchlist_picks.json frontend/public/data/candidate_pool.json"
+            SWING_BAK=$(mktemp -d)
+            for f in $SWING_KEEP; do if [ -f "$f" ]; then mkdir -p "$SWING_BAK/$(dirname "$f")"; cp -p "$f" "$SWING_BAK/$f"; fi; done
             git reset --hard origin/main
+            for f in $SWING_KEEP; do if [ -f "$SWING_BAK/$f" ]; then cp -p "$SWING_BAK/$f" "$f"; fi; done
+            rm -rf "$SWING_BAK"
             cd frontend
             npm install --no-audit --no-fund
             # Kesintisiz deploy: canlı sunucunun kullandığı klasöre DOKUNMADAN diğer klasöre derle.
