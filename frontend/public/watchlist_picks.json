@@ -1,12 +1,6 @@
 {
-  "generated_at": "2026-11-30T12:10:52.549232-05:00",
+  "generated_at": "2026-11-30T14:04:05.040404-05:00",
   "picks": [
-    {
-      "ticker": "GEO",
-      "sector": "Industrials",
-      "date_added": "2026-11-30",
-      "score": 39.5
-    },
     {
       "ticker": "ICLR",
       "sector": "Healthcare",
@@ -18,6 +12,12 @@
       "sector": "Communication Services",
       "date_added": "2026-11-30",
       "score": 37.5
+    },
+    {
+      "ticker": "CHTR",
+      "sector": "Communication Services",
+      "date_added": "2026-11-30",
+      "score": 39.0
     }
   ]
 }
