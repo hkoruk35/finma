@@ -1,23 +1,29 @@
 {
-  "generated_at": "2026-11-30T14:04:05.040404-05:00",
+  "generated_at": "2026-11-30T17:02:37.097499-05:00",
   "picks": [
-    {
-      "ticker": "ICLR",
-      "sector": "Healthcare",
-      "date_added": "2026-11-30",
-      "score": 38.5
-    },
     {
       "ticker": "APP",
       "sector": "Communication Services",
       "date_added": "2026-11-30",
-      "score": 37.5
+      "score": 40.0
     },
     {
-      "ticker": "CHTR",
-      "sector": "Communication Services",
+      "ticker": "PPG",
+      "sector": "Basic Materials",
       "date_added": "2026-11-30",
-      "score": 39.0
+      "score": 48.5
+    },
+    {
+      "ticker": "AWI",
+      "sector": "Industrials",
+      "date_added": "2026-11-30",
+      "score": 47.5
+    },
+    {
+      "ticker": "GMAB",
+      "sector": "Healthcare",
+      "date_added": "2026-11-30",
+      "score": 45.0
     }
   ]
 }
