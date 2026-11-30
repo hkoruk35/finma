@@ -1,0 +1,89 @@
+{
+  "ticker": "VVV",
+  "company": "Valvoline Inc.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T18:18:42.563Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Auto & Truck Dealerships",
+  "price": {
+    "current": 37.94499969482422,
+    "open": 38.439998626708984,
+    "high": 38.71160125732422,
+    "low": 37.47999954223633,
+    "prev_close": 38.599998474121094,
+    "change_pct": -1.6968880963454211,
+    "change_pct_1w": 4.675861227101294,
+    "change_pct_1m": 10.788320276859032,
+    "change_pct_1y": 21.19131377213562,
+    "volume": 1107125,
+    "avg_volume_30d": 90063825
+  },
+  "scores": {
+    "master_score": 82,
+    "technical_score": 100,
+    "fundamental_score": 73.1,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 63.0864553281302,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 35.81214939307384,
+    "ema_50": 34.07096822290801,
+    "ema_200": 33.70101241578199,
+    "ema_stack_bullish": true,
+    "bb_upper": 39.842249679565434,
+    "bb_middle": 37.94499969482422,
+    "bb_lower": 36.047749710083,
+    "bb_width": 10,
+    "atr": 1.58,
+    "atr_pct": 4.16,
+    "rvol": 0.9169247475332077,
+    "52w_high": 41.08000183105469,
+    "52w_low": 26.209999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 55.801468,
+    "pb_ratio": 11.3336315,
+    "gross_margin": 0.37300998,
+    "operating_margin": 0.16291,
+    "net_margin": 0.04161,
+    "market_cap": 4841405440,
+    "revenue_growth_ttm": 0.221,
+    "fcf_yield": 0.02792835627499109,
+    "institutional_ownership_pct": 1.19498,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 36.49,
+    "entry_range_high": 38.1,
+    "target_range_low": 39.42,
+    "target_range_high": 42.89,
+    "target_1": 39.42,
+    "target_2": 41.02,
+    "target_3": 42.89,
+    "stop_loss": 35.38,
+    "risk_reward_ratio": 1.95,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $36.49 – $38.10 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $39.47 direnci veya $36.17 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $35.38 olarak belirlenmiştir. Fiyatın EMA20 ($35.81) veya günlük VWAP ($38.07) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($38.07) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 63 seviyesinde pozitif momentumu destekliyor."
+  }
+}
