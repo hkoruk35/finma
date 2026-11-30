@@ -33,7 +33,7 @@ export default function PrivacyPagePt() {
               1. Nosso Compromisso com a Segurança dos Dados
             </h2>
             <p className="mb-4 text-slate-300">
-              O <strong className="text-white">BogaStock.com</strong> é uma plataforma automatizada de <strong className="text-white">análise técnica e suporte à tomada de decisão</strong>. A privacidade e a segurança dos dados dos nossos usuários são essenciais na nossa arquitetura.
+              O <strong className="text-white">Blue Global</strong> é uma plataforma automatizada de <strong className="text-white">análise técnica e suporte à tomada de decisão</strong>. A privacidade e a segurança dos dados dos nossos usuários são essenciais na nossa arquitetura.
             </p>
             <p className="text-slate-300">
               Operamos estritamente sob os Princípios de Segurança do Google: <strong className="text-white">Minimização de Dados</strong> e <strong className="text-white">Privacidade por Design</strong>.
@@ -59,7 +59,7 @@ export default function PrivacyPagePt() {
               3. Proibição de Venda de Dados Pessoais
             </h2>
             <p className="text-slate-300">
-              <strong className="text-white">O BogaStock.com nunca vende ou aluga dados pessoais dos usuários a terceiros ou corretores de dados.</strong>
+              <strong className="text-white">O Blue Global nunca vende ou aluga dados pessoais dos usuários a terceiros ou corretores de dados.</strong>
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function PrivacyPagePt() {
               5. Publicidade, Cookies e Google AdSense
             </h2>
             <p className="mb-4 text-slate-300">
-              O BogaStock.com utiliza o <strong className="text-white">Google AdSense</strong> para exibir anúncios neste site. Como fornecedor terceirizado, o Google utiliza cookies para veicular anúncios com base nas visitas anteriores do usuário a este site ou a outros sites na Internet. O uso de cookies de publicidade pelo Google permite que o Google e seus parceiros veiculem anúncios aos nossos usuários com base em suas visitas ao BogaStock.com e/ou a outros sites.
+              O Blue Global utiliza o <strong className="text-white">Google AdSense</strong> para exibir anúncios neste site. Como fornecedor terceirizado, o Google utiliza cookies para veicular anúncios com base nas visitas anteriores do usuário a este site ou a outros sites na Internet. O uso de cookies de publicidade pelo Google permite que o Google e seus parceiros veiculem anúncios aos nossos usuários com base em suas visitas ao Blue Global e/ou a outros sites.
             </p>
             <p className="text-slate-300">
               Os usuários podem optar por não receber publicidade personalizada visitando as{" "}
@@ -93,10 +93,10 @@ export default function PrivacyPagePt() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Declaração Global</h2>
             <p className="text-xs text-slate-400">
-              Ao utilizar o BogaStock.com, você aceita esta política de privacidade e os padrões internacionais de segurança.
+              Ao utilizar o Blue Global, você aceita esta política de privacidade e os padrões internacionais de segurança.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Última atualização: 4 de agosto de 2026 | BogaStock.com Gestão de Privacidade
+              Última atualização: 4 de agosto de 2026 | Blue Global Gestão de Privacidade
             </p>
           </section>
 

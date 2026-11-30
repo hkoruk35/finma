@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${name} — ${t.weeklyArchive} | BOGASTOCK`,
+    title: `${name} — ${t.weeklyArchive} | BLUE GLOBAL`,
     description: `${name} ${t.weeklyArchive}`,
     alternates: {
       canonical: `https://bogastock.com/global/${locale}/${indexSlug}/weekly`,
@@ -66,7 +66,7 @@ export default async function IndexWeeklyArchivePage({ params }: Props) {
       <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-6">
         <nav className="flex items-center gap-2 text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-4 flex-wrap">
           <Link href={`/global/${locale}/home`} className="hover:text-[#3b82f6] transition-colors">
-            BOGASTOCK
+            BLUE GLOBAL
           </Link>
           <span className="opacity-30">/</span>
           <Link href={`/global/${locale}/markets`} className="hover:text-[#3b82f6] transition-colors">

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 200">
+  <circle cx="100" cy="100" r="88" fill="#0560D8"/>
+  <ellipse cx="96" cy="103" rx="68" ry="53" transform="rotate(-24 96 103)" fill="#0a0e17"/>
+  <text x="96" y="122" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="56" fill="#3b8cff" letter-spacing="-2">BG</text>
+  <text x="212" y="140" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="124" letter-spacing="-3"><tspan fill="#C9CDD4">Blue</tspan><tspan fill="#2f80ff">Global</tspan></text>
+</svg>

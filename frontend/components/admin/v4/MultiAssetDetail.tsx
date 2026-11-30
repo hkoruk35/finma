@@ -157,7 +157,7 @@ export default function MultiAssetDetail({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
             {/* Sol Kolon - Grafik ve Analiz */}
             <div className="flex flex-col gap-4 min-w-0">
-              {/* Grafik — gerçek BogaStock grafik motoru, tamamen interaktif */}
+              {/* Grafik — gerçek Blue Global grafik motoru, tamamen interaktif */}
               <V4SuperTradeLiveChart
                 asset={asset}
                 levels={{

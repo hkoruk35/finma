@@ -15,7 +15,10 @@ export const isStaffRole = (role: string | null | undefined): boolean =>
 /** /global/{locale}/ altındaki yönetim-yalnız ilk yol parçaları (alt yolları dahil) */
 // 2026-11-06 (kullanıcı talebi): Top 7, Top 100, Yükselenler, Düşenler, Trend Hisseleri (swing) ve Temalar
 // herkese açıldı — listeden çıkarıldı. Kalanlar yönetime özel.
+// 2026-11-30 (kullanıcı talebi): Top 100 ve Tema Listesi (themes) tekrar yönetime özel — ziyaretçiden gizlenir.
 export const STAFF_ONLY_SEGMENTS = [
+  "top100",
+  "themes",
   "performance",
   "swingperformance",
   "dailyone",     // Günün Trend Hisseleri detay sayfası

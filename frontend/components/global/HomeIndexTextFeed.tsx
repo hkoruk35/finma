@@ -19,6 +19,18 @@ const OTHER_SYMBOLS: IndexSymbol[] = [
 ];
 
 const MAX_ITEMS = 10;
+// 2026-11-30: ana sayfa sol sütunu (yoğun terminal düzeni) — ABD dahil TÜM endeksler, kısa özet.
+const ALL_SYMBOLS = Object.keys(INDEX_DEFINITIONS) as IndexSymbol[];
+const COMPACT_MAX_ITEMS = 8;
+
+const REGION: Record<Locale, Record<string, string>> = {
+  tr: { us: "ABD", europe: "Avrupa", asia: "Asya", latam: "Latin Amerika" },
+  en: { us: "US", europe: "Europe", asia: "Asia", latam: "LatAm" },
+  es: { us: "EE. UU.", europe: "Europa", asia: "Asia", latam: "Latam" },
+  fr: { us: "États-Unis", europe: "Europe", asia: "Asie", latam: "Latam" },
+  pt: { us: "EUA", europe: "Europa", asia: "Ásia", latam: "Latam" },
+  id: { us: "AS", europe: "Eropa", asia: "Asia", latam: "Latam" },
+};
 
 const STRINGS: Record<Locale, { title: string; readMore: string }> = {
   tr: { title: "Son Dünya Borsası Analizleri", readMore: "Devamı →" },
@@ -29,9 +41,9 @@ const STRINGS: Record<Locale, { title: string; readMore: string }> = {
   id: { title: "Analisis Pasar Dunia Terbaru", readMore: "Baca Selengkapnya →" },
 };
 
-export default async function HomeIndexTextFeed({ locale }: { locale: Locale }) {
+export default async function HomeIndexTextFeed({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
   const t = STRINGS[locale] ?? STRINGS.en;
-  const snapshots = await getLatestSnapshotPerSymbol(OTHER_SYMBOLS);
+  const snapshots = await getLatestSnapshotPerSymbol(compact ? ALL_SYMBOLS : OTHER_SYMBOLS);
 
   const items = snapshots
     .map((snapshot) => {
@@ -43,9 +55,42 @@ export default async function HomeIndexTextFeed({ locale }: { locale: Locale }) 
     })
     .filter((x): x is NonNullable<typeof x> => x !== null)
     .sort((a, b) => new Date(b.snapshot.created_at).getTime() - new Date(a.snapshot.created_at).getTime())
-    .slice(0, MAX_ITEMS);
+    .slice(0, compact ? COMPACT_MAX_ITEMS : MAX_ITEMS);
 
   if (items.length === 0) return null;
+
+  if (compact) {
+    const nyFmt = new Intl.DateTimeFormat(locale, { timeZone: "America/New_York", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return (
+      <div className="bg-[#0f1117] border border-[#1e2a3a] rounded-md overflow-hidden">
+        <div className="flex items-center justify-between px-3 py-2 border-b border-[#1e2a3a] bg-[#0b0e14]">
+          <h2 className="text-[12px] font-bold tracking-wider uppercase text-[#fbbf24]">{t.title}</h2>
+          <Link href={`/global/${locale}/markets`} className="text-[10px] font-bold text-[#38bdf8] hover:underline">{t.readMore}</Link>
+        </div>
+        <ul className="divide-y divide-[#161b22]">
+          {items.map(({ snapshot, narrative, indexDef }) => {
+            const chg = snapshot.change_pct;
+            const color = chg == null ? "#8b949e" : chg >= 0 ? "#3fb950" : "#f85149";
+            return (
+              <li key={snapshot.index_symbol}>
+                <Link href={`/global/${locale}/${indexDef.slug}`} className="group block px-3 py-2 hover:bg-white/[0.03] transition-colors">
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span className="font-bold text-white group-hover:text-[#38bdf8] text-[13px]">{indexDef.names[locale]}</span>
+                    <span className="px-1 py-px rounded bg-white/5 text-[9px] font-semibold text-slate-400 uppercase">{(REGION[locale] ?? REGION.en)[indexDef.region]}</span>
+                    {chg != null && (
+                      <span className="font-mono font-bold" style={{ color }}>{chg >= 0 ? "+" : ""}{chg.toFixed(2)}%</span>
+                    )}
+                    <span className="ml-auto font-mono text-[10px] text-slate-500 whitespace-nowrap">NY {nyFmt.format(new Date(snapshot.created_at))}</span>
+                  </div>
+                  <p className="mt-0.5 text-[12px] leading-snug text-slate-300 line-clamp-2">{narrative.summary}</p>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#202327] border border-[#30343A] rounded-xl overflow-hidden shadow-[0_0_0_1px_rgba(0,0,0,0.15)]">

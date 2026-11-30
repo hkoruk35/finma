@@ -21,7 +21,7 @@ export const SEO_CONFIG = {
     "stock watchlist",
   ],
   image: {
-    url: "https://bogastock.com/logo/boga_stock_icon.png",
+    url: "https://bogastock.com/logo/blueglobal_icon.png",
     width: 2000,
     height: 2000,
     alt: "BOGA AI - Blue One Global Analysis",

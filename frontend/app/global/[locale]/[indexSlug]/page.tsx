@@ -52,17 +52,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${name} | ${t.dailyAnalysis} & ${t.weeklyAnalysis} | BOGASTOCK`,
+    title: `${name} | ${t.dailyAnalysis} & ${t.weeklyAnalysis} | BLUE GLOBAL`,
     description: `${name} — ${t.pageDescription}`,
     alternates: {
       canonical: `https://bogastock.com/global/${locale}/${indexSlug}`,
       languages,
     },
     openGraph: {
-      title: `${name} | BOGASTOCK`,
+      title: `${name} | BLUE GLOBAL`,
       description: `${name} — ${t.pageDescription}`,
       url: `https://bogastock.com/global/${locale}/${indexSlug}`,
-      images: [{ url: "https://bogastock.com/logo/boga_stock_icon.png", width: 1200, height: 630 }],
+      images: [{ url: "https://bogastock.com/logo/blueglobal_icon.png", width: 1200, height: 630 }],
     },
   };
 }
@@ -90,7 +90,7 @@ export default async function IndexPage({ params }: Props) {
   const relatedIndices = getIndicesByRegion(indexDef.region).filter((i) => i.symbol !== indexDef.symbol);
 
   const breadcrumbJsonLd = getBreadcrumbStructuredData([
-    { name: "BOGASTOCK", url: "https://bogastock.com" },
+    { name: "BLUE GLOBAL", url: "https://bogastock.com" },
     { name: t.breadcrumbMarkets, url: `https://bogastock.com/global/${locale}/markets` },
     { name, url: `https://bogastock.com/global/${locale}/${indexSlug}` },
   ]);
@@ -121,7 +121,7 @@ export default async function IndexPage({ params }: Props) {
       <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-6">
         <nav className="flex items-center gap-2 text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-4 flex-wrap">
           <Link href={`/global/${locale}/home`} className="hover:text-[#3b82f6] transition-colors">
-            BOGASTOCK
+            BLUE GLOBAL
           </Link>
           <span className="opacity-30">/</span>
           <Link href={`/global/${locale}/markets`} className="hover:text-[#3b82f6] transition-colors">

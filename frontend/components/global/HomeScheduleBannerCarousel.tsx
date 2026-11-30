@@ -120,10 +120,10 @@ export default function HomeScheduleBannerCarousel({
   }).format(new Date(item.updatedAt));
 
   return (
-    <div className="rounded-xl mb-4 shadow-lg shadow-blue-900/30 overflow-hidden" style={{ backgroundColor: LOGO_BLUE }}>
+    <div className="rounded-md shadow-lg shadow-blue-900/30 overflow-hidden" style={{ backgroundColor: LOGO_BLUE }}>
       <Link
         href={`/global/${locale}/${item.slug}`}
-        className="group flex flex-col md:flex-row md:items-center justify-between gap-3 p-3 hover:bg-white/5 transition-colors duration-300"
+        className="group flex flex-col md:flex-row md:items-center justify-between gap-2 px-3 py-2 hover:bg-white/5 transition-colors duration-300"
       >
         <div className="flex items-start gap-3 w-full md:w-auto min-w-0">
           <span className="relative flex h-3 w-3 shrink-0 mt-1">

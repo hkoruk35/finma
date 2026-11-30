@@ -87,7 +87,7 @@ export default function TrHomePage() {
 
           <div className="flex items-center justify-center gap-4 mb-6">
             <h1 className="text-5xl md:text-7xl tracking-tight font-medium leading-none">
-              <span className="text-[#3b82f6]">Boga</span><span className="text-white font-semibold">Stock</span>
+              <span className="text-[#3b82f6]">Blue</span><span className="text-white font-semibold">Global</span>
             </h1>
           </div>
 

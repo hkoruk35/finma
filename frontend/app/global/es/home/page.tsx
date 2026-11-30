@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import MarketOverviewTabs, { type MarketGroup, type MarketQuoteItem } from "@/components/global/MarketOverviewTabs";
+import { type MarketGroup, type MarketQuoteItem } from "@/components/global/MarketOverviewTabs";
 import HomePersonalWatchlistCard from "@/components/global/HomePersonalWatchlistCard";
-import HomeListCard, { type HomeListStock } from "@/components/global/HomeListCard";
+import { type HomeListStock } from "@/components/global/HomeListCard";
+import HomeDashboard from "@/components/global/HomeDashboard";
 import HomeSearchBar from "@/components/public/HomeSearchBar";
 import ListsNavigation from "@/components/global/ListsNavigation";
 import SwingTracker from "@/components/public/SwingTracker";
@@ -15,7 +16,7 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  title: { absolute: "Análisis de Acciones y Bolsa con IA | BogaStock" },
+  title: { absolute: "Análisis de Acciones y Bolsa con IA | Blue Global" },
   alternates: { canonical: "https://bogastock.com/global/es/home" }, openGraph: { url: "https://bogastock.com/global/es/home" }
 };
 
@@ -97,6 +98,14 @@ const SECTOR_ITEMS: { ticker: string; label: string }[] = [
   { ticker: "XLC", label: "Comunicaciones" },
 ];
 
+// 2026-11-30: kenar sütunda sektörlerin altında ana endeks ETF'leri
+const INDEX_ETF_ITEMS: { ticker: string; label: string }[] = [
+  { ticker: "SPY", label: "S&P 500" },
+  { ticker: "QQQ", label: "Nasdaq 100" },
+  { ticker: "IWM", label: "Russell 2000" },
+  { ticker: "DIA", label: "Dow Jones" },
+];
+
 const SECTOR_LABELS: Record<string, string> = {
   XLK: "Tecnología",
   XLF: "Financiero",
@@ -141,6 +150,7 @@ export default async function EsHomePage() {
     ...CRYPTO_ITEMS,
     ...FUTURES_ITEMS,
     ...SECTOR_ITEMS,
+    ...INDEX_ETF_ITEMS,
   ].map((i) => i.ticker);
 
   const [lastUpdated, indices, quotes] = await Promise.all([
@@ -161,6 +171,7 @@ export default async function EsHomePage() {
   ];
 
   const sectorStocks = toSectorStocks(SECTOR_ITEMS, quotes);
+  const indexStocks = toSectorStocks(INDEX_ETF_ITEMS, quotes);
 
   const sectorIndices = Object.fromEntries(
     SECTOR_ITEMS.map(item => [
@@ -174,43 +185,14 @@ export default async function EsHomePage() {
       <MemberHeader locale="es" />
       <TickerTape indices={sectorIndices} labels={SECTOR_LABELS} />
       <CookieConsent locale="es" />
-
-      {/* sm:pl-20 — fixed left "Feedback" tab clearance, see tr/home/page.tsx */}
-      <main className="flex-1 max-w-[1600px] mx-auto w-full px-4 sm:pl-20 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
-          <div className="min-w-0">
-            <HomeSearchBar locale="es" />
-            {/* Genel endeks tickerlari — arama cubugunun hemen altinda */}
-            <div className="mt-4">
-              <MarketOverviewTabs groups={marketGroups} locale="es" />
-            </div>
-
-            {/* Günün Trend Hisseleri — /swing sayfasıyla birebir aynı tablo (herkese açık) */}
-            <div className="mt-4">
-              <ListsNavigation locale="es" activePath="swing" />
-              <div className="relative z-10">
-                <SwingTracker locale="es" />
-              </div>
-            </div>
-
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <HomePersonalWatchlistCard locale="es" initialVisible={5} />
-            <HomeListCard title="Sectores" accent="#3b82f6" stocks={sectorStocks} locale="es" initialVisible={5} viewAllHref="/global/es/sectors" />
-          </div>
-        </div>
-
-
-        {/* Update info */}
-        <div className="mt-8 flex flex-col items-center gap-1.5 text-center">
-          {lastUpdated && (
-            <p className="text-[10px] font-normal text-white/40">
-              Última actualización: <span className="font-mono text-white/60">{lastUpdated}</span> (NY)
-            </p>
-          )}
-        </div>
-      </main>
+      <HomeDashboard
+        locale="es"
+        marketGroups={marketGroups}
+        sectorStocks={sectorStocks}
+        indexStocks={indexStocks}
+        labels={{ sectors: "Sectores", indices: "Índices Principales", lastUpdated: "Última actualización" }}
+        lastUpdated={lastUpdated}
+      />
 
       <Footer hidePlatform={true} locale="es" />
     </div>

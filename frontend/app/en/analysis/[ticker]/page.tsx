@@ -54,7 +54,7 @@ export async function generateMetadata({
   // canonical'ı (gerçek içeriğin bulunduğu, her ticker'da çalışan sayfa).
   if (!snap) {
     return {
-      title: `${t} Stock Analysis — BogaStock`,
+      title: `${t} Stock Analysis — Blue Global`,
       description: `Real-time technical analysis for ${t}: EMA/RSI/MACD, BOGA Score, entry/stop/target levels.`,
       robots: { index: false, follow: true },
       alternates: { canonical: `https://bogastock.com/global/en/graphic/${lower}` },
@@ -62,7 +62,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${t} Stock Analysis — ${companyName} | BogaStock`,
+    title: `${t} Stock Analysis — ${companyName} | Blue Global`,
     description,
     alternates: {
       canonical: `https://bogastock.com/en/analysis/${lower}`,
@@ -77,10 +77,10 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${t} Stock Analysis — ${companyName} | BogaStock`,
+      title: `${t} Stock Analysis — ${companyName} | Blue Global`,
       description,
       url: `https://bogastock.com/en/analysis/${lower}`,
-      images: [{ url: "https://bogastock.com/logo/boga_stock_icon.png", width: 1200, height: 630 }],
+      images: [{ url: "https://bogastock.com/logo/blueglobal_icon.png", width: 1200, height: 630 }],
     },
   };
 }

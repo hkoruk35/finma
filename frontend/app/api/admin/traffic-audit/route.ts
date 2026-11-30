@@ -269,7 +269,7 @@ export async function GET(req: NextRequest) {
 
   // ── Gurultu temizligi ────────────────────────────────────────────────────
   // 1) Asset/non-page istekleri (proxy fix'inden ONCE olusmus /logo/*.png vb.)
-  // 2) Guvenlik tarayici probe'lari (/wp-admin, /xmlrpc.php ...) — BOGASTOCK'a
+  // 2) Guvenlik tarayici probe'lari (/wp-admin, /xmlrpc.php ...) — BLUE GLOBAL'a
   //    ait degil. Ham kayitlar Supabase'de duruyor, sadece rapordan cikiyor.
   const assetNoise = scan.rows.filter((s) => !isTrackablePageRequest(s.landing_pathname)).length;
   let clean = scan.rows.filter((s) => isTrackablePageRequest(s.landing_pathname));

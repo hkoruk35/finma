@@ -20,15 +20,15 @@ export interface MarketGroup {
   items: MarketQuoteItem[];
 }
 
-export default function MarketOverviewTabs({ groups, locale }: { groups: MarketGroup[]; locale: Locale }) {
+export default function MarketOverviewTabs({ groups, locale, dense = false }: { groups: MarketGroup[]; locale: Locale; /** Ana sayfa yoğun (terminal) düzeni */ dense?: boolean }) {
   const [active, setActive] = useState(groups[0]?.key ?? '');
   const activeGroup = groups.find((g) => g.key === active) ?? groups[0];
 
   if (!activeGroup) return null;
 
   return (
-    <section className="mb-6">
-      <div className="flex items-center gap-1.5 mb-3 w-full overflow-x-auto scrollbar-hide">
+    <section className={dense ? "" : "mb-6"}>
+      <div className={`flex items-center gap-1.5 ${dense ? "mb-2" : "mb-3"} w-full overflow-x-auto scrollbar-hide`}>
         {groups.map((g) => {
           const isActive = active === g.key;
           return (
@@ -36,7 +36,7 @@ export default function MarketOverviewTabs({ groups, locale }: { groups: MarketG
               key={g.key}
               type="button"
               onClick={() => setActive(g.key)}
-              className={`px-3.5 py-1.5 rounded-lg text-[13px] font-medium tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer ${
+              className={`${dense ? "px-2.5 py-1 rounded text-[11px]" : "px-3.5 py-1.5 rounded-lg text-[13px]"} font-medium tracking-wide whitespace-nowrap transition-all duration-200 cursor-pointer ${
                 isActive
                   ? 'bg-white text-[#151719] shadow-[0_0_15px_rgba(255,255,255,0.35)]'
                   : 'bg-[#38bdf8]/10 text-[#38bdf8] hover:bg-[#38bdf8]/25 hover:text-white shadow-[0_0_8px_rgba(56,189,248,0.15)]'
@@ -61,7 +61,7 @@ export default function MarketOverviewTabs({ groups, locale }: { groups: MarketG
               <TickerHoverChart ticker={item.ticker} locale={locale}>
                 <Link
                   href={`/global/${locale}/graphic/${item.ticker}`}
-                  className="group block rounded-xl bg-[#181A1D]/80 border border-[#30343A] p-3 md:p-3.5 hover:border-[#FFFFFF]/50 hover:bg-[#25282C] transition-all duration-200 shadow-sm"
+                  className={`group block ${dense ? "rounded-md bg-[#0f1117] p-2 md:p-2.5" : "rounded-xl bg-[#181A1D]/80 p-3 md:p-3.5"} border border-[#30343A] hover:border-[#FFFFFF]/50 hover:bg-[#25282C] transition-all duration-200 shadow-sm`}
                 >
                   <div className="text-[11px] font-medium text-slate-400 truncate group-hover:text-slate-200 transition-colors">
                     {item.label}

@@ -33,7 +33,7 @@ function getCopy(locale: Locale) {
  * sayfası Faz 1'den beri herkese açık (bkz. proxy.ts PUBLIC_SUBPATHS) —
  * anonim ziyaretçi de sonuca doğrudan gider.
  */
-export default function HomeSearchBar({ locale }: { locale: Locale }) {
+export default function HomeSearchBar({ locale, dense = false }: { locale: Locale; /** Ana sayfa yoğun (terminal) düzeni: tam genişlik, alt boşluk yok, ince kutu */ dense?: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -99,9 +99,9 @@ export default function HomeSearchBar({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-3xl mx-auto mb-6">
+    <div ref={containerRef} className={dense ? "relative w-full" : "relative w-full max-w-3xl mx-auto mb-6"}>
       <div className="relative">
-        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className={`absolute left-4 top-1/2 -translate-y-1/2 ${dense ? "w-4 h-4" : "w-5 h-5"} text-slate-400 pointer-events-none`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
         </svg>
         <input
@@ -111,7 +111,9 @@ export default function HomeSearchBar({ locale }: { locale: Locale }) {
           onKeyDown={handleKeyDown}
           onFocus={() => suggestions.length > 0 && setOpen(true)}
           placeholder={copy.placeholder}
-          className="w-full rounded-2xl bg-[#141924] border border-[#1e2a3a] text-white placeholder:text-slate-200 focus:outline-none focus:border-[#3b82f6] transition-colors pl-12 pr-4 py-4 text-base shadow-[0_4px_20px_rgba(0,0,0,0.25)]"
+          className={dense
+            ? "w-full rounded-md bg-[#0d1117] border border-[#1e2a3a] text-white placeholder:text-slate-400 focus:outline-none focus:border-[#3b82f6] transition-colors pl-10 pr-4 py-2.5 text-sm"
+            : "w-full rounded-2xl bg-[#141924] border border-[#1e2a3a] text-white placeholder:text-slate-200 focus:outline-none focus:border-[#3b82f6] transition-colors pl-12 pr-4 py-4 text-base shadow-[0_4px_20px_rgba(0,0,0,0.25)]"}
         />
       </div>
 

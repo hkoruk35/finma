@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ticker: s
   const { ticker } = await params;
   const t = ticker.toUpperCase();
   return {
-    title: `${t} - Gelişmiş İnteraktif Teknik Grafik Analizi ve Seviyeler | BOGASTOCK`,
+    title: `${t} - Gelişmiş İnteraktif Teknik Grafik Analizi ve Seviyeler | BLUE GLOBAL`,
     description: `${t} için gerçek zamanlı interaktif teknik grafik analizi: EMA, RSI, MACD ve teknik seviyeler.`,
     alternates: { canonical: `https://bogastock.com/global/tr/hisse/${t}` },
   };

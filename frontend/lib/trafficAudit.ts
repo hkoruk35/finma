@@ -83,7 +83,7 @@ export function isPrefetchOrDataRequest(headers: { get(name: string): string | n
 }
 
 // Bilinen exploit/scanner probe path'leri (bkz. TASK point 5) — bunlar
-// BOGASTOCK uygulamasina ait degil, otomatik guvenlik taramalarindan gelir.
+// BLUE GLOBAL uygulamasina ait degil, otomatik guvenlik taramalarindan gelir.
 // Ham loglar SILINMEZ (proxy.ts hala normal sekilde kaydeder); bu fonksiyon
 // SADECE dashboard'un funnel/source/visitor sayimlarindan hariç tutmak icin
 // kullanilir (bkz. admin route).

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const languages: Record<string, string> = {};
   for (const l of INDEX_LOCALES) languages[l] = `https://bogastock.com/global/${l}/insider`;
   return {
-    title: `${t.title} | BogaStock`,
+    title: `${t.title} | Blue Global`,
     description: t.subtitle,
     alternates: { canonical: `https://bogastock.com/global/${locale}/insider`, languages },
   };

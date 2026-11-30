@@ -33,7 +33,7 @@ export default function PrivacyPageId() {
               1. Pendekatan dan Komitmen Keamanan Data Kami
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> (Blue One Global Analysis) adalah <strong className="text-white">platform analisis teknikal dan dukungan keputusan</strong> yang bekerja dengan algoritma berbasis kecerdasan buatan. Privasi data dan keamanan informasi pengguna kami berada di pusat arsitektur perusahaan kami.
+              <strong className="text-white">Blue Global</strong> (Blue One Global Analysis) adalah <strong className="text-white">platform analisis teknikal dan dukungan keputusan</strong> yang bekerja dengan algoritma berbasis kecerdasan buatan. Privasi data dan keamanan informasi pengguna kami berada di pusat arsitektur perusahaan kami.
             </p>
             <p className="text-slate-300">
               Sistem kami dioperasikan dengan kepatuhan penuh terhadap prinsip <strong className="text-white">Minimisasi Data (hanya mengumpulkan data yang diperlukan)</strong> dan <strong className="text-white">Privacy by Design</strong>, sejalan dengan Prinsip Keamanan Data Google.
@@ -46,7 +46,7 @@ export default function PrivacyPageId() {
               2. Kerangka Kepatuhan Regulasi Internasional (AS, UE, Amerika Latin, Asia, dan Turki)
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> menyelaraskan praktik datanya dengan mengacu pada undang-undang perlindungan data dan standar keamanan data internasional di wilayah tempat kami melayani pengguna, termasuk:
+              <strong className="text-white">Blue Global</strong> menyelaraskan praktik datanya dengan mengacu pada undang-undang perlindungan data dan standar keamanan data internasional di wilayah tempat kami melayani pengguna, termasuk:
             </p>
             <ul className="list-disc list-inside space-y-2 text-slate-300 ml-2">
               <li><strong className="text-white">Uni Eropa (UE):</strong> Peraturan Perlindungan Data Umum UE (<strong className="text-white">GDPR - General Data Protection Regulation</strong>) dan Direktif ePrivacy.</li>
@@ -77,7 +77,7 @@ export default function PrivacyPageId() {
               4. Larangan Penjualan Data dan Prinsip Berbagi dengan Pihak Ketiga
             </h2>
             <p className="text-slate-300">
-              <strong className="text-white">BogaStock.com tidak pernah menjual, menyewakan, atau memasarkan data pribadi pengguna kepada pihak ketiga atau perantara data (data brokers).</strong> Data Anda hanya diproses secara terenkripsi di dalam penyedia infrastruktur aman kami (Google Cloud, Supabase).
+              <strong className="text-white">Blue Global tidak pernah menjual, menyewakan, atau memasarkan data pribadi pengguna kepada pihak ketiga atau perantara data (data brokers).</strong> Data Anda hanya diproses secara terenkripsi di dalam penyedia infrastruktur aman kami (Google Cloud, Supabase).
             </p>
           </section>
 
@@ -107,7 +107,7 @@ export default function PrivacyPageId() {
               7. Periklanan, Cookie & Google AdSense
             </h2>
             <p className="mb-4 text-slate-300">
-              BogaStock.com menggunakan <strong className="text-white">Google AdSense</strong> untuk menampilkan iklan di situs ini. Sebagai vendor pihak ketiga, Google menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan pengguna sebelumnya ke situs ini atau situs lain di Internet. Penggunaan cookie iklan oleh Google memungkinkan Google dan mitranya menayangkan iklan kepada pengguna kami berdasarkan kunjungan mereka ke BogaStock.com dan/atau situs lain.
+              Blue Global menggunakan <strong className="text-white">Google AdSense</strong> untuk menampilkan iklan di situs ini. Sebagai vendor pihak ketiga, Google menggunakan cookie untuk menayangkan iklan berdasarkan kunjungan pengguna sebelumnya ke situs ini atau situs lain di Internet. Penggunaan cookie iklan oleh Google memungkinkan Google dan mitranya menayangkan iklan kepada pengguna kami berdasarkan kunjungan mereka ke Blue Global dan/atau situs lain.
             </p>
             <p className="text-slate-300">
               Pengguna dapat memilih keluar dari iklan yang dipersonalisasi dengan mengunjungi{" "}
@@ -121,10 +121,10 @@ export default function PrivacyPageId() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Pernyataan Privasi Global</h2>
             <p className="text-xs text-slate-400">
-              Dengan menggunakan platform BogaStock.com, Anda dianggap telah menyetujui kebijakan privasi ini dan standar perlindungan data internasional.
+              Dengan menggunakan platform Blue Global, Anda dianggap telah menyetujui kebijakan privasi ini dan standar perlindungan data internasional.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Terakhir Diperbarui: 4 Agustus 2026 | Manajemen Keamanan Data dan Privasi BogaStock.com
+              Terakhir Diperbarui: 4 Agustus 2026 | Manajemen Keamanan Data dan Privasi Blue Global
             </p>
           </section>
 

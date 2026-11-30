@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
 const T: Record<Locale, { title: string; subtitle: string; cards: { title: string; desc: string; href: string }[] }> = {
   tr: {
     title: "News",
-    subtitle: "BogaStock'un hisse, bilanço ve insider haber akışı — hepsi tek yerde.",
+    subtitle: "Blue Global'un hisse, bilanço ve insider haber akışı — hepsi tek yerde.",
     cards: [
       { title: "Hisse Analizleri", desc: "Günlük ve haftalık AI destekli hisse analizleri, trend ve hacim sinyalleriyle.", href: "/news" },
       { title: "Bilançolar", desc: "Açıklanan çeyreklik bilançolar ve beklenti karşılaştırmaları.", href: "/earning" },
@@ -39,7 +39,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   en: {
     title: "News",
-    subtitle: "BogaStock's stock, earnings and insider news feed — all in one place.",
+    subtitle: "Blue Global's stock, earnings and insider news feed — all in one place.",
     cards: [
       { title: "Stock Analyses", desc: "Daily and weekly AI-driven stock analyses with trend and volume signals.", href: "/news" },
       { title: "Earnings", desc: "Reported quarterly earnings and estimate comparisons.", href: "/earning" },
@@ -49,7 +49,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   es: {
     title: "News",
-    subtitle: "El feed de noticias de acciones, resultados e insiders de BogaStock — todo en un solo lugar.",
+    subtitle: "El feed de noticias de acciones, resultados e insiders de Blue Global — todo en un solo lugar.",
     cards: [
       { title: "Análisis de Acciones", desc: "Análisis diarios y semanales impulsados por IA con señales de tendencia y volumen.", href: "/news" },
       { title: "Resultados", desc: "Resultados trimestrales reportados y comparaciones con estimaciones.", href: "/earning" },
@@ -59,7 +59,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   fr: {
     title: "News",
-    subtitle: "Le fil d'actualité actions, résultats et initiés de BogaStock — tout au même endroit.",
+    subtitle: "Le fil d'actualité actions, résultats et initiés de Blue Global — tout au même endroit.",
     cards: [
       { title: "Analyses d'Actions", desc: "Analyses quotidiennes et hebdomadaires assistées par IA avec signaux de tendance et de volume.", href: "/news" },
       { title: "Résultats", desc: "Résultats trimestriels publiés et comparaisons avec les estimations.", href: "/earning" },
@@ -69,7 +69,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   pt: {
     title: "News",
-    subtitle: "O feed de notícias de ações, resultados e insiders da BogaStock — tudo em um só lugar.",
+    subtitle: "O feed de notícias de ações, resultados e insiders da Blue Global — tudo em um só lugar.",
     cards: [
       { title: "Análises de Ações", desc: "Análises diárias e semanais com IA, com sinais de tendência e volume.", href: "/news" },
       { title: "Resultados", desc: "Resultados trimestrais divulgados e comparações com estimativas.", href: "/earning" },
@@ -79,7 +79,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   id: {
     title: "Berita",
-    subtitle: "Feed berita saham, hasil keuangan, dan insider BogaStock — semuanya di satu tempat.",
+    subtitle: "Feed berita saham, hasil keuangan, dan insider Blue Global — semuanya di satu tempat.",
     cards: [
       { title: "Analisis Saham", desc: "Analisis saham harian dan mingguan yang didukung AI dengan sinyal tren dan volume.", href: "/news" },
       { title: "Hasil Keuangan", desc: "Hasil keuangan kuartalan yang dilaporkan dan perbandingan estimasi.", href: "/earning" },

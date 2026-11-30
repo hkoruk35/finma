@@ -33,7 +33,7 @@ export default function PrivacyPageEn() {
               1. Our Data Security Commitment
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> (Blue One Global Analysis) is an automated <strong className="text-white">technical analysis and decision-support platform</strong>. User data privacy and information security are fundamental to our architecture.
+              <strong className="text-white">Blue Global</strong> (Blue One Global Analysis) is an automated <strong className="text-white">technical analysis and decision-support platform</strong>. User data privacy and information security are fundamental to our architecture.
             </p>
             <p className="text-slate-300">
               In accordance with Google Data Security Principles, our platform strictly operates under the principles of <strong className="text-white">Data Minimization</strong> and <strong className="text-white">Privacy by Design</strong>.
@@ -46,7 +46,7 @@ export default function PrivacyPageEn() {
               2. Global Regulatory Compliance (USA, EU, Latin America, Asia, Turkey)
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> structures its data practices with reference to the international privacy laws and regulations of the regions in which it operates, including:
+              <strong className="text-white">Blue Global</strong> structures its data practices with reference to the international privacy laws and regulations of the regions in which it operates, including:
             </p>
             <ul className="list-disc list-inside space-y-2 text-slate-300 ml-2">
               <li><strong className="text-white">European Union (EU):</strong> General Data Protection Regulation (<strong className="text-white">GDPR</strong>) & ePrivacy Directive.</li>
@@ -73,7 +73,7 @@ export default function PrivacyPageEn() {
               4. No Sale of Personal Data
             </h2>
             <p className="text-slate-300">
-              <strong className="text-white">BogaStock.com does not sell, lease, or monetize personal user data to any third-party data brokers or advertisers under any circumstances.</strong>
+              <strong className="text-white">Blue Global does not sell, lease, or monetize personal user data to any third-party data brokers or advertisers under any circumstances.</strong>
             </p>
           </section>
 
@@ -103,7 +103,7 @@ export default function PrivacyPageEn() {
               7. Advertising, Cookies & Google AdSense
             </h2>
             <p className="mb-4 text-slate-300">
-              BogaStock.com uses <strong className="text-white">Google AdSense</strong> to display advertisements on this website. As a third-party vendor, Google uses cookies to serve ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies enables it and its partners to serve ads to our users based on their visits to BogaStock.com and/or other sites.
+              Blue Global uses <strong className="text-white">Google AdSense</strong> to display advertisements on this website. As a third-party vendor, Google uses cookies to serve ads based on a user&apos;s prior visits to this website or other websites on the Internet. Google&apos;s use of advertising cookies enables it and its partners to serve ads to our users based on their visits to Blue Global and/or other sites.
             </p>
             <p className="text-slate-300">
               Users may opt out of personalized advertising by visiting{" "}
@@ -117,10 +117,10 @@ export default function PrivacyPageEn() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Global Statement</h2>
             <p className="text-xs text-slate-400">
-              By using BogaStock.com, you accept this Privacy Policy and international data security standards.
+              By using Blue Global, you accept this Privacy Policy and international data security standards.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Last Updated: August 18, 2026 | BogaStock.com Data Privacy Management
+              Last Updated: August 18, 2026 | Blue Global Data Privacy Management
             </p>
           </section>
 

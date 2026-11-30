@@ -37,10 +37,10 @@ export default function DisclaimerPageEs() {
               1. Plataforma de Análisis Técnico y Soporte de Decisiones (No es Asesoramiento de Inversión)
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> es una plataforma automatizada de <strong className="text-white">análisis técnico y soporte para la toma de decisiones</strong> impulsada por modelos cuantitativos e inteligencia artificial. Nuestro sistema escanea los mercados financieros globales para detectar oportunidades técnicas y proporcionar datos analíticos de apoyo.
+              <strong className="text-white">Blue Global</strong> es una plataforma automatizada de <strong className="text-white">análisis técnico y soporte para la toma de decisiones</strong> impulsada por modelos cuantitativos e inteligencia artificial. Nuestro sistema escanea los mercados financieros globales para detectar oportunidades técnicas y proporcionar datos analíticos de apoyo.
             </p>
             <p className="text-slate-300">
-              Todo el contenido, gráficos, puntuaciones de IA e indicadores ofrecidos en BogaStock.com tienen fines estrictamente informativos y educativos. BogaStock.com no es un Asesor de Inversiones Registrado (RIA) ni corredor de bolsa, ni proporciona asesoramiento financiero personalizado o gestión de carteras. Consulte siempre a un asesor financiero autorizado antes de tomar decisiones de inversión.
+              Todo el contenido, gráficos, puntuaciones de IA e indicadores ofrecidos en Blue Global tienen fines estrictamente informativos y educativos. Blue Global no es un Asesor de Inversiones Registrado (RIA) ni corredor de bolsa, ni proporciona asesoramiento financiero personalizado o gestión de carteras. Consulte siempre a un asesor financiero autorizado antes de tomar decisiones de inversión.
             </p>
           </section>
 
@@ -53,7 +53,7 @@ export default function DisclaimerPageEs() {
               Operar en los mercados bursátiles internacionales — incluidos <strong className="text-white">EE. UU. (NYSE, NASDAQ, S&P 500, Dow, Russell 2000)</strong>, <strong className="text-white">Mercados Europeos (DAX, FTSE 100, CAC40, IBEX35, STOXX50)</strong>, <strong className="text-white">Mercados Asiáticos (Nikkei 225, SSE, HSI, SENSEX, NIFTY 50)</strong> y <strong className="text-white">Mercados de América Latina (S&P Latam 40, S&P Latam BMI, IBOVESPA, IGCX, IBXX)</strong>, así como Divisas (Forex), Materias Primas y Criptomonedas — implica un alto nivel de volatilidad y riesgo de pérdida de capital.
             </p>
             <p className="text-slate-300">
-              El rendimiento pasado y los modelos algorítmicos no garantizan resultados futuros. Todas las decisiones comerciales tomadas con base en la información de BogaStock.com son responsabilidad exclusiva del usuario.
+              El rendimiento pasado y los modelos algorítmicos no garantizan resultados futuros. Todas las decisiones comerciales tomadas con base en la información de Blue Global son responsabilidad exclusiva del usuario.
             </p>
           </section>
 
@@ -63,7 +63,7 @@ export default function DisclaimerPageEs() {
               3. Leyes de la Unión Europea (UE) y Cumplimiento Normativo
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> toma como referencia las normativas financieras de la Unión Europea (UE), incluidas las directrices de la <strong className="text-white">ESMA (Autoridad Europea de Valores y Mercados)</strong>, la directiva <strong className="text-white">MiFID II</strong> y el reglamento <strong className="text-white">MAR (Reglamento sobre el Abuso de Mercado de la UE No 596/2014)</strong>.
+              <strong className="text-white">Blue Global</strong> toma como referencia las normativas financieras de la Unión Europea (UE), incluidas las directrices de la <strong className="text-white">ESMA (Autoridad Europea de Valores y Mercados)</strong>, la directiva <strong className="text-white">MiFID II</strong> y el reglamento <strong className="text-white">MAR (Reglamento sobre el Abuso de Mercado de la UE No 596/2014)</strong>.
             </p>
             <p className="text-slate-300">
               Nuestra plataforma no realiza manipulación de mercado, uso de información privilegiada ni asesoramiento no autorizado. Todos los escaneos algorítmicos se ejecutan según parámetros objetivos y programáticos.
@@ -86,7 +86,7 @@ export default function DisclaimerPageEs() {
               5. Independencia y Objetividad
             </h2>
             <p className="text-slate-300">
-              Los anuncios o patrocinadores de terceros en <strong className="text-white">BogaStock.com</strong> no tienen ninguna influencia sobre nuestros algoritmos de IA ni sobre los resultados de análisis técnico.
+              Los anuncios o patrocinadores de terceros en <strong className="text-white">Blue Global</strong> no tienen ninguna influencia sobre nuestros algoritmos de IA ni sobre los resultados de análisis técnico.
             </p>
           </section>
 
@@ -94,10 +94,10 @@ export default function DisclaimerPageEs() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Declaración del Usuario</h2>
             <p className="text-xs text-slate-400">
-              Al utilizar BogaStock.com, usted acepta que ha leído y comprendido todos los avisos legales y condiciones normativas europeas e internacionales descritas anteriormente.
+              Al utilizar Blue Global, usted acepta que ha leído y comprendido todos los avisos legales y condiciones normativas europeas e internacionales descritas anteriormente.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Última actualización: 4 de agosto de 2026 | BogaStock.com Plataforma de Análisis Técnico y Soporte de Decisiones
+              Última actualización: 4 de agosto de 2026 | Blue Global Plataforma de Análisis Técnico y Soporte de Decisiones
             </p>
           </section>
 

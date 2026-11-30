@@ -1,8 +1,9 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import MarketOverviewTabs, { type MarketGroup, type MarketQuoteItem } from "@/components/global/MarketOverviewTabs";
+import { type MarketGroup, type MarketQuoteItem } from "@/components/global/MarketOverviewTabs";
 import HomePersonalWatchlistCard from "@/components/global/HomePersonalWatchlistCard";
-import HomeListCard, { type HomeListStock } from "@/components/global/HomeListCard";
+import { type HomeListStock } from "@/components/global/HomeListCard";
+import HomeDashboard from "@/components/global/HomeDashboard";
 import HomeSearchBar from "@/components/public/HomeSearchBar";
 import ListsNavigation from "@/components/global/ListsNavigation";
 import SwingTracker from "@/components/public/SwingTracker";
@@ -16,12 +17,12 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  // Anasayfa şablonun eklediği "| BogaStock | Yapay Zekâ Destekli Hisse,
+  // Anasayfa şablonun eklediği "| Blue Global | Yapay Zekâ Destekli Hisse,
   // Borsa ve Piyasa Analizi" ekiyle çakışmasın diye `absolute` ile şablonu
   // bypass ediyor — en değerli ilk kelime "Home" gibi anlamsız bir sözcüğe
   // gitmesin, Google ~60 karakterde kestiği için asıl anahtar kelimeler
   // baştan gelsin (2026-08-23 kullanıcı talebi).
-  title: { absolute: "Yapay Zekâ Destekli Hisse ve Borsa Analizi | BogaStock" },
+  title: { absolute: "Yapay Zekâ Destekli Hisse ve Borsa Analizi | Blue Global" },
   alternates: { canonical: "https://bogastock.com/global/tr/home" }, openGraph: { url: "https://bogastock.com/global/tr/home" }
 };
 
@@ -108,6 +109,14 @@ const SECTOR_ITEMS: { ticker: string; label: string }[] = [
 // varsayılan (Türkçe olmayan) Unicode kurallarıyla küçük "i"yi noktasız "I"
 // yapıyor — "Hizmetleri" böylece "HİZMETLERİ" değil "HIZMETLERI" oluyordu.
 // Kaynağı zaten doğru noktalı büyük harflerle yazmak bu hatayı by-pass eder.
+// 2026-11-30: kenar sütunda sektörlerin altında ana endeks ETF'leri
+const INDEX_ETF_ITEMS: { ticker: string; label: string }[] = [
+  { ticker: "SPY", label: "S&P 500" },
+  { ticker: "QQQ", label: "Nasdaq 100" },
+  { ticker: "IWM", label: "Russell 2000" },
+  { ticker: "DIA", label: "Dow Jones" },
+];
+
 const SECTOR_LABELS: Record<string, string> = {
   XLK: "TEKNOLOJİ",
   XLF: "FİNANS",
@@ -152,6 +161,7 @@ export default async function TrHomePage() {
     ...CRYPTO_ITEMS,
     ...FUTURES_ITEMS,
     ...SECTOR_ITEMS,
+    ...INDEX_ETF_ITEMS,
   ].map((i) => i.ticker);
 
   const [lastUpdated, indices, quotes] = await Promise.all([
@@ -172,6 +182,7 @@ export default async function TrHomePage() {
   ];
 
   const sectorStocks = toSectorStocks(SECTOR_ITEMS, quotes);
+  const indexStocks = toSectorStocks(INDEX_ETF_ITEMS, quotes);
 
   const sectorIndices = Object.fromEntries(
     SECTOR_ITEMS.map(item => [
@@ -185,47 +196,15 @@ export default async function TrHomePage() {
       <MemberHeader locale="tr" />
       <TickerTape indices={sectorIndices} labels={SECTOR_LABELS} />
       <CookieConsent locale="tr" />
-
-      {/* sm:pl-20 — sol kenarda sabit (fixed) duran "Geri Bildirim" sekmesi
-          (FeedbackWidget.tsx, tum sitede left-0 top-1/2 sabit) icerikle
-          cakismasin diye ekstra sol bosluk; sadece ana sayfada, sekme
-          gorundugu sm+ genisliklerde. */}
-      <main className="flex-1 max-w-[1600px] mx-auto w-full px-4 sm:pl-20 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
-          <div className="min-w-0">
-            <HomeSearchBar locale="tr" />
-            {/* Genel endeks tickerlari — arama cubugunun hemen altinda */}
-            <div className="mt-4">
-              <MarketOverviewTabs groups={marketGroups} locale="tr" />
-            </div>
-
-            {/* Günün Trend Hisseleri — /swing sayfasıyla birebir aynı tablo (herkese açık) */}
-            <div className="mt-4">
-              <ListsNavigation locale="tr" activePath="swing" />
-              <div className="relative z-10">
-                <SwingTracker locale="tr" />
-              </div>
-            </div>
-
-          </div>
-
-          <div className="flex flex-col gap-4">
-            <HomePersonalWatchlistCard locale="tr" initialVisible={5} />
-            <HomeListCard title="Sektörler" accent="#3b82f6" stocks={sectorStocks} locale="tr" initialVisible={5} viewAllHref="/global/tr/sectors" />
-            <HomeEducationCard />
-          </div>
-        </div>
-
-
-        {/* Güncelleme bilgisi */}
-        <div className="mt-8 flex flex-col items-center gap-1.5 text-center">
-          {lastUpdated && (
-            <p className="text-[10px] font-normal text-white/40">
-              Son güncelleme: <span className="font-mono text-white/60">{lastUpdated}</span> (NY)
-            </p>
-          )}
-        </div>
-      </main>
+      <HomeDashboard
+        locale="tr"
+        marketGroups={marketGroups}
+        sectorStocks={sectorStocks}
+        indexStocks={indexStocks}
+        labels={{ sectors: "Sektörler", indices: "Ana Endeksler", lastUpdated: "Son güncelleme" }}
+        lastUpdated={lastUpdated}
+        sidebarExtra={<HomeEducationCard />}
+      />
 
       <Footer hidePlatform={true} locale="tr" />
     </div>

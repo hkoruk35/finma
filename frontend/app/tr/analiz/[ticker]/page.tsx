@@ -56,7 +56,7 @@ export async function generateMetadata({
   // kaybolmaz.
   if (!snap) {
     return {
-      title: `${t} Hisse Analizi — BogaStock`,
+      title: `${t} Hisse Analizi — Blue Global`,
       description: `${t} için gerçek zamanlı teknik analiz: EMA/RSI/MACD, BOGA Skoru, giriş/stop/hedef seviyeleri.`,
       robots: { index: false, follow: true },
       alternates: { canonical: `https://bogastock.com/global/tr/graphic/${lower}` },
@@ -64,7 +64,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${t} Hisse Analizi — ${companyName} | BogaStock`,
+    title: `${t} Hisse Analizi — ${companyName} | Blue Global`,
     description,
     alternates: {
       canonical: `https://bogastock.com/tr/analiz/${lower}`,
@@ -79,10 +79,10 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${t} Hisse Analizi — ${companyName} | BogaStock`,
+      title: `${t} Hisse Analizi — ${companyName} | Blue Global`,
       description,
       url: `https://bogastock.com/tr/analiz/${lower}`,
-      images: [{ url: "https://bogastock.com/logo/boga_stock_icon.png", width: 1200, height: 630 }],
+      images: [{ url: "https://bogastock.com/logo/blueglobal_icon.png", width: 1200, height: 630 }],
     },
   };
 }

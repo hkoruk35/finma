@@ -33,13 +33,13 @@ function getLabels(locale: Locale) {
  * TEKRARLAMAZ — burada gerçekten boşsa boş durumu ("+" ile ekle) gösterilir,
  * yoksa bu kart ortadaki Top7 kartıyla aynı içeriği tekrarlamış olurdu.
  */
-export default function HomePersonalWatchlistCard(props: { locale: Locale; initialVisible?: number }) {
+export default function HomePersonalWatchlistCard(props: { locale: Locale; initialVisible?: number; dense?: boolean }) {
   // Geçici kapatma (lib/siteMode.ts): kişisel izleme listesi kartı gizli.
   if (MY_WATCHLIST_DISABLED) return null;
   return <HomePersonalWatchlistCardInner {...props} />;
 }
 
-function HomePersonalWatchlistCardInner({ locale, initialVisible }: { locale: Locale; initialVisible?: number }) {
+function HomePersonalWatchlistCardInner({ locale, initialVisible, dense }: { locale: Locale; initialVisible?: number; dense?: boolean }) {
   const { plan, loading: planLoading } = useMemberPlan();
   const isLoggedIn = plan !== null;
   const [stocks, setStocks] = useState<HomeListStock[] | null>(null);
@@ -99,12 +99,12 @@ function HomePersonalWatchlistCardInner({ locale, initialVisible }: { locale: Lo
   }, [isLoggedIn, planLoading]);
 
   if (stocks === null) {
-    return <HomeListCard title={labels.title} accent={ACCENT} viewAllHref={viewAllHref} stocks={[]} locale={locale} loading />;
+    return <HomeListCard title={labels.title} accent={ACCENT} viewAllHref={viewAllHref} stocks={[]} locale={locale} loading dense={dense} />;
   }
 
   if (stocks.length === 0) {
     return (
-      <div className="bg-[#202327] border border-[#30343A]/60 rounded-xl overflow-hidden flex flex-col">
+      <div className={dense ? "bg-[#0f1117] border border-[#1e2a3a] rounded-md overflow-hidden flex flex-col" : "bg-[#202327] border border-[#30343A]/60 rounded-xl overflow-hidden flex flex-col"}>
         <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#30343A]">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1 h-4 rounded-full shrink-0" style={{ background: ACCENT }} />
@@ -128,5 +128,5 @@ function HomePersonalWatchlistCardInner({ locale, initialVisible }: { locale: Lo
     );
   }
 
-  return <HomeListCard title={labels.title} accent={ACCENT} viewAllHref={viewAllHref} stocks={stocks} locale={locale} initialVisible={initialVisible} />;
+  return <HomeListCard title={labels.title} accent={ACCENT} viewAllHref={viewAllHref} stocks={stocks} locale={locale} initialVisible={initialVisible} dense={dense} />;
 }

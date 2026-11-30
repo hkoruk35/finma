@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 
-interface ScheduleItem {
+export interface ScheduleItem {
   ticker: string;
   slug: string;
   name: string;
@@ -16,7 +16,7 @@ interface ScheduleItem {
   localTimeStr?: string;
 }
 
-const SCHEDULES: ScheduleItem[] = [
+export const SCHEDULES: ScheduleItem[] = [
   // US PreMarket
   { ticker: 'SPX', slug: 'sp500', name: 'S&P 500', type: 'daily', suffix: 'PreMarket', etHour: 9, etMinute: 0, days: [1,2,3,4,5], region: 'us' },
   { ticker: 'NDX', slug: 'nasdaq-100', name: 'Nasdaq 100', type: 'daily', suffix: 'PreMarket', etHour: 9, etMinute: 0, days: [1,2,3,4,5], region: 'us' },

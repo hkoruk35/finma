@@ -34,9 +34,11 @@ interface Props {
   loading?: boolean;
   /** Set edilirse liste başta bu kadar satır gösterir, altında "Daha Fazla" ile genişler (compact sidebar kartları için). */
   initialVisible?: number;
+  /** Ana sayfa yoğun (terminal) düzeni: koyu panel, küçük büyük-harf başlık, sıkı satırlar */
+  dense?: boolean;
 }
 
-export default function HomeListCard({ title, accent, viewAllHref, stocks, locale, loading, initialVisible }: Props) {
+export default function HomeListCard({ title, accent, viewAllHref, stocks, locale, loading, initialVisible, dense = false }: Props) {
   const router = useRouter();
   const labels = getLabels(locale);
   const sectorNames = (copy[locale]?.top100?.sectors ?? {}) as Record<string, string>;
@@ -45,11 +47,11 @@ export default function HomeListCard({ title, accent, viewAllHref, stocks, local
   const visibleStocks = initialVisible && !expanded ? stocks.slice(0, initialVisible) : stocks;
 
   return (
-    <div className="bg-[#202327] border border-[#30343A]/60 rounded-xl overflow-hidden flex flex-col h-full">
-      <div className="flex items-center justify-between px-3 py-2.5 border-b border-[#30343A]">
+    <div className={dense ? "bg-[#0f1117] border border-[#1e2a3a] rounded-md overflow-hidden flex flex-col" : "bg-[#202327] border border-[#30343A]/60 rounded-xl overflow-hidden flex flex-col h-full"}>
+      <div className={dense ? "flex items-center justify-between px-3 py-2 border-b border-[#1e2a3a] bg-[#0b0e14]" : "flex items-center justify-between px-3 py-2.5 border-b border-[#30343A]"}>
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-1 h-4 rounded-full shrink-0" style={{ background: accent }} />
-          <h3 className="text-[16px] font-bold tracking-tight truncate" style={{ color: accent }}>{title}</h3>
+          {!dense && <span className="w-1 h-4 rounded-full shrink-0" style={{ background: accent }} />}
+          <h3 className={dense ? "text-[12px] font-bold tracking-wider uppercase truncate" : "text-[16px] font-bold tracking-tight truncate"} style={{ color: dense ? "#fbbf24" : accent }}>{title}</h3>
         </div>
         {viewAllHref && (
           <Link
@@ -72,7 +74,7 @@ export default function HomeListCard({ title, accent, viewAllHref, stocks, local
               return (
                 <div
                   key={stock.ticker + idx}
-                  className="grid grid-cols-[1fr_68px_60px] gap-2 items-center px-3 py-2 transition-colors duration-150 hover:bg-white/[0.03] cursor-pointer"
+                  className={`grid grid-cols-[1fr_68px_60px] gap-2 items-center px-3 ${dense ? "py-1.5" : "py-2"} transition-colors duration-150 hover:bg-white/[0.03] cursor-pointer`}
                   onClick={() => router.push(`/global/${locale}/graphic/${stock.ticker}`)}
                 >
                   <div className="flex items-center gap-2 min-w-0">

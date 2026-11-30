@@ -42,26 +42,26 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://bogastock.com"),
   title: {
-    default: "BogaStock | Advanced Interactive Chart Analysis",
-    template: "%s | BogaStock"
+    default: "Blue Global | Advanced Interactive Chart Analysis",
+    template: "%s | Blue Global"
   },
   description:
-    "BOGASTOCK Terminal | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto.",
-  keywords: ["US stock analysis", "interactive charts", "stock terminal", "market insights", "BOGASTOCK Terminal"],
-  authors: [{ name: "BOGASTOCK Team" }],
-  creator: "BOGASTOCK Terminal",
-  publisher: "BOGASTOCK Terminal",
+    "BLUE GLOBAL Terminal | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto.",
+  keywords: ["US stock analysis", "interactive charts", "stock terminal", "market insights", "BLUE GLOBAL Terminal"],
+  authors: [{ name: "BLUE GLOBAL Team" }],
+  creator: "BLUE GLOBAL Terminal",
+  publisher: "BLUE GLOBAL Terminal",
   openGraph: {
-    title: "BOGASTOCK Terminal | Analyze U.S. stocks with interactive charts and market insights.",
-    description: "BOGASTOCK Terminal | Analyze U.S. stocks with interactive charts and market insights.",
+    title: "BLUE GLOBAL Terminal | Analyze U.S. stocks with interactive charts and market insights.",
+    description: "BLUE GLOBAL Terminal | Analyze U.S. stocks with interactive charts and market insights.",
     url: "https://bogastock.com",
-    siteName: "BOGASTOCK Terminal",
+    siteName: "BLUE GLOBAL Terminal",
     images: [
       {
         url: "/logo/og_image.jpg",
         width: 1200,
         height: 630,
-        alt: "BogaStock",
+        alt: "Blue Global",
       },
     ],
     locale: "en_US",
@@ -69,22 +69,22 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "BOGASTOCK Terminal | Analyze U.S. stocks with interactive charts and market insights.",
-    description: "BOGASTOCK Terminal | Analyze U.S. stocks with interactive charts and market insights.",
+    title: "BLUE GLOBAL Terminal | Analyze U.S. stocks with interactive charts and market insights.",
+    description: "BLUE GLOBAL Terminal | Analyze U.S. stocks with interactive charts and market insights.",
     images: ["/logo/og_image.jpg"],
   },
   icons: {
     icon: [
-      { url: "/logo/boga_stock_icon.png", type: "image/png" }
+      { url: "/logo/blueglobal_icon.png", type: "image/png" }
     ],
     apple: [
-      { url: "/logo/boga_stock_icon.png", sizes: "180x180", type: "image/png" }
+      { url: "/logo/blueglobal_icon.png", sizes: "180x180", type: "image/png" }
     ],
   },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    title: "BOGASTOCK Terminal",
+    title: "BLUE GLOBAL Terminal",
     statusBarStyle: "black-translucent",
   },
   formatDetection: {

@@ -571,7 +571,7 @@ export default function BogaChartEngine({
   const [multiChartLayout, setMultiChartLayout] = useState<number | null>(null);
   const [multiChartTickers, setMultiChartTickers] = useState<string[]>([]);
   const [copied, setCopied] = useState(false);
-  // Candle (pane 0) pixel height in detailMode — used to drop the BOGASTOCK
+  // Candle (pane 0) pixel height in detailMode — used to drop the BLUE GLOBAL
   // watermark into the empty band above the volume bars (pane 1) instead of
   // overlapping the candles near the top of the chart.
   const [mainPaneHeight, setMainPaneHeight] = useState<number | null>(null);
@@ -1966,7 +1966,7 @@ export default function BogaChartEngine({
             </div>
           )}
 
-          {/* Ticker basligi + BOGASTOCK filigran — SADECE detailMode'da
+          {/* Ticker basligi + BLUE GLOBAL filigran — SADECE detailMode'da
               (masaustu/mobil ana grafik ekrani). Compact mini-chart'larda
               (sag panel kucuk 15M/1H/4H/1W grafikleri) kucuk alanda cirkin
               durdugu icin hic render edilmiyor. Hacim panelinin (pane 1)
@@ -1989,13 +1989,13 @@ export default function BogaChartEngine({
                 {getSymbolDisplayName(symbol)}
               </span>
               <span className="tracking-tight font-medium text-lg md:text-xl">
-                <span style={{ color: "#A6A6A6", opacity: 0.7 }}>Boga</span><span style={{ color: "#0059CF", opacity: 0.7 }}>Stock</span>
+                <span style={{ color: "#A6A6A6", opacity: 0.7 }}>Blue</span><span style={{ color: "#0059CF", opacity: 0.7 }}>Global</span>
               </span>
             </div>
           ) : !compact && (
             <div className="absolute top-2.5 left-3 pointer-events-none select-none z-10 flex flex-col items-start">
               <span className="tracking-tight text-lg md:text-xl">
-                <span style={{ color: "#A6A6A6", opacity: 0.7 }}>Boga</span><span style={{ color: "#0059CF", opacity: 0.7 }}>Stock</span>
+                <span style={{ color: "#A6A6A6", opacity: 0.7 }}>Blue</span><span style={{ color: "#0059CF", opacity: 0.7 }}>Global</span>
               </span>
               <span className="tracking-tight text-white text-lg md:text-xl leading-tight font-bold">
                 {getSymbolDisplayName(symbol)}

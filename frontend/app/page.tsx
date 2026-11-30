@@ -7,8 +7,8 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bogastock.com"),
-  title: "BOGASTOCK | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto",
-  description: "BOGASTOCK Terminal | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto.",
+  title: "BLUE GLOBAL | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto",
+  description: "BLUE GLOBAL Terminal | Advanced Interactive Chart Analysis for Stocks, Gold, FX & Crypto.",
   alternates: {
     canonical: "https://bogastock.com",
   },

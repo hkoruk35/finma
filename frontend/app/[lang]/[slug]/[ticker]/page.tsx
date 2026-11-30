@@ -53,18 +53,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     "";
 
   const titles: Record<string, string> = {
-    en: `${pick.ticker} Advanced Interactive Technical Chart Analysis | BOGASTOCK`,
-    tr: `${pick.ticker} Gelişmiş İnteraktif Teknik Grafik Analizi | BOGASTOCK`,
-    es: `Análisis Gráfico Interactivo Avanzado de Acciones ${pick.ticker} | BOGASTOCK`,
-    pt: `Análise Gráfica Interativa Avançada de Ações ${pick.ticker} | BOGASTOCK`,
-    fr: `Analyse Graphique Interactive Avancée d'Actions ${pick.ticker} | BOGASTOCK`,
-    id: `Analisis Grafik Interaktif Tingkat Lanjut ${pick.ticker} | BOGASTOCK`,
-    de: `${pick.ticker} Erweiterte Interaktive Chartanalyse | BOGASTOCK`,
-    it: `Analisi Grafica Interattiva Avanzata ${pick.ticker} | BOGASTOCK`,
-    ru: `Интерактивный технический анализ графиков ${pick.ticker} | BOGASTOCK`,
-    ar: `تحليل الرسم البياني التفاعلي المتقدم ${pick.ticker} | BOGASTOCK`,
-    ja: `${pick.ticker} インタラクティブチャート分析 | BOGASTOCK`,
-    ko: `${pick.ticker} 대화형 차트 분석 | BOGASTOCK`,
+    en: `${pick.ticker} Advanced Interactive Technical Chart Analysis | BLUE GLOBAL`,
+    tr: `${pick.ticker} Gelişmiş İnteraktif Teknik Grafik Analizi | BLUE GLOBAL`,
+    es: `Análisis Gráfico Interactivo Avanzado de Acciones ${pick.ticker} | BLUE GLOBAL`,
+    pt: `Análise Gráfica Interativa Avançada de Ações ${pick.ticker} | BLUE GLOBAL`,
+    fr: `Analyse Graphique Interactive Avancée d'Actions ${pick.ticker} | BLUE GLOBAL`,
+    id: `Analisis Grafik Interaktif Tingkat Lanjut ${pick.ticker} | BLUE GLOBAL`,
+    de: `${pick.ticker} Erweiterte Interaktive Chartanalyse | BLUE GLOBAL`,
+    it: `Analisi Grafica Interattiva Avanzata ${pick.ticker} | BLUE GLOBAL`,
+    ru: `Интерактивный технический анализ графиков ${pick.ticker} | BLUE GLOBAL`,
+    ar: `تحليل الرسم البياني التفاعلي المتقدم ${pick.ticker} | BLUE GLOBAL`,
+    ja: `${pick.ticker} インタラクティブチャート分析 | BLUE GLOBAL`,
+    ko: `${pick.ticker} 대화형 차트 분석 | BLUE GLOBAL`,
   };
 
   const title = titles[langCode as string] || titles.en;
@@ -91,7 +91,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: summary.slice(0, 160),
       url: `https://bogastock.com/${lang}/${slug}/${lowerTicker}`,
-      images: [{ url: "https://bogastock.com/logo/boga_stock_icon.png", width: 1200, height: 630 }],
+      images: [{ url: "https://bogastock.com/logo/blueglobal_icon.png", width: 1200, height: 630 }],
     },
   };
 }
@@ -137,7 +137,7 @@ export default async function LangAnalysisPage({ params }: Props) {
     "@type": "Article",
     headline: `${pick.ticker} — ${pick.company}`,
     author: { "@type": "Organization", name: "BOGA AI" },
-    publisher: { "@type": "Organization", name: "BOGA AI", logo: { "@type": "ImageObject", url: "https://bogastock.com/logo/boga_stock_icon.png" } },
+    publisher: { "@type": "Organization", name: "BOGA AI", logo: { "@type": "ImageObject", url: "https://bogastock.com/logo/blueglobal_icon.png" } },
     datePublished: dateStr,
     description: summary,
     url: `https://bogastock.com/${lang}/${slug}/${ticker}`,

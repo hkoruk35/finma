@@ -6,10 +6,10 @@ const LOCALES = ['en', 'tr', 'es', 'fr', 'pt', 'id'] as const;
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: {
-      template: "%s | BogaStock | Yapay Zekâ Destekli Hisse, Borsa ve Piyasa Analizi",
-      default: "BogaStock | Yapay Zekâ Destekli Hisse, Borsa ve Piyasa Analizi",
+      template: "%s | Blue Global | Yapay Zekâ Destekli Hisse, Borsa ve Piyasa Analizi",
+      default: "Blue Global | Yapay Zekâ Destekli Hisse, Borsa ve Piyasa Analizi",
     },
-    description: "ABD hisseleri ve küresel piyasaları BogaStock ile takip edin. Yapay zekâ destekli hisse analizleri, grafikler, sektörler, döviz, emtia ve kripto piyasalarını tek platformda inceleyin.",
+    description: "ABD hisseleri ve küresel piyasaları Blue Global ile takip edin. Yapay zekâ destekli hisse analizleri, grafikler, sektörler, döviz, emtia ve kripto piyasalarını tek platformda inceleyin.",
     alternates: {
       languages: {
       en: `https://bogastock.com/global/en`,

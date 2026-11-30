@@ -37,10 +37,10 @@ export default function DisclaimerPageTr() {
               1. Teknik Analiz ve Karar Destek Platformu Beyanı (Yatırım Tavsiyesi Değildir)
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> (Blue One Global Analysis), yapay zeka ve kantitatif algoritma modelleriyle çalışan otomatik bir <strong className="text-white">teknik analiz ve karar destek platformudur</strong>. Sistemimiz, piyasada öne çıkan teknik fırsatları algoritmalarımızla tarayarak kullanıcılara analitik karar destek verileri sunar.
+              <strong className="text-white">Blue Global</strong> (Blue One Global Analysis), yapay zeka ve kantitatif algoritma modelleriyle çalışan otomatik bir <strong className="text-white">teknik analiz ve karar destek platformudur</strong>. Sistemimiz, piyasada öne çıkan teknik fırsatları algoritmalarımızla tarayarak kullanıcılara analitik karar destek verileri sunar.
             </p>
             <p className="text-slate-300">
-              BogaStock.com üzerinde sunulan tüm içerikler, grafikler, AI skoru değerlendirmeleri ve indikatör sinyalleri yalnızca genel bilgilendirme, teknik inceleme ve eğitim amacıyla sunulmaktadır. Platformumuz bünyesindeki hiçbir veri; yatırım tavsiyesi, portföy yöneticiliği, finansal danışmanlık ya da hukuki/vergisel bir öneri niteliği taşımamaktadır. <strong className="text-white">BogaStock.com</strong>, ABD Sermaye Piyasası Kurumu (SEC) kapsamında tescilli bir Yatırım Danışmanı (RIA - Registered Investment Adviser) veya Aracı Kurum (Broker-Dealer) olmadığı gibi, Türkiye Cumhuriyeti 6362 Sayılı Sermaye Piyasası Kanunu (SPK) ve AB finansal mevzuatları çerçevesinde yetkilendirilmiş bir portföy yönetim şirketi de değildir. Platformumuz kullanıcılar ile hiçbir şekilde danışman-müteri veya mali mütevelli ilişkisi kurmaz. Yatırım kararlarınız öncesinde yetkili ve lisanslı bir finansal danışmandan destek almanız tavsiye edilir.
+              Blue Global üzerinde sunulan tüm içerikler, grafikler, AI skoru değerlendirmeleri ve indikatör sinyalleri yalnızca genel bilgilendirme, teknik inceleme ve eğitim amacıyla sunulmaktadır. Platformumuz bünyesindeki hiçbir veri; yatırım tavsiyesi, portföy yöneticiliği, finansal danışmanlık ya da hukuki/vergisel bir öneri niteliği taşımamaktadır. <strong className="text-white">Blue Global</strong>, ABD Sermaye Piyasası Kurumu (SEC) kapsamında tescilli bir Yatırım Danışmanı (RIA - Registered Investment Adviser) veya Aracı Kurum (Broker-Dealer) olmadığı gibi, Türkiye Cumhuriyeti 6362 Sayılı Sermaye Piyasası Kanunu (SPK) ve AB finansal mevzuatları çerçevesinde yetkilendirilmiş bir portföy yönetim şirketi de değildir. Platformumuz kullanıcılar ile hiçbir şekilde danışman-müteri veya mali mütevelli ilişkisi kurmaz. Yatırım kararlarınız öncesinde yetkili ve lisanslı bir finansal danışmandan destek almanız tavsiye edilir.
             </p>
           </section>
 
@@ -53,7 +53,7 @@ export default function DisclaimerPageTr() {
               Küresel sermaye piyasalarında — <strong className="text-white">ABD (NYSE, NASDAQ, S&P 500, Dow, Russell 2000)</strong>, <strong className="text-white">Avrupa Borsaları (DAX, FTSE 100, CAC40, IBEX35, STOXX50)</strong>, <strong className="text-white">Asya Borsaları (Nikkei 225, SSE, HSI, SENSEX, NIFTY 50)</strong> ve <strong className="text-white">Latin Amerika Borsaları (S&P Latam 40, S&P Latam BMI, IBOVESPA, IGCX, IBXX)</strong> ile Döviz (Forex), Emtia ve Kripto para piyasalarında — işlem yapmak yüksek derecede volatilite ve risk içerir.
             </p>
             <p className="text-slate-300">
-              Algoritmalarımız tarafından sağlanan istatistiksel modeller ve teknik analiz çıktıları geçmiş veri setlerine dayanır. Geçmiş dönem performansları ve matematiksel modeller, gelecekteki sonuçların veya başarının bir garantisi olarak kabul edilemez. BogaStock.com verilerine dayanarak alacağınız tüm ticari kararlar ve bu kararların finansal/hukuki sonuçları münhasıran kullanıcının şahsi sorumluluğundadır.
+              Algoritmalarımız tarafından sağlanan istatistiksel modeller ve teknik analiz çıktıları geçmiş veri setlerine dayanır. Geçmiş dönem performansları ve matematiksel modeller, gelecekteki sonuçların veya başarının bir garantisi olarak kabul edilemez. Blue Global verilerine dayanarak alacağınız tüm ticari kararlar ve bu kararların finansal/hukuki sonuçları münhasıran kullanıcının şahsi sorumluluğundadır.
             </p>
           </section>
 
@@ -63,7 +63,7 @@ export default function DisclaimerPageTr() {
               3. Avrupa Birliği (AB) Yasaları ve Uluslararası Mevzuata Uyum
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">BogaStock.com</strong>, Avrupa Birliği (AB) finansal piyasa düzenlemelerini, <strong className="text-white">ESMA (Avrupa Menkul Kıymetler ve Piyasalar Otoritesi)</strong> ilkelerini, <strong className="text-white">MiFID II (Finansal Araç Pazarları Direktifi)</strong> bilgilendirme standartlarını ve <strong className="text-white">MAR (AB Piyasa Suistimali Yönetmeliği - Regulation EU No 596/2014)</strong> esaslarını referans alarak faaliyet göstermektedir.
+              <strong className="text-white">Blue Global</strong>, Avrupa Birliği (AB) finansal piyasa düzenlemelerini, <strong className="text-white">ESMA (Avrupa Menkul Kıymetler ve Piyasalar Otoritesi)</strong> ilkelerini, <strong className="text-white">MiFID II (Finansal Araç Pazarları Direktifi)</strong> bilgilendirme standartlarını ve <strong className="text-white">MAR (AB Piyasa Suistimali Yönetmeliği - Regulation EU No 596/2014)</strong> esaslarını referans alarak faaliyet göstermektedir.
             </p>
             <p className="text-slate-300">
               Platformumuz hiçbir şekilde piyasa manipülasyonu, insider trading (içeriden öğrenenlerin ticareti) teşviki veya lisanssız kişiselleştirilmiş portföy yönlendirmesi yapmaz. Algoritmik tarama sistemimiz tarafsız, programatik ve nesnel teknik indikatör kurallarına dayanmaktadır.
@@ -76,7 +76,7 @@ export default function DisclaimerPageTr() {
               4. Veri Gizliliği ve Standartları (GDPR, KVKK ve CCPA)
             </h2>
             <p className="text-slate-300">
-              Kullanıcılarımızın veri gizliliği <strong className="text-white">BogaStock.com</strong> için önceliklidir. Platformumuz, Avrupa Birliği Genel Veri Koruma Tüzüğü (<strong className="text-white">GDPR</strong>), Türkiye Cumhuriyeti 6698 Sayılı Kişisel Verilerin Korunması Kanunu (<strong className="text-white">KVKK</strong>) ve Kaliforniya Tüketici Gizliliği Yasası (<strong className="text-white">CCPA</strong>) gibi ilgili mevzuata uygun şekilde faaliyet göstermeyi hedefler. Kişisel verileriniz kesinlikle üçüncü şahıslara veya veri aracılarına satılmaz veya kiralanmaz.
+              Kullanıcılarımızın veri gizliliği <strong className="text-white">Blue Global</strong> için önceliklidir. Platformumuz, Avrupa Birliği Genel Veri Koruma Tüzüğü (<strong className="text-white">GDPR</strong>), Türkiye Cumhuriyeti 6698 Sayılı Kişisel Verilerin Korunması Kanunu (<strong className="text-white">KVKK</strong>) ve Kaliforniya Tüketici Gizliliği Yasası (<strong className="text-white">CCPA</strong>) gibi ilgili mevzuata uygun şekilde faaliyet göstermeyi hedefler. Kişisel verileriniz kesinlikle üçüncü şahıslara veya veri aracılarına satılmaz veya kiralanmaz.
             </p>
           </section>
 
@@ -86,7 +86,7 @@ export default function DisclaimerPageTr() {
               5. Bağımsızlık ve Tarafsızlık İlkesi
             </h2>
             <p className="text-slate-300">
-              <strong className="text-white">BogaStock.com</strong> üzerinde yer alabilecek reklam veya sponsorluk yayınları, yapay zeka algoritma motorumuzun analitik çıktıları üzerinde doğrudan veya dolaylı hiçbir etkiye sahip değildir. Tüm karar destek taramaları tamamen bağımsız ve nesnel matematiksel algoritmalar tarafından üretilir.
+              <strong className="text-white">Blue Global</strong> üzerinde yer alabilecek reklam veya sponsorluk yayınları, yapay zeka algoritma motorumuzun analitik çıktıları üzerinde doğrudan veya dolaylı hiçbir etkiye sahip değildir. Tüm karar destek taramaları tamamen bağımsız ve nesnel matematiksel algoritmalar tarafından üretilir.
             </p>
           </section>
 
@@ -94,10 +94,10 @@ export default function DisclaimerPageTr() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Kullanıcı Beyanı ve Taahhüdü</h2>
             <p className="text-xs text-slate-400">
-              BogaStock.com platformuna erişim sağlayarak veya üye olarak yukarıda açıklanan yasal uyarıları, AB yasaları ve uluslararası mevzuat sınırlandırmalarını okuduğunuzu ve karar destek hizmetlerinin yatırım tavsiyesi olmadığını kabul etmiş sayılırsınız.
+              Blue Global platformuna erişim sağlayarak veya üye olarak yukarıda açıklanan yasal uyarıları, AB yasaları ve uluslararası mevzuat sınırlandırmalarını okuduğunuzu ve karar destek hizmetlerinin yatırım tavsiyesi olmadığını kabul etmiş sayılırsınız.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Son Güncelleme: 4 Ağustos 2026 | BogaStock.com Teknik Analiz ve Karar Destek Platformu
+              Son Güncelleme: 4 Ağustos 2026 | Blue Global Teknik Analiz ve Karar Destek Platformu
             </p>
           </section>
 

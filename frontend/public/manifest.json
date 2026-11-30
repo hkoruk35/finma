@@ -1,7 +1,7 @@
 {
-  "name": "BOGA - Blue One Global Analysis - Daily 6,000+ stocks and ETFs",
-  "short_name": "BOGA",
-  "description": "Daily AI-powered analysis of 6,000+ premier US stocks and ETFs with real-time trading signals by BOGA.",
+  "name": "Blue Global - Daily 6,000+ stocks and ETFs",
+  "short_name": "Blue Global",
+  "description": "Daily AI-powered analysis of 6,000+ premier US stocks and ETFs with real-time trading signals by Blue Global.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -29,25 +29,25 @@
   ],
   "icons": [
     {
-      "src": "/logo/boga_stock_icon.png",
+      "src": "/logo/blueglobal_icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo/boga_stock_icon.png",
+      "src": "/logo/blueglobal_icon.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/logo/boga_stock_icon.png",
+      "src": "/logo/blueglobal_icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/logo/boga_stock_icon.png",
+      "src": "/logo/blueglobal_icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

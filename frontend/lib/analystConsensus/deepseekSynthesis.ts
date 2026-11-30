@@ -34,7 +34,7 @@ function buildPrompt(ticker: string, input: {
     ? `Analist görüşleri: ${input.analystStrongBuy} güçlü al, ${input.analystBuy} al, ${input.analystHold} tut, ${input.analystSell} sat, ${input.analystStrongSell} güçlü sat. Ortalama hedef fiyat: $${input.targetMean?.toFixed(2) ?? "?"} (güncel fiyat: $${input.currentPrice.toFixed(2)}).`
     : "Bu hisse için Yahoo Finance'te analist kapsamı bulunmuyor — analist görüşünden BAHSETME.";
 
-  return `Sen BogaStock platformu için çalışan kıdemli bir teknik analiz sistemisin.
+  return `Sen Blue Global platformu için çalışan kıdemli bir teknik analiz sistemisin.
 ${ticker} hissesi için GERÇEK, önceden hesaplanmış şu verilere sahipsin:
 
 Teknik göstergeler (26 gösterge — 11 osilatör + 15 hareketli ortalama): ${input.oscPos + input.maPos} pozitif, ${input.oscNeu + input.maNeu} nötr, ${input.oscNeg + input.maNeg} negatif (osilatörler: ${input.oscPos} pozitif/${input.oscNeu} nötr/${input.oscNeg} negatif, hareketli ortalamalar: ${input.maPos} pozitif/${input.maNeu} nötr/${input.maNeg} negatif).
