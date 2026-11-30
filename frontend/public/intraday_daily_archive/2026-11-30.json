@@ -1,0 +1,1179 @@
+{
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T12:03:33.758182-05:00",
+  "market_regime": "Bear",
+  "vix_level": 23.139999389648438,
+  "total": 20,
+  "signals": [
+    {
+      "ticker": "S",
+      "company": "SentinelOne, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 26.36,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($25.59–$27.13). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 72.9,
+        "adx_1h": 38.6,
+        "volume_ratio": 1.6,
+        "change_1h": 0.24,
+        "change_24h": 4.22,
+        "trend_1h": "FLAT",
+        "setup": "ABSORPTION",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 5.85,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.54,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.04,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.14,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.32,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m: Price UP but volume DOWN (-57%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "NET",
+      "company": "Cloudflare, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 324.94,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($314.14–$335.74). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 78.9,
+        "adx_1h": 22.4,
+        "volume_ratio": 2.15,
+        "change_1h": 0.44,
+        "change_24h": 9.48,
+        "trend_1h": "UP",
+        "setup": "ABSORPTION",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 6.65,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.93,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.38,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.44,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.42,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: ACCUMULATION",
+        "Vol: Acceptable",
+        "Slope: Positive",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-67%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "PANW",
+      "company": "Palo Alto Networks, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 407.08,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($395.97–$418.18). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 78.0,
+        "adx_1h": 22.3,
+        "volume_ratio": 1.4,
+        "change_1h": 0.1,
+        "change_24h": 10.99,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 5.46,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.74,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.66,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.4,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.43,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-58%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "ZS",
+      "company": "Zscaler, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 259.42,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($251.34–$267.50). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 78.7,
+        "adx_1h": 29.6,
+        "volume_ratio": 1.33,
+        "change_1h": 0.4,
+        "change_24h": 8.32,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 6.23,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.05,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.75,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.69,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.33,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: EXPANSION",
+        "Vol: Acceptable",
+        "Slope: Positive",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-61%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "SIG",
+      "company": "Signet Jewelers Limited",
+      "sector": "Consumer Cyclical",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 113.54,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($110.58–$116.50). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 76.6,
+        "adx_1h": 21.9,
+        "volume_ratio": 0.42,
+        "change_1h": -0.26,
+        "change_24h": 7.03,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 5.21,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.48,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.74,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.47,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.14,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.4x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "ATEN",
+      "company": "A10 Networks, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-23",
+      "days_since_pick": 7,
+      "current_price": 34.34,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($33.48–$35.20). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 78.1,
+        "adx_1h": 34.5,
+        "volume_ratio": 0.7,
+        "change_1h": 0.38,
+        "change_24h": 6.05,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 4.99,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.71,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.89,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.94,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.32,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.7x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "XRN",
+      "company": "Chiron Real Estate Inc.",
+      "sector": "Real Estate",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 32.65,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($32.01–$33.29). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 88.4,
+        "adx_1h": 44.3,
+        "volume_ratio": 0.9,
+        "change_1h": 0.71,
+        "change_24h": 19.2,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 3.89,
+        "pre_gap_total": 7,
+        "pre_gap_grade": "B",
+        "gap_pct": 1.83,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 4.26,
+        "daily_rvol_score": 3,
+        "close_to_high_pct": 98.25,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.13,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.9x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "OKTA",
+      "company": "Okta, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 221.77,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($214.60–$228.94). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 76.5,
+        "adx_1h": 25.7,
+        "volume_ratio": 0.0,
+        "change_1h": -0.01,
+        "change_24h": 6.9,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 6.46,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.15,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.15,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.69,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.03,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: ACCUMULATION",
+        "Vol: Acceptable",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "VSAT",
+      "company": "Viasat, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 70.59,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($68.00–$73.18). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 77.8,
+        "adx_1h": 26.2,
+        "volume_ratio": 0.64,
+        "change_1h": 0.89,
+        "change_24h": 9.27,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 7.35,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 4.37,
+        "gap_score": 2,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.69,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 100.0,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.23,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Phase: ACCUMULATION",
+        "Vol: Acceptable",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "CRWD",
+      "company": "CrowdStrike Holdings, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 234.13,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($226.48–$241.78). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 76.5,
+        "adx_1h": 22.9,
+        "volume_ratio": 1.23,
+        "change_1h": 0.31,
+        "change_24h": 7.79,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 0.0,
+        "natr": 6.54,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.16,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.53,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.66,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.38,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "Phase: ACCUMULATION",
+        "Vol: Acceptable",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-55%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "SNOW",
+      "company": "Snowflake Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 291.98,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($284.00–$299.96). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 76.9,
+        "adx_1h": 21.5,
+        "volume_ratio": 2.84,
+        "change_1h": 0.52,
+        "change_24h": 5.68,
+        "trend_1h": "UP",
+        "setup": "AGGRESSIVE_BUY",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 5.46,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.76,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.93,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.82,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.39,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Price below EMA50 & Slope Negative",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "🚀 1H Institutional Sweep (Massive Volume)",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-75%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "company": "Alphabet Inc.",
+      "sector": "Communication Services",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 290.85,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($284.80–$296.89). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 73.7,
+        "adx_1h": 25.5,
+        "volume_ratio": 1.67,
+        "change_1h": 0.45,
+        "change_24h": 5.78,
+        "trend_1h": "UP",
+        "setup": "ABSORPTION",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 4.16,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.97,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.29,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.79,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.53,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Price below EMA50 & Slope Negative",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-51%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "NEO",
+      "company": "NeoGenomics, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 16.25,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($15.87–$16.64). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 73.6,
+        "adx_1h": 25.0,
+        "volume_ratio": 0.82,
+        "change_1h": 0.25,
+        "change_24h": 9.17,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 4.76,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.0,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.31,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.75,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.45,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "Price below EMA50 & Slope Negative",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "WDC",
+      "company": "Western Digital Corporation",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 319.43,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($306.17–$332.69). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 77.0,
+        "adx_1h": 35.5,
+        "volume_ratio": 1.65,
+        "change_1h": 0.65,
+        "change_24h": 9.35,
+        "trend_1h": "FLAT",
+        "setup": "ABSORPTION",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 8.3,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 3.73,
+        "gap_score": 2,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.17,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.14,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.52,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m: Price UP but volume DOWN (-38%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "CIEN",
+      "company": "Ciena Corporation",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 277.36,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($265.04–$289.67). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 71.3,
+        "adx_1h": 24.4,
+        "volume_ratio": 1.38,
+        "change_1h": 0.67,
+        "change_24h": 8.1,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 8.88,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 4.06,
+        "gap_score": 2,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.71,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.52,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.64,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m: Price UP but volume DOWN (-39%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "COHR",
+      "company": "Coherent Corp.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 243.7,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($230.36–$257.03). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 75.9,
+        "adx_1h": 49.5,
+        "volume_ratio": 0.98,
+        "change_1h": 0.42,
+        "change_24h": 8.89,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 10.94,
+        "pre_gap_total": 6,
+        "pre_gap_grade": "C",
+        "gap_pct": 5.08,
+        "gap_score": 3,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.44,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.21,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.36,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (1.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "TER",
+      "company": "Teradyne, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 238.02,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($227.17–$248.87). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 66.3,
+        "adx_1h": 26.4,
+        "volume_ratio": 1.05,
+        "change_1h": -0.54,
+        "change_24h": 6.75,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 9.12,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.5,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.72,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.66,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.41,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m trend DOWN (-0.5%) 🔻 Falling knife - RED"
+      ]
+    },
+    {
+      "ticker": "ATEX",
+      "company": "Anterix Inc.",
+      "sector": "Communication Services",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 93.11,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($89.39–$96.82). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 79.5,
+        "adx_1h": 26.4,
+        "volume_ratio": 0.78,
+        "change_1h": 0.52,
+        "change_24h": 11.28,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 7.98,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.26,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.74,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 98.62,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.58,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "ACMR",
+      "company": "ACM Research, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 46.72,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($44.49–$48.95). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 69.4,
+        "adx_1h": 20.8,
+        "volume_ratio": 1.06,
+        "change_1h": 1.13,
+        "change_24h": 7.6,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 9.53,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 3.73,
+        "gap_score": 2,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.95,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.66,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.62,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 15m: Price UP but volume DOWN (-26%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "LSCC",
+      "company": "Lattice Semiconductor Corporation",
+      "sector": "Technology",
+      "swing_pick_date": "2026-11-30",
+      "days_since_pick": 0,
+      "current_price": 111.62,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($106.88–$116.36). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 66.7,
+        "adx_1h": 19.1,
+        "volume_ratio": 0.77,
+        "change_1h": 1.03,
+        "change_24h": 7.72,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 2.0,
+        "natr": 8.49,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.99,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.63,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.59,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.78,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🚀 RS: Outperformer",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    }
+  ],
+  "summary": {
+    "date": "2026-11-30",
+    "last_updated": "2026-11-30T12:03:33.758182-05:00",
+    "tickers": {
+      "S": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 26.36
+      },
+      "NET": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 324.94
+      },
+      "PANW": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 407.08
+      },
+      "ZS": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 259.42
+      },
+      "SIG": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 113.54
+      },
+      "ATEN": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 34.34
+      },
+      "XRN": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 32.65
+      },
+      "OKTA": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 221.77
+      },
+      "VSAT": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 70.59
+      },
+      "CRWD": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 234.13
+      },
+      "SNOW": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 291.98
+      },
+      "GOOGL": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 290.85
+      },
+      "NEO": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 16.25
+      },
+      "WDC": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 319.43
+      },
+      "CIEN": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 277.36
+      },
+      "COHR": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 243.7
+      },
+      "TER": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 238.02
+      },
+      "ATEX": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 93.11
+      },
+      "ACMR": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 46.72
+      },
+      "LSCC": {
+        "status_history": [
+          {
+            "hour": "12:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-11-30T12:03:33.758182-05:00",
+        "entry_price": 111.62
+      }
+    }
+  }
+}

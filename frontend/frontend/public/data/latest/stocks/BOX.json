@@ -1,0 +1,89 @@
+{
+  "ticker": "BOX",
+  "company": "Box, Inc.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T16:54:53.427Z",
+  "sector": "Technology",
+  "industry": "Software - Infrastructure",
+  "price": {
+    "current": 45.595001220703125,
+    "open": 46.61000061035156,
+    "high": 46.61000061035156,
+    "low": 45.40999984741211,
+    "prev_close": 46.779998779296875,
+    "change_pct": -2.5331286650614167,
+    "change_pct_1w": 3.884716005388727,
+    "change_pct_1m": 4.050665308627466,
+    "change_pct_1y": 54.35003320103712,
+    "volume": 592961,
+    "avg_volume_30d": 74483161
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 90,
+    "fundamental_score": 74.75,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 65.21412885683672,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 43.95067606500555,
+    "ema_50": 40.909550050758305,
+    "ema_200": 33.594409142200156,
+    "ema_stack_bullish": true,
+    "bb_upper": 47.874751281738284,
+    "bb_middle": 45.595001220703125,
+    "bb_lower": 43.315251159667966,
+    "bb_width": 10,
+    "atr": 1.36,
+    "atr_pct": 2.97,
+    "rvol": 0.7895256486227806,
+    "52w_high": 47.58000183105469,
+    "52w_low": 21.34000015258789
+  },
+  "fundamental": {
+    "pe_ratio": 65.13572,
+    "pb_ratio": 0,
+    "gross_margin": 0.79550004,
+    "operating_margin": 0.101739995,
+    "net_margin": 0.105900005,
+    "market_cap": 6255669248,
+    "revenue_growth_ttm": 0.092,
+    "fcf_yield": 0.06047240431084888,
+    "institutional_ownership_pct": 1.14196,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 44.02,
+    "entry_range_high": 45.73,
+    "target_range_low": 47.12,
+    "target_range_high": 51.61,
+    "target_1": 47.12,
+    "target_2": 49.36,
+    "target_3": 51.61,
+    "stop_loss": 43.07,
+    "risk_reward_ratio": 2.49,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $44.02 – $45.73 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $46.35 direnci veya $43.75 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $43.07 olarak belirlenmiştir. Fiyatın EMA20 ($43.95) veya günlük VWAP ($46.64) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($46.64) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.8x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 65 seviyesinde pozitif momentumu destekliyor."
+  }
+}
