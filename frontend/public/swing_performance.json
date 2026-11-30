@@ -2,14 +2,14 @@
   "stats": {
     "total_picks": 2664,
     "completed_count": 1887,
-    "win_rate": 75.6,
-    "avg_return_pct": 2.2,
+    "win_rate": 77.7,
+    "avg_return_pct": 2.27,
     "stop_loss_pct": "Min 7%",
-    "last_updated": "2026-11-30T22:02:37",
+    "last_updated": "2026-11-30T22:30:02",
     "counted_picks": 1970,
     "duplicate_count": 694,
     "pending_count": 83,
-    "above_5pct_rate": 58.9,
+    "above_5pct_rate": 59.2,
     "above_10pct_rate": 3.1
   },
   "history": [
