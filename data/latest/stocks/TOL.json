@@ -1,0 +1,89 @@
+{
+  "ticker": "TOL",
+  "company": "Toll Brothers, Inc.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T17:34:39.688Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Residential Construction",
+  "price": {
+    "current": 150.16000366210938,
+    "open": 153.60000610351562,
+    "high": 155.01499938964844,
+    "low": 150,
+    "prev_close": 154.55999755859375,
+    "change_pct": -2.8467869862745925,
+    "change_pct_1w": 5.716707096443737,
+    "change_pct_1m": 2.010874167958014,
+    "change_pct_1y": 7.387543228051728,
+    "volume": 274071,
+    "avg_volume_30d": 28933571
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 100,
+    "fundamental_score": 63.2,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 54.51696998924849,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 147.9032508750555,
+    "ema_50": 144.87261010604797,
+    "ema_200": 143.58370671560104,
+    "ema_stack_bullish": true,
+    "bb_upper": 157.66800384521486,
+    "bb_middle": 150.16000366210938,
+    "bb_lower": 142.6520034790039,
+    "bb_width": 10,
+    "atr": 4.6,
+    "atr_pct": 3.06,
+    "rvol": 0.626256123034381,
+    "52w_high": 168.36000061035156,
+    "52w_low": 123.1500015258789
+  },
+  "fundamental": {
+    "pe_ratio": 12.09992,
+    "pb_ratio": 1.6258824,
+    "gross_margin": 0.24826999,
+    "operating_margin": 0.14927,
+    "net_margin": 0.111379996,
+    "market_cap": 13836793856,
+    "revenue_growth_ttm": -0.097,
+    "fcf_yield": 0.04030828801848127,
+    "institutional_ownership_pct": 0.94351,
+    "dividend_rate": 1.04,
+    "dividend_yield": 0.0067000003
+  },
+  "scores_detail": {
+    "entry_range_low": 147.4,
+    "entry_range_high": 150.62,
+    "target_range_low": 156.46,
+    "target_range_high": 171.36,
+    "target_1": 156.46,
+    "target_2": 163.91,
+    "target_3": 171.36,
+    "stop_loss": 142.65,
+    "risk_reward_ratio": 2.34,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $147.40 – $150.62 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $155.01 direnci veya $146.48 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $142.65 olarak belirlenmiştir. Fiyatın EMA200 ($143.58) veya günlük VWAP ($152.53) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($152.53) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 55 ile dengeli/nötr bir görünümde."
+  }
+}
