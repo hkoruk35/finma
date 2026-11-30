@@ -1,0 +1,89 @@
+{
+  "ticker": "CRVL",
+  "company": "CorVel Corporation",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T19:28:57.917Z",
+  "sector": "Financial Services",
+  "industry": "Insurance Brokers",
+  "price": {
+    "current": 93.48999786376953,
+    "open": 93.47000122070312,
+    "high": 94.79290008544922,
+    "low": 92.69999694824219,
+    "prev_close": 93.47000122070312,
+    "change_pct": 0.021393648021026338,
+    "change_pct_1w": 5.901675528448792,
+    "change_pct_1m": 7.041449260069246,
+    "change_pct_1y": 27.75348110671884,
+    "volume": 80937,
+    "avg_volume_30d": 5432937
+  },
+  "scores": {
+    "master_score": 85,
+    "technical_score": 90,
+    "fundamental_score": 73.1,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 70.93060080136371,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 87.34533968785286,
+    "ema_50": 82.0634981471201,
+    "ema_200": 71.04197822807662,
+    "ema_stack_bullish": true,
+    "bb_upper": 98.16449775695801,
+    "bb_middle": 93.48999786376953,
+    "bb_lower": 88.81549797058105,
+    "bb_width": 10,
+    "atr": 2.69,
+    "atr_pct": 2.87,
+    "rvol": 0.8257820769870882,
+    "52w_high": 94.79290008544922,
+    "52w_low": 44.83000183105469
+  },
+  "fundamental": {
+    "pe_ratio": 38.473248,
+    "pb_ratio": 10.946024,
+    "gross_margin": 0.25529,
+    "operating_margin": 0.15935001,
+    "net_margin": 0.120170005,
+    "market_cap": 4706811392,
+    "revenue_growth_ttm": 0.115,
+    "fcf_yield": 0.02252050128461999,
+    "institutional_ownership_pct": 0.56391996,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 91.88,
+    "entry_range_high": 93.76,
+    "target_range_low": 97.46,
+    "target_range_high": 106.74,
+    "target_1": 97.46,
+    "target_2": 102.1,
+    "target_3": 106.74,
+    "stop_loss": 88.82,
+    "risk_reward_ratio": 2.32,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $91.88 – $93.76 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $94.79 direnci veya $91.34 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $88.82 olarak belirlenmiştir. Fiyatın EMA20 ($87.35) veya günlük VWAP ($93.39) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($93.39) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.8x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 71 seviyesi ile aşırı alım bölgesinde — kısa vadede konsolidasyon veya momentum duraklaması gözlenebilir."
+  }
+}
