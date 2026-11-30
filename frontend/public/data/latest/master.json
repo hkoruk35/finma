@@ -1,8 +1,8 @@
 {
   "date": "2026-11-30",
-  "generated_at": "2026-11-30T14:04:04.754857-05:00",
+  "generated_at": "2026-11-30T17:02:36.846347-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 20,
+  "active_scores_count": 27,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,10 +21,11 @@
       ]
     },
     "breakout": {
-      "count": 2,
+      "count": 3,
       "tickers": [
         "RSKD",
-        "AMT"
+        "AMT",
+        "A"
       ]
     },
     "value": {
@@ -57,7 +58,7 @@
     },
     {
       "ticker": "FTNT",
-      "score": 49.5,
+      "score": 51.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],

@@ -27,12 +27,12 @@
       "ticker": "FTNT",
       "company": "FTNT",
       "sector": "Technology",
-      "master_score": 49.5,
+      "master_score": 51.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 144.7899932861328,
-      "change_pct": 3.81,
+      "price": 144.4199981689453,
+      "change_pct": 3.54,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 51.5 | System: TREND_CONT"
     },
     {
       "ticker": "CXT",
@@ -60,23 +60,23 @@
       "ticker": "SPOT",
       "company": "SPOT",
       "sector": "Communication Services",
-      "master_score": 48.5,
+      "master_score": 52.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 614.5900268554688,
-      "change_pct": -0.93,
+      "price": 622.5499877929688,
+      "change_pct": 0.35,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.5 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 52.5 | System: TREND_CONT"
     },
     {
       "ticker": "GATX",
       "company": "GATX",
       "sector": "Industrials",
-      "master_score": 47.5,
+      "master_score": 49.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 186.72500610351562,
-      "change_pct": 0.47,
+      "price": 186.27000427246094,
+      "change_pct": 0.22,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 47.5 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
     },
     {
       "ticker": "UPS",
@@ -220,6 +220,83 @@
       "change_pct": -1.0,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 39.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CMG",
+      "company": "CMG",
+      "sector": "Consumer Cyclical",
+      "master_score": 65.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 37.220001220703125,
+      "change_pct": -0.27,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 65.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "SN",
+      "company": "SN",
+      "sector": "Consumer Cyclical",
+      "master_score": 58.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 235.6999969482422,
+      "change_pct": -0.54,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 58.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "OSPN",
+      "company": "OSPN",
+      "sector": "Technology",
+      "master_score": 58.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 24.020000457763672,
+      "change_pct": -0.62,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 58.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "IEX",
+      "company": "IEX",
+      "sector": "Industrials",
+      "master_score": 57.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 231.66000366210938,
+      "change_pct": 1.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 57.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "A",
+      "company": "A",
+      "sector": "Healthcare",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 181.25,
+      "change_pct": 0.67,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "VRSK",
+      "company": "VRSK",
+      "sector": "Industrials",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 203.25999450683594,
+      "change_pct": -0.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "LCII",
+      "company": "LCII",
+      "sector": "Consumer Cyclical",
+      "master_score": 52.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 105.18000030517578,
+      "change_pct": -0.72,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 52.5 | System: TREND_CONT"
     }
   ]
 }
