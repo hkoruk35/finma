@@ -1,0 +1,89 @@
+{
+  "ticker": "FLR",
+  "company": "Fluor Corporation",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T20:22:44.121Z",
+  "sector": "Industrials",
+  "industry": "Engineering & Construction",
+  "price": {
+    "current": 47.654998779296875,
+    "open": 48.11000061035156,
+    "high": 48.400001525878906,
+    "low": 47.61000061035156,
+    "prev_close": 47.380001068115234,
+    "change_pct": 0.580408832803304,
+    "change_pct_1w": 9.275391222959911,
+    "change_pct_1m": -1.5189101459439023,
+    "change_pct_1y": 11.006285675594166,
+    "volume": 816828,
+    "avg_volume_30d": 66186528
+  },
+  "scores": {
+    "master_score": 47,
+    "technical_score": 55,
+    "fundamental_score": 33.5,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "SELL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 50.6177617983731,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 47.20491349740466,
+    "ema_50": 48.33077217567259,
+    "ema_200": 48.75477606054312,
+    "ema_stack_bullish": false,
+    "bb_upper": 50.03774871826172,
+    "bb_middle": 47.654998779296875,
+    "bb_lower": 45.27224884033203,
+    "bb_width": 10,
+    "atr": 2.05,
+    "atr_pct": 4.31,
+    "rvol": 0.6939141451867668,
+    "52w_high": 58.349998474121094,
+    "52w_low": 39.33000183105469
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 2.4009976,
+    "gross_margin": 0.03323,
+    "operating_margin": 0.0209,
+    "net_margin": -0.07182,
+    "market_cap": 6108620800,
+    "revenue_growth_ttm": 0.105,
+    "fcf_yield": -0.048149165192902466,
+    "institutional_ownership_pct": 0.99553,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 46.78,
+    "entry_range_high": 47.86,
+    "target_range_low": 49.69,
+    "target_range_high": 54.42,
+    "target_1": 49.69,
+    "target_2": 52.05,
+    "target_3": 54.42,
+    "stop_loss": 45.27,
+    "risk_reward_ratio": 2.31,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $46.78 – $47.86 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $49.03 direnci veya $46.37 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $45.27 olarak belirlenmiştir. Fiyatın EMA20 ($47.20) veya günlük VWAP ($47.93) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($48.33) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($47.93) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}
