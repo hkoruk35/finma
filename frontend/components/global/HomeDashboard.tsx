@@ -4,14 +4,13 @@ import MarketOverviewTabs, { type MarketGroup } from "@/components/global/Market
 import HomePersonalWatchlistCard from "@/components/global/HomePersonalWatchlistCard";
 import HomeListCard, { type HomeListStock } from "@/components/global/HomeListCard";
 import HomeSearchBar from "@/components/public/HomeSearchBar";
-import HomeScheduleBanner from "@/components/global/HomeScheduleBanner";
 import HomeIndexTextFeed from "@/components/global/HomeIndexTextFeed";
 import HomeAnalysisSchedule from "@/components/global/HomeAnalysisSchedule";
 import HomeListsPanel from "@/components/global/HomeListsPanel";
 
 // 2026-11-30 kullanıcı talebi — ana sayfa yoğun "terminal" düzeni (6 dil ortak gövde):
 //   üst: arama + piyasa sekmeleri
-//   orta: iki ana sütun — SOL dünya borsa analizleri (canlı duyuru + son analizler + görev zamanları),
+//   orta: iki ana sütun — SOL dünya borsa analizleri (üstte en güncel analizler, altta görev takvimi),
 //         SAĞ sade listeler (Ticker / Eklenme / Sektör / Fiyat / 1G / Detay; detaylar iç sayfada)
 //   kenar: izleme listesi + sektörler + ana endeks ETF'leri (SPY/QQQ/IWM/DIA)
 // Locale'e özgü veri (etiketler, quote'lar) page.tsx'lerde hazırlanır; burası yalnız yerleşim.
@@ -39,7 +38,6 @@ export default function HomeDashboard({ locale, marketGroups, sectorStocks, inde
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
             {/* SOL — dünya borsa analizleri */}
             <section className="min-w-0 flex flex-col gap-3">
-              <HomeScheduleBanner locale={locale} />
               <HomeIndexTextFeed locale={locale} compact />
               <HomeAnalysisSchedule locale={locale} />
             </section>

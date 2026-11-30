@@ -48,6 +48,7 @@ const STR: Record<Locale, {
 
 interface RawRow {
   ticker: string;
+  real_ticker?: string | null;
   sector?: string | null;
   price?: number | null;
   change_pct?: number | null;
@@ -80,13 +81,37 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
       fetch("/api/home-movers?limit=10").then((r) => (r.ok ? r.json() : null)),
     ]);
     if (swing.status === "fulfilled" && swing.value?.picks) {
-      next.swing = (swing.value.picks as RawRow[]).map((p) => ({
-        ticker: p.ticker,
-        sector: p.sector ?? null,
-        price: p.price ?? null,
-        change_pct: p.change_pct ?? null,
-        date_added: p.date_added ?? null,
-      }));
+      const picks = swing.value.picks as RawRow[];
+      // Canlı fiyat / 1G değişim: SwingTracker ile aynı kaynak (/api/watchlist-data). swing-picks'teki
+      // fiyat alanı master veride olmayan hisselerde boş gelebiliyor.
+      const live: Record<string, { price?: { current?: number; change_pct?: number }; tracker_1h?: { change_pct_1d?: number }; sector?: string }> = {};
+      const syms = picks.map((p) => p.real_ticker || p.ticker).filter((x) => x && !x.startsWith("LOCKED-"));
+      if (syms.length > 0) {
+        try {
+          const res = await fetch(`/api/watchlist-data?tickers=${syms.join(",")}`);
+          if (res.ok) {
+            const arr = (await res.json()) as Array<{ ticker?: string } & (typeof live)[string]>;
+            arr.forEach((it) => { if (it?.ticker) live[it.ticker] = it; });
+          }
+        } catch {
+          // canlı veri gelmezse swing-picks değerleri gösterilir
+        }
+      }
+      next.swing = picks
+        .map((p) => {
+          const d = live[p.real_ticker || p.ticker];
+          const price = d?.price?.current || p.price || null;
+          const chg = d?.tracker_1h?.change_pct_1d ?? d?.price?.change_pct ?? (p.price ? p.change_pct ?? null : null);
+          return {
+            ticker: p.ticker,
+            sector: d?.sector || p.sector || null,
+            price,
+            change_pct: chg ?? null,
+            date_added: p.date_added ?? null,
+          };
+        })
+        // En yeni eklenen en üstte
+        .sort((a, b) => (b.date_added ?? "").localeCompare(a.date_added ?? ""));
     }
     if (movers.status === "fulfilled" && movers.value) {
       for (const k of ["top7", "gainers", "losers", "mostActive"] as const) {
