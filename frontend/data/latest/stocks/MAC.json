@@ -1,0 +1,89 @@
+{
+  "ticker": "MAC",
+  "company": "The Macerich Company",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T21:35:24.811Z",
+  "sector": "Real Estate",
+  "industry": "REIT - Retail",
+  "price": {
+    "current": 24.149999618530273,
+    "open": 24.450000762939453,
+    "high": 24.489999771118164,
+    "low": 24.040000915527344,
+    "prev_close": 24.329999923706055,
+    "change_pct": -0.739828630251647,
+    "change_pct_1w": 3.337606980259147,
+    "change_pct_1m": -2.934081860370269,
+    "change_pct_1y": 39.11289613739941,
+    "volume": 3174832,
+    "avg_volume_30d": 91075732
+  },
+  "scores": {
+    "master_score": 68,
+    "technical_score": 85,
+    "fundamental_score": 56.6,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 49.04424279879362,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 24.299639133515896,
+    "ema_50": 24.036184361017348,
+    "ema_200": 22.72551356348476,
+    "ema_stack_bullish": true,
+    "bb_upper": 25.357499599456787,
+    "bb_middle": 24.149999618530273,
+    "bb_lower": 22.94249963760376,
+    "bb_width": 10,
+    "atr": 0.65,
+    "atr_pct": 2.67,
+    "rvol": 0.9381620122471264,
+    "52w_high": 26.68000030517578,
+    "52w_low": 17
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 2.5190363,
+    "gross_margin": 0.53773,
+    "operating_margin": 0.17157,
+    "net_margin": -0.0959,
+    "market_cap": 7125636096,
+    "revenue_growth_ttm": 0.015,
+    "fcf_yield": 0.056905673337377234,
+    "institutional_ownership_pct": 1.17567,
+    "dividend_rate": 0.68,
+    "dividend_yield": 0.0279
+  },
+  "scores_detail": {
+    "entry_range_low": 23.76,
+    "entry_range_high": 24.21,
+    "target_range_low": 25.93,
+    "target_range_high": 27.59,
+    "target_1": 25.93,
+    "target_2": 26.68,
+    "target_3": 27.59,
+    "stop_loss": 22.94,
+    "risk_reward_ratio": 2.57,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $23.76 – $24.21 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $24.50 direnci veya $23.63 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $22.94 olarak belirlenmiştir. Fiyatın EMA200 ($22.73) veya günlük VWAP ($24.17) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($24.04) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($24.17) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

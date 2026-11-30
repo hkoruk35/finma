@@ -1,0 +1,89 @@
+{
+  "ticker": "SPNT",
+  "company": "SiriusPoint Ltd.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T21:37:01.049Z",
+  "sector": "Financial Services",
+  "industry": "Insurance - Reinsurance",
+  "price": {
+    "current": 26.600000381469727,
+    "open": 26.989999771118164,
+    "high": 27.0049991607666,
+    "low": 26.579999923706055,
+    "prev_close": 26.989999771118164,
+    "change_pct": -1.4449773729371185,
+    "change_pct_1w": 0.7575786584446453,
+    "change_pct_1m": 0.6813031970325063,
+    "change_pct_1y": 27.884621909384432,
+    "volume": 921150,
+    "avg_volume_30d": 29859250
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 100,
+    "fundamental_score": 73.1,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 55.541989394817534,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 26.40249055319325,
+    "ema_50": 25.79415380150644,
+    "ema_200": 24.002223070793235,
+    "ema_stack_bullish": true,
+    "bb_upper": 27.930000400543214,
+    "bb_middle": 26.600000381469727,
+    "bb_lower": 25.27000036239624,
+    "bb_width": 10,
+    "atr": 0.66,
+    "atr_pct": 2.48,
+    "rvol": 0.8173848974773311,
+    "52w_high": 27.549999237060547,
+    "52w_low": 19.149999618530273
+  },
+  "fundamental": {
+    "pe_ratio": 6.5036674,
+    "pb_ratio": 1.3731867,
+    "gross_margin": 0.23403999,
+    "operating_margin": 0.14007,
+    "net_margin": 0.16059,
+    "market_cap": 3059853056,
+    "revenue_growth_ttm": 0.165,
+    "fcf_yield": 0.11594102380320319,
+    "institutional_ownership_pct": 0.88056,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 26.2,
+    "entry_range_high": 26.67,
+    "target_range_low": 27.76,
+    "target_range_high": 30.4,
+    "target_1": 27.76,
+    "target_2": 29.08,
+    "target_3": 30.4,
+    "stop_loss": 25.27,
+    "risk_reward_ratio": 2.27,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $26.20 – $26.67 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $27.00 direnci veya $26.07 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $25.27 olarak belirlenmiştir. Fiyatın EMA50 ($25.79) veya günlük VWAP ($26.78) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($26.78) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.8x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 56 seviyesinde pozitif momentumu destekliyor."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "ticker": "FWONA",
+  "company": "Formula One Group",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T21:55:33.857Z",
+  "sector": "Communication Services",
+  "industry": "Entertainment",
+  "price": {
+    "current": 103.6500015258789,
+    "open": 103.08000183105469,
+    "high": 104.16000366210938,
+    "low": 101.52999877929688,
+    "prev_close": 103.54000091552734,
+    "change_pct": 0.10623972317839366,
+    "change_pct_1w": 3.7849190701321396,
+    "change_pct_1m": -1.9208921020389644,
+    "change_pct_1y": 17.944930320133327,
+    "volume": 402688,
+    "avg_volume_30d": 8289788
+  },
+  "scores": {
+    "master_score": 75,
+    "technical_score": 90,
+    "fundamental_score": 73.1,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 67.01541135257187,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 99.67932926470279,
+    "ema_50": 94.55784601001476,
+    "ema_200": 88.86091733989102,
+    "ema_stack_bullish": true,
+    "bb_upper": 108.83250160217285,
+    "bb_middle": 103.6500015258789,
+    "bb_lower": 98.46750144958496,
+    "bb_width": 10,
+    "atr": 2.43,
+    "atr_pct": 2.34,
+    "rvol": 0.881992157097383,
+    "52w_high": 106.5199966430664,
+    "52w_low": 73.69999694824219
+  },
+  "fundamental": {
+    "pe_ratio": 101.61765,
+    "pb_ratio": 3.2985394,
+    "gross_margin": 0.36319,
+    "operating_margin": 0.13203,
+    "net_margin": 0.12403,
+    "market_cap": 26387412992,
+    "revenue_growth_ttm": 0.137,
+    "fcf_yield": 0.023514998161741737,
+    "institutional_ownership_pct": 0.91193,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 102.19,
+    "entry_range_high": 103.89,
+    "target_range_low": 108.2,
+    "target_range_high": 118.5,
+    "target_1": 108.2,
+    "target_2": 113.35,
+    "target_3": 118.5,
+    "stop_loss": 98.47,
+    "risk_reward_ratio": 2.25,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $102.19 – $103.89 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $105.99 direnci veya $101.71 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $98.47 olarak belirlenmiştir. Fiyatın EMA20 ($99.68) veya günlük VWAP ($103.22) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($103.22) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 67 seviyesinde pozitif momentumu destekliyor."
+  }
+}
