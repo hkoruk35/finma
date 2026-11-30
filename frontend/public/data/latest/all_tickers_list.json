@@ -7,9 +7,9 @@
       "sector": "Consumer Cyclical",
       "master_score": 62.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 98.47000122070312,
-      "change_pct": -0.92,
-      "volume": 0,
+      "price": 98.705,
+      "change_pct": -0.68,
+      "volume": 545361,
       "ai_short_summary": "BOGA AI Score: 62.0 | System: TREND_CONT"
     },
     {
@@ -18,9 +18,9 @@
       "sector": "Technology",
       "master_score": 50.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 10.630000114440918,
-      "change_pct": 1.43,
-      "volume": 0,
+      "price": 10.485,
+      "change_pct": 0.05,
+      "volume": 2421645,
       "ai_short_summary": "BOGA AI Score: 50.0 | System: BREAKOUT"
     },
     {
@@ -29,9 +29,9 @@
       "sector": "Technology",
       "master_score": 49.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 144.7899932861328,
-      "change_pct": 3.81,
-      "volume": 0,
+      "price": 144.355,
+      "change_pct": 3.5,
+      "volume": 2339134,
       "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
     },
     {
@@ -40,9 +40,9 @@
       "sector": "Industrials",
       "master_score": 49.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 55.70000076293945,
-      "change_pct": 0.38,
-      "volume": 0,
+      "price": 56.57,
+      "change_pct": 1.95,
+      "volume": 437215,
       "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
     },
     {
@@ -51,9 +51,9 @@
       "sector": "Consumer Cyclical",
       "master_score": 49.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 108.71499633789062,
-      "change_pct": -0.08,
-      "volume": 0,
+      "price": 109.29,
+      "change_pct": 0.45,
+      "volume": 3912674,
       "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
     },
     {
@@ -62,9 +62,9 @@
       "sector": "Communication Services",
       "master_score": 48.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 614.5900268554688,
-      "change_pct": -0.93,
-      "volume": 0,
+      "price": 617.77,
+      "change_pct": -0.42,
+      "volume": 834912,
       "ai_short_summary": "BOGA AI Score: 48.5 | System: TREND_CONT"
     },
     {
@@ -73,9 +73,9 @@
       "sector": "Industrials",
       "master_score": 47.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 186.72500610351562,
-      "change_pct": 0.47,
-      "volume": 0,
+      "price": 186.235,
+      "change_pct": 0.2,
+      "volume": 75433,
       "ai_short_summary": "BOGA AI Score: 47.5 | System: TREND_CONT"
     },
     {
@@ -84,9 +84,9 @@
       "sector": "Industrials",
       "master_score": 47.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 112.96499633789062,
-      "change_pct": 0.3,
-      "volume": 0,
+      "price": 113.135,
+      "change_pct": 0.45,
+      "volume": 2064382,
       "ai_short_summary": "BOGA AI Score: 47.5 | System: TREND_CONT"
     },
     {
@@ -95,9 +95,9 @@
       "sector": "Real Estate",
       "master_score": 46.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 35.310001373291016,
-      "change_pct": -0.25,
-      "volume": 0,
+      "price": 35.505,
+      "change_pct": 0.3,
+      "volume": 972870,
       "ai_short_summary": "BOGA AI Score: 46.0 | System: TREND_CONT"
     },
     {
@@ -106,10 +106,11 @@
       "sector": "Real Estate",
       "master_score": 41.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 186.8300018310547,
-      "change_pct": 1.03,
-      "volume": 0,
+      "price": 186.26,
+      "change_pct": 0.72,
+      "volume": 1592770,
       "ai_short_summary": "BOGA AI Score: 41.5 | System: BREAKOUT"
     }
-  ]
+  ],
+  "price_updated_at": "2026-11-30T14:30:05.949882-05:00"
 }
