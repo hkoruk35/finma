@@ -1,29 +1,23 @@
 {
-  "generated_at": "2026-11-23T17:02:35.930223-05:00",
+  "generated_at": "2026-11-30T12:10:52.549232-05:00",
   "picks": [
     {
-      "ticker": "EBAY",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-11-23",
-      "score": 36.5
-    },
-    {
-      "ticker": "HEI",
+      "ticker": "GEO",
       "sector": "Industrials",
-      "date_added": "2026-11-23",
-      "score": 36.5
+      "date_added": "2026-11-30",
+      "score": 39.5
     },
     {
-      "ticker": "DAL",
-      "sector": "Industrials",
-      "date_added": "2026-11-23",
-      "score": 35.5
-    },
-    {
-      "ticker": "ALGN",
+      "ticker": "ICLR",
       "sector": "Healthcare",
-      "date_added": "2026-11-23",
-      "score": 34.0
+      "date_added": "2026-11-30",
+      "score": 38.5
+    },
+    {
+      "ticker": "APP",
+      "sector": "Communication Services",
+      "date_added": "2026-11-30",
+      "score": 37.5
     }
   ]
 }

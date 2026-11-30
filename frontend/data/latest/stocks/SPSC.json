@@ -1,0 +1,89 @@
+{
+  "ticker": "SPSC",
+  "company": "SPS Commerce, Inc.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T17:23:10.461Z",
+  "sector": "Technology",
+  "industry": "Software - Application",
+  "price": {
+    "current": 79.66999816894531,
+    "open": 81,
+    "high": 81,
+    "low": 79.19999694824219,
+    "prev_close": 81.76000213623047,
+    "change_pct": -2.5562670164841017,
+    "change_pct_1w": 3.629033578566243,
+    "change_pct_1m": -2.47276804026273,
+    "change_pct_1y": -4.380702759538827,
+    "volume": 84387,
+    "avg_volume_30d": 13708087
+  },
+  "scores": {
+    "master_score": 55,
+    "technical_score": 45,
+    "fundamental_score": 76.4,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 43.680094922753476,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 81.27096161013897,
+    "ema_50": 81.53455316683376,
+    "ema_200": 75.32085376763895,
+    "ema_stack_bullish": false,
+    "bb_upper": 83.65349807739258,
+    "bb_middle": 79.66999816894531,
+    "bb_lower": 75.68649826049804,
+    "bb_width": 10,
+    "atr": 2.52,
+    "atr_pct": 3.16,
+    "rvol": 0.4902158849735926,
+    "52w_high": 96.54000091552734,
+    "52w_low": 49.040000915527344
+  },
+  "fundamental": {
+    "pe_ratio": 35.252213,
+    "pb_ratio": 3.0389838,
+    "gross_margin": 0.70227,
+    "operating_margin": 0.16795,
+    "net_margin": 0.106529996,
+    "market_cap": 2823578624,
+    "revenue_growth_ttm": 0.041,
+    "fcf_yield": 0.0688692109888986,
+    "institutional_ownership_pct": 1.2065899,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 78.16,
+    "entry_range_high": 79.92,
+    "target_range_low": 89.44,
+    "target_range_high": 96.46,
+    "target_1": 89.44,
+    "target_2": 92.73,
+    "target_3": 96.46,
+    "stop_loss": 75.69,
+    "risk_reward_ratio": 4.08,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $78.16 – $79.92 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $81.01 direnci veya $77.66 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $75.69 olarak belirlenmiştir. Fiyatın EMA200 ($75.32) veya günlük VWAP ($80.67) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($81.53) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($80.67) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın çok altında (0.5x) — bu zayıf bir teyit sinyali, tek başına likidite riski göstergesi değildir; pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 44 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
