@@ -1,0 +1,89 @@
+{
+  "ticker": "FLYW",
+  "company": "Flywire Corporation",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T01:56:32.059Z",
+  "sector": "Technology",
+  "industry": "Software - Infrastructure",
+  "price": {
+    "current": 23.739999771118164,
+    "open": 23.5,
+    "high": 24.040000915527344,
+    "low": 23.350000381469727,
+    "prev_close": 23.260000228881836,
+    "change_pct": 2.063626558525631,
+    "change_pct_1w": 10.934580347196283,
+    "change_pct_1m": 6.648695089931145,
+    "change_pct_1y": 69.69263873848314,
+    "volume": 2557300,
+    "avg_volume_30d": 64431600
+  },
+  "scores": {
+    "master_score": 93,
+    "technical_score": 90,
+    "fundamental_score": 79.7,
+    "momentum_score": 99,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+1.72%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 68.85753694060803,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 21.571092178907083,
+    "ema_50": 20.18013019678442,
+    "ema_200": 17.338125089305258,
+    "ema_stack_bullish": true,
+    "bb_upper": 24.92699975967407,
+    "bb_middle": 23.739999771118164,
+    "bb_lower": 22.552999782562257,
+    "bb_width": 10,
+    "atr": 0.96,
+    "atr_pct": 4.05,
+    "rvol": 1.2779598830387573,
+    "52w_high": 24.040000915527344,
+    "52w_low": 10.550000190734863
+  },
+  "fundamental": {
+    "pe_ratio": 37.709675,
+    "pb_ratio": 3.1492457,
+    "gross_margin": 0.59437,
+    "operating_margin": 0.0837,
+    "net_margin": 0.103369996,
+    "market_cap": 2908849408,
+    "revenue_growth_ttm": 0.251,
+    "fcf_yield": 0.044967393513139886,
+    "institutional_ownership_pct": 1.10058,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 23.16,
+    "entry_range_high": 23.84,
+    "target_range_low": 24.67,
+    "target_range_high": 27.02,
+    "target_1": 24.67,
+    "target_2": 25.85,
+    "target_3": 27.02,
+    "stop_loss": 22.49,
+    "risk_reward_ratio": 2.33,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $23.16 – $23.84 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $24.04 direnci veya $22.97 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $22.49 olarak belirlenmiştir. Fiyatın EMA20 ($21.57) veya günlük VWAP ($23.20) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($23.20) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 69 seviyesinde pozitif momentumu destekliyor."
+  }
+}

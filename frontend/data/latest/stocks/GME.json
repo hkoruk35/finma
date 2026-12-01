@@ -1,0 +1,89 @@
+{
+  "ticker": "GME",
+  "company": "GameStop Corp.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T00:53:04.071Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Specialty Retail",
+  "price": {
+    "current": 25.56999969482422,
+    "open": 26.139999389648438,
+    "high": 26.260000228881836,
+    "low": 25.219999313354492,
+    "prev_close": 26.34000015258789,
+    "change_pct": -2.9233122752583576,
+    "change_pct_1w": -4.088522726280875,
+    "change_pct_1m": -0.11719018046274512,
+    "change_pct_1y": 13.493115470611805,
+    "volume": 7977371,
+    "avg_volume_30d": 212276171
+  },
+  "scores": {
+    "master_score": 70,
+    "technical_score": 85,
+    "fundamental_score": 63.2,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 48.68777614217336,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 25.978273277741796,
+    "ema_50": 24.924006889342117,
+    "ema_200": 23.15316253387015,
+    "ema_stack_bullish": true,
+    "bb_upper": 26.848499679565432,
+    "bb_middle": 25.56999969482422,
+    "bb_lower": 24.291499710083006,
+    "bb_width": 10,
+    "atr": 0.96,
+    "atr_pct": 3.75,
+    "rvol": 0.8933674708123505,
+    "52w_high": 28.299999237060547,
+    "52w_low": 17.790000915527344
+  },
+  "fundamental": {
+    "pe_ratio": 17.277027,
+    "pb_ratio": 1.8698354,
+    "gross_margin": 0.37893,
+    "operating_margin": 0.13867,
+    "net_margin": 0.25158,
+    "market_cap": 12900089856,
+    "revenue_growth_ttm": -0.187,
+    "fcf_yield": 0.00662398486784618,
+    "institutional_ownership_pct": 0.37441003,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 24.99,
+    "entry_range_high": 25.67,
+    "target_range_low": 26.6,
+    "target_range_high": 29.13,
+    "target_1": 26.6,
+    "target_2": 27.86,
+    "target_3": 29.13,
+    "stop_loss": 24.29,
+    "risk_reward_ratio": 2.44,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $24.99 – $25.67 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $26.13 direnci veya $24.80 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $24.29 olarak belirlenmiştir. Fiyatın EMA50 ($24.92) veya günlük VWAP ($25.59) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($24.92) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($25.59) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

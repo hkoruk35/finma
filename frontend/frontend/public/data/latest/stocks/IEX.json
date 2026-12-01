@@ -1,0 +1,89 @@
+{
+  "ticker": "IEX",
+  "company": "IDEX Corporation",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T06:53:41.355Z",
+  "sector": "Industrials",
+  "industry": "Specialty Industrial Machinery",
+  "price": {
+    "current": 231.66000366210938,
+    "open": 229.75,
+    "high": 232.2899932861328,
+    "low": 227.5399932861328,
+    "prev_close": 227.4199981689453,
+    "change_pct": 1.8643943045036242,
+    "change_pct_1w": 5.472593473803951,
+    "change_pct_1m": -0.8177435467808575,
+    "change_pct_1y": 33.19152154162466,
+    "volume": 1655000,
+    "avg_volume_30d": 24422900
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 85,
+    "fundamental_score": 81.35,
+    "momentum_score": 66,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 50.8418649139924,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 230.44287021724048,
+    "ema_50": 231.00353398366747,
+    "ema_200": 219.22723403812492,
+    "ema_stack_bullish": false,
+    "bb_upper": 243.24300384521484,
+    "bb_middle": 231.66000366210938,
+    "bb_lower": 220.0770034790039,
+    "bb_width": 10,
+    "atr": 5.81,
+    "atr_pct": 2.51,
+    "rvol": 1.2169316502135292,
+    "52w_high": 243.8000030517578,
+    "52w_low": 172.3800048828125
+  },
+  "fundamental": {
+    "pe_ratio": 32.175003,
+    "pb_ratio": 4.250798,
+    "gross_margin": 0.44906,
+    "operating_margin": 0.21392,
+    "net_margin": 0.14646,
+    "market_cap": 17016076288,
+    "revenue_growth_ttm": 0.083,
+    "fcf_yield": 0.03434031806804274,
+    "institutional_ownership_pct": 1.03351,
+    "dividend_rate": 2.92,
+    "dividend_yield": 0.0126
+  },
+  "scores_detail": {
+    "entry_range_low": 228.7,
+    "entry_range_high": 232.24,
+    "target_range_low": 242,
+    "target_range_high": 265.04,
+    "target_1": 242,
+    "target_2": 253.52,
+    "target_3": 265.04,
+    "stop_loss": 220.08,
+    "risk_reward_ratio": 2.22,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $228.70 – $232.24 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $234.82 direnci veya $227.54 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $220.08 olarak belirlenmiştir. Fiyatın EMA200 ($219.23) veya günlük VWAP ($230.61) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($231.00) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($230.61) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}

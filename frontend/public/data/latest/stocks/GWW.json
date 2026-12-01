@@ -1,0 +1,89 @@
+{
+  "ticker": "GWW",
+  "company": "W.W. Grainger, Inc.",
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T23:07:13.034Z",
+  "sector": "Industrials",
+  "industry": "Industrial Distribution",
+  "price": {
+    "current": 1432.4300537109375,
+    "open": 1439.8399658203125,
+    "high": 1443.989990234375,
+    "low": 1418.52001953125,
+    "prev_close": 1431.8699951171875,
+    "change_pct": 0.03911378795979055,
+    "change_pct_1w": 5.531372120339827,
+    "change_pct_1m": -4.235246783961715,
+    "change_pct_1y": 50.99986784498667,
+    "volume": 573693,
+    "avg_volume_30d": 9273793
+  },
+  "scores": {
+    "master_score": 82,
+    "technical_score": 100,
+    "fundamental_score": 79.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 54.400271611269226,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 1419.474227663603,
+    "ema_50": 1381.943428609767,
+    "ema_200": 1272.2728462161451,
+    "ema_stack_bullish": true,
+    "bb_upper": 1504.0515563964843,
+    "bb_middle": 1432.4300537109375,
+    "bb_lower": 1360.8085510253907,
+    "bb_width": 10,
+    "atr": 33.82,
+    "atr_pct": 2.36,
+    "rvol": 1.0988338859838687,
+    "52w_high": 1521.4100341796875,
+    "52w_low": 941.3200073242188
+  },
+  "fundamental": {
+    "pe_ratio": 31.126251,
+    "pb_ratio": 15.471514,
+    "gross_margin": 0.39429,
+    "operating_margin": 0.15943,
+    "net_margin": 0.111669995,
+    "market_cap": 67057991680,
+    "revenue_growth_ttm": 0.113,
+    "fcf_yield": 0.01985967641791446,
+    "institutional_ownership_pct": 0.76157,
+    "dividend_rate": 9.96,
+    "dividend_yield": 0.0069999998
+  },
+  "scores_detail": {
+    "entry_range_low": 1412.14,
+    "entry_range_high": 1435.81,
+    "target_range_low": 1521.41,
+    "target_range_high": 1637.57,
+    "target_1": 1521.41,
+    "target_2": 1566.37,
+    "target_3": 1637.57,
+    "stop_loss": 1360.81,
+    "risk_reward_ratio": 2.25,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $1,412.14 – $1,435.81 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $1,455.73 direnci veya $1,405.37 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $1,360.81 olarak belirlenmiştir. Fiyatın EMA50 ($1,381.94) veya günlük VWAP ($1,426.83) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($1,426.83) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 54 ile dengeli/nötr bir görünümde."
+  }
+}

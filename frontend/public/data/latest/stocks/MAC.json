@@ -1,22 +1,22 @@
 {
   "ticker": "MAC",
   "company": "The Macerich Company",
-  "date": "2026-11-30",
-  "generated_at": "2026-11-30T21:35:24.811Z",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T04:31:00.038Z",
   "sector": "Real Estate",
   "industry": "REIT - Retail",
   "price": {
     "current": 24.149999618530273,
     "open": 24.450000762939453,
-    "high": 24.489999771118164,
+    "high": 24.5,
     "low": 24.040000915527344,
     "prev_close": 24.329999923706055,
     "change_pct": -0.739828630251647,
     "change_pct_1w": 3.337606980259147,
     "change_pct_1m": -2.934081860370269,
     "change_pct_1y": 39.11289613739941,
-    "volume": 3174832,
-    "avg_volume_30d": 91075732
+    "volume": 3175000,
+    "avg_volume_30d": 91075900
   },
   "scores": {
     "master_score": 68,
@@ -46,8 +46,8 @@
     "bb_lower": 22.94249963760376,
     "bb_width": 10,
     "atr": 0.65,
-    "atr_pct": 2.67,
-    "rvol": 0.9381620122471264,
+    "atr_pct": 2.68,
+    "rvol": 0.9381713493910024,
     "52w_high": 26.68000030517578,
     "52w_low": 17
   },
@@ -62,7 +62,7 @@
     "fcf_yield": 0.056905673337377234,
     "institutional_ownership_pct": 1.17567,
     "dividend_rate": 0.68,
-    "dividend_yield": 0.0279
+    "dividend_yield": 0.028199999
   },
   "scores_detail": {
     "entry_range_low": 23.76,

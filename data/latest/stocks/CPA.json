@@ -1,0 +1,89 @@
+{
+  "ticker": "CPA",
+  "company": "Copa Holdings, S.A.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T04:30:33.957Z",
+  "sector": "Industrials",
+  "industry": "Airlines",
+  "price": {
+    "current": 151.49000549316406,
+    "open": 151.02000427246094,
+    "high": 153.32000732421875,
+    "low": 150.77000427246094,
+    "prev_close": 153.50999450683594,
+    "change_pct": -1.315868077620134,
+    "change_pct_1w": 10.046492418379447,
+    "change_pct_1m": 9.521397825026973,
+    "change_pct_1y": 24.376027666263482,
+    "volume": 314200,
+    "avg_volume_30d": 11915100
+  },
+  "scores": {
+    "master_score": 83,
+    "technical_score": 100,
+    "fundamental_score": 79.7,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 62.01440615126605,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 142.85971381016265,
+    "ema_50": 138.92161678886245,
+    "ema_200": 134.17701462384954,
+    "ema_stack_bullish": true,
+    "bb_upper": 159.06450576782228,
+    "bb_middle": 151.49000549316406,
+    "bb_lower": 143.91550521850584,
+    "bb_width": 10,
+    "atr": 5.5,
+    "atr_pct": 3.63,
+    "rvol": 0.9015786690837676,
+    "52w_high": 160.47000122070312,
+    "52w_low": 107.44000244140625
+  },
+  "fundamental": {
+    "pe_ratio": 9.735861,
+    "pb_ratio": 2.0805924,
+    "gross_margin": 0.36003,
+    "operating_margin": 0.18483,
+    "net_margin": 0.147,
+    "market_cap": 6184037376,
+    "revenue_growth_ttm": 0.319,
+    "fcf_yield": 0.020644725158918575,
+    "institutional_ownership_pct": 0.91137004,
+    "dividend_rate": 6.84,
+    "dividend_yield": 0.0452
+  },
+  "scores_detail": {
+    "entry_range_low": 148.33,
+    "entry_range_high": 152.04,
+    "target_range_low": 157.7,
+    "target_range_high": 172.72,
+    "target_1": 157.7,
+    "target_2": 165.21,
+    "target_3": 172.72,
+    "stop_loss": 143.92,
+    "risk_reward_ratio": 2.39,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $148.33 – $152.04 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $154.32 direnci veya $147.24 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $143.92 olarak belirlenmiştir. Fiyatın EMA20 ($142.86) veya günlük VWAP ($151.92) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($151.92) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 62 seviyesinde pozitif momentumu destekliyor."
+  }
+}

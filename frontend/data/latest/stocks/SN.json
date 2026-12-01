@@ -1,0 +1,89 @@
+{
+  "ticker": "SN",
+  "company": "SharkNinja, Inc.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T07:16:39.971Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Furnishings, Fixtures & Appliances",
+  "price": {
+    "current": 235.6999969482422,
+    "open": 237.25,
+    "high": 238.99000549316406,
+    "low": 232.64999389648438,
+    "prev_close": 236.97999572753906,
+    "change_pct": -0.5401294634035342,
+    "change_pct_1w": 10.844618898036142,
+    "change_pct_1m": 5.5577966031853006,
+    "change_pct_1y": 141.57015238849624,
+    "volume": 1799100,
+    "avg_volume_30d": 45506500
+  },
+  "scores": {
+    "master_score": 86,
+    "technical_score": 100,
+    "fundamental_score": 73.1,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.0827662716458,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 221.99039983157604,
+    "ema_50": 206.3822955895037,
+    "ema_200": 164.1071199698752,
+    "ema_stack_bullish": true,
+    "bb_upper": 247.4849967956543,
+    "bb_middle": 235.6999969482422,
+    "bb_lower": 223.91499710083008,
+    "bb_width": 10,
+    "atr": 9.58,
+    "atr_pct": 4.06,
+    "rvol": 0.9051322338567018,
+    "52w_high": 238.99000549316406,
+    "52w_low": 94.94000244140625
+  },
+  "fundamental": {
+    "pe_ratio": 39.546978,
+    "pb_ratio": 10.503097,
+    "gross_margin": 0.50558996,
+    "operating_margin": 0.14811,
+    "net_margin": 0.11643,
+    "market_cap": 33212841984,
+    "revenue_growth_ttm": 0.212,
+    "fcf_yield": 0.009133948372925846,
+    "institutional_ownership_pct": 0.69632006,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 229.95,
+    "entry_range_high": 236.66,
+    "target_range_low": 244.97,
+    "target_range_high": 268.3,
+    "target_1": 244.97,
+    "target_2": 256.64,
+    "target_3": 268.3,
+    "stop_loss": 223.25,
+    "risk_reward_ratio": 2.32,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $229.95 – $236.66 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $238.99 direnci veya $228.04 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $223.25 olarak belirlenmiştir. Fiyatın EMA20 ($221.99) veya günlük VWAP ($234.86) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($234.86) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 64 seviyesinde pozitif momentumu destekliyor."
+  }
+}

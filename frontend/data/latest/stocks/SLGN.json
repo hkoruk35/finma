@@ -1,0 +1,89 @@
+{
+  "ticker": "SLGN",
+  "company": "Silgan Holdings Inc.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T03:27:19.034Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Packaging & Containers",
+  "price": {
+    "current": 42.08000183105469,
+    "open": 42.310001373291016,
+    "high": 43.099998474121094,
+    "low": 41.810001373291016,
+    "prev_close": 42.630001068115234,
+    "change_pct": -1.290169418906992,
+    "change_pct_1w": 6.182186971755166,
+    "change_pct_1m": 3.36527334166551,
+    "change_pct_1y": 6.155404841008727,
+    "volume": 740500,
+    "avg_volume_30d": 30569100
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 85,
+    "fundamental_score": 56.6,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 58.89623635342733,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 40.90628344188236,
+    "ema_50": 40.08204771293092,
+    "ema_200": 40.498037758437896,
+    "ema_stack_bullish": false,
+    "bb_upper": 44.18400192260742,
+    "bb_middle": 42.08000183105469,
+    "bb_lower": 39.97600173950195,
+    "bb_width": 10,
+    "atr": 1.11,
+    "atr_pct": 2.65,
+    "rvol": 0.8262264836059943,
+    "52w_high": 49.54999923706055,
+    "52w_low": 33.70000076293945
+  },
+  "fundamental": {
+    "pe_ratio": 16.8996,
+    "pb_ratio": 1.7943798,
+    "gross_margin": 0.1701,
+    "operating_margin": 0.09656999,
+    "net_margin": 0.03902,
+    "market_cap": 4447099392,
+    "revenue_growth_ttm": 0.016,
+    "fcf_yield": 0.0819280344071968,
+    "institutional_ownership_pct": 0.91428,
+    "dividend_rate": 0.84,
+    "dividend_yield": 0.0197
+  },
+  "scores_detail": {
+    "entry_range_low": 41.43,
+    "entry_range_high": 42.19,
+    "target_range_low": 43.9,
+    "target_range_high": 48.3,
+    "target_1": 43.9,
+    "target_2": 45.99,
+    "target_3": 48.3,
+    "stop_loss": 39.98,
+    "risk_reward_ratio": 2.28,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $41.43 – $42.19 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $42.74 direnci veya $41.21 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $39.98 olarak belirlenmiştir. Fiyatın EMA50 ($40.08) veya günlük VWAP ($42.13) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($40.08) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($42.13) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.8x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 59 seviyesinde pozitif momentumu destekliyor."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "ticker": "SBLK",
+  "company": "Star Bulk Carriers Corp.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T02:34:49.416Z",
+  "sector": "Industrials",
+  "industry": "Marine Shipping",
+  "price": {
+    "current": 27.799999237060547,
+    "open": 28.030000686645508,
+    "high": 28.110000610351562,
+    "low": 27.639999389648438,
+    "prev_close": 27.950000762939453,
+    "change_pct": -0.5366780743627102,
+    "change_pct_1w": 8.00310599945625,
+    "change_pct_1m": 1.4598526426976983,
+    "change_pct_1y": 39.69849130637186,
+    "volume": 2438400,
+    "avg_volume_30d": 44326800
+  },
+  "scores": {
+    "master_score": 71,
+    "technical_score": 70,
+    "fundamental_score": 86.3,
+    "momentum_score": 81,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.45590957730063,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 27.429908214032178,
+    "ema_50": 28.129684498546226,
+    "ema_200": 26.844364202582792,
+    "ema_stack_bullish": false,
+    "bb_upper": 29.189999198913576,
+    "bb_middle": 27.799999237060547,
+    "bb_lower": 26.409999275207518,
+    "bb_width": 10,
+    "atr": 0.95,
+    "atr_pct": 3.44,
+    "rvol": 1.2988981834917026,
+    "52w_high": 32.880001068115234,
+    "52w_low": 17.860000610351562
+  },
+  "fundamental": {
+    "pe_ratio": 7.3936167,
+    "pb_ratio": 1.204767,
+    "gross_margin": 0.51749,
+    "operating_margin": 0.33875,
+    "net_margin": 0.31430998,
+    "market_cap": 3226784512,
+    "revenue_growth_ttm": 0.391,
+    "fcf_yield": 0.04,
+    "institutional_ownership_pct": 0.39431998,
+    "dividend_rate": 1.88,
+    "dividend_yield": 0.0673
+  },
+  "scores_detail": {
+    "entry_range_low": 27.23,
+    "entry_range_high": 27.9,
+    "target_range_low": 28.94,
+    "target_range_high": 31.7,
+    "target_1": 28.94,
+    "target_2": 30.32,
+    "target_3": 31.7,
+    "stop_loss": 26.41,
+    "risk_reward_ratio": 2.39,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $27.23 – $27.90 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $28.65 direnci veya $27.04 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $26.41 olarak belirlenmiştir. Fiyatın EMA200 ($26.84) veya günlük VWAP ($27.83) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($28.13) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($27.83) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}

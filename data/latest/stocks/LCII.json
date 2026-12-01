@@ -1,0 +1,89 @@
+{
+  "ticker": "LCII",
+  "company": "LCI Industries",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T06:02:22.098Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Recreational Vehicles",
+  "price": {
+    "current": 105.18000030517578,
+    "open": 105.55999755859375,
+    "high": 106.3499984741211,
+    "low": 104.63999938964844,
+    "prev_close": 105.94000244140625,
+    "change_pct": -0.7173892002228468,
+    "change_pct_1w": 6.5653531482191205,
+    "change_pct_1m": 6.199514673758265,
+    "change_pct_1y": -7.4689874201907065,
+    "volume": 306300,
+    "avg_volume_30d": 16503900
+  },
+  "scores": {
+    "master_score": 73,
+    "technical_score": 75,
+    "fundamental_score": 56.6,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 65.99143536770131,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 99.72717124971392,
+    "ema_50": 96.12550185715773,
+    "ema_200": 103.25210310778151,
+    "ema_stack_bullish": false,
+    "bb_upper": 110.43900032043457,
+    "bb_middle": 105.18000030517578,
+    "bb_lower": 99.92100028991699,
+    "bb_width": 10,
+    "atr": 2.93,
+    "atr_pct": 2.78,
+    "rvol": 0.43567883954701614,
+    "52w_high": 159.66000366210938,
+    "52w_low": 77.58000183105469
+  },
+  "fundamental": {
+    "pe_ratio": 12.780074,
+    "pb_ratio": 1.7537892,
+    "gross_margin": 0.23584999,
+    "operating_margin": 0.054190002,
+    "net_margin": 0.04991,
+    "market_cap": 2557144064,
+    "revenue_growth_ttm": -0.042,
+    "fcf_yield": 0.07110393605105857,
+    "institutional_ownership_pct": 1.10672,
+    "dividend_rate": 4.6,
+    "dividend_yield": 0.0437
+  },
+  "scores_detail": {
+    "entry_range_low": 103.42,
+    "entry_range_high": 105.47,
+    "target_range_low": 109.67,
+    "target_range_high": 120.12,
+    "target_1": 109.67,
+    "target_2": 114.89,
+    "target_3": 120.12,
+    "stop_loss": 99.92,
+    "risk_reward_ratio": 2.31,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $103.42 – $105.47 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $106.41 direnci veya $102.84 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $99.92 olarak belirlenmiştir. Fiyatın EMA20 ($99.73) veya günlük VWAP ($105.63) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($96.13) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($105.63) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın çok altında (0.4x) — bu zayıf bir teyit sinyali, tek başına likidite riski göstergesi değildir; pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 66 seviyesinde pozitif momentumu destekliyor."
+  }
+}

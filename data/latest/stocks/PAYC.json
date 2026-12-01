@@ -1,0 +1,89 @@
+{
+  "ticker": "PAYC",
+  "company": "Paycom Software, Inc.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T01:44:09.198Z",
+  "sector": "Technology",
+  "industry": "Software - Application",
+  "price": {
+    "current": 245.5500030517578,
+    "open": 246,
+    "high": 249.9600067138672,
+    "low": 239.8300018310547,
+    "prev_close": 247.49000549316406,
+    "change_pct": -0.7838710244239883,
+    "change_pct_1w": 2.32955333450888,
+    "change_pct_1m": -1.3300641125434713,
+    "change_pct_1y": 52.354660198209935,
+    "volume": 241300,
+    "avg_volume_30d": 21656400
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 85,
+    "fundamental_score": 86.3,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.68%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 49.032368819146384,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 246.84851508828854,
+    "ema_50": 240.407741134671,
+    "ema_200": 195.4422005343042,
+    "ema_stack_bullish": true,
+    "bb_upper": 257.8275032043457,
+    "bb_middle": 245.5500030517578,
+    "bb_lower": 233.27250289916992,
+    "bb_width": 10,
+    "atr": 8.23,
+    "atr_pct": 3.35,
+    "rvol": 0.8344046101845182,
+    "52w_high": 275.2200012207031,
+    "52w_low": 104.9000015258789
+  },
+  "fundamental": {
+    "pe_ratio": 23.07418,
+    "pb_ratio": 14.752694,
+    "gross_margin": 0.88394,
+    "operating_margin": 0.33892,
+    "net_margin": 0.23281,
+    "market_cap": 10786281472,
+    "revenue_growth_ttm": 0.102,
+    "fcf_yield": 0.056396869818306924,
+    "institutional_ownership_pct": 0.93031996,
+    "dividend_rate": 1.5,
+    "dividend_yield": 0.0061000003
+  },
+  "scores_detail": {
+    "entry_range_low": 240.61,
+    "entry_range_high": 246.37,
+    "target_range_low": 275.22,
+    "target_range_high": 286.34,
+    "target_1": 275.22,
+    "target_2": 280.72,
+    "target_3": 286.34,
+    "stop_loss": 233.27,
+    "risk_reward_ratio": 3.64,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $240.61 – $246.37 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $249.96 direnci veya $238.97 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $233.27 olarak belirlenmiştir. Fiyatın EMA50 ($240.41) veya günlük VWAP ($240.01) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($240.41) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($240.01) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.8x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

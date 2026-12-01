@@ -1,0 +1,89 @@
+{
+  "ticker": "BR",
+  "company": "Broadridge Financial Solutions, Inc.",
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T00:55:50.793Z",
+  "sector": "Technology",
+  "industry": "Information Technology Services",
+  "price": {
+    "current": 184.6999969482422,
+    "open": 185.2899932861328,
+    "high": 186.1300048828125,
+    "low": 183.4075927734375,
+    "prev_close": 186.7899932861328,
+    "change_pct": -1.1189016612303637,
+    "change_pct_1w": 1.8135677303996356,
+    "change_pct_1m": -5.398488141965819,
+    "change_pct_1y": -19.023192637247824,
+    "volume": 1961274,
+    "avg_volume_30d": 32508973.999999996
+  },
+  "scores": {
+    "master_score": 73,
+    "technical_score": 85,
+    "fundamental_score": 69.8,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.13965916794244,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 185.25274210242893,
+    "ema_50": 179.7947999637573,
+    "ema_200": 176.04677073482878,
+    "ema_stack_bullish": true,
+    "bb_upper": 193.9349967956543,
+    "bb_middle": 184.6999969482422,
+    "bb_lower": 175.46499710083006,
+    "bb_width": 10,
+    "atr": 4.41,
+    "atr_pct": 2.39,
+    "rvol": 0.9629969866166802,
+    "52w_high": 233.10000610351562,
+    "52w_low": 133.8300018310547
+  },
+  "fundamental": {
+    "pe_ratio": 20.499445,
+    "pb_ratio": 7.977368,
+    "gross_margin": 0.31523,
+    "operating_margin": 0.17011,
+    "net_margin": 0.13945,
+    "market_cap": 20890722304,
+    "revenue_growth_ttm": 0.05,
+    "fcf_yield": 0.06447958114603254,
+    "institutional_ownership_pct": 0.95015997,
+    "dividend_rate": 4.36,
+    "dividend_yield": 0.0233
+  },
+  "scores_detail": {
+    "entry_range_low": 182.05,
+    "entry_range_high": 185.14,
+    "target_range_low": 196.03,
+    "target_range_high": 233.1,
+    "target_1": 196.03,
+    "target_2": 201.96,
+    "target_3": 233.1,
+    "stop_loss": 175.46,
+    "risk_reward_ratio": 2.26,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $182.05 – $185.14 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $187.07 direnci veya $181.17 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $175.46 olarak belirlenmiştir. Fiyatın EMA200 ($176.05) veya günlük VWAP ($184.60) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($179.79) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($184.60) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}
