@@ -801,6 +801,7 @@ export type { EngineSymbol };
 const PANES: [string, string][] = [
   ["karar", "Karar satırı + piyasa durumu"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
+  ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
   ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"],
 ];
 function openPaneWindow(symbol: string, list: string[]) {
@@ -1572,7 +1573,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     map, date, bars: todayRth5.bars, vwapSeries: todayRth5.vwap, emaSeries: todayRth5.ema, ema9Series: todayRth5.ema9, ema50: ema50Now, ema200: ema200Now, h4: h4Read,
     htf: trackCur && !trackCur.pre ? trackCur.htf : null, wide: wideIn, tech: techIn, flow, optLevels, nowSec: evalNow, endSec: mapEnd, scenarios,
     fc: trackCur && !trackCur.pre ? trackCur.fc : null, odds: pivotOdds, accuracy: forecastAccuracy, ema: trackCur?.ema5 ?? ema5Now,
-    onPopout: (t: "map" | "wide" | "tech") => openPaneWindow(symbol, [t]),
+    htfSymbol: symbol,
+    onPopout: (t: "map" | "wide" | "tech" | "htf") => openPaneWindow(symbol, [t]),
   };
   const renderPane = (k: string): ReactNode => {
     switch (k) {
@@ -1589,6 +1591,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
       case "tech5": return <MapTerminal key={k} {...mapProps} forceTab="tech" techOnly="5m" />;
       case "tech15": return <MapTerminal key={k} {...mapProps} forceTab="tech" techOnly="15m" />;
+      case "htf": return <MapTerminal key={k} {...mapProps} forceTab="htf" />;
+      case "htf4h": return <MapTerminal key={k} {...mapProps} forceTab="htf" htfOnly="4h" />;
+      case "htf1w": return <MapTerminal key={k} {...mapProps} forceTab="htf" htfOnly="1w" />;
       case "tracker": return <TrackerPanel key={k} r={track} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />;
       case "pivot": return <PivotCard key={k} p={pivR} price={price} odds={pivotOdds} />;
       case "flow": return <FlowPanel key={k} f={flow} price={price} opt={optLevels} />;
@@ -1750,7 +1755,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           map={map} date={date} bars={todayRth5.bars} vwapSeries={todayRth5.vwap} emaSeries={todayRth5.ema} ema9Series={todayRth5.ema9} ema50={ema50Now} ema200={ema200Now} h4={h4Read} htf={trackCur && !trackCur.pre ? trackCur.htf : null} wide={wideIn} tech={techIn} flow={flow} optLevels={optLevels}
           nowSec={evalNow} endSec={mapEnd} scenarios={scenarios} fc={trackCur && !trackCur.pre ? trackCur.fc : null}
           odds={pivotOdds} accuracy={forecastAccuracy} ema={trackCur?.ema5 ?? ema5Now}
-          onPopout={mapProps.onPopout}
+          onPopout={mapProps.onPopout} htfSymbol={symbol}
         />
 
         {/* ── 0) Açılış tahmini — seans öncesi büyük, açılıştan sonra tek satır sonuç ── */}

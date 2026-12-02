@@ -23,6 +23,7 @@ import { align4h, type Htf4hRead } from "@/lib/spyengine/htf4h";
 import WideForecast from "@/components/admin/spyengine/WideForecast";
 import DayPlanPanel from "@/components/admin/spyengine/DayPlanPanel";
 import TechAnalysis from "@/components/admin/spyengine/TechAnalysis";
+import HtfAnalysis from "@/components/admin/spyengine/HtfAnalysis";
 
 const f2 = (v: number) => v.toFixed(2);
 const sgn = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
@@ -86,7 +87,7 @@ function StatTile({ theme, label, value, sub, title }: { theme: ThemeKey; label:
 }
 
 export default function MapTerminal({
-  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide, tech, forceTab, techOnly, onPopout,
+  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide, tech, forceTab, techOnly, onPopout, htfSymbol, htfOnly,
 }: {
   map: ForecastMapData | null;
   date: string | null;
@@ -117,15 +118,18 @@ export default function MapTerminal({
   /** v3.17 Teknik Analiz sekmesi girdileri: kapanmış RTH 5m ve 15m mumlar (çok günlü) + dış seviyeler (pivot, POC/VAH/VAL) */
   tech?: { bars5: Bar[]; bars15: Bar[]; levels: { price: number; label: string }[] } | null;
   /** v3.18 çoklu ekran: bu panel yalnız bu sekmeyi gösterir (sekme düğmeleri gizli) · techOnly = Teknik Analiz'de yalnız 5m ya da 15m */
-  forceTab?: "map" | "wide" | "tech";
+  forceTab?: "map" | "wide" | "tech" | "htf";
   techOnly?: "5m" | "15m";
+  /** v3.19 "4H · HAFTALIK" sekmesi: motor sembolü (veri sekme kendi ucundan çeker) · htfOnly = yalnız 4h ya da haftalık grafik */
+  htfSymbol?: string;
+  htfOnly?: "4h" | "1w";
   /** v3.18: "⧉" — görünen sekmeyi ayrı pencerede aç (başka ekrana taşımak için) */
-  onPopout?: (tab: "map" | "wide" | "tech") => void;
+  onPopout?: (tab: "map" | "wide" | "tech" | "htf") => void;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [detail, setDetail] = usePersistedState("spyengine_ui_mapdetail", false);
-  const [tabSel, setTab] = usePersistedState<"map" | "wide" | "tech">("spyengine_ui_maptab", "map");
+  const [tabSel, setTab] = usePersistedState<"map" | "wide" | "tech" | "htf">("spyengine_ui_maptab", "map");
   const tab = forceTab ?? tabSel;
 
   // tam ekran: Fullscreen API (tarayıcı Esc'i kendisi yönetir); desteklenmezse sabit katman + Esc
@@ -210,10 +214,11 @@ export default function MapTerminal({
       {/* başlık şeridi */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2a3a] bg-[#0b111b] px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          {forceTab ? <span className="rounded border border-slate-300 bg-slate-400/20 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">{forceTab === "map" ? "Tahmin Haritası" : forceTab === "wide" ? "Geniş Harita" : `Teknik Analiz${techOnly ? ` · ${techOnly}` : ""}`}</span> : <>
+          {forceTab ? <span className="rounded border border-slate-300 bg-slate-400/20 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">{forceTab === "map" ? "Tahmin Haritası" : forceTab === "wide" ? "Geniş Harita" : forceTab === "htf" ? `4H · Haftalık${htfOnly ? ` · ${htfOnly === "4h" ? "4h" : "haftalık"}` : ""}` : `Teknik Analiz${techOnly ? ` · ${techOnly}` : ""}`}</span> : <>
           <button type="button" onClick={() => setTab("map")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "map" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Tahmin Haritası</button>
           <button type="button" onClick={() => setTab("wide")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "wide" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Geniş Harita</button>
           <button type="button" onClick={() => setTab("tech")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "tech" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Teknik Analiz</button>
+          {htfSymbol && <button type="button" onClick={() => setTab("htf")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "htf" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>4H · Haftalık</button>}
           </>}
           {tab === "map" && <span className="rounded border border-slate-600/60 bg-slate-500/10 px-1.5 py-px font-mono text-[9.5px] text-slate-400">ufuk +90 dk</span>}
           {tab === "map" && map && <span className={`rounded border px-1.5 py-px font-mono text-[10px] font-bold ${THEME[biasTheme].frame} ${THEME[biasTheme].bg} ${THEME[biasTheme].fg}`}>{biasWord}</span>}
@@ -262,7 +267,9 @@ export default function MapTerminal({
         </div>
       </div>
 
-      {tab === "tech" ? (
+      {tab === "htf" ? (
+        htfSymbol ? <HtfAnalysis symbol={htfSymbol} only={htfOnly} /> : <div className="px-3 py-8 text-center text-[12px] text-slate-500">Sembol bekleniyor.</div>
+      ) : tab === "tech" ? (
         tech && tech.bars5.length >= 30 ? (
           <TechAnalysis bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} only={techOnly} />
         ) : (
