@@ -2,7 +2,7 @@
 
 **Live financial trading/analysis platform.** Two independent systems share this repo — they communicate through Supabase and static JSON files, never through direct imports:
 
-1. **Root (Python)**: Bots/scanners run by Windows Task Scheduler (swing, options, intraday, daytrade). No CI deployment — runs on this machine's scheduler only. See `docs/ARCHITECTURE.md` for the full orchestration map.
+1. **Root (Python)**: Bots/scanners run on the **Hetzner server's root crontab** (`/root/finma`, logs in `/var/log/finma/`). **2026-12-02: all 47 local Windows Task Scheduler `BOGA*` tasks were removed** at the user's request (XML backups kept locally in `archive/scheduled_tasks_backup_20261202/`, not committed) — nothing BogaStock-related runs on the Windows PC anymore; never re-register them. See `docs/ARCHITECTURE.md` for the full orchestration map.
 2. **`frontend/` (Next.js 16)**: bogastock.com web app. Has its own `frontend/AGENTS.md` with build-specific rules — **read it before touching any frontend code**. Next.js 16 APIs differ from earlier versions.
 
 ---
@@ -77,6 +77,8 @@
 ---
 
 ## Root Python Layer — Live Orchestration
+
+> ⚠️ **2026-12-02: this table is historical.** The Windows tasks below no longer exist; the same orchestrators run from the Hetzner root crontab: morning (08 UTC), afternoon (13 UTC), swing hourly (:00), performance hourly (:30), midnight (00 UTC), options scanner (09,13 UTC), terminal pulse (*/30), index daily `--only-new` (:05), index weekly (Sat 15 UTC), health check (*/4h weekdays), pre-catalyst (04 UTC). Not migrated: SPY 0DTE sync (no frontend consumer), Top100 hourly/swing10 and Copilot tasks cron (were already disabled). Check `crontab -l` on the server for the live source of truth.
 
 Confirmed against actual `Get-ScheduledTask` state (2026-07-27), not script claims:
 
