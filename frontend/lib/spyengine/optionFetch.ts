@@ -231,3 +231,77 @@ export async function fetchOptionFlow(symbol = "SPY"): Promise<OptionFlow | null
   flowCache.set(symbol, { at: Date.now(), value });
   return value;
 }
+
+// ── v3.17 Vade merdiveni: 0 · 3 · 7 · 14 · 21 · 30 DTE zinciri (strike bazlı bid/ask/IV) ─────────
+
+export interface LadderQuote {
+  strike: number;
+  bid: number | null;
+  ask: number | null;
+  last: number | null;
+  /** Yahoo implied volatility (yıllık, ondalık) — açılış öncesi bozuk gelebilir (~1e-5) */
+  iv: number | null;
+  volume: number;
+  openInterest: number;
+}
+export interface LadderExpiry {
+  /** hedef vade (gün) ve seçilen gerçek vade */
+  target: number;
+  expiry: string;
+  /** takvim günü olarak kalan gün (bugün vadeli = 0) */
+  dte: number;
+  calls: LadderQuote[];
+  puts: LadderQuote[];
+}
+export interface OptionLadder { symbol: string; spot: number; fetchedAt: number; expiries: LadderExpiry[] }
+
+const ladderCache = new Map<string, { at: number; value: OptionLadder }>();
+const LADDER_MS = 60_000;
+
+/** Her hedef vade için takvim günü ≥ hedef olan en yakın vade (0 → bugün vadeli yoksa en yakın). Fiyata ±%6 strike'lar. 60 sn önbellek. */
+export async function fetchOptionLadder(symbol = "SPY", targets: number[] = [0, 3, 7, 14, 21, 30]): Promise<OptionLadder | null> {
+  const key = `${symbol}|${targets.join(",")}`;
+  const c = ladderCache.get(key);
+  if (c && Date.now() - c.at < LADDER_MS) return c.value;
+  const list = await callAuthed(`/v7/finance/options/${symbol}`);
+  const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[]; quote?: { regularMarketPrice?: number } }[] } } | null)?.optionChain?.result?.[0];
+  const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
+  if (!dates.length) return c?.value ?? null;
+  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
+  const dayMs = 86_400_000;
+  const all = dates.map((e) => {
+    const ymd = new Date(e * 1000).toISOString().slice(0, 10);
+    return { e, ymd, dte: Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / dayMs) };
+  }).filter((x) => x.dte >= 0);
+  const picks: { target: number; e: number; ymd: string; dte: number }[] = [];
+  for (const t of targets) {
+    const p = all.find((x) => x.dte >= t);
+    if (p && !picks.some((q) => q.e === p.e)) picks.push({ target: t, ...p });
+  }
+  const q = (raw: unknown): LadderQuote[] => (Array.isArray(raw) ? raw : []).map((x) => {
+    const o = x as Record<string, unknown>;
+    const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+    return {
+      strike: n(o.strike), bid: num(o.bid), ask: num(o.ask), last: num(o.lastPrice), iv: num(o.impliedVolatility),
+      volume: n(o.volume), openInterest: n(o.openInterest),
+    };
+  });
+  let spot = Number(res0?.quote?.regularMarketPrice);
+  const expiries: LadderExpiry[] = [];
+  for (const p of picks) {
+    const chain = await callAuthed(`/v7/finance/options/${symbol}?date=${p.e}`);
+    const r = (chain.json as {
+      optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
+    } | null)?.optionChain?.result?.[0];
+    const opt = r?.options?.[0];
+    const sp = Number(r?.quote?.regularMarketPrice);
+    if (Number.isFinite(sp) && sp > 0) spot = sp;
+    if (!opt || !Number.isFinite(spot)) continue;
+    const win = (x: LadderQuote) => Math.abs(x.strike - spot) / spot <= 0.06;
+    expiries.push({ target: p.target, expiry: p.ymd, dte: p.dte, calls: q(opt.calls).filter(win), puts: q(opt.puts).filter(win) });
+  }
+  if (!expiries.length || !Number.isFinite(spot)) return c?.value ?? null;
+  const value: OptionLadder = { symbol, spot, fetchedAt: Math.floor(Date.now() / 1000), expiries };
+  ladderCache.set(key, { at: Date.now(), value });
+  return value;
+}

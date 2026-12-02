@@ -67,7 +67,8 @@ const stock = (s: string) => ({
  * Seçim aynı 45 günde yapıldı — görülmemiş dönem yok. Kontrat önerisi: endeks ETF'lerinde 0DTE / 1 $ adım, hisselerde
  * en yakın haftalık vade / 2,5 $ adım.
  */
-const WEEKLY = { optLabel: "haftalık", strikeStep: 2.5 };
+/** v3.17: EMA8 × VWAP girişi haftalık vadeli hisselerde kapalı (NVDA 45 seans 22,5 → 21,4R); erken uyarısı açık */
+const WEEKLY = { optLabel: "haftalık", strikeStep: 2.5, x8Entry: false };
 /** SPY'a özel kurallar (yalnız SPY 5m verisinde ölçüldü): stop sonrası ters yön kilidi + VWAP testeresinde küçük pozisyon / 1R'de tam çıkış + 0,75R sonrası 2 ters mumda erken çıkış — diğer sembollerde kapalı */
 export const SPY_ONLY_OFF = NON_SPY_RULES;
 /** IWM — küçük şirket endeksi, VWAP etrafında sık salınır: 15m yön teyidi VWAP'tan en az 0,3 ATR15 uzakta kapanmalı.
@@ -86,7 +87,8 @@ export const AAPL_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEK
 export const TSLA_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY, freshBreakBars: 0, stopBufAtr15: 0.3, exitMode: "full", maxCrosses: 6, riskUsd: 100 };
 /** AMZN — stop tamponu 0,2 ATR15, kapanış konumu şartı yok (AMZN'de güçlü mumlar ortada kapanabiliyor), testere günde (6+) yeni giriş yok.
  *  161 işlem +1,7R (−0,8 / −14,2 / +16,7) → 132 işlem %58 +22,0R (+2,5 / +2,9 / +16,7); kesişme 4–8 arası +19,6…+22R. */
-export const AMZN_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY, stopBufAtr15: 0.2, entryClosePos: 0, maxCrosses: 6 };
+/** v3.17: red mumu (ters fitil) süzgeci AMZN'de kapalı — 45 seans 17,9 → 15,6R (kapanış konumu şartı zaten yok) */
+export const AMZN_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY, stopBufAtr15: 0.2, entryClosePos: 0, maxCrosses: 6, rejectWickPct: 0 };
 
 /** Genel hisse ayarı — SPY'a özel kurallar kapalı + haftalık vade; HİSSEYE ÖZEL ÖLÇÜM YOK (NVDA/AAPL/TSLA/AMZN gibi kalibre edilmedi). */
 export const GENERIC_STOCK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY };

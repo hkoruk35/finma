@@ -98,6 +98,11 @@ export function marketBrief(input: {
     title = "ERKEN UYARI · SIÇRAMA KIRILIMI";
     action = cur.earlyWarn;
     tone = "warn";
+  } else if (cur.earlyX && /kesişti — 15m yönünde/.test(cur.earlyX)) {
+    // v3.17: EMA8 / EMA20 × VWAP kesişimi 15m yönünde
+    title = `ERKEN UYARI · ${/EMA8 ×/.test(cur.earlyX) ? "EMA8" : "EMA20"} × VWAP KESİŞİMİ`;
+    action = cur.earlyX;
+    tone = "warn";
   } else if (armed && !block) {
     title = cur.headline;
     action = cur.action;
@@ -120,8 +125,8 @@ export function marketBrief(input: {
     tone = "neutral";
   }
 
-  const early = input.stale ? "VERİ BEKLENİYOR" : input.prewarn ? "HAZIRLAN" : cur.earlyWarn ? "SIÇRAMA" : armed && !block ? "HAZIR" : "YOK";
-  const earlyNote = input.stale ? "veri gelmeden uyarı üretilmez" : input.prewarn?.text ?? cur.earlyWarn ?? (armed && !block ? cur.setup?.triggerText ?? "" : "tetik yakın değil");
+  const early = input.stale ? "VERİ BEKLENİYOR" : input.prewarn ? "HAZIRLAN" : cur.earlyWarn ? "SIÇRAMA" : armed && !block ? "HAZIR" : cur.earlyX ? "KESİŞİM" : "YOK";
+  const earlyNote = input.stale ? "veri gelmeden uyarı üretilmez" : input.prewarn?.text ?? cur.earlyWarn ?? (armed && !block ? cur.setup?.triggerText ?? "" : cur.earlyX ?? "tetik yakın değil");
   const pos = cur.pos;
   const band = cur.atr5 ? RANGE_K * cur.atr5 : null;
 

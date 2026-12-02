@@ -22,6 +22,7 @@ import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 import { align4h, type Htf4hRead } from "@/lib/spyengine/htf4h";
 import WideForecast from "@/components/admin/spyengine/WideForecast";
 import DayPlanPanel from "@/components/admin/spyengine/DayPlanPanel";
+import TechAnalysis from "@/components/admin/spyengine/TechAnalysis";
 
 const f2 = (v: number) => v.toFixed(2);
 const sgn = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
@@ -85,7 +86,7 @@ function StatTile({ theme, label, value, sub, title }: { theme: ThemeKey; label:
 }
 
 export default function MapTerminal({
-  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide,
+  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide, tech,
 }: {
   map: ForecastMapData | null;
   date: string | null;
@@ -113,11 +114,13 @@ export default function MapTerminal({
   htf?: { m15: number; m30: number } | null;
   /** Geniş Harita sekmesi girdileri (15m/4h geçmiş, pivotlar, 4h okuması) */
   wide?: { symbol: string; t: number; bars15: Bar[]; bars4h: Bar[]; levels: { price: number; label: string }[]; volRatio4h: number | null } | null;
+  /** v3.17 Teknik Analiz sekmesi girdileri: kapanmış RTH 5m ve 15m mumlar (çok günlü) + dış seviyeler (pivot, POC/VAH/VAL) */
+  tech?: { bars5: Bar[]; bars15: Bar[]; levels: { price: number; label: string }[] } | null;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [detail, setDetail] = usePersistedState("spyengine_ui_mapdetail", false);
-  const [tab, setTab] = usePersistedState<"map" | "wide">("spyengine_ui_maptab", "map");
+  const [tab, setTab] = usePersistedState<"map" | "wide" | "tech">("spyengine_ui_maptab", "map");
 
   // tam ekran: Fullscreen API (tarayıcı Esc'i kendisi yönetir); desteklenmezse sabit katman + Esc
   useEffect(() => {
@@ -203,6 +206,7 @@ export default function MapTerminal({
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setTab("map")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "map" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Tahmin Haritası</button>
           <button type="button" onClick={() => setTab("wide")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "wide" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Geniş Harita</button>
+          <button type="button" onClick={() => setTab("tech")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "tech" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Teknik Analiz</button>
           {tab === "map" && <span className="rounded border border-slate-600/60 bg-slate-500/10 px-1.5 py-px font-mono text-[9.5px] text-slate-400">ufuk +90 dk</span>}
           {tab === "map" && map && <span className={`rounded border px-1.5 py-px font-mono text-[10px] font-bold ${THEME[biasTheme].frame} ${THEME[biasTheme].bg} ${THEME[biasTheme].fg}`}>{biasWord}</span>}
           {tab === "map" && map && htf && ([
@@ -245,7 +249,13 @@ export default function MapTerminal({
         </div>
       </div>
 
-      {tab === "wide" ? (
+      {tab === "tech" ? (
+        tech && tech.bars5.length >= 30 ? (
+          <TechAnalysis bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} />
+        ) : (
+          <div className="px-3 py-8 text-center text-[12px] text-slate-500">Teknik analiz için mum verisi bekleniyor.</div>
+        )
+      ) : tab === "wide" ? (
         wide && price != null ? (
           <div className="flex flex-col gap-2 p-2">
             {/* v5 (2026-11-17): sunucu tarafı deterministik Günlük Plan & Seviye Haritası (sürümlü) */}

@@ -26,6 +26,7 @@ import MapTerminal from "@/components/admin/spyengine/MapTerminal";
 import { read4h, comment4h, closed4h, lastVolRatio4h } from "@/lib/spyengine/htf4h";
 import { sessionAggregate } from "@/lib/spyengine/setup15";
 import TrackerPanel from "@/components/admin/spyengine/TrackerPanel";
+import ContractPanel from "@/components/admin/spyengine/ContractPanel";
 import GexCard from "@/components/admin/spyengine/GexCard";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
@@ -1282,6 +1283,18 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackKey, pivFrames, pivR, symbol]);
+  /** v3.17 Teknik Analiz sekmesi: kapanmış RTH 5m/15m (çok günlü) + pivot merdiveni + hacim profili seviyeleri */
+  const techIn = useMemo(() => {
+    if (!trackNow) return null;
+    const bars5 = m5D.filter((b) => isRthBar(b) && b.time + 300 <= trackNow);
+    const bars15 = sessionAggregate(bars5, 15).filter((b) => b.time + 900 <= trackNow);
+    const levels = [
+      ...(pivR?.ladder ?? []).map((l) => ({ price: l.price, label: l.keys[0] ?? l.label })),
+      ...(flow?.profile ? [{ price: flow.profile.poc, label: "POC" }, { price: flow.profile.vah, label: "VAH" }, { price: flow.profile.val, label: "VAL" }] : []),
+    ];
+    return { bars5, bars15, levels };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trackKey, pivR, flow?.profile]);
   const h4Read = useMemo(() => (trackNow ? read4h(pivFrames, price, trackNow) : null), [pivFrames, price, trackNow]);
   const ema50Now = useMemo(() => { const bs = analysis?.s5.bars; return bs && bs.length ? ema50m.get(bs[bs.length - 1].time) ?? null : null; }, [analysis?.s5, ema50m]);
   const ema200Now = useMemo(() => { const bs = analysis?.s5.bars; return bs && bs.length ? ema200m.get(bs[bs.length - 1].time) ?? null : null; }, [analysis?.s5, ema200m]);
@@ -1522,6 +1535,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             </h1>
             <p className="hidden text-[10.5px] text-slate-500 sm:block">
               Ana karar: 15m yön teyidi (VWAP + EMA20) → 5m tetik (VWAP · EMA20 · hacim [yön rengi + RVOL ≥ 1] ya da formasyon){E.cfg.gapCounterBlock && (E.cfg.gapFillRelease ? " · gap yönüne ters giriş yok (gap dolunca kalkar)" : " · gap yönüne ters giriş yok")}{E.cfg.trendDayRelax && " · TREND GÜNÜNDE (VWAP trend yönünde eğimli, fiyat açılışın ve VWAP’ın o tarafında, günün karşı ucundan ≥ "+String(E.cfg.trendDayMoveAtrD).replace(".",",")+" günlük ATR uzakta) o yönde "+(E.cfg.trendDayGates === "gap" ? "gap kapısı" : E.cfg.trendDayGates === "chop" ? "VWAP kesişim/testere kuralları" : "gap kapısı ve VWAP kesişim/testere kuralları")+" uygulanmaz — bunlar yatay/belirsiz gün tedbiri"} · SIÇRAMA: sert hacimli 5m mum (RVOL ≥ 1,5) VWAP + EMA20&apos;yi keserse erken uyarı, sonraki 5m aynı yönde kapanırsa 15m beklenmeden giriş{E.cfg.brkBiasAlign && " (seans öncesi eğilime ters değilse)"} ·12:00 sonrası net trend günü değilse RVOL ≥ 1,5 · kontrat = sabit dolar riski ÷ stop → {fmtR(E.cfg.h1R)}&apos;de yarısı, kalan 15m izleyen stop (tampon {String(E.cfg.trailBufAtr15).replace(".", ",")} ATR15) · {fmtR(E.cfg.earlyExitArmR)} sonrası 2 ters mumda çıkış
+              {" · v3.17: red mumlu (ters fitil ≥ %"}{E.cfg.rejectWickPct}{") tetik alınmaz"}{E.cfg.fakeRvolMin > 0 && ` · RVOL < ${String(E.cfg.fakeRvolMin).replace(".", ",")} tetik alınmaz`}{" · 15m EMA20 eğimi tersse 2×5m teyit · EMA8/EMA20×VWAP erken uyarısı"}{E.cfg.x8Entry && " · EMA8×VWAP 15m teyitli girişi"}{E.cfg.optLabel === "0DTE" && " · 12:00'ye kadar 0DTE işlemi yoksa yeni 0DTE yok, diğer vadeler kapanışa kadar sürer"}
             </p>
             {symbol !== "SPY" && <p className="text-[10.5px] font-semibold text-sky-300/90">{E.note}</p>}
           </div>
@@ -1628,12 +1642,15 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>
         )}
 
+        {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
+        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} replay={!!replayDate} />
+
         {/* SPY Piyasa Takibi — varsayılan gizli (bilgi; karar üst bantta) */}
         {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}
 
         {/* ── Tahmin haritası (terminal paneli, tüm motorlar) — Açılış Tahmini'nin üstünde ── */}
         <MapTerminal
-          map={map} date={date} bars={todayRth5.bars} vwapSeries={todayRth5.vwap} emaSeries={todayRth5.ema} ema9Series={todayRth5.ema9} ema50={ema50Now} ema200={ema200Now} h4={h4Read} htf={trackCur && !trackCur.pre ? trackCur.htf : null} wide={wideIn} flow={flow} optLevels={optLevels}
+          map={map} date={date} bars={todayRth5.bars} vwapSeries={todayRth5.vwap} emaSeries={todayRth5.ema} ema9Series={todayRth5.ema9} ema50={ema50Now} ema200={ema200Now} h4={h4Read} htf={trackCur && !trackCur.pre ? trackCur.htf : null} wide={wideIn} tech={techIn} flow={flow} optLevels={optLevels}
           nowSec={evalNow} endSec={mapEnd} scenarios={scenarios} fc={trackCur && !trackCur.pre ? trackCur.fc : null}
           odds={pivotOdds} accuracy={forecastAccuracy} ema={trackCur?.ema5 ?? ema5Now}
         />

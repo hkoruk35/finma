@@ -68,7 +68,7 @@ export async function engineLiveStatus(sym: EngineSymbol): Promise<EngineLiveSta
     const last = [...r.alerts].reverse().find((a) => a.level !== "KADEME") ?? null;
     const pos = c?.pos ? { side: c.pos.side, entry: c.pos.entry, stop: c.pos.stop, liveR: c.pos.liveR } : null;
     const armed = !pos && r.armed ? { side: r.armed.side, trigger: r.armed.trigger } : null;
-    const early = c?.earlyWarn ?? null;
+    const early = c?.earlyWarn ?? (c?.earlyX && /kesişti — 15m yönünde/.test(c.earlyX) ? c.earlyX : null);
     const v: EngineLiveStatus = {
       symbol: sym, ok: true, asOf: c ? nyClock(c.t) : null, price: c?.price ?? null, phase: c?.phase ?? null, stage: c?.stageLabel ?? null,
       headline: c?.headline ?? null, action: c?.action ?? null, dir15: c?.side15 ?? 0, pos, armed, early,
