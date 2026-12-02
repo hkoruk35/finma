@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/copy";
 import { useMemberPlan } from "@/hooks/useMemberPlan";
@@ -34,16 +34,16 @@ const TAB_HREF: Record<TabId, string> = {
 };
 
 const STR: Record<Locale, {
-  title: string; all: string; detail: string; empty: string; loading: string;
+  title: string; all: string; detail: string; empty: string; loading: string; more: string;
   tabs: Record<TabId, string>;
   cols: { ticker: string; date: string; sector: string; price: string; chg: string; detail: string };
 }> = {
-  tr: { title: "Listeler", all: "Tüm detaylar", detail: "Detay", empty: "Veri bulunamadı", loading: "Yükleniyor…", tabs: { swing: "Trend Hisseleri", top7: "Top 7", gainers: "Artanlar", losers: "Düşenler", mostActive: "En Aktif" }, cols: { ticker: "Ticker", date: "Ekl.", sector: "Sektör", price: "Fiyat", chg: "1G %", detail: "" } },
-  en: { title: "Lists", all: "Full details", detail: "Detail", empty: "No data available", loading: "Loading…", tabs: { swing: "Trending", top7: "Top 7", gainers: "Gainers", losers: "Losers", mostActive: "Most Active" }, cols: { ticker: "Ticker", date: "Added", sector: "Sector", price: "Price", chg: "1D %", detail: "" } },
-  es: { title: "Listas", all: "Ver detalles", detail: "Detalle", empty: "Sin datos", loading: "Cargando…", tabs: { swing: "En Tendencia", top7: "Top 7", gainers: "Alzas", losers: "Bajas", mostActive: "Más Activas" }, cols: { ticker: "Ticker", date: "Añad.", sector: "Sector", price: "Precio", chg: "1D %", detail: "" } },
-  fr: { title: "Listes", all: "Tous les détails", detail: "Détail", empty: "Aucune donnée", loading: "Chargement…", tabs: { swing: "Tendance", top7: "Top 7", gainers: "Hausses", losers: "Baisses", mostActive: "Plus Actives" }, cols: { ticker: "Ticker", date: "Ajout", sector: "Secteur", price: "Prix", chg: "1J %", detail: "" } },
-  pt: { title: "Listas", all: "Ver detalhes", detail: "Detalhe", empty: "Sem dados", loading: "Carregando…", tabs: { swing: "Em Tendência", top7: "Top 7", gainers: "Altas", losers: "Baixas", mostActive: "Mais Ativas" }, cols: { ticker: "Ticker", date: "Adic.", sector: "Setor", price: "Preço", chg: "1D %", detail: "" } },
-  id: { title: "Daftar", all: "Detail lengkap", detail: "Detail", empty: "Tidak ada data", loading: "Memuat…", tabs: { swing: "Tren", top7: "Top 7", gainers: "Naik", losers: "Turun", mostActive: "Teraktif" }, cols: { ticker: "Ticker", date: "Tgl", sector: "Sektor", price: "Harga", chg: "1H %", detail: "" } },
+  tr: { title: "Listeler", all: "Tüm detaylar", more: "Daha fazla göster", detail: "Detay", empty: "Veri bulunamadı", loading: "Yükleniyor…", tabs: { swing: "Trend Hisseleri", top7: "Top 7", gainers: "Artanlar", losers: "Düşenler", mostActive: "En Aktif" }, cols: { ticker: "Ticker", date: "Ekl.", sector: "Sektör", price: "Fiyat", chg: "1G %", detail: "" } },
+  en: { title: "Lists", all: "Full details", more: "Show more", detail: "Detail", empty: "No data available", loading: "Loading…", tabs: { swing: "Trending", top7: "Top 7", gainers: "Gainers", losers: "Losers", mostActive: "Most Active" }, cols: { ticker: "Ticker", date: "Added", sector: "Sector", price: "Price", chg: "1D %", detail: "" } },
+  es: { title: "Listas", all: "Ver detalles", more: "Ver más", detail: "Detalle", empty: "Sin datos", loading: "Cargando…", tabs: { swing: "En Tendencia", top7: "Top 7", gainers: "Alzas", losers: "Bajas", mostActive: "Más Activas" }, cols: { ticker: "Ticker", date: "Añad.", sector: "Sector", price: "Precio", chg: "1D %", detail: "" } },
+  fr: { title: "Listes", all: "Tous les détails", more: "Voir plus", detail: "Détail", empty: "Aucune donnée", loading: "Chargement…", tabs: { swing: "Tendance", top7: "Top 7", gainers: "Hausses", losers: "Baisses", mostActive: "Plus Actives" }, cols: { ticker: "Ticker", date: "Ajout", sector: "Secteur", price: "Prix", chg: "1J %", detail: "" } },
+  pt: { title: "Listas", all: "Ver detalhes", more: "Ver mais", detail: "Detalhe", empty: "Sem dados", loading: "Carregando…", tabs: { swing: "Em Tendência", top7: "Top 7", gainers: "Altas", losers: "Baixas", mostActive: "Mais Ativas" }, cols: { ticker: "Ticker", date: "Adic.", sector: "Setor", price: "Preço", chg: "1D %", detail: "" } },
+  id: { title: "Daftar", all: "Detail lengkap", more: "Lihat lainnya", detail: "Detail", empty: "Tidak ada data", loading: "Memuat…", tabs: { swing: "Tren", top7: "Top 7", gainers: "Naik", losers: "Turun", mostActive: "Teraktif" }, cols: { ticker: "Ticker", date: "Tgl", sector: "Sektor", price: "Harga", chg: "1H %", detail: "" } },
 };
 
 interface RawRow {
@@ -57,6 +57,10 @@ interface RawRow {
 
 const LANG_TAG: Record<Locale, string> = { tr: "tr-TR", en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR", id: "id-ID" };
 const REFRESH_MS = 5 * 60 * 1000;
+// Masaüstünde (lg+) panel soldaki analiz sütununun yüksekliğine sabitlenir ve yalnız TAM sığan satırlar
+// gösterilir; dar ekranda sütunlar alt alta olduğu için sabit bir üst sınır kullanılır.
+const MOBILE_MAX_ROWS = 10;
+const MIN_ROWS = 3;
 
 function fmtDate(d: string | null, locale: Locale) {
   if (!d) return "—";
@@ -73,6 +77,8 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
   const [tab, setTab] = useState<TabId>("swing");
   const [data, setData] = useState<Partial<Record<TabId, Row[]>>>({});
   const [loading, setLoading] = useState(true);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [fitRows, setFitRows] = useState<number>(MOBILE_MAX_ROWS);
 
   const load = useCallback(async () => {
     const next: Partial<Record<TabId, Row[]>> = {};
@@ -141,8 +147,39 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
   const showDate = tab === "swing";
   const listHref = `/global/${locale}/${TAB_HREF[tab]}`;
 
+  // 2026-12-02 kullanıcı talebi: Trend listesi uzadıkça sağ sütun soldaki analizlerden taşıp tasarımı
+  // bozuyordu. Liste soldaki sütunla aynı yerde biter; kalan satırlar için "Daha fazla göster" detay
+  // sayfasına götürür. Gövde yüksekliği / satır yüksekliği ölçülerek kaç satırın sığdığı hesaplanır.
+  useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const measure = () => {
+      if (!mq.matches) {
+        setFitRows(MOBILE_MAX_ROWS);
+        return;
+      }
+      const head = el.querySelector("thead");
+      const row = el.querySelector("tbody tr");
+      const rowH = row ? row.getBoundingClientRect().height : 40;
+      const avail = el.clientHeight - (head ? head.getBoundingClientRect().height : 0);
+      setFitRows(Math.max(MIN_ROWS, Math.floor(avail / Math.max(rowH, 1))));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    mq.addEventListener("change", measure);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", measure);
+    };
+  }, [tab, rows.length]);
+
+  const visibleRows = rows.slice(0, fitRows);
+  const hiddenCount = rows.length - visibleRows.length;
+
   return (
-    <div className="bg-[#0f1117] border border-[#1e2a3a] rounded-md overflow-hidden">
+    <div className="bg-[#0f1117] border border-[#1e2a3a] rounded-md overflow-hidden flex flex-col lg:absolute lg:inset-0">
       <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-[#1e2a3a] bg-[#0b0e14]">
         <h2 className="text-[12px] font-bold tracking-wider uppercase text-[#fbbf24]">{t.title}</h2>
         <Link href={listHref} className="text-[10px] font-bold text-[#38bdf8] hover:underline whitespace-nowrap">
@@ -165,7 +202,7 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto">
+      <div ref={bodyRef} className="flex-1 min-h-0 overflow-hidden">
         <table className="w-full table-fixed text-[12px]">
           <colgroup>
             <col className="w-[62px]" />
@@ -191,7 +228,7 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
                 <td colSpan={6} className="px-3 py-8 text-center text-slate-500">{loading ? t.loading : t.empty}</td>
               </tr>
             ) : (
-              rows.map((r, idx) => {
+              visibleRows.map((r, idx) => {
                 const locked = r.ticker.startsWith("LOCKED-") || (tab === "swing" && !isPremium && !isPublicTeaserTicker(r.ticker));
                 const chg = r.change_pct ?? 0;
                 const chgColor = r.change_pct == null ? "#8b949e" : chg >= 0 ? "#3fb950" : "#f85149";
@@ -233,6 +270,13 @@ export default function HomeListsPanel({ locale }: { locale: Locale }) {
           </tbody>
         </table>
       </div>
+
+      <Link
+        href={listHref}
+        className="shrink-0 flex items-center justify-center gap-1 px-3 py-2 border-t border-[#1e2a3a] bg-[#0b0e14] text-[11px] font-bold text-[#38bdf8] hover:bg-[#38bdf8]/10 transition-colors"
+      >
+        {t.more}{hiddenCount > 0 ? ` (+${hiddenCount})` : ""} →
+      </Link>
     </div>
   );
 }

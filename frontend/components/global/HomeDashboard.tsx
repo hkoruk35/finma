@@ -34,14 +34,15 @@ export default function HomeDashboard({ locale, marketGroups, sectorStocks, inde
           <HomeSearchBar locale={locale} dense />
           <MarketOverviewTabs groups={marketGroups} locale={locale} dense />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start lg:items-stretch">
             {/* SOL — dünya borsa analizleri */}
             <section className="min-w-0 flex flex-col gap-3">
               <HomeIndexTextFeed locale={locale} compact />
             </section>
 
             {/* SAĞ — listeler */}
-            <section className="min-w-0 relative z-10">
+            {/* lg+: panel absolute inset-0 → yüksekliği soldaki analiz sütunu belirler (bkz. HomeListsPanel) */}
+            <section className="min-w-0 relative z-10 lg:min-h-[420px]">
               <HomeListsPanel locale={locale} />
             </section>
           </div>
