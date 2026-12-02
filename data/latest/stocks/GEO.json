@@ -1,0 +1,89 @@
+{
+  "ticker": "GEO",
+  "company": "The GEO Group, Inc.",
+  "date": "2026-12-02",
+  "generated_at": "2026-12-02T09:15:34.518Z",
+  "sector": "Industrials",
+  "industry": "Security & Protection Services",
+  "price": {
+    "current": 32.04999923706055,
+    "open": 32.11000061035156,
+    "high": 32.599998474121094,
+    "low": 31.549999237060547,
+    "prev_close": 31.610000610351562,
+    "change_pct": 1.391960196814722,
+    "change_pct_1w": 7.767315009147128,
+    "change_pct_1m": -2.286585419040434,
+    "change_pct_1y": 98.6980837235042,
+    "volume": 1759500,
+    "avg_volume_30d": 81702200
+  },
+  "scores": {
+    "master_score": 82,
+    "technical_score": 100,
+    "fundamental_score": 66.5,
+    "momentum_score": 66,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 58.43240837312612,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 30.655941577887802,
+    "ema_50": 30.26179204377445,
+    "ema_200": 26.683536857924288,
+    "ema_stack_bullish": true,
+    "bb_upper": 33.652499198913574,
+    "bb_middle": 32.04999923706055,
+    "bb_lower": 30.44749927520752,
+    "bb_width": 10,
+    "atr": 1.43,
+    "atr_pct": 4.45,
+    "rvol": 1.3456969334975069,
+    "52w_high": 33.58000183105469,
+    "52w_low": 12.510000228881836
+  },
+  "fundamental": {
+    "pe_ratio": 25.039062,
+    "pb_ratio": 2.6491983,
+    "gross_margin": 0.26549998,
+    "operating_margin": 0.1305,
+    "net_margin": 0.0574,
+    "market_cap": 4218407680,
+    "revenue_growth_ttm": 0.115,
+    "fcf_yield": 0.03596048829495778,
+    "institutional_ownership_pct": 0.99035,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 31.19,
+    "entry_range_high": 32.19,
+    "target_range_low": 33.28,
+    "target_range_high": 36.45,
+    "target_1": 33.28,
+    "target_2": 34.86,
+    "target_3": 36.45,
+    "stop_loss": 30.2,
+    "risk_reward_ratio": 2.12,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $31.19 – $32.19 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $32.87 direnci veya $30.91 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $30.20 olarak belirlenmiştir. Fiyatın EMA50 ($30.26) veya günlük VWAP ($31.93) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($31.93) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 58 seviyesinde pozitif momentumu destekliyor."
+  }
+}
