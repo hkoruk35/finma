@@ -84,7 +84,7 @@ Confirmed against actual `Get-ScheduledTask` state (2026-07-27), not script clai
 |---|---|---|
 | `run_morning_cycle.py` | `BOGA_AI_Morning_Cycle` | daytrade_atmaca_v2.py, update_daytrade_performance.py, fetch_daytrade_options.py |
 | `run_afternoon_cycle.py` | `BOGA_AI_Afternoon_Cycle` | append_trend_candidates.py, update_swing_performance.py, fix_swing_performance.py, fetch_live_options.py, options_pnl_tracker.py, site_health_checker.py |
-| `run_swing_hourly.py` | `BOGA_AI_Swing_Hourly` | **swing117_boga.py** (only live variant; archived backups in docs/RELEASE_CHECKLIST.md) |
+| `run_swing_hourly.py` | ~~`BOGA_AI_Swing_Hourly`~~ **moved to Hetzner** (2026-11-30): server root crontab `0 * * * *`, logs `/var/log/finma/swing_hourly.log`; local Windows task is a **no-op** (script exits on Windows unless BOGA_SWING_RUN_LOCAL=1; disabling the task itself needs Administrator) — never run it on both machines; deploy-frontend.yml preserves the server swing files + swing2026 archive across git reset | **swing117_boga.py** (only live variant; archived backups in docs/RELEASE_CHECKLIST.md) |
 | `run_performance_hourly.py` | `BOGA_AI_Performance_Hourly` | update_swing_performance.py, update_heatmap_prices.py, options_pnl_tracker.py |
 | `run_terminal_pulse.py` | `BOGA_AI_Terminal_Pulse` | inday313.py --force, scratch/refresh_terminal_data.py |
 | `run_midnight_update.py` | `BOGA_MidnightUniverseUpdate` | universe_builder.py, update_top100_fixed.py |

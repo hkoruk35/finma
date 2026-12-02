@@ -47,7 +47,7 @@ function Set-BogaTask {
 Set-BogaTask -Name "BOGA_AI_Morning_Cycle" -Script "run_morning_cycle.py" -Args "" -StartTime "09:15:00"
 
 # 2. BOGA AI AFTERNOON CYCLE (run_afternoon_cycle.py) - 13:00 NY
-Set-BogaTask -Name "BOGA_AI_Afternoon_Cycle" -Script "run_afternoon_cycle.py" -Args "" -StartTime "13:00:00"
+# 2026-11-06: gorev su an Disabled; betik yeniden kaydedip acmasin diye atlandi -> Set-BogaTask -Name "BOGA_AI_Afternoon_Cycle" -Script "run_afternoon_cycle.py" -Args "" -StartTime "13:00:00"
 
 # 3. BOGA AI TERMINAL PULSE (Hourly Data) - 09:00 NY (Every 1 hour)
 Set-BogaTask -Name "BOGA_AI_Terminal_Pulse" -Script "run_terminal_pulse.py" -Args "" -StartTime "09:00:00" -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Hours 8)
@@ -64,8 +64,9 @@ Set-BogaTask -Name "BOGA_AI_SPY_0DTE_Options" -Script "run_spy_0dte_options_sync
 # 5. BOGA AI HEALTH CHECK - Every 4 hours (7/24)
 Set-BogaTask -Name "BOGA_AI_Health_Check" -Script "site_health_checker.py" -Args "--daily" -StartTime "00:00:00" -RepetitionInterval (New-TimeSpan -Hours 4) -RepetitionDuration (New-TimeSpan -Days 3650)
 
-# 6. BOGA AI SWING HOURLY SCAN (run_swing_hourly.py) - 09:00 NY (Every 1 hour)
-Set-BogaTask -Name "BOGA_AI_Swing_Hourly" -Script "run_swing_hourly.py" -Args "" -StartTime "09:00:00" -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Hours 8)
+# 6. BOGA AI SWING HOURLY SCAN (run_swing_hourly.py) - 2026-11-30 (kullanici talebi): Hetzner sunucusuna tasindi
+#    (root crontab: 0 * * * * run_swing_hourly.py, ayni betik/ayni saatler). Yerel gorev devre disi; tekrar acmayin,
+#    iki makine ayni dosyalara yazar. -> Set-BogaTask -Name "BOGA_AI_Swing_Hourly" -Script "run_swing_hourly.py" -Args "" -StartTime "09:00:00" -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Hours 8)
 
 # 7. BOGA AI INDEX ANALYSIS — Endeks SEO analiz botu (bkz. index_daily_analyzer.py)
 # Sistem saati Eastern (ET). Avrupa tetik saatleri (Berlin/Paris/Madrid/Amsterdam
@@ -73,15 +74,15 @@ Set-BogaTask -Name "BOGA_AI_Swing_Hourly" -Script "run_swing_hourly.py" -Args ""
 # cevrilmistir (DST donemlerinde birkac haftalik kucuk sapma kabul edilebilir, v1).
 # Her tetik SADECE ilgili bolgenin sembollerini calistirir (auto-infer session,
 # --session zorlanmaz) — boylece yanlis bolgenin session'i erken/gec tetiklenmez.
-Set-BogaTask -Name "BOGA_AI_Index_EU_PreMarket" -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "02:30:00"
-Set-BogaTask -Name "BOGA_AI_Index_EU_Midday"    -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "07:00:00"
-Set-BogaTask -Name "BOGA_AI_Index_US_PreMarket" -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "09:00:00"
-Set-BogaTask -Name "BOGA_AI_Index_EU_Closing"   -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "11:45:00"
-Set-BogaTask -Name "BOGA_AI_Index_US_Midday"    -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "13:00:00"
-Set-BogaTask -Name "BOGA_AI_Index_US_Closing"   -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "16:30:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_EU_PreMarket" -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "02:30:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_EU_Midday"    -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "07:00:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_US_PreMarket" -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "09:00:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_EU_Closing"   -Script "index_daily_analyzer.py" -Args "--symbols=DAX,FTSE100,CAC40,IBEX35,STOXX600" -StartTime "11:45:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_US_Midday"    -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "13:00:00"
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_US_Closing"   -Script "index_daily_analyzer.py" -Args "--symbols=SPX,NDX,DJI,RUT" -StartTime "16:30:00"
 
 # 8. BOGA AI INDEX WEEKLY — haftalik outlook (SADECE Cuma, US kapanisindan sonra, tum 9 endeks)
-Set-BogaTask -Name "BOGA_AI_Index_Weekly" -Script "index_weekly_analyzer.py" -Args "" -StartTime "17:00:00" -DaysOfWeek @("Friday")
+# 2026-11-06 (kullanici talebi): gunluk/saatlik analiz kapatildi -> Set-BogaTask -Name "BOGA_AI_Index_Weekly" -Script "index_weekly_analyzer.py" -Args "" -StartTime "17:00:00" -DaysOfWeek @("Friday")
 
 # ESKİ GÖREVLERİ TEMİZLE (Tamamen silmek için)
 $OldTasks = @(

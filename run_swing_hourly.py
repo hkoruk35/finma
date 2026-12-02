@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 run_swing_hourly.py — BOGA AI Swing V117 Saatlik Tarama
-Zamanlayici: Windows Task Scheduler ile saatlik (09:00-17:00 NY, Pzt-Cuma)
+Zamanlayici: Hetzner sunucusu root crontab (0 * * * *), 09:00-17:00 NY, Pzt-Cuma.
+2026-11-30: Windows Task Scheduler gorevi emekli — Windows'ta betik hicbir sey yapmadan cikar.
 
 swing117_boga.py'yi --oneshot modunda calistirir. Mod (FULL_SCAN / ENTRY_CHECK)
 script'in kendi icinde NY saatine gore otomatik secilir (09/14/17 -> FULL_SCAN,
@@ -138,6 +139,14 @@ def pool_counts():
 
 
 def main():
+    # 2026-11-30 (kullanici talebi): Trend taramasi YALNIZ Hetzner sunucusunda calisir (root crontab,
+    # ayni betik/ayni saatler). Windows'taki BOGA_AI_Swing_Hourly gorevi kapatilamadiysa (yonetici
+    # yetkisi gerekir) burada hicbir sey yapmadan cikar — iki makine ayni dosyalara/arsive yazmasin.
+    # Yerelde bilincli olarak calistirmak icin: BOGA_SWING_RUN_LOCAL=1
+    if os.name == "nt" and os.environ.get("BOGA_SWING_RUN_LOCAL") != "1":
+        log.info("Trend taramasi Hetzner sunucusuna tasindi — Windows'ta atlandi.")
+        return
+
     now_ny = datetime.now(NY_TZ)
 
     if now_ny.weekday() >= 5:
