@@ -25,19 +25,19 @@ type Locale = "en" | "es" | "fr" | "pt" | "id" | "tr";
 
 const content: Record<Locale, FutureContent> = {
   en: {
-    metaTitle: "Our Future | Blue Global & AFK Nexro AI",
+    metaTitle: "Our Future | BogaStock & AFK Nexro AI",
     metaDescription:
-      "A closer look at the two ecosystems behind our company: Blue Global, a financial intelligence platform, and AFK Nexro AI, an autonomous mobility and smart-city operating system.",
+      "A closer look at the two ecosystems behind our company: BogaStock, a financial intelligence platform, and AFK Nexro AI, an autonomous mobility and smart-city operating system.",
     badge: "OUR VISION",
     title: "Two Ecosystems, One Engineering Philosophy",
     subtitle:
       "You already know us from the surface. This page goes deeper — into the scale, the sophistication, and the long-term vision behind both of our platforms.",
     left: {
       eyebrow: "FINANCIAL INTELLIGENCE",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "The Financial Intelligence Ecosystem",
       intro:
-        "Blue Global is not just a screen that displays stock data — it is a fully integrated system that reads the market, processes information, runs its own social media presence, and tests its own decisions in live investment simulations, all without human intervention.",
+        "BogaStock is not just a screen that displays stock data — it is a fully integrated system that reads the market, processes information, runs its own social media presence, and tests its own decisions in live investment simulations, all without human intervention.",
       stats: [
         { number: "24/7", label: "Continuous, autonomous market monitoring" },
         { number: "0", label: "Manual intervention required to operate" },
@@ -47,7 +47,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "An Always-On Intelligence Engine",
-          text: "Blue Global operates as a single, integrated system — market scanning, risk assessment, and decision-making all run continuously, around the clock, without a human at the controls. What would take a large team to manage manually, our platform handles as one coordinated, self-directing operation.",
+          text: "BogaStock operates as a single, integrated system — market scanning, risk assessment, and decision-making all run continuously, around the clock, without a human at the controls. What would take a large team to manage manually, our platform handles as one coordinated, self-directing operation.",
         },
         {
           title: "BOGA Copilot",
@@ -113,19 +113,19 @@ const content: Record<Locale, FutureContent> = {
   },
 
   tr: {
-    metaTitle: "Geleceğimiz | Blue Global & AFK Nexro AI",
+    metaTitle: "Geleceğimiz | BogaStock & AFK Nexro AI",
     metaDescription:
-      "Şirketimizin arkasındaki iki ekosisteme daha yakından bakış: finansal zeka platformu Blue Global ve otonom mobilite işletim sistemi AFK Nexro AI.",
+      "Şirketimizin arkasındaki iki ekosisteme daha yakından bakış: finansal zeka platformu BogaStock ve otonom mobilite işletim sistemi AFK Nexro AI.",
     badge: "VİZYONUMUZ",
     title: "İki Ekosistem, Tek Mühendislik Felsefesi",
     subtitle:
       "Bizi yüzeyden zaten tanıyorsunuz. Bu sayfa daha derine iniyor — her iki platformumuzun arkasındaki ölçeğe, olgunluğa ve uzun vadeli vizyona.",
     left: {
       eyebrow: "FİNANSAL ZEKA",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "Finansal Zeka Ekosistemi",
       intro:
-        "Blue Global, yalnızca klasik hisse senedi verilerini sunan bir ekran değil; insan müdahalesi olmadan piyasayı okuyan, veriyi işleyen, kendi sosyal medyasını yöneten ve kendi kararlarını yatırım simülasyonlarında test eden, uçtan uca entegre bir sistemdir.",
+        "BogaStock, yalnızca klasik hisse senedi verilerini sunan bir ekran değil; insan müdahalesi olmadan piyasayı okuyan, veriyi işleyen, kendi sosyal medyasını yöneten ve kendi kararlarını yatırım simülasyonlarında test eden, uçtan uca entegre bir sistemdir.",
       stats: [
         { number: "7/24", label: "Kesintisiz, otonom piyasa takibi" },
         { number: "0", label: "Çalışması için gereken manuel müdahale" },
@@ -135,7 +135,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "Hiç Durmayan Bir Zeka Motoru",
-          text: "Blue Global tek, entegre bir sistem olarak çalışır — piyasa taraması, risk değerlendirmesi ve karar mekanizmaları, hiçbir insan müdahalesi olmadan gece gündüz kesintisiz sürer. Büyük bir ekibin elle yönetmesi gereken işi, platformumuz tek, koordineli ve kendi kendini yöneten bir operasyon olarak yürütür.",
+          text: "BogaStock tek, entegre bir sistem olarak çalışır — piyasa taraması, risk değerlendirmesi ve karar mekanizmaları, hiçbir insan müdahalesi olmadan gece gündüz kesintisiz sürer. Büyük bir ekibin elle yönetmesi gereken işi, platformumuz tek, koordineli ve kendi kendini yöneten bir operasyon olarak yürütür.",
         },
         {
           title: "BOGA Copilot",
@@ -201,19 +201,19 @@ const content: Record<Locale, FutureContent> = {
   },
 
   es: {
-    metaTitle: "Nuestro Futuro | Blue Global & AFK Nexro AI",
+    metaTitle: "Nuestro Futuro | BogaStock & AFK Nexro AI",
     metaDescription:
-      "Una mirada más profunda a los dos ecosistemas detrás de nuestra empresa: Blue Global, una plataforma de inteligencia financiera, y AFK Nexro AI, un sistema operativo para movilidad autónoma y ciudades inteligentes.",
+      "Una mirada más profunda a los dos ecosistemas detrás de nuestra empresa: BogaStock, una plataforma de inteligencia financiera, y AFK Nexro AI, un sistema operativo para movilidad autónoma y ciudades inteligentes.",
     badge: "NUESTRA VISIÓN",
     title: "Dos Ecosistemas, Una Sola Filosofía de Ingeniería",
     subtitle:
       "Ya nos conoces por la superficie. Esta página va más allá: la escala, la madurez y la visión a largo plazo detrás de ambas plataformas.",
     left: {
       eyebrow: "INTELIGENCIA FINANCIERA",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "El Ecosistema de Inteligencia Financiera",
       intro:
-        "Blue Global no es solo una pantalla que muestra datos bursátiles: es un sistema totalmente integrado que lee el mercado, procesa información, gestiona su propia presencia en redes sociales y pone a prueba sus propias decisiones en simulaciones de inversión en vivo, todo sin intervención humana.",
+        "BogaStock no es solo una pantalla que muestra datos bursátiles: es un sistema totalmente integrado que lee el mercado, procesa información, gestiona su propia presencia en redes sociales y pone a prueba sus propias decisiones en simulaciones de inversión en vivo, todo sin intervención humana.",
       stats: [
         { number: "24/7", label: "Monitoreo autónomo y continuo del mercado" },
         { number: "0", label: "Intervención manual necesaria para operar" },
@@ -223,7 +223,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "Un Motor de Inteligencia Siempre Activo",
-          text: "Blue Global funciona como un único sistema integrado — el rastreo del mercado, la evaluación de riesgos y la toma de decisiones operan de forma continua, las 24 horas, sin una persona al mando. Lo que a un gran equipo le llevaría gestionar manualmente, nuestra plataforma lo maneja como una sola operación coordinada y autónoma.",
+          text: "BogaStock funciona como un único sistema integrado — el rastreo del mercado, la evaluación de riesgos y la toma de decisiones operan de forma continua, las 24 horas, sin una persona al mando. Lo que a un gran equipo le llevaría gestionar manualmente, nuestra plataforma lo maneja como una sola operación coordinada y autónoma.",
         },
         {
           title: "BOGA Copilot",
@@ -289,19 +289,19 @@ const content: Record<Locale, FutureContent> = {
   },
 
   fr: {
-    metaTitle: "Notre Avenir | Blue Global & AFK Nexro AI",
+    metaTitle: "Notre Avenir | BogaStock & AFK Nexro AI",
     metaDescription:
-      "Un regard approfondi sur les deux écosystèmes derrière notre entreprise : Blue Global, une plateforme d'intelligence financière, et AFK Nexro AI, un système d'exploitation pour la mobilité autonome et les villes intelligentes.",
+      "Un regard approfondi sur les deux écosystèmes derrière notre entreprise : BogaStock, une plateforme d'intelligence financière, et AFK Nexro AI, un système d'exploitation pour la mobilité autonome et les villes intelligentes.",
     badge: "NOTRE VISION",
     title: "Deux Écosystèmes, Une Seule Philosophie d'Ingénierie",
     subtitle:
       "Vous nous connaissez déjà en surface. Cette page va plus loin — dans l'échelle, la maturité et la vision à long terme derrière nos deux plateformes.",
     left: {
       eyebrow: "INTELLIGENCE FINANCIÈRE",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "L'Écosystème d'Intelligence Financière",
       intro:
-        "Blue Global n'est pas seulement un écran affichant des données boursières : c'est un système entièrement intégré qui lit le marché, traite l'information, gère sa propre présence sur les réseaux sociaux et teste ses propres décisions dans des simulations d'investissement en direct, sans intervention humaine.",
+        "BogaStock n'est pas seulement un écran affichant des données boursières : c'est un système entièrement intégré qui lit le marché, traite l'information, gère sa propre présence sur les réseaux sociaux et teste ses propres décisions dans des simulations d'investissement en direct, sans intervention humaine.",
       stats: [
         { number: "24/7", label: "Surveillance autonome et continue du marché" },
         { number: "0", label: "Intervention manuelle nécessaire pour fonctionner" },
@@ -311,7 +311,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "Un Moteur d'Intelligence Toujours Actif",
-          text: "Blue Global fonctionne comme un système unique et intégré — l'analyse du marché, l'évaluation des risques et la prise de décision tournent en continu, jour et nuit, sans personne aux commandes. Ce qu'une grande équipe gérerait manuellement, notre plateforme le traite comme une seule opération coordonnée et autonome.",
+          text: "BogaStock fonctionne comme un système unique et intégré — l'analyse du marché, l'évaluation des risques et la prise de décision tournent en continu, jour et nuit, sans personne aux commandes. Ce qu'une grande équipe gérerait manuellement, notre plateforme le traite comme une seule opération coordonnée et autonome.",
         },
         {
           title: "BOGA Copilot",
@@ -377,19 +377,19 @@ const content: Record<Locale, FutureContent> = {
   },
 
   pt: {
-    metaTitle: "Nosso Futuro | Blue Global & AFK Nexro AI",
+    metaTitle: "Nosso Futuro | BogaStock & AFK Nexro AI",
     metaDescription:
-      "Um olhar mais profundo sobre os dois ecossistemas por trás da nossa empresa: Blue Global, uma plataforma de inteligência financeira, e AFK Nexro AI, um sistema operacional para mobilidade autônoma e cidades inteligentes.",
+      "Um olhar mais profundo sobre os dois ecossistemas por trás da nossa empresa: BogaStock, uma plataforma de inteligência financeira, e AFK Nexro AI, um sistema operacional para mobilidade autônoma e cidades inteligentes.",
     badge: "NOSSA VISÃO",
     title: "Dois Ecossistemas, Uma Só Filosofia de Engenharia",
     subtitle:
       "Você já nos conhece pela superfície. Esta página vai mais fundo — na escala, na maturidade e na visão de longo prazo por trás das nossas duas plataformas.",
     left: {
       eyebrow: "INTELIGÊNCIA FINANCEIRA",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "O Ecossistema de Inteligência Financeira",
       intro:
-        "A Blue Global não é apenas uma tela que exibe dados de ações — é um sistema totalmente integrado que lê o mercado, processa informações, gerencia sua própria presença em redes sociais e testa suas próprias decisões em simulações de investimento ao vivo, tudo sem intervenção humana.",
+        "A BogaStock não é apenas uma tela que exibe dados de ações — é um sistema totalmente integrado que lê o mercado, processa informações, gerencia sua própria presença em redes sociais e testa suas próprias decisões em simulações de investimento ao vivo, tudo sem intervenção humana.",
       stats: [
         { number: "24/7", label: "Monitoramento autônomo e contínuo do mercado" },
         { number: "0", label: "Intervenção manual necessária para operar" },
@@ -399,7 +399,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "Um Motor de Inteligência Sempre Ativo",
-          text: "A Blue Global opera como um único sistema integrado — o escaneamento do mercado, a avaliação de risco e a tomada de decisão funcionam continuamente, 24 horas por dia, sem uma pessoa no comando. O que exigiria uma grande equipe para gerenciar manualmente, nossa plataforma trata como uma única operação coordenada e autônoma.",
+          text: "A BogaStock opera como um único sistema integrado — o escaneamento do mercado, a avaliação de risco e a tomada de decisão funcionam continuamente, 24 horas por dia, sem uma pessoa no comando. O que exigiria uma grande equipe para gerenciar manualmente, nossa plataforma trata como uma única operação coordenada e autônoma.",
         },
         {
           title: "BOGA Copilot",
@@ -465,19 +465,19 @@ const content: Record<Locale, FutureContent> = {
   },
 
   id: {
-    metaTitle: "Masa Depan Kami | Blue Global & AFK Nexro AI",
+    metaTitle: "Masa Depan Kami | BogaStock & AFK Nexro AI",
     metaDescription:
-      "Tinjauan lebih dalam tentang dua ekosistem di balik perusahaan kami: Blue Global, platform kecerdasan finansial, dan AFK Nexro AI, sistem operasi untuk mobilitas otonom dan kota pintar.",
+      "Tinjauan lebih dalam tentang dua ekosistem di balik perusahaan kami: BogaStock, platform kecerdasan finansial, dan AFK Nexro AI, sistem operasi untuk mobilitas otonom dan kota pintar.",
     badge: "VISI KAMI",
     title: "Dua Ekosistem, Satu Filosofi Rekayasa",
     subtitle:
       "Anda sudah mengenal kami secara permukaan. Halaman ini membahas lebih dalam — skala, kematangan, dan visi jangka panjang di balik kedua platform kami.",
     left: {
       eyebrow: "KECERDASAN FINANSIAL",
-      brand: "Blue Global",
+      brand: "BogaStock",
       tagline: "Ekosistem Kecerdasan Finansial",
       intro:
-        "Blue Global bukan sekadar layar yang menampilkan data saham — ini adalah sistem yang sepenuhnya terintegrasi yang membaca pasar, memproses informasi, mengelola kehadiran media sosialnya sendiri, dan menguji keputusannya sendiri dalam simulasi investasi langsung, semuanya tanpa campur tangan manusia.",
+        "BogaStock bukan sekadar layar yang menampilkan data saham — ini adalah sistem yang sepenuhnya terintegrasi yang membaca pasar, memproses informasi, mengelola kehadiran media sosialnya sendiri, dan menguji keputusannya sendiri dalam simulasi investasi langsung, semuanya tanpa campur tangan manusia.",
       stats: [
         { number: "24/7", label: "Pemantauan pasar otonom yang berkelanjutan" },
         { number: "0", label: "Intervensi manual yang diperlukan untuk beroperasi" },
@@ -487,7 +487,7 @@ const content: Record<Locale, FutureContent> = {
       sections: [
         {
           title: "Mesin Kecerdasan yang Selalu Aktif",
-          text: "Blue Global beroperasi sebagai satu sistem terintegrasi — pemindaian pasar, penilaian risiko, dan pengambilan keputusan berjalan terus-menerus, sepanjang waktu, tanpa manusia di belakang kendali. Apa yang membutuhkan tim besar untuk dikelola secara manual, platform kami tangani sebagai satu operasi yang terkoordinasi dan mengarahkan dirinya sendiri.",
+          text: "BogaStock beroperasi sebagai satu sistem terintegrasi — pemindaian pasar, penilaian risiko, dan pengambilan keputusan berjalan terus-menerus, sepanjang waktu, tanpa manusia di belakang kendali. Apa yang membutuhkan tim besar untuk dikelola secara manual, platform kami tangani sebagai satu operasi yang terkoordinasi dan mengarahkan dirinya sendiri.",
         },
         {
           title: "BOGA Copilot",

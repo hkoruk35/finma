@@ -260,7 +260,7 @@ const T: Record<string, Record<CopilotLocale, string>> = {
     pt: "Não consegui gerar uma resposta para isso. Você pode tentar novamente?",
     id: "Saya tidak bisa menyusun jawaban untuk itu. Bisakah kamu coba lagi?",
   },
-  trendingStocksFallback: { tr: "BLUE GLOBAL Trend Hisseleri", en: "BLUE GLOBAL Trending Stocks", es: "Acciones en Tendencia de BLUE GLOBAL", fr: "Actions Tendance de BLUE GLOBAL", pt: "Ações em Tendência da BLUE GLOBAL", id: "Saham Tren BLUE GLOBAL" },
+  trendingStocksFallback: { tr: "BOGASTOCK Trend Hisseleri", en: "BOGASTOCK Trending Stocks", es: "Acciones en Tendencia de BOGASTOCK", fr: "Actions Tendance de BOGASTOCK", pt: "Ações em Tendência da BOGASTOCK", id: "Saham Tren BOGASTOCK" },
   themeFallback: { tr: "Tema", en: "Theme", es: "Tema", fr: "Thème", pt: "Tema", id: "Tema" },
 };
 

@@ -21,7 +21,7 @@ export default function StructuredData() {
       "name": "BOGA AI",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://bogastock.com/logo/blueglobal_icon.png"
+        "url": "https://bogastock.com/logo/boga_stock_icon.png"
       }
     }
   };

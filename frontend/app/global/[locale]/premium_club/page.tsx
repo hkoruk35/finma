@@ -42,12 +42,12 @@ interface PageCopy {
 
 const COPY: Record<Locale, PageCopy> = {
   en: {
-    metaTitle: "Premium Club — Unlock Full Access | Blue Global",
+    metaTitle: "Premium Club — Unlock Full Access | BogaStock",
     metaDescription:
-      "Join Blue Global Premium Club for $39/mo: full access to Trending Stocks, Top 100, Trade Plans, Theme lists, a 50-stock watchlist, a 9-chart multi-view, and 24/7 Blue Global Copilot AI.",
+      "Join BogaStock Premium Club for $39/mo: full access to Trending Stocks, Top 100, Trade Plans, Theme lists, a 50-stock watchlist, a 9-chart multi-view, and 24/7 BogaStock Copilot AI.",
     badge: "PREMIUM CLUB",
     heroTitle: "Trade with the full power of",
-    heroTitleHighlight: "Blue Global Premium Club",
+    heroTitleHighlight: "BogaStock Premium Club",
     heroSubtitle:
       "One membership, complete access. Every signal, every list, every trade plan, and a personal AI assistant that never sleeps — for $39/month.",
     ctaPrimary: "Get Started →",
@@ -56,9 +56,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Dashboard",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "THE #1 MEMBER ADVANTAGE",
-    copilotTitle: "24/7 access to Blue Global Copilot — your personal financial AI",
+    copilotTitle: "24/7 access to BogaStock Copilot — your personal financial AI",
     copilotDesc:
-      "This is the single biggest reason members upgrade. Blue Global Copilot is a highly advanced, continuously learning financial AI assistant that develops personally around you — available around the clock to answer questions, scan the market, and walk you through every list, chart, and trade setup on the platform.",
+      "This is the single biggest reason members upgrade. BogaStock Copilot is a highly advanced, continuously learning financial AI assistant that develops personally around you — available around the clock to answer questions, scan the market, and walk you through every list, chart, and trade setup on the platform.",
     benefitsTitle: "Everything unlocked with Premium Club",
     benefits: [
       { title: "Trending Stocks (Swing)", desc: "Full, unrestricted access to the daily Trending Stocks list — the swing candidates other members only see a preview of.", linkLabel: "Open Trending Stocks" },
@@ -72,11 +72,11 @@ const COPY: Record<Locale, PageCopy> = {
     ],
   },
   tr: {
-    metaTitle: "Premium Club — Tam Erişim | Blue Global",
+    metaTitle: "Premium Club — Tam Erişim | BogaStock",
     metaDescription:
-      "Blue Global Premium Club'a ayda 39 USD ile katılın: Trend Hisseler, Top 100, Trade Planları, Tema listeleri, 50 hisselik takip listesi, 9'lu çoklu grafik ekranı ve 7/24 Blue Global Copilot yapay zeka asistanına tam erişim.",
+      "BogaStock Premium Club'a ayda 39 USD ile katılın: Trend Hisseler, Top 100, Trade Planları, Tema listeleri, 50 hisselik takip listesi, 9'lu çoklu grafik ekranı ve 7/24 BogaStock Copilot yapay zeka asistanına tam erişim.",
     badge: "PREMIUM CLUB",
-    heroTitle: "Blue Global'un tüm gücüyle işlem yapın:",
+    heroTitle: "BogaStock'un tüm gücüyle işlem yapın:",
     heroTitleHighlight: "Premium Club",
     heroSubtitle:
       "Tek üyelik, tam erişim. Ayda 39 USD karşılığında tüm sinyaller, tüm listeler, tüm işlem planları ve hiç uyumayan kişisel bir yapay zeka asistanı.",
@@ -86,9 +86,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Gösterge Paneli",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "1 NUMARALI ÜYELİK AVANTAJI",
-    copilotTitle: "Blue Global Copilot'a 7/24 erişim — kişiye özel finansal yapay zeka asistanınız",
+    copilotTitle: "BogaStock Copilot'a 7/24 erişim — kişiye özel finansal yapay zeka asistanınız",
     copilotDesc:
-      "Üyelerin yükseltme yapmasının en büyük tek nedeni budur. Blue Global Copilot, kişiye özel gelişim gösteren, son derece gelişmiş ve sürekli öğrenen bir finansal yapay zeka asistanıdır — sorularınızı yanıtlamak, piyasayı taramak ve platformdaki her listeyi, grafiği ve işlem kurgusunu sizinle birlikte incelemek için 7/24 yanınızdadır.",
+      "Üyelerin yükseltme yapmasının en büyük tek nedeni budur. BogaStock Copilot, kişiye özel gelişim gösteren, son derece gelişmiş ve sürekli öğrenen bir finansal yapay zeka asistanıdır — sorularınızı yanıtlamak, piyasayı taramak ve platformdaki her listeyi, grafiği ve işlem kurgusunu sizinle birlikte incelemek için 7/24 yanınızdadır.",
     benefitsTitle: "Premium Club ile açılan tüm avantajlar",
     benefits: [
       { title: "Trend Hisseler (Swing)", desc: "Günlük Trend Hisseler listesine sınırsız, tam erişim — diğer üyelerin yalnızca önizlemesini gördüğü swing adayları.", linkLabel: "Trend Hisseleri Aç" },
@@ -102,12 +102,12 @@ const COPY: Record<Locale, PageCopy> = {
     ],
   },
   es: {
-    metaTitle: "Premium Club — Acceso Total | Blue Global",
+    metaTitle: "Premium Club — Acceso Total | BogaStock",
     metaDescription:
-      "Únete a Blue Global Premium Club por $39/mes: acceso total a Acciones en Tendencia, Top 100, Planes de Trading, listas de Temas, una lista de seguimiento de 50 acciones, vista multi-gráfico de 9 acciones y el asistente de IA Blue Global Copilot 24/7.",
+      "Únete a BogaStock Premium Club por $39/mes: acceso total a Acciones en Tendencia, Top 100, Planes de Trading, listas de Temas, una lista de seguimiento de 50 acciones, vista multi-gráfico de 9 acciones y el asistente de IA BogaStock Copilot 24/7.",
     badge: "PREMIUM CLUB",
     heroTitle: "Opera con todo el poder de",
-    heroTitleHighlight: "Blue Global Premium Club",
+    heroTitleHighlight: "BogaStock Premium Club",
     heroSubtitle:
       "Una membresía, acceso completo. Cada señal, cada lista, cada plan de trading y un asistente de IA personal que nunca duerme — por $39/mes.",
     ctaPrimary: "Comenzar Ahora →",
@@ -116,9 +116,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Panel",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "LA VENTAJA N.º 1 PARA MIEMBROS",
-    copilotTitle: "Acceso 24/7 a Blue Global Copilot — tu asistente financiero de IA personal",
+    copilotTitle: "Acceso 24/7 a BogaStock Copilot — tu asistente financiero de IA personal",
     copilotDesc:
-      "Esta es la razón número uno por la que los miembros actualizan su cuenta. Blue Global Copilot es un asistente financiero de IA muy avanzado y en aprendizaje continuo que se desarrolla de forma personal contigo — disponible las 24 horas para responder preguntas, escanear el mercado y guiarte por cada lista, gráfico y plan de trading de la plataforma.",
+      "Esta es la razón número uno por la que los miembros actualizan su cuenta. BogaStock Copilot es un asistente financiero de IA muy avanzado y en aprendizaje continuo que se desarrolla de forma personal contigo — disponible las 24 horas para responder preguntas, escanear el mercado y guiarte por cada lista, gráfico y plan de trading de la plataforma.",
     benefitsTitle: "Todo lo que desbloqueas con Premium Club",
     benefits: [
       { title: "Acciones en Tendencia (Swing)", desc: "Acceso total y sin restricciones a la lista diaria de Acciones en Tendencia — los candidatos swing que otros miembros solo ven en vista previa.", linkLabel: "Abrir Acciones en Tendencia" },
@@ -132,12 +132,12 @@ const COPY: Record<Locale, PageCopy> = {
     ],
   },
   fr: {
-    metaTitle: "Premium Club — Accès Complet | Blue Global",
+    metaTitle: "Premium Club — Accès Complet | BogaStock",
     metaDescription:
-      "Rejoignez Blue Global Premium Club pour 39$/mois : accès complet aux Actions Tendance, au Top 100, aux Plans de Trading, aux listes Thématiques, à une liste de suivi de 50 actions, à la vue multi-graphique de 9 actions et à l'assistant IA Blue Global Copilot 24h/24 et 7j/7.",
+      "Rejoignez BogaStock Premium Club pour 39$/mois : accès complet aux Actions Tendance, au Top 100, aux Plans de Trading, aux listes Thématiques, à une liste de suivi de 50 actions, à la vue multi-graphique de 9 actions et à l'assistant IA BogaStock Copilot 24h/24 et 7j/7.",
     badge: "PREMIUM CLUB",
     heroTitle: "Tradez avec toute la puissance de",
-    heroTitleHighlight: "Blue Global Premium Club",
+    heroTitleHighlight: "BogaStock Premium Club",
     heroSubtitle:
       "Un abonnement, un accès complet. Chaque signal, chaque liste, chaque plan de trading et un assistant IA personnel qui ne dort jamais — pour 39$/mois.",
     ctaPrimary: "Commencer Maintenant →",
@@ -146,9 +146,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Tableau de Bord",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "L'AVANTAGE N°1 DES MEMBRES",
-    copilotTitle: "Accès 24h/24 et 7j/7 à Blue Global Copilot — votre assistant financier IA personnel",
+    copilotTitle: "Accès 24h/24 et 7j/7 à BogaStock Copilot — votre assistant financier IA personnel",
     copilotDesc:
-      "C'est la raison numéro un pour laquelle les membres passent à un abonnement supérieur. Blue Global Copilot est un assistant financier IA très avancé et en apprentissage continu qui évolue personnellement avec vous — disponible 24h/24 pour répondre à vos questions, analyser le marché et vous guider à travers chaque liste, graphique et configuration de trading de la plateforme.",
+      "C'est la raison numéro un pour laquelle les membres passent à un abonnement supérieur. BogaStock Copilot est un assistant financier IA très avancé et en apprentissage continu qui évolue personnellement avec vous — disponible 24h/24 pour répondre à vos questions, analyser le marché et vous guider à travers chaque liste, graphique et configuration de trading de la plateforme.",
     benefitsTitle: "Tout ce que Premium Club débloque",
     benefits: [
       { title: "Actions Tendance (Swing)", desc: "Accès total et illimité à la liste quotidienne des Actions Tendance — les candidats swing que les autres membres ne voient qu'en aperçu.", linkLabel: "Ouvrir Actions Tendance" },
@@ -162,12 +162,12 @@ const COPY: Record<Locale, PageCopy> = {
     ],
   },
   pt: {
-    metaTitle: "Premium Club — Acesso Total | Blue Global",
+    metaTitle: "Premium Club — Acesso Total | BogaStock",
     metaDescription:
-      "Junte-se ao Blue Global Premium Club por $39/mês: acesso total às Ações em Tendência, Top 100, Planos de Trade, listas de Temas, uma watchlist de 50 ações, visualização multi-gráfico de 9 ações e o assistente de IA Blue Global Copilot 24/7.",
+      "Junte-se ao BogaStock Premium Club por $39/mês: acesso total às Ações em Tendência, Top 100, Planos de Trade, listas de Temas, uma watchlist de 50 ações, visualização multi-gráfico de 9 ações e o assistente de IA BogaStock Copilot 24/7.",
     badge: "PREMIUM CLUB",
     heroTitle: "Opere com todo o poder do",
-    heroTitleHighlight: "Blue Global Premium Club",
+    heroTitleHighlight: "BogaStock Premium Club",
     heroSubtitle:
       "Uma assinatura, acesso completo. Todo sinal, toda lista, todo plano de trade e um assistente de IA pessoal que nunca dorme — por $39/mês.",
     ctaPrimary: "Começar Agora →",
@@ -176,9 +176,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Painel",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "A VANTAGEM Nº 1 DOS MEMBROS",
-    copilotTitle: "Acesso 24/7 ao Blue Global Copilot — seu assistente financeiro de IA pessoal",
+    copilotTitle: "Acesso 24/7 ao BogaStock Copilot — seu assistente financeiro de IA pessoal",
     copilotDesc:
-      "Este é o principal motivo pelo qual os membros fazem upgrade. O Blue Global Copilot é um assistente financeiro de IA altamente avançado e em aprendizado contínuo que se desenvolve de forma pessoal com você — disponível 24 horas por dia para responder perguntas, analisar o mercado e guiá-lo por cada lista, gráfico e configuração de trade da plataforma.",
+      "Este é o principal motivo pelo qual os membros fazem upgrade. O BogaStock Copilot é um assistente financeiro de IA altamente avançado e em aprendizado contínuo que se desenvolve de forma pessoal com você — disponível 24 horas por dia para responder perguntas, analisar o mercado e guiá-lo por cada lista, gráfico e configuração de trade da plataforma.",
     benefitsTitle: "Tudo o que o Premium Club libera",
     benefits: [
       { title: "Ações em Tendência (Swing)", desc: "Acesso total e irrestrito à lista diária de Ações em Tendência — os candidatos swing que outros membros veem apenas em prévia.", linkLabel: "Abrir Ações em Tendência" },
@@ -192,12 +192,12 @@ const COPY: Record<Locale, PageCopy> = {
     ],
   },
   id: {
-    metaTitle: "Premium Club — Akses Penuh | Blue Global",
+    metaTitle: "Premium Club — Akses Penuh | BogaStock",
     metaDescription:
-      "Bergabunglah dengan Blue Global Premium Club seharga $39/bln: akses penuh ke Saham Tren, Top 100, Rencana Trading, daftar Tema, watchlist 50 saham, tampilan multi-chart 9 saham, dan asisten AI Blue Global Copilot 24/7.",
+      "Bergabunglah dengan BogaStock Premium Club seharga $39/bln: akses penuh ke Saham Tren, Top 100, Rencana Trading, daftar Tema, watchlist 50 saham, tampilan multi-chart 9 saham, dan asisten AI BogaStock Copilot 24/7.",
     badge: "PREMIUM CLUB",
     heroTitle: "Trading dengan kekuatan penuh dari",
-    heroTitleHighlight: "Blue Global Premium Club",
+    heroTitleHighlight: "BogaStock Premium Club",
     heroSubtitle:
       "Satu keanggotaan, akses penuh. Setiap sinyal, setiap daftar, setiap rencana trading, dan asisten AI pribadi yang tidak pernah tidur — hanya $39/bulan.",
     ctaPrimary: "Mulai Sekarang →",
@@ -206,9 +206,9 @@ const COPY: Record<Locale, PageCopy> = {
     breadcrumbHome: "Dashboard",
     breadcrumbCurrent: "Premium Club",
     copilotBadge: "KEUNGGULAN #1 UNTUK ANGGOTA",
-    copilotTitle: "Akses 24/7 ke Blue Global Copilot — asisten AI finansial pribadi Anda",
+    copilotTitle: "Akses 24/7 ke BogaStock Copilot — asisten AI finansial pribadi Anda",
     copilotDesc:
-      "Ini adalah alasan utama mengapa anggota melakukan upgrade. Blue Global Copilot adalah asisten AI finansial yang sangat canggih dan terus belajar, berkembang secara pribadi mengikuti Anda — tersedia 24 jam untuk menjawab pertanyaan, memindai pasar, dan memandu Anda melalui setiap daftar, grafik, dan rencana trading di platform.",
+      "Ini adalah alasan utama mengapa anggota melakukan upgrade. BogaStock Copilot adalah asisten AI finansial yang sangat canggih dan terus belajar, berkembang secara pribadi mengikuti Anda — tersedia 24 jam untuk menjawab pertanyaan, memindai pasar, dan memandu Anda melalui setiap daftar, grafik, dan rencana trading di platform.",
     benefitsTitle: "Semua yang terbuka dengan Premium Club",
     benefits: [
       { title: "Saham Tren (Swing)", desc: "Akses penuh tanpa batas ke daftar Saham Tren harian — kandidat swing yang hanya bisa dilihat sekilas oleh anggota lain.", linkLabel: "Buka Saham Tren" },

@@ -140,7 +140,7 @@ export default function NewsFeed({ posts, locale }: { posts: PublicPost[]; local
                     {post.ticker}
                   </Link>
                 ) : (
-                  "BLUE GLOBAL"
+                  "BOGASTOCK"
                 )}
                 {post.sector ? <span className="text-slate-500 normal-case font-normal border-l border-slate-700 pl-2 truncate">{sectors[post.sector] ?? post.sector}</span> : null}
               </span>
@@ -153,7 +153,7 @@ export default function NewsFeed({ posts, locale }: { posts: PublicPost[]; local
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={post.image_url}
-                alt={`${post.ticker ?? "BLUE GLOBAL"} chart`}
+                alt={`${post.ticker ?? "BOGASTOCK"} chart`}
                 loading="lazy"
                 className="w-full rounded-xl border border-white/10 mt-1 hover:border-white/20 transition-colors shadow-lg"
                 itemProp="image"
@@ -176,7 +176,7 @@ export default function NewsFeed({ posts, locale }: { posts: PublicPost[]; local
                 )}
                 <ShareButton
                   locale={shareLocale}
-                  shareText={post.content_text ?? `${post.ticker ?? "BLUE GLOBAL"} — BOGA AI`}
+                  shareText={post.content_text ?? `${post.ticker ?? "BOGASTOCK"} — BOGA AI`}
                   url={post.tweet_id ? `https://x.com/bogastock/status/${post.tweet_id}` : `https://bogastock.com/global/${locale}/news`}
                 />
               </div>

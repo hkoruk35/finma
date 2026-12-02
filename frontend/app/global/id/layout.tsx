@@ -6,10 +6,10 @@ const LOCALES = ['en', 'tr', 'es', 'fr', 'pt', 'id'] as const;
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: {
-      template: "%s | Blue Global | Analisis Saham dan Pasar Berbasis AI",
-      default: "Blue Global | Analisis Saham dan Pasar Berbasis AI",
+      template: "%s | BogaStock | Analisis Saham dan Pasar Berbasis AI",
+      default: "BogaStock | Analisis Saham dan Pasar Berbasis AI",
     },
-    description: "Pantau saham AS dan pasar global dengan Blue Global. Analisis saham berbasis AI, grafik, sektor, forex, komoditas, dan kripto dalam satu platform.",
+    description: "Pantau saham AS dan pasar global dengan BogaStock. Analisis saham berbasis AI, grafik, sektor, forex, komoditas, dan kripto dalam satu platform.",
     alternates: {
       languages: {
       en: `https://bogastock.com/global/en`,

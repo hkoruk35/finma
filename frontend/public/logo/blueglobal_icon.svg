@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0a0e17"/>
-  <circle cx="256" cy="256" r="196" fill="#0560D8"/>
-  <ellipse cx="248" cy="262" rx="150" ry="118" transform="rotate(-24 248 262)" fill="#0a0e17"/>
-  <text x="250" y="300" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="128" fill="#3b8cff" letter-spacing="-4">BG</text>
-</svg>

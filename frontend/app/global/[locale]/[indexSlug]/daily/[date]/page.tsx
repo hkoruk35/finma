@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   return {
-    title: `${name} ${t.dailyAnalysis} — ${date} | BLUE GLOBAL`,
+    title: `${name} ${t.dailyAnalysis} — ${date} | BOGASTOCK`,
     description: `${name} ${t.dailyAnalysis} — ${date}`,
     alternates: {
       canonical: `https://bogastock.com/global/${locale}/${indexSlug}/daily/${date}`,
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${name} ${t.dailyAnalysis} — ${date}`,
       description: `${name} ${t.dailyAnalysis} — ${date}`,
       url: `https://bogastock.com/global/${locale}/${indexSlug}/daily/${date}`,
-      images: [{ url: "https://bogastock.com/logo/blueglobal_icon.png", width: 1200, height: 630 }],
+      images: [{ url: "https://bogastock.com/logo/boga_stock_icon.png", width: 1200, height: 630 }],
     },
   };
 }
@@ -93,7 +93,7 @@ export default async function IndexDailyDetailPage({ params }: Props) {
     date
   );
   const breadcrumbJsonLd = getBreadcrumbStructuredData([
-    { name: "BLUE GLOBAL", url: "https://bogastock.com" },
+    { name: "BOGASTOCK", url: "https://bogastock.com" },
     { name: t.breadcrumbMarkets, url: `https://bogastock.com/global/${locale}/markets` },
     { name, url: `https://bogastock.com/global/${locale}/${indexSlug}` },
     { name: t.dailyArchive, url: `https://bogastock.com/global/${locale}/${indexSlug}/daily` },
@@ -115,7 +115,7 @@ export default async function IndexDailyDetailPage({ params }: Props) {
       <main className="flex-1 max-w-5xl mx-auto w-full px-6 py-6">
         <nav className="flex items-center gap-2 text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-4 flex-wrap">
           <Link href={`/global/${locale}/home`} className="hover:text-[#3b82f6] transition-colors">
-            BLUE GLOBAL
+            BOGASTOCK
           </Link>
           <span className="opacity-30">/</span>
           <Link href={`/global/${locale}/markets`} className="hover:text-[#3b82f6] transition-colors">

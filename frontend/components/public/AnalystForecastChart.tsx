@@ -228,7 +228,7 @@ export default function AnalystForecastChart({ locale, ticker, currentPrice, num
         
         <div className="absolute bottom-4 left-4 pointer-events-none opacity-50 flex items-center gap-2">
           <span className="font-bold text-xl tracking-tighter text-white" style={{fontFamily: "Inter, sans-serif", letterSpacing: "-1px"}}>
-             BLUE GLOBAL
+             BOGASTOCK
           </span>
         </div>
         <div className="absolute bottom-4 left-[25%] pointer-events-none px-3 py-1 bg-[#161f2e]/80 rounded-full border border-[#253347]">

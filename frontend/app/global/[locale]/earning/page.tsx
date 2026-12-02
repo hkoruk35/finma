@@ -9,12 +9,12 @@ type Props = {
 };
 
 const TITLES: Record<Locale, string> = {
-  tr: "Bilançolar (Earnings) — Blue Global",
-  en: "Earnings — Blue Global",
-  es: "Resultados Financieros (Earnings) — Blue Global",
-  fr: "Résultats Financiers (Earnings) — Blue Global",
-  pt: "Resultados Financeiros (Earnings) — Blue Global",
-  id: "Laba (Earnings) — Blue Global",
+  tr: "Bilançolar (Earnings) — BogaStock",
+  en: "Earnings — BogaStock",
+  es: "Resultados Financieros (Earnings) — BogaStock",
+  fr: "Résultats Financiers (Earnings) — BogaStock",
+  pt: "Resultados Financeiros (Earnings) — BogaStock",
+  id: "Laba (Earnings) — BogaStock",
 };
 
 const DESCRIPTIONS: Record<Locale, string> = {
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: TITLES[loc],
       description: DESCRIPTIONS[loc],
       url: canonical,
-      siteName: "BLUE GLOBAL Terminal",
+      siteName: "BOGASTOCK Terminal",
       locale: loc,
       type: "website",
     },

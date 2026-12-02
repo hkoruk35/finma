@@ -16,7 +16,7 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  title: { absolute: "Análise de Ações e Bolsa com IA | Blue Global" },
+  title: { absolute: "Análise de Ações e Bolsa com IA | BogaStock" },
   alternates: { canonical: "https://bogastock.com/global/pt/home" }, openGraph: { url: "https://bogastock.com/global/pt/home" }
 };
 

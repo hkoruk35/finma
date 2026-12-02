@@ -16,7 +16,7 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  title: { absolute: "Analisis Saham & Pasar Bertenaga AI | Blue Global" },
+  title: { absolute: "Analisis Saham & Pasar Bertenaga AI | BogaStock" },
   alternates: { canonical: "https://bogastock.com/global/id/home" }, openGraph: { url: "https://bogastock.com/global/id/home" }
 };
 

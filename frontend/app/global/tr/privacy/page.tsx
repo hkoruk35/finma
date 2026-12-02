@@ -33,7 +33,7 @@ export default function PrivacyPageTr() {
               1. Veri Güvenliği Yaklaşımımız ve Taahhüdümüz
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">Blue Global</strong> (Blue One Global Analysis), yapay zeka tabanlı algoritmalarla çalışan bir <strong className="text-white">teknik analiz ve karar destek platformudur</strong>. Kullanıcılarımızın veri gizliliği ve bilgi güvenliği, kurumsal mimarimizin merkezinde yer alır.
+              <strong className="text-white">BogaStock.com</strong> (Blue One Global Analysis), yapay zeka tabanlı algoritmalarla çalışan bir <strong className="text-white">teknik analiz ve karar destek platformudur</strong>. Kullanıcılarımızın veri gizliliği ve bilgi güvenliği, kurumsal mimarimizin merkezinde yer alır.
             </p>
             <p className="text-slate-300">
               Sistemimiz; Google Veri Güvenliği İlkeleri doğrultusunda <strong className="text-white">Veri Minimizasyonu (Sadece gerekli verinin toplanması)</strong> ve <strong className="text-white">Tasarım Gereği Gizlilik (Privacy by Design)</strong> prensiplerine uyumlu olacak şekilde işletilmektedir.
@@ -46,7 +46,7 @@ export default function PrivacyPageTr() {
               2. Uluslararası Mevzuat Uyum Çerçevesi (ABD, AB, Latin Amerika, Asya ve Türkiye)
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">Blue Global</strong>, hizmet sunduğu coğrafyalardaki veri koruma mevzuatını ve uluslararası veri güvenliği standartlarını referans alarak faaliyet gösterir:
+              <strong className="text-white">BogaStock.com</strong>, hizmet sunduğu coğrafyalardaki veri koruma mevzuatını ve uluslararası veri güvenliği standartlarını referans alarak faaliyet gösterir:
             </p>
             <ul className="list-disc list-inside space-y-2 text-slate-300 ml-2">
               <li><strong className="text-white">Avrupa Birliği (AB):</strong> AB Genel Veri Koruma Tüzüğü (<strong className="text-white">GDPR - General Data Protection Regulation</strong>) ve ePrivacy Direktifi.</li>
@@ -77,7 +77,7 @@ export default function PrivacyPageTr() {
               4. Veri Satışının Yasağı ve Üçüncü Taraf Paylaşım İlkesi
             </h2>
             <p className="text-slate-300">
-              <strong className="text-white">Blue Global, kullanıcıların kişisel verilerini kesinlikle üçüncü kişilere satmaz, kiralamaz veya veri komisyoncularıyla (data brokers) pazarlamaz.</strong> Verileriniz yalnızca güvenli altyapı hizmet sağlayıcılarımız (Google Cloud, Supabase) bünyesinde şifreli olarak işlenir.
+              <strong className="text-white">BogaStock.com, kullanıcıların kişisel verilerini kesinlikle üçüncü kişilere satmaz, kiralamaz veya veri komisyoncularıyla (data brokers) pazarlamaz.</strong> Verileriniz yalnızca güvenli altyapı hizmet sağlayıcılarımız (Google Cloud, Supabase) bünyesinde şifreli olarak işlenir.
             </p>
           </section>
 
@@ -107,7 +107,7 @@ export default function PrivacyPageTr() {
               7. Reklamcılık, Çerezler ve Google AdSense
             </h2>
             <p className="mb-4 text-slate-300">
-              Blue Global, bu web sitesinde reklam göstermek için <strong className="text-white">Google AdSense</strong> kullanmaktadır. Üçüncü taraf tedarikçi olarak Google, kullanıcıların bu siteyi veya İnternet&apos;teki diğer siteleri daha önce ziyaret etmiş olmasına dayanarak reklam sunmak amacıyla çerezler kullanır. Google&apos;ın reklam çerezlerini kullanması, Google ve iş ortaklarının kullanıcılarımıza Blue Global ve/veya diğer sitelere yaptıkları ziyaretlere dayalı reklamlar sunmasını sağlar.
+              BogaStock.com, bu web sitesinde reklam göstermek için <strong className="text-white">Google AdSense</strong> kullanmaktadır. Üçüncü taraf tedarikçi olarak Google, kullanıcıların bu siteyi veya İnternet&apos;teki diğer siteleri daha önce ziyaret etmiş olmasına dayanarak reklam sunmak amacıyla çerezler kullanır. Google&apos;ın reklam çerezlerini kullanması, Google ve iş ortaklarının kullanıcılarımıza BogaStock.com ve/veya diğer sitelere yaptıkları ziyaretlere dayalı reklamlar sunmasını sağlar.
             </p>
             <p className="text-slate-300">
               Kullanıcılar,{" "}
@@ -122,10 +122,10 @@ export default function PrivacyPageTr() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Küresel Gizlilik Beyanı</h2>
             <p className="text-xs text-slate-400">
-              Blue Global platformunu kullanarak bu gizlilik politikası ve uluslararası veri koruma standartlarını kabul etmiş olursunuz.
+              BogaStock.com platformunu kullanarak bu gizlilik politikası ve uluslararası veri koruma standartlarını kabul etmiş olursunuz.
             </p>
             <p className="mt-6 text-sm text-slate-400 font-mono border-t border-[#1e2a3a] pt-4">
-              Son Güncelleme: 18 Ağustos 2026 | Blue Global Veri Gizliliği Yönetimi
+              Son Güncelleme: 18 Ağustos 2026 | BogaStock.com Veri Gizliliği Yönetimi
             </p>
           </section>
 

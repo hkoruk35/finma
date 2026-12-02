@@ -150,7 +150,7 @@ export default function MemberHeader({ locale }: { locale: Locale }) {
             href={`/global/${locale}/home`}
             className="flex items-center gap-2 group flex-shrink-0"
           >
-            <Image src="/logo/blueglobal_logo.svg" alt="Blue Global" width={850} height={200} unoptimized className="h-6 sm:h-12 w-auto" priority />
+            <Image src="/logo/bogastock02_logo.png" alt="BogaStock" width={1000} height={193} className="h-6 sm:h-12 w-auto" priority />
           </Link>
 
           {/* overflow-x-auto KULLANMA: overflow-x tek başına set edilince CSS
@@ -290,7 +290,7 @@ export default function MemberHeader({ locale }: { locale: Locale }) {
                   <div className="relative rounded-lg overflow-hidden border border-[#30343A] aspect-[16/9] bg-[#151719]">
                     <img
                       src="/terminal_preview.jpg"
-                      alt="BLUE GLOBAL Terminal Live Preview"
+                      alt="BOGASTOCK Terminal Live Preview"
                       className="w-full h-full object-cover shadow-inner"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#151719]/80 via-transparent to-transparent flex items-end p-2.5">

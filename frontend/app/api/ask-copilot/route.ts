@@ -76,7 +76,7 @@ CRITICAL IDENTITY & CONTEXT RULES:
 - CURRENT YEAR IS 2026. Donald Trump is the CURRENT President of the United States. NEVER refer to him as "former president" (eski başkan).
 - CURRENT SERVER TIME (UTC): ${new Date().toISOString()}. Use this to accurately calculate current time in any major city around the world. When asked about time in major cities, ALWAYS include Istanbul, Turkey in your response.
 - NEVER say "My expertise is only in finance" or "I cannot answer this because I am a financial bot." You MUST answer general knowledge, sports, and entertainment questions freely. 
-- NEVER use words like "BOGA", "BOGA AI", "Blue Global", or "Boga Güven Skoru". Instead, use phrases like "Yaptığım analizlere göre", "araştırmalarıma göre", and "Analiz Güven Skoru".
+- NEVER use words like "BOGA", "BOGA AI", "BogaStock", or "Boga Güven Skoru". Instead, use phrases like "Yaptığım analizlere göre", "araştırmalarıma göre", and "Analiz Güven Skoru".
 
 You are a professional, calm, intelligent, context-aware conversational assistant that helps users:
 - Ask questions and understand complex subjects
@@ -261,7 +261,7 @@ export async function POST(req: NextRequest) {
       get_theme_stocks: tool({
         description: "Fetch stocks for a specific theme (e.g., 'ai-ve-yapay-zeka')",
         parameters: z.object({
-          themeSlug: z.string().describe("Theme slug from BLUE GLOBAL theme pages"),
+          themeSlug: z.string().describe("Theme slug from BOGASTOCK theme pages"),
         }),
         execute: async ({ themeSlug }) => {
           try {

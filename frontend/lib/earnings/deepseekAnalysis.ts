@@ -30,7 +30,7 @@ function tryParseJSON(raw: string): any | null {
 }
 
 function buildPrompt(ticker: string, companyName: string, formType: string, metrics: Record<string, number | null>): string {
-  return `Sen Blue Global platformu için çalışan kıdemli bir finansal analiz sistemisin.
+  return `Sen BogaStock platformu için çalışan kıdemli bir finansal analiz sistemisin.
 Aşağıda ${companyName} (${ticker}) şirketinin SEC bildiriminden (${formType}) alınan temel finansal rakamlar bulunmaktadır:
 ${JSON.stringify(metrics)}
 

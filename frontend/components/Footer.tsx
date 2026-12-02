@@ -47,42 +47,42 @@ const LEGAL_LINKS: Record<"en" | "tr" | "es" | "fr" | "pt" | "id", { href: strin
 
 const RESOURCES_LINKS: Record<"en" | "tr" | "es" | "fr" | "pt" | "id", { href: string; label: string }[]> = {
   en: [
-    { href: "/global/en/about", label: "About Blue Global" },
+    { href: "/global/en/about", label: "About BogaStock" },
     { href: "/global/en/news", label: "Market News" },
     { href: "/global/en/contact", label: "Contact Support" },
     { href: "/global/en/faq", label: "Frequently Asked Questions (FAQ)" },
     { href: "/global/en/sitemap", label: "Sitemap" },
   ],
   tr: [
-    { href: "/global/tr/about", label: "Blue Global Hakkında" },
+    { href: "/global/tr/about", label: "BogaStock Hakkında" },
     { href: "/global/tr/news", label: "Piyasa Haberleri" },
     { href: "/global/tr/contact", label: "Destek İletişim" },
     { href: "/global/tr/sss", label: "Sıkça Sorulan Sorular (SSS)" },
     { href: "/global/tr/sitemap", label: "Site Haritası" },
   ],
   es: [
-    { href: "/global/es/about", label: "Acerca de Blue Global" },
+    { href: "/global/es/about", label: "Acerca de BogaStock" },
     { href: "/global/es/news", label: "Noticias del Mercado" },
     { href: "/global/es/contact", label: "Soporte y Contacto" },
     { href: "/global/es/faq", label: "Preguntas Frecuentes (FAQ)" },
     { href: "/global/es/sitemap", label: "Mapa del Sitio" },
   ],
   fr: [
-    { href: "/global/fr/about", label: "À Propos de Blue Global" },
+    { href: "/global/fr/about", label: "À Propos de BogaStock" },
     { href: "/global/fr/news", label: "Actualités du Marché" },
     { href: "/global/fr/contact", label: "Support et Contact" },
     { href: "/global/fr/faq", label: "Foire Aux Questions (FAQ)" },
     { href: "/global/fr/sitemap", label: "Plan du Site" },
   ],
   pt: [
-    { href: "/global/pt/about", label: "Sobre a Blue Global" },
+    { href: "/global/pt/about", label: "Sobre a BogaStock" },
     { href: "/global/pt/news", label: "Notícias do Mercado" },
     { href: "/global/pt/contact", label: "Suporte e Contato" },
     { href: "/global/pt/Perguntas_Frequentes", label: "Perguntas Frequentes (FAQ)" },
     { href: "/global/pt/sitemap", label: "Mapa do Site" },
   ],
   id: [
-    { href: "/global/id/about", label: "Tentang Blue Global" },
+    { href: "/global/id/about", label: "Tentang BogaStock" },
     { href: "/global/id/news", label: "Berita Pasar" },
     { href: "/global/id/contact", label: "Dukungan dan Kontak" },
     { href: "/global/id/faq", label: "Pertanyaan Umum" },
@@ -132,7 +132,7 @@ export default function Footer({
           {/* Brand */}
           <div>
             <Link href={`/global/${locale ?? "en"}`} className="flex items-start mb-3 group w-fit">
-              <Image src="/logo/blueglobal_logo.svg" alt="Blue Global" width={850} height={200} unoptimized className="h-7 sm:h-11 w-auto" />
+              <Image src="/logo/bogastock02_logo.png" alt="BogaStock" width={1000} height={193} className="h-7 sm:h-11 w-auto" />
             </Link>
             <p className="text-xs text-[#FFFFFF] mb-3">
               {BRAND_TAGLINE[locale ?? "en"]}
@@ -200,16 +200,16 @@ export default function Footer({
           </p>
           <p className="text-xs text-[#FFFFFF]">
             {locale === "tr"
-              ? "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS T\u00FCm Haklar\u0131 Sakl\u0131d\u0131r."
+              ? "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS T\u00FCm Haklar\u0131 Sakl\u0131d\u0131r."
               : locale === "es"
-              ? "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS Todos los Derechos Reservados."
+              ? "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS Todos los Derechos Reservados."
               : locale === "fr"
-              ? "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS Tous Droits R\u00E9serv\u00E9s."
+              ? "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS Tous Droits R\u00E9serv\u00E9s."
               : locale === "pt"
-              ? "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS Todos os Direitos Reservados."
+              ? "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS Todos os Direitos Reservados."
               : locale === "id"
-              ? "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS Hak Cipta Dilindungi Undang-Undang."
-              : "\u00A9 2021-2026 Blue Global - Powered by AFK DaSYS All Rights Reserved."}
+              ? "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS Hak Cipta Dilindungi Undang-Undang."
+              : "\u00A9 Blue One Global Analysis. 2021-2026 BogaStock.com - Powered by AFK DaSYS All Rights Reserved."}
           </p>
         </div>
       </div>

@@ -16,7 +16,7 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  title: { absolute: "AI-Powered Stock & Market Analysis | Blue Global" },
+  title: { absolute: "AI-Powered Stock & Market Analysis | BogaStock" },
   alternates: { canonical: "https://bogastock.com/global/en/home" }, openGraph: { url: "https://bogastock.com/global/en/home" }
 };
 

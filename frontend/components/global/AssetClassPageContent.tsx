@@ -22,37 +22,37 @@ export const ASSET_CLASS_PAGE_COPY: Record<AssetClassLocale, AssetClassPageCopy>
     breadcrumbHome: "Dashboard",
     liveBadge: "LIVE · UPDATES 24/7",
     otherMarkets: "Explore other markets",
-    metaSuffix: "Live Prices & Charts | Blue Global",
+    metaSuffix: "Live Prices & Charts | BogaStock",
   },
   tr: {
     breadcrumbHome: "Gösterge Paneli",
     liveBadge: "CANLI · 7/24 GÜNCELLENİR",
     otherMarkets: "Diğer piyasalara göz at",
-    metaSuffix: "Canlı Fiyatlar ve Grafikler | Blue Global",
+    metaSuffix: "Canlı Fiyatlar ve Grafikler | BogaStock",
   },
   es: {
     breadcrumbHome: "Panel",
     liveBadge: "EN VIVO · SE ACTUALIZA 24/7",
     otherMarkets: "Explora otros mercados",
-    metaSuffix: "Precios y Gráficos en Vivo | Blue Global",
+    metaSuffix: "Precios y Gráficos en Vivo | BogaStock",
   },
   fr: {
     breadcrumbHome: "Tableau de Bord",
     liveBadge: "EN DIRECT · MISE À JOUR 24/7",
     otherMarkets: "Explorer d'autres marchés",
-    metaSuffix: "Prix et Graphiques en Direct | Blue Global",
+    metaSuffix: "Prix et Graphiques en Direct | BogaStock",
   },
   pt: {
     breadcrumbHome: "Painel",
     liveBadge: "AO VIVO · ATUALIZA 24/7",
     otherMarkets: "Explore outros mercados",
-    metaSuffix: "Preços e Gráficos ao Vivo | Blue Global",
+    metaSuffix: "Preços e Gráficos ao Vivo | BogaStock",
   },
   id: {
     breadcrumbHome: "Dashboard",
     liveBadge: "LANGSUNG · DIPERBARUI 24/7",
     otherMarkets: "Jelajahi pasar lainnya",
-    metaSuffix: "Harga & Grafik Langsung | Blue Global",
+    metaSuffix: "Harga & Grafik Langsung | BogaStock",
   },
 };
 

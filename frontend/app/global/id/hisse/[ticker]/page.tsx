@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ticker: s
   const { ticker } = await params;
   const t = ticker.toUpperCase();
   return {
-    title: `${t} - Analisis Grafik Teknikal Interaktif Lanjutan dan Level | BLUE GLOBAL`,
+    title: `${t} - Analisis Grafik Teknikal Interaktif Lanjutan dan Level | BOGASTOCK`,
     description: `Analisis grafik teknikal interaktif real-time untuk ${t}: EMA, RSI, MACD, dan level teknikal.`,
     alternates: { canonical: `https://bogastock.com/global/id/hisse/${t}` },
   };

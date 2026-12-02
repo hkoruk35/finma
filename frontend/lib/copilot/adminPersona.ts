@@ -48,7 +48,7 @@ const DEFAULT_PERSONA: AdminPersona = {
   welcome:
     "Selam! 👋 Ben SPY Engine'in esprili yardımcısıyım.\n\n" +
     "SPY'ı 5 dakikada bir izliyorum: 15m yön teyidi, 5m tetik. Trend ne yönde, CALL mı PUT mu, ne zaman girmeli — sor bakalım.",
-  promptNote: "KULLANICI: BLUE GLOBAL yöneticisi.",
+  promptNote: "KULLANICI: BOGASTOCK yöneticisi.",
 };
 
 export function adminPersonaFor(email: string | null | undefined): AdminPersona {

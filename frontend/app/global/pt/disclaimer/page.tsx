@@ -37,10 +37,10 @@ export default function DisclaimerPagePt() {
               1. Plataforma de Análise Técnica e Suporte à Decisão (Não é Aconselhamento de Investimento)
             </h2>
             <p className="mb-4 text-slate-300">
-              O <strong className="text-white">Blue Global</strong> é uma plataforma automatizada de <strong className="text-white">análise técnica e suporte à tomada de decisão</strong> alimentada por modelos quantitativos e inteligência artificial. Nosso sistema varre os mercados financeiros globais para identificar oportunidades técnicas e fornecer dados analíticos de apoio.
+              O <strong className="text-white">BogaStock.com</strong> é uma plataforma automatizada de <strong className="text-white">análise técnica e suporte à tomada de decisão</strong> alimentada por modelos quantitativos e inteligência artificial. Nosso sistema varre os mercados financeiros globais para identificar oportunidades técnicas e fornecer dados analíticos de apoio.
             </p>
             <p className="text-slate-300">
-              Todo o conteúdo, gráficos, pontuações de IA e indicadores oferecidos no Blue Global têm fins estritamente informativos e educacionais. O Blue Global não é um Consultor de Investimentos Registrado (RIA) nem uma corretora, e não fornece aconselhamento financeiro personalizado ou gestão de carteira. Sempre consulte um profissional financeiro licenciado antes de tomar decisões de investimento.
+              Todo o conteúdo, gráficos, pontuações de IA e indicadores oferecidos no BogaStock.com têm fins estritamente informativos e educacionais. O BogaStock.com não é um Consultor de Investimentos Registrado (RIA) nem uma corretora, e não fornece aconselhamento financeiro personalizado ou gestão de carteira. Sempre consulte um profissional financeiro licenciado antes de tomar decisões de investimento.
             </p>
           </section>
 
@@ -53,7 +53,7 @@ export default function DisclaimerPagePt() {
               Negociar nos mercados de capitais globais — incluindo <strong className="text-white">EUA (NYSE, NASDAQ, S&P 500, Dow, Russell 2000)</strong>, <strong className="text-white">Mercados Europeus (DAX, FTSE 100, CAC40, IBEX35, STOXX50)</strong>, <strong className="text-white">Mercados Asiáticos (Nikkei 225, SSE, HSI, SENSEX, NIFTY 50)</strong> e <strong className="text-white">Mercados da América Latina (S&P Latam 40, S&P Latam BMI, IBOVESPA, IGCX, IBXX)</strong>, além de Câmbio (Forex), Commodities e Criptomoedas — envolve alto nível de volatilidade e risco de perda de capital.
             </p>
             <p className="text-slate-300">
-              O desempenho passado e os modelos algorítmicos não garantem resultados futuros. Todas as decisões de investimento tomadas com base nas informações do Blue Global são de responsabilidade exclusiva do usuário.
+              O desempenho passado e os modelos algorítmicos não garantem resultados futuros. Todas as decisões de investimento tomadas com base nas informações do BogaStock.com são de responsabilidade exclusiva do usuário.
             </p>
           </section>
 
@@ -63,7 +63,7 @@ export default function DisclaimerPagePt() {
               3. Leis da União Europeia (UE) e Conformidade Regulatória
             </h2>
             <p className="mb-4 text-slate-300">
-              O <strong className="text-white">Blue Global</strong> toma como referência as diretrizes financeiras da União Europeia (UE), incluindo normas da <strong className="text-white">ESMA (Autoridade Europeia dos Valores Mobiliares e dos Mercados)</strong>, a diretiva <strong className="text-white">MiFID II</strong> e o regulamento <strong className="text-white">MAR (Regulamento sobre Abuso de Mercado da UE No 596/2014)</strong>.
+              O <strong className="text-white">BogaStock.com</strong> toma como referência as diretrizes financeiras da União Europeia (UE), incluindo normas da <strong className="text-white">ESMA (Autoridade Europeia dos Valores Mobiliares e dos Mercados)</strong>, a diretiva <strong className="text-white">MiFID II</strong> e o regulamento <strong className="text-white">MAR (Regulamento sobre Abuso de Mercado da UE No 596/2014)</strong>.
             </p>
             <p className="text-slate-300">
               Nossa plataforma não realiza manipulação de mercado, uso de informação privilegiada ou consultoria não autorizada. Todas as varreduras algorítmicas são executadas com base em parâmetros matemáticos objetivos.
@@ -86,7 +86,7 @@ export default function DisclaimerPagePt() {
               5. Independência e Objetividade
             </h2>
             <p className="text-slate-300">
-              Anúncios ou parceiros de terceiros exibidos no <strong className="text-white">Blue Global</strong> não têm qualquer influência ou controle sobre nossos algoritmos de IA ou resultados de análise técnica.
+              Anúncios ou parceiros de terceiros exibidos no <strong className="text-white">BogaStock.com</strong> não têm qualquer influência ou controle sobre nossos algoritmos de IA ou resultados de análise técnica.
             </p>
           </section>
 
@@ -94,10 +94,10 @@ export default function DisclaimerPagePt() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Declaração do Usuário</h2>
             <p className="text-xs text-slate-400">
-              Ao utilizar o Blue Global, você reconhece que leu e concordou com todos os termos legais e condições de conformidade europeias e internacionais descritas acima.
+              Ao utilizar o BogaStock.com, você reconhece que leu e concordou com todos os termos legais e condições de conformidade europeias e internacionais descritas acima.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Última atualização: 4 de agosto de 2026 | Blue Global Plataforma de Análise Técnica e Suporte à Decisão
+              Última atualização: 4 de agosto de 2026 | BogaStock.com Plataforma de Análise Técnica e Suporte à Decisão
             </p>
           </section>
 

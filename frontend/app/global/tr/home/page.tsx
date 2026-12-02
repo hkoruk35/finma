@@ -17,12 +17,12 @@ import CookieConsent from "@/components/global/CookieConsent";
 export const revalidate = 900; // 15 dk — canli veri bagimliligini gevseterek yuku azaltir
 
 export const metadata: Metadata = {
-  // Anasayfa şablonun eklediği "| Blue Global | Yapay Zekâ Destekli Hisse,
+  // Anasayfa şablonun eklediği "| BogaStock | Yapay Zekâ Destekli Hisse,
   // Borsa ve Piyasa Analizi" ekiyle çakışmasın diye `absolute` ile şablonu
   // bypass ediyor — en değerli ilk kelime "Home" gibi anlamsız bir sözcüğe
   // gitmesin, Google ~60 karakterde kestiği için asıl anahtar kelimeler
   // baştan gelsin (2026-08-23 kullanıcı talebi).
-  title: { absolute: "Yapay Zekâ Destekli Hisse ve Borsa Analizi | Blue Global" },
+  title: { absolute: "Yapay Zekâ Destekli Hisse ve Borsa Analizi | BogaStock" },
   alternates: { canonical: "https://bogastock.com/global/tr/home" }, openGraph: { url: "https://bogastock.com/global/tr/home" }
 };
 

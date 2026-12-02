@@ -29,22 +29,22 @@ export function buildMemberDailyGreeting(
 ): DailyGreeting {
   if (lang === "tr") {
     const welcomeMessage =
-      `${greetLine(lang, userName)} BLUE GLOBAL platformuna hoş geldiniz.\n\n` +
+      `${greetLine(lang, userName)} BOGASTOCK platformuna hoş geldiniz.\n\n` +
       `Sitedeki canlı panelleriniz üzerinden size rehberlik etmeye ve piyasayı analiz etmeye hazırım.\n\n` +
       `Bugün hangi konuyu veya mevcud erişilebilir listenizi incelemek istersiniz?`;
 
     const pills = isAnonymous
       ? [
-          { label: "🏆 Top7", prompt: "BLUE GLOBAL Top7 sıralamasındaki hisseleri göster" },
+          { label: "🏆 Top7", prompt: "BOGASTOCK Top7 sıralamasındaki hisseleri göster" },
           { label: "🚀 En Çok Yükselenler", prompt: "Top Gainers - Piyasada en çok yükselen hisseleri göster" },
           { label: "📉 En Çok Düşenler", prompt: "Top Losers - Piyasada en çok düşen hisseleri göster" },
-          { label: "🏆 Top100 (İlk 10)", prompt: "BLUE GLOBAL Top100 listesinin ilk 10 hissesini göster" },
-          { label: "🖥️ Terminal", prompt: "BLUE GLOBAL Terminal sayfasını ve özelliklerini incele" },
+          { label: "🏆 Top100 (İlk 10)", prompt: "BOGASTOCK Top100 listesinin ilk 10 hissesini göster" },
+          { label: "🖥️ Terminal", prompt: "BOGASTOCK Terminal sayfasını ve özelliklerini incele" },
         ]
       : [
           { label: "⭐ İzleme Listem", prompt: "İzleme listemdeki hisseleri ve durumlarını göster" },
-          { label: "🏆 Top7", prompt: "BLUE GLOBAL Top7 sıralamasındaki hisseleri göster" },
-          { label: "🏆 Top100", prompt: "BLUE GLOBAL Top100 sıralamasındaki hisseleri göster" },
+          { label: "🏆 Top7", prompt: "BOGASTOCK Top7 sıralamasındaki hisseleri göster" },
+          { label: "🏆 Top100", prompt: "BOGASTOCK Top100 sıralamasındaki hisseleri göster" },
           { label: "💡 Bellek & AI Depolama", prompt: "Bellek Üreticiler & AI Depolama temasındaki hisseleri göster" },
           { label: "🚀 En Çok Yükselenler", prompt: "Piyasada en çok yükselen hisseleri göster" },
         ];
@@ -54,7 +54,7 @@ export function buildMemberDailyGreeting(
 
   if (lang === "pt") {
     const welcomeMessage =
-      `${greetLine(lang, userName)} Bem-vindo à plataforma BLUE GLOBAL.\n\n` +
+      `${greetLine(lang, userName)} Bem-vindo à plataforma BOGASTOCK.\n\n` +
       `Estou pronto para guiá-lo e analisar o mercado com base nos seus painéis ativos.\n\n` +
       `Qual lista você gostaria de examinar hoje?`;
 
@@ -79,7 +79,7 @@ export function buildMemberDailyGreeting(
 
   if (lang === "es") {
     const welcomeMessage =
-      `${greetLine(lang, userName)} Bienvenido a la plataforma BLUE GLOBAL.\n\n` +
+      `${greetLine(lang, userName)} Bienvenido a la plataforma BOGASTOCK.\n\n` +
       `Estoy listo para guiarte y analizar el mercado según tus paneles activos.\n\n` +
       `¿Qué lista te gustaría examinar hoy?`;
 
@@ -104,7 +104,7 @@ export function buildMemberDailyGreeting(
 
   if (lang === "fr") {
     const welcomeMessage =
-      `${greetLine(lang, userName)} Bienvenue sur la plateforme BLUE GLOBAL.\n\n` +
+      `${greetLine(lang, userName)} Bienvenue sur la plateforme BOGASTOCK.\n\n` +
       `Je suis prêt à vous guider et à analyser le marché selon vos tableaux de bord actifs.\n\n` +
       `Quelle liste souhaitez-vous examiner aujourd'hui ?`;
 
@@ -129,22 +129,22 @@ export function buildMemberDailyGreeting(
 
   if (lang === "id") {
     const welcomeMessage =
-      `${greetLine(lang, userName)} Selamat datang di platform BLUE GLOBAL.\n\n` +
+      `${greetLine(lang, userName)} Selamat datang di platform BOGASTOCK.\n\n` +
       `Saya siap memandu Anda dan menganalisis pasar berdasarkan panel aktif Anda.\n\n` +
       `Daftar mana yang ingin Anda tinjau hari ini?`;
 
     const pills = isAnonymous
       ? [
-          { label: "🏆 Top7", prompt: "Tampilkan saham dalam peringkat Top7 BLUE GLOBAL" },
+          { label: "🏆 Top7", prompt: "Tampilkan saham dalam peringkat Top7 BOGASTOCK" },
           { label: "🚀 Penguat Teratas", prompt: "Tampilkan saham yang paling menguat di pasar" },
           { label: "📉 Pelemah Teratas", prompt: "Tampilkan saham yang paling melemah di pasar" },
-          { label: "🏆 Top100 (10 Teratas)", prompt: "Tampilkan 10 saham teratas dalam daftar Top100 BLUE GLOBAL" },
-          { label: "🖥️ Terminal", prompt: "Jelajahi halaman dan fitur Terminal BLUE GLOBAL" },
+          { label: "🏆 Top100 (10 Teratas)", prompt: "Tampilkan 10 saham teratas dalam daftar Top100 BOGASTOCK" },
+          { label: "🖥️ Terminal", prompt: "Jelajahi halaman dan fitur Terminal BOGASTOCK" },
         ]
       : [
           { label: "⭐ Daftar Pantau Saya", prompt: "Tampilkan saham di daftar pantau saya beserta statusnya" },
-          { label: "🏆 Top7", prompt: "Tampilkan saham dalam peringkat Top7 BLUE GLOBAL" },
-          { label: "🏆 Top100", prompt: "Tampilkan saham dalam peringkat Top100 BLUE GLOBAL" },
+          { label: "🏆 Top7", prompt: "Tampilkan saham dalam peringkat Top7 BOGASTOCK" },
+          { label: "🏆 Top100", prompt: "Tampilkan saham dalam peringkat Top100 BOGASTOCK" },
           { label: "💡 Memori & Penyimpanan AI", prompt: "Tampilkan saham dalam tema Produsen Memori & Penyimpanan AI" },
           { label: "🚀 Penguat Teratas", prompt: "Tampilkan saham yang paling menguat di pasar" },
         ];
@@ -154,22 +154,22 @@ export function buildMemberDailyGreeting(
 
   // Default English
   const welcomeMessage =
-    `${greetLine("en", userName)} Welcome to BLUE GLOBAL.\n\n` +
+    `${greetLine("en", userName)} Welcome to BOGASTOCK.\n\n` +
     `Ready to guide you and analyze the market based on your active dashboard panels.\n\n` +
     `Which list would you like to examine today?`;
 
   const pills = isAnonymous
     ? [
-        { label: "🏆 Top7", prompt: "Show stocks in the BLUE GLOBAL Top7 ranking" },
+        { label: "🏆 Top7", prompt: "Show stocks in the BOGASTOCK Top7 ranking" },
         { label: "🚀 Top Gainers", prompt: "Show the top gainers in the market" },
         { label: "📉 Top Losers", prompt: "Show the top losers in the market" },
-        { label: "🏆 Top100 (First 10)", prompt: "Show the first 10 stocks in the BLUE GLOBAL Top100 list" },
-        { label: "🖥️ Terminal", prompt: "Examine BLUE GLOBAL Terminal page and features" },
+        { label: "🏆 Top100 (First 10)", prompt: "Show the first 10 stocks in the BOGASTOCK Top100 list" },
+        { label: "🖥️ Terminal", prompt: "Examine BOGASTOCK Terminal page and features" },
       ]
     : [
         { label: "⭐ My Watchlist", prompt: "Show the stocks in my watchlist and their status" },
-        { label: "🏆 Top7", prompt: "Show stocks in the BLUE GLOBAL Top7 ranking" },
-        { label: "🏆 Top100", prompt: "Show stocks in the BLUE GLOBAL Top100 ranking" },
+        { label: "🏆 Top7", prompt: "Show stocks in the BOGASTOCK Top7 ranking" },
+        { label: "🏆 Top100", prompt: "Show stocks in the BOGASTOCK Top100 ranking" },
         { label: "💡 Memory & AI Storage", prompt: "Show stocks in the Memory Makers & AI Storage theme" },
         { label: "🚀 Top Gainers", prompt: "Show the top gainers in the market" },
       ];

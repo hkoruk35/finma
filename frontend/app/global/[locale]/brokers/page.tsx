@@ -52,7 +52,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Stock Brokers", fx: "FX Brokers", crypto: "Kripto Brokers" },
     riskTitle: "Risk Uyarısı",
     risk:
-      "Bu sayfa yalnızca bilgilendirme amaçlıdır ve yatırım tavsiyesi niteliği taşımaz. Kaldıraçlı ürünler (CFD, forex, opsiyon vb.) dahil finansal işlemler, yatırdığınız sermayenin tamamını veya bir kısmını kaybetme riski içerir. Fiyatlar oynak olabilir ve geçmiş performans gelecekteki sonuçların garantisi değildir. Herhangi bir aracı kurumla hesap açmadan önce kendi araştırmanızı yapın, ücret/komisyon yapısını, düzenleyici lisanslarını ve kullanıcı sözleşmelerini dikkatlice inceleyin. Blue Global, listelenen aracı kurumların hiçbiriyle bağlı değildir ve onların hizmetlerinden sorumlu tutulamaz.",
+      "Bu sayfa yalnızca bilgilendirme amaçlıdır ve yatırım tavsiyesi niteliği taşımaz. Kaldıraçlı ürünler (CFD, forex, opsiyon vb.) dahil finansal işlemler, yatırdığınız sermayenin tamamını veya bir kısmını kaybetme riski içerir. Fiyatlar oynak olabilir ve geçmiş performans gelecekteki sonuçların garantisi değildir. Herhangi bir aracı kurumla hesap açmadan önce kendi araştırmanızı yapın, ücret/komisyon yapısını, düzenleyici lisanslarını ve kullanıcı sözleşmelerini dikkatlice inceleyin. BogaStock, listelenen aracı kurumların hiçbiriyle bağlı değildir ve onların hizmetlerinden sorumlu tutulamaz.",
     noLogo: "Logo eklenmedi",
   },
   en: {
@@ -61,7 +61,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Stock Brokers", fx: "FX Brokers", crypto: "Crypto Brokers" },
     riskTitle: "Risk Warning",
     risk:
-      "This page is for informational purposes only and does not constitute investment advice. Financial trading — including leveraged products such as CFDs, forex and options — carries a risk of losing some or all of your invested capital. Prices can be volatile and past performance is not a guarantee of future results. Before opening an account with any broker, do your own research and carefully review their fee structure, regulatory licenses, and user agreements. Blue Global is not affiliated with any of the listed brokers and is not responsible for their services.",
+      "This page is for informational purposes only and does not constitute investment advice. Financial trading — including leveraged products such as CFDs, forex and options — carries a risk of losing some or all of your invested capital. Prices can be volatile and past performance is not a guarantee of future results. Before opening an account with any broker, do your own research and carefully review their fee structure, regulatory licenses, and user agreements. BogaStock is not affiliated with any of the listed brokers and is not responsible for their services.",
     noLogo: "No logo yet",
   },
   es: {
@@ -70,7 +70,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Brokers de Acciones", fx: "Brokers de Divisas", crypto: "Brokers de Cripto" },
     riskTitle: "Advertencia de Riesgo",
     risk:
-      "Esta página es solo informativa y no constituye asesoramiento de inversión. Las operaciones financieras, incluidos productos apalancados como CFDs, forex y opciones, conllevan el riesgo de perder parte o la totalidad de tu capital invertido. Los precios pueden ser volátiles y el rendimiento pasado no garantiza resultados futuros. Antes de abrir una cuenta con cualquier broker, investiga por tu cuenta y revisa cuidadosamente su estructura de comisiones, licencias regulatorias y acuerdos de usuario. Blue Global no está afiliado con ninguno de los brokers listados y no es responsable de sus servicios.",
+      "Esta página es solo informativa y no constituye asesoramiento de inversión. Las operaciones financieras, incluidos productos apalancados como CFDs, forex y opciones, conllevan el riesgo de perder parte o la totalidad de tu capital invertido. Los precios pueden ser volátiles y el rendimiento pasado no garantiza resultados futuros. Antes de abrir una cuenta con cualquier broker, investiga por tu cuenta y revisa cuidadosamente su estructura de comisiones, licencias regulatorias y acuerdos de usuario. BogaStock no está afiliado con ninguno de los brokers listados y no es responsable de sus servicios.",
     noLogo: "Sin logo",
   },
   fr: {
@@ -79,7 +79,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Courtiers Actions", fx: "Courtiers Forex", crypto: "Courtiers Crypto" },
     riskTitle: "Avertissement sur les Risques",
     risk:
-      "Cette page est fournie à titre informatif uniquement et ne constitue pas un conseil en investissement. Le trading financier, y compris les produits à effet de levier comme les CFD, le forex et les options, comporte un risque de perte partielle ou totale du capital investi. Les prix peuvent être volatils et les performances passées ne garantissent pas les résultats futurs. Avant d'ouvrir un compte chez un courtier, faites vos propres recherches et examinez attentivement sa structure de frais, ses licences réglementaires et ses conditions d'utilisation. Blue Global n'est affilié à aucun des courtiers listés et n'est pas responsable de leurs services.",
+      "Cette page est fournie à titre informatif uniquement et ne constitue pas un conseil en investissement. Le trading financier, y compris les produits à effet de levier comme les CFD, le forex et les options, comporte un risque de perte partielle ou totale du capital investi. Les prix peuvent être volatils et les performances passées ne garantissent pas les résultats futurs. Avant d'ouvrir un compte chez un courtier, faites vos propres recherches et examinez attentivement sa structure de frais, ses licences réglementaires et ses conditions d'utilisation. BogaStock n'est affilié à aucun des courtiers listés et n'est pas responsable de leurs services.",
     noLogo: "Pas encore de logo",
   },
   pt: {
@@ -88,7 +88,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Corretoras de Ações", fx: "Corretoras de Câmbio", crypto: "Corretoras de Cripto" },
     riskTitle: "Aviso de Risco",
     risk:
-      "Esta página é apenas para fins informativos e não constitui aconselhamento de investimento. A negociação financeira, incluindo produtos alavancados como CFDs, forex e opções, envolve risco de perda parcial ou total do capital investido. Os preços podem ser voláteis e o desempenho passado não garante resultados futuros. Antes de abrir uma conta em qualquer corretora, faça sua própria pesquisa e revise cuidadosamente sua estrutura de taxas, licenças regulatórias e termos de uso. A Blue Global não é afiliada a nenhuma das corretoras listadas e não é responsável por seus serviços.",
+      "Esta página é apenas para fins informativos e não constitui aconselhamento de investimento. A negociação financeira, incluindo produtos alavancados como CFDs, forex e opções, envolve risco de perda parcial ou total do capital investido. Os preços podem ser voláteis e o desempenho passado não garante resultados futuros. Antes de abrir uma conta em qualquer corretora, faça sua própria pesquisa e revise cuidadosamente sua estrutura de taxas, licenças regulatórias e termos de uso. A BogaStock não é afiliada a nenhuma das corretoras listadas e não é responsável por seus serviços.",
     noLogo: "Sem logo ainda",
   },
   id: {
@@ -97,7 +97,7 @@ const T: Record<Locale, { title: string; subtitle: string; sections: Record<stri
     sections: { stock: "Broker Saham", fx: "Broker FX", crypto: "Broker Kripto" },
     riskTitle: "Peringatan Risiko",
     risk:
-      "Halaman ini hanya untuk tujuan informasi dan bukan merupakan nasihat investasi. Perdagangan keuangan, termasuk produk leverage seperti CFD, forex, dan opsi, membawa risiko kehilangan sebagian atau seluruh modal yang diinvestasikan. Harga dapat volatil dan kinerja masa lalu tidak menjamin hasil masa depan. Sebelum membuka akun dengan broker mana pun, lakukan riset sendiri dan tinjau dengan cermat struktur biaya, lisensi regulasi, dan perjanjian pengguna mereka. Blue Global tidak berafiliasi dengan broker mana pun yang terdaftar dan tidak bertanggung jawab atas layanan mereka.",
+      "Halaman ini hanya untuk tujuan informasi dan bukan merupakan nasihat investasi. Perdagangan keuangan, termasuk produk leverage seperti CFD, forex, dan opsi, membawa risiko kehilangan sebagian atau seluruh modal yang diinvestasikan. Harga dapat volatil dan kinerja masa lalu tidak menjamin hasil masa depan. Sebelum membuka akun dengan broker mana pun, lakukan riset sendiri dan tinjau dengan cermat struktur biaya, lisensi regulasi, dan perjanjian pengguna mereka. BogaStock tidak berafiliasi dengan broker mana pun yang terdaftar dan tidak bertanggung jawab atas layanan mereka.",
     noLogo: "Belum ada logo",
   },
 };

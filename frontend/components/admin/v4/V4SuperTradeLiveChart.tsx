@@ -2,7 +2,7 @@
 
 /**
  * SPX SuperTrade — Anlık Grafik
- * Artık site genelinde kullanılan gerçek Blue Global grafik motorunu
+ * Artık site genelinde kullanılan gerçek BogaStock grafik motorunu
  * (BogaChartEngine, lightweight-charts tabanlı) kullanır: tamamen
  * interaktif — yakınlaştırma, kaydırma, mum tipi, gösterge seçimi, tam
  * ekran, paylaşım. SuperTrade'e özgü VWAP/ONH/ONL/ORH/ORL/Önceki Kapanış

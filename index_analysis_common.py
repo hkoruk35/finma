@@ -48,7 +48,11 @@ logging.basicConfig(
     ],
 )
 logger = logging.getLogger("index_analysis")
-ENV = dotenv_values(REPO_ROOT / "frontend" / ".env.local")
+# 2026-12-02: Hetzner sunucusunda .env.local yok, .env.production.local var (endeks botu artik sunucuda).
+_ENV_FILE = REPO_ROOT / "frontend" / ".env.local"
+if not _ENV_FILE.exists():
+    _ENV_FILE = REPO_ROOT / "frontend" / ".env.production.local"
+ENV = dotenv_values(_ENV_FILE)
 
 SUPABASE_URL = ENV.get("NEXT_PUBLIC_SUPABASE_URL")
 SUPABASE_SERVICE_KEY = ENV.get("SUPABASE_SERVICE_KEY")

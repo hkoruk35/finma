@@ -30,7 +30,7 @@ async function loadFont(): Promise<Buffer> {
 let logoCache: string | null = null;
 async function loadLogoDataUri(): Promise<string> {
   if (logoCache) return logoCache;
-  const buf = await fs.readFile(path.join(process.cwd(), "public", "logo", "blueglobal_icon.png"));
+  const buf = await fs.readFile(path.join(process.cwd(), "public", "logo", "boga_stock_icon.png"));
   logoCache = `data:image/png;base64,${buf.toString("base64")}`;
   return logoCache;
 }
@@ -332,7 +332,7 @@ export async function renderCardPng(params: CardParams): Promise<Buffer> {
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <img src={logo} width={50} height={50} style={{ borderRadius: 11 }} />
-            <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: 1, color: COLORS.blue }}>Blue Global</span>
+            <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: 1, color: COLORS.blue }}>BogaStock</span>
           </div>
           <span style={{ fontSize: 18, fontWeight: 600, opacity: 0.5, marginLeft: 64, display: "flex" }}>
             bogastock.com

@@ -6,10 +6,10 @@ const LOCALES = ['en', 'tr', 'es', 'fr', 'pt', 'id'] as const;
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: {
-      template: "%s | Blue Global | AI-Powered Stock, Market and Financial Analysis",
-      default: "Blue Global | AI-Powered Stock, Market and Financial Analysis",
+      template: "%s | BogaStock | AI-Powered Stock, Market and Financial Analysis",
+      default: "BogaStock | AI-Powered Stock, Market and Financial Analysis",
     },
-    description: "Track US stocks and global markets with Blue Global. Review AI-supported stock analysis, charts, sectors, forex, commodities, and crypto markets on a single platform.",
+    description: "Track US stocks and global markets with BogaStock. Review AI-supported stock analysis, charts, sectors, forex, commodities, and crypto markets on a single platform.",
     alternates: {
       languages: {
       en: `https://bogastock.com/global/en`,

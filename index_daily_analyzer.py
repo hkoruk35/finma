@@ -51,6 +51,12 @@ def analyze_symbol(
     now_local = common.resolve_market_now(idx)
     session = forced_session or common.infer_session_for_index(idx, now_local)
 
+    # 2026-12-02: sunucuda saatlik cron (7/24) calisir — endeksin yerel gunu hafta sonuysa uretme
+    # (Windows gorevleri zaten yalniz hafta ici tetikleniyordu).
+    if not forced_session and now_local.weekday() >= 5:
+        common.logger.info(f"[{symbol}] Yerel gun hafta sonu ({now_local.strftime('%a')}) — atlaniyor.")
+        return SKIPPED
+
     if not session:
         common.logger.warning(f"[{symbol}] Piyasa kapanmadi veya analiz saati gelmedi (yerel saat: {now_local.strftime('%H:%M')}). Atlaniyor.")
         return SKIPPED
@@ -185,7 +191,7 @@ def analyze_symbol(
     return SUCCESS
 
 
-def fetch_completed_keys(symbols: list[str]) -> set[tuple[str, str, str]]:
+def fetch_completed_keys(symbols: list[str], any_status: bool = False) -> set[tuple[str, str, str]]:
     """--only-missing icin: bugun ZATEN basariyla uretilmis (symbol, trade_date, session)
     anahtarlarini doner.
 
@@ -217,7 +223,9 @@ def fetch_completed_keys(symbols: list[str]) -> set[tuple[str, str, str]]:
     completed = {
         (r["index_symbol"], str(r["trade_date"]), r["session"])
         for r in rows
-        if r.get("generation_status") == "success"
+        # --only-new: AI metni uretilemese de (generation_status=failed) satir VARSA tamam sayilir —
+        # saatlik sunucu koşusu ayni oturumu bir kez uretir, her saat yeniden hesaplamaz.
+        if any_status or r.get("generation_status") == "success"
     }
     common.logger.info(f"--only-missing: {len(completed)} endeks/oturum zaten tamam, kalanlar uretilecek.")
     return completed
@@ -233,6 +241,12 @@ def main() -> int:
         help="Manuel override — verilmezse HER endeks kendi timezone/analysis_schedule'ina gore hesaplar",
     )
     parser.add_argument("--dry-run", action="store_true", help="Supabase'e yazma, sadece hesaplananlari yazdir")
+    parser.add_argument(
+        "--only-new",
+        action="store_true",
+        help="Bugunun bu oturumu icin HERHANGI bir satir (AI basarisiz olsa da) varsa atla — "
+             "Hetzner saatlik cron kosusu icin (her oturum gunde bir kez uretilir).",
+    )
     parser.add_argument(
         "--only-missing",
         action="store_true",
@@ -273,7 +287,12 @@ def main() -> int:
         if macro[key] is None:
             common.logger.warning(f"Makro seri alinamadi: {key} ({ticker}) — null olarak yazilacak.")
 
-    completed = fetch_completed_keys(symbols) if args.only_missing else None
+    if args.only_new:
+        completed = fetch_completed_keys(symbols, any_status=True)
+    elif args.only_missing:
+        completed = fetch_completed_keys(symbols)
+    else:
+        completed = None
 
     success = 0
     skipped = 0

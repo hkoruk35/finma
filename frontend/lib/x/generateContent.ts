@@ -105,7 +105,7 @@ export async function generateLocalizedTexts(
     const tickerLine = input.items
       .map((i) => `${i.ticker} ${i.changePct >= 0 ? "+" : ""}${formatNumber(i.changePct, 1)}%`)
       .join(", ");
-    return `Write a short, engaging one-sentence roundup (max 220 chars) of today's "${input.listTitle}" list on Blue Global, an AI stock analysis platform. Today's top movers: ${tickerLine}. Mention 2-3 of the standout tickers by name and tie them to the list's theme (e.g. swing-trade candidates, trending stocks, most-active names, or sector rotation, depending on what "${input.listTitle}" implies). Do not invent numbers beyond what's given. Return a JSON object with keys: ${LOCALES.join(", ")}, each value translated/localized naturally (not literal translation) into that language.`;
+    return `Write a short, engaging one-sentence roundup (max 220 chars) of today's "${input.listTitle}" list on BogaStock, an AI stock analysis platform. Today's top movers: ${tickerLine}. Mention 2-3 of the standout tickers by name and tie them to the list's theme (e.g. swing-trade candidates, trending stocks, most-active names, or sector rotation, depending on what "${input.listTitle}" implies). Do not invent numbers beyond what's given. Return a JSON object with keys: ${LOCALES.join(", ")}, each value translated/localized naturally (not literal translation) into that language.`;
   };
 
   const translatePrompt = (input: GenerateTranslationInput) => {
@@ -140,12 +140,12 @@ Return a JSON object with keys: ${LOCALES.join(", ")}, mapping each locale code 
     const customLine = input.customInstruction ? ` Additional instruction from the analyst (follow this closely): ${input.customInstruction}` : "";
 
     if (!input.weekly) {
-      return `Write a short, engaging one-sentence market update (max 220 chars) about ${input.label} (a ${noun}) on Blue Global, an AI stock analysis platform. Today's ${changeLine} Give brief context on what's driving or notable about today's move — stay factual and qualitative, do not invent specific price levels, catalysts, or news beyond what's given.${customLine} Return a JSON object with keys: ${LOCALES.join(", ")}, each value translated/localized naturally (not literal translation) into that language.`;
+      return `Write a short, engaging one-sentence market update (max 220 chars) about ${input.label} (a ${noun}) on BogaStock, an AI stock analysis platform. Today's ${changeLine} Give brief context on what's driving or notable about today's move — stay factual and qualitative, do not invent specific price levels, catalysts, or news beyond what's given.${customLine} Return a JSON object with keys: ${LOCALES.join(", ")}, each value translated/localized naturally (not literal translation) into that language.`;
     }
 
     if (input.category === "sector" && input.sectorStandouts?.length) {
       const standoutsLine = input.sectorStandouts.map((s) => `${s.ticker} ${s.changePct >= 0 ? "+" : ""}${formatNumber(s.changePct, 1)}%`).join(", ");
-      return `Write an in-depth WEEKLY analysis (roughly 600-1100 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of the ${input.label} SECTOR as a whole on Blue Global. This week's ${changeLine} Real standout names from this sector, sorted by performance: ${standoutsLine}.
+      return `Write an in-depth WEEKLY analysis (roughly 600-1100 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of the ${input.label} SECTOR as a whole on BogaStock. This week's ${changeLine} Real standout names from this sector, sorted by performance: ${standoutsLine}.
 
 IMPORTANT — this is a sector-level report, NOT a single-company deep-dive. The bulk of the analysis must stay about the sector as a whole (group tone, breadth, rotation, what's driving the group). The standout tickers are supporting evidence, not the subject: name 2-3 of them in a single clause each (e.g. "led by X and Y") — do not analyze any one company's earnings, guidance, product news, or fundamentals in detail, and do not switch into a stock-picking tone for a single name.
 
@@ -156,7 +156,7 @@ Use ONLY the tickers and numbers given above — do not invent additional ticker
 
     if (input.category === "index" && input.sectorRotation?.length) {
       const rotationLine = input.sectorRotation.map((s) => `${s.label} ${s.changePct >= 0 ? "+" : ""}${formatNumber(s.changePct, 1)}%`).join(", ");
-      return `Write an in-depth WEEKLY analysis (roughly 600-1100 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of ${input.label} on Blue Global, focused on money flow and sector rotation. This week's ${changeLine} Real sector ETF performance, sorted best to worst: ${rotationLine}.
+      return `Write an in-depth WEEKLY analysis (roughly 600-1100 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of ${input.label} on BogaStock, focused on money flow and sector rotation. This week's ${changeLine} Real sector ETF performance, sorted best to worst: ${rotationLine}.
 
 Write it as natural flowing prose (not a bullet list), covering: ${input.label}'s overall weekly tone; where money appears to be rotating INTO based on the leading sectors above; where it's rotating OUT OF based on the laggards; what that rotation pattern typically signals (risk-on vs risk-off, defensive positioning, growth vs value, etc.); and a clear directional read for the index heading into next week.
 
@@ -164,7 +164,7 @@ Use ONLY the sector data given above — do not invent additional sectors, numbe
     }
 
     const drivers = MARKET_ASSET_CATEGORY_DRIVERS[input.category] ?? "the relevant macro backdrop";
-    return `Write an in-depth WEEKLY analysis (roughly 500-900 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of ${input.label} (a ${noun}) on Blue Global. This week's ${changeLine}
+    return `Write an in-depth WEEKLY analysis (roughly 500-900 characters — there's no strict length limit, so use the space to say something genuinely useful, don't pad it) of ${input.label} (a ${noun}) on BogaStock. This week's ${changeLine}
 
 Write it as natural flowing prose (not a bullet list), covering: what's likely been driving ${input.label} this week (relevant context for this asset class: ${drivers}); the broader weekly trend/momentum; and a clear directional read for the week ahead.
 
@@ -224,7 +224,7 @@ Competitor and theme commentary should draw on well-known, general market knowle
       ? `Data fetched directly from Yahoo Finance at ${input.nyTime} ET on ${new Date().toISOString().slice(0, 10)} — these are the actual live/closing values, not estimates.`
       : "";
 
-    return `Write a comprehensive "Current Market Analysis" for Blue Global's homepage. This is the main editorial piece — 380 to 480 words, structured with clear section headings. Readers come here for depth, not a numbers rehash. Raw numbers are already shown in cards next to this. Your job: explain the WHY, the relationships between signals, and what it all means for the next session or week.
+    return `Write a comprehensive "Current Market Analysis" for BogaStock's homepage. This is the main editorial piece — 380 to 480 words, structured with clear section headings. Readers come here for depth, not a numbers rehash. Raw numbers are already shown in cards next to this. Your job: explain the WHY, the relationships between signals, and what it all means for the next session or week.
 
 ${modeInstruction}
 ${timestampLine}
@@ -276,7 +276,7 @@ Return a JSON object with keys: ${LOCALES.join(", ")}, each value independently 
 
   const prompt =
     input.contentType === "promo"
-      ? `Write a short, exciting promotional sentence (max 220 chars) inviting people to subscribe to Blue Global for AI-powered stock analysis, mini charts and trend tracking. Return a JSON object with keys: ${LOCALES.join(", ")}.`
+      ? `Write a short, exciting promotional sentence (max 220 chars) inviting people to subscribe to BogaStock for AI-powered stock analysis, mini charts and trend tracking. Return a JSON object with keys: ${LOCALES.join(", ")}.`
       : input.contentType === "list"
       ? listPrompt(input)
       : input.contentType === "translate"
@@ -299,7 +299,7 @@ Take a strategic, medium-to-long-term view throughout. ${
           input.customInstruction ? ` Additional instruction from the analyst (follow this closely): ${input.customInstruction}` : ""
         } Return a JSON object with keys: ${LOCALES.join(", ")}, each value translated/localized naturally (not literal translation) into that language.`;
 
-  const systemInstruction = `You are the social media voice of Blue Global, a stock analysis platform. Return ONLY a valid JSON object mapping each requested locale code to the requested text, written naturally in that locale's language, matching the length the prompt asks for. No explanation, no markdown, no preamble. The first character must be { and the last character must be }.
+  const systemInstruction = `You are the social media voice of BogaStock, a stock analysis platform. Return ONLY a valid JSON object mapping each requested locale code to the requested text, written naturally in that locale's language, matching the length the prompt asks for. No explanation, no markdown, no preamble. The first character must be { and the last character must be }.
 
 Write like a real market analyst posting casually to followers, not like an AI. Be direct and specific. AVOID AI-sounding filler and corporate-speak: phrases like "in today's dynamic market", "it's worth noting that", "navigating the landscape", "in the ever-evolving world of", "as we move forward", "this underscores the importance of", excessive hedging, or generic summary sentences that repeat what was already said. Use plain, confident, natural phrasing a sharp trader would actually type — contractions are fine, vary sentence length, get to the point.`;
 

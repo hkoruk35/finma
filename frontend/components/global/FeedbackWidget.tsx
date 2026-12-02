@@ -35,7 +35,7 @@ function getCopy(locale: Locale) {
   const dict: Record<Locale, any> = {
     tr: {
       trigger: "Geri Bildirim",
-      title: "BLUE GLOBAL Geri Bildirim",
+      title: "BOGASTOCK Geri Bildirim",
       subtitle: "Görüşünüz, hata bildiriminiz veya öneriniz platformu geliştirmemize yardımcı olur.",
       categoryLabel: "Konu Seçin",
       categoryPlaceholder: "Bir konu seçin...",
@@ -67,7 +67,7 @@ function getCopy(locale: Locale) {
     },
     en: {
       trigger: "Feedback",
-      title: "BLUE GLOBAL Feedback",
+      title: "BOGASTOCK Feedback",
       subtitle: "Your feedback, bug reports, or suggestions help us improve the platform.",
       categoryLabel: "Select a Topic",
       categoryPlaceholder: "Choose a topic...",
@@ -99,7 +99,7 @@ function getCopy(locale: Locale) {
     },
     es: {
       trigger: "Comentarios",
-      title: "Comentarios de BLUE GLOBAL",
+      title: "Comentarios de BOGASTOCK",
       subtitle: "Tus comentarios, reportes de errores o sugerencias nos ayudan a mejorar la plataforma.",
       categoryLabel: "Selecciona un Tema",
       categoryPlaceholder: "Elige un tema...",
@@ -131,7 +131,7 @@ function getCopy(locale: Locale) {
     },
     fr: {
       trigger: "Retour",
-      title: "Retour BLUE GLOBAL",
+      title: "Retour BOGASTOCK",
       subtitle: "Vos retours, rapports de bugs ou suggestions nous aident à améliorer la plateforme.",
       categoryLabel: "Sélectionnez un Sujet",
       categoryPlaceholder: "Choisissez un sujet...",
@@ -163,7 +163,7 @@ function getCopy(locale: Locale) {
     },
     pt: {
       trigger: "Feedback",
-      title: "Feedback BLUE GLOBAL",
+      title: "Feedback BOGASTOCK",
       subtitle: "Seu feedback, relatos de bugs ou sugestões nos ajudam a melhorar a plataforma.",
       categoryLabel: "Selecione um Tópico",
       categoryPlaceholder: "Escolha um tópico...",
@@ -195,7 +195,7 @@ function getCopy(locale: Locale) {
     },
     id: {
       trigger: "Masukan",
-      title: "Masukan BLUE GLOBAL",
+      title: "Masukan BOGASTOCK",
       subtitle: "Masukan, laporan bug, atau saran Anda membantu kami meningkatkan platform.",
       categoryLabel: "Pilih Topik",
       categoryPlaceholder: "Pilih topik...",

@@ -1,7 +1,7 @@
 /**
  * ABD Borsası Eğitim Rehberi — içerik (yalnızca Türkçe, /global/tr/egitim).
  *
- * Kaynak: ABD_Borsasi_Egitim_Rehberi.md + infografik görseller (public/egitim/*.webp, Blue Global filigranlı).
+ * Kaynak: ABD_Borsasi_Egitim_Rehberi.md + infografik görseller (public/egitim/*.webp, BogaStock.com filigranlı).
  * Videolar: dökümandaki bağlantılar geçersiz olduğu için her bölüm, ABD borsası odaklı Türkçe YouTube aramasına gider.
  */
 

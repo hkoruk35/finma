@@ -89,7 +89,7 @@ export async function sendHourlyMemberReport(): Promise<{ ok: boolean; stats: Me
 
   const timeStr = new Date().toLocaleTimeString("tr-TR", { timeZone: "UTC", hour: "2-digit", minute: "2-digit" }) + " UTC";
 
-  const message = `📊 <b>BLUE GLOBAL — Üye Raporu (${timeStr})</b>
+  const message = `📊 <b>BOGASTOCK — Üye Raporu (${timeStr})</b>
 
 🔹 <b>Bugün yeni üye sayısı:</b> <code>${stats.newToday}</code>
 🔹 <b>İptal edilen üye sayısı:</b> <code>${stats.canceledCount}</code>

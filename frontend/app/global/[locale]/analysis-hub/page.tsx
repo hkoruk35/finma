@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
 const T: Record<Locale, { title: string; subtitle: string; cards: { title: string; desc: string; href: string }[] }> = {
   tr: {
     title: "Analizler",
-    subtitle: "Blue Global'un tüm piyasa analizi türlerine tek yerden ulaş.",
+    subtitle: "BogaStock'un tüm piyasa analizi türlerine tek yerden ulaş.",
     cards: [
       { title: "Markets", desc: "Global endeksler ve varlık sınıflarına genel bakış.", href: "/markets" },
       { title: "Sektör Analizleri", desc: "GICS sektörlerine göre performans ve rotasyon.", href: "/sectors" },
@@ -39,7 +39,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   en: {
     title: "Analysis",
-    subtitle: "Access all of Blue Global's market analysis types in one place.",
+    subtitle: "Access all of BogaStock's market analysis types in one place.",
     cards: [
       { title: "Markets", desc: "Overview of global indices and asset classes.", href: "/markets" },
       { title: "Sector Analyses", desc: "Performance and rotation across GICS sectors.", href: "/sectors" },
@@ -49,7 +49,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   es: {
     title: "Análisis",
-    subtitle: "Accede a todos los tipos de análisis de mercado de Blue Global en un solo lugar.",
+    subtitle: "Accede a todos los tipos de análisis de mercado de BogaStock en un solo lugar.",
     cards: [
       { title: "Markets", desc: "Panorama de índices globales y clases de activos.", href: "/markets" },
       { title: "Análisis Sectorial", desc: "Rendimiento y rotación por sectores GICS.", href: "/sectors" },
@@ -59,7 +59,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   fr: {
     title: "Analyses",
-    subtitle: "Accédez à tous les types d'analyses de marché de Blue Global au même endroit.",
+    subtitle: "Accédez à tous les types d'analyses de marché de BogaStock au même endroit.",
     cards: [
       { title: "Markets", desc: "Aperçu des indices mondiaux et des classes d'actifs.", href: "/markets" },
       { title: "Analyses Sectorielles", desc: "Performance et rotation par secteurs GICS.", href: "/sectors" },
@@ -69,7 +69,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   pt: {
     title: "Análises",
-    subtitle: "Acesse todos os tipos de análise de mercado da Blue Global em um só lugar.",
+    subtitle: "Acesse todos os tipos de análise de mercado da BogaStock em um só lugar.",
     cards: [
       { title: "Markets", desc: "Visão geral dos índices globais e classes de ativos.", href: "/markets" },
       { title: "Análises Setoriais", desc: "Desempenho e rotação entre setores GICS.", href: "/sectors" },
@@ -79,7 +79,7 @@ const T: Record<Locale, { title: string; subtitle: string; cards: { title: strin
   },
   id: {
     title: "Analisis",
-    subtitle: "Akses semua jenis analisis pasar Blue Global di satu tempat.",
+    subtitle: "Akses semua jenis analisis pasar BogaStock di satu tempat.",
     cards: [
       { title: "Markets", desc: "Tinjauan indeks global dan kelas aset.", href: "/markets" },
       { title: "Analisis Sektor", desc: "Kinerja dan rotasi di seluruh sektor GICS.", href: "/sectors" },

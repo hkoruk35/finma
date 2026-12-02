@@ -33,10 +33,10 @@ export default function TermsPageEs() {
               1. Aceptación de los Términos y Declaración Corporativa
             </h2>
             <p className="mb-4 text-slate-300">
-              Al acceder o crear una cuenta en <strong className="text-white">Blue Global</strong>, acepta cumplir con estos Términos del Servicio y Acuerdo de Usuario.
+              Al acceder o crear una cuenta en <strong className="text-white">BogaStock.com</strong>, acepta cumplir con estos Términos del Servicio y Acuerdo de Usuario.
             </p>
             <p className="text-slate-300">
-              <strong className="text-white">Blue Global</strong> es una plataforma automatizada de <strong className="text-white">análisis técnico y soporte para la toma de decisiones</strong> impulsada por modelos cuantitativos e inteligencia artificial.
+              <strong className="text-white">BogaStock.com</strong> es una plataforma automatizada de <strong className="text-white">análisis técnico y soporte para la toma de decisiones</strong> impulsada por modelos cuantitativos e inteligencia artificial.
             </p>
           </section>
 
@@ -46,10 +46,10 @@ export default function TermsPageEs() {
               2. Alcance del Servicio y Exención de Asesoramiento de Inversión
             </h2>
             <p className="mb-4 text-slate-300">
-              <strong className="text-white">Blue Global</strong> escanea los mercados financieros globales utilizando algoritmos para identificar oportunidades técnicas y proporcionar datos de soporte analítico.
+              <strong className="text-white">BogaStock.com</strong> escanea los mercados financieros globales utilizando algoritmos para identificar oportunidades técnicas y proporcionar datos de soporte analítico.
             </p>
             <p className="text-slate-300">
-              Ningún contenido en Blue Global constituye <strong className="text-white">asesoramiento de inversión, gestión de carteras ni recomendación financiera</strong>. Blue Global no es un Asesor de Inversiones Registrado (RIA) ni corredor de bolsa.
+              Ningún contenido en BogaStock.com constituye <strong className="text-white">asesoramiento de inversión, gestión de carteras ni recomendación financiera</strong>. BogaStock.com no es un Asesor de Inversiones Registrado (RIA) ni corredor de bolsa.
             </p>
           </section>
 
@@ -62,7 +62,7 @@ export default function TermsPageEs() {
               Nuestra plataforma cubre los mercados globales: <strong className="text-white">EE. UU. (NYSE, NASDAQ, S&P 500)</strong>, <strong className="text-white">Europa (DAX, FTSE 100, CAC40, STOXX50)</strong>, <strong className="text-white">Asia (Nikkei 225, SSE, HSI, SENSEX, NIFTY 50)</strong> y <strong className="text-white">América Latina (S&P Latam 40, IBOVESPA)</strong>, junto con Divisas, Materias Primas y Criptomonedas.
             </p>
             <p className="text-slate-300">
-              <strong className="text-white">Blue Global</strong> opera con el compromiso de observar las normativas financieras de la Unión Europea (UE), incluidas las directrices de la <strong className="text-white">ESMA</strong>, <strong className="text-white">MiFID II</strong> y el reglamento <strong className="text-white">MAR (Abuso de Mercado No 596/2014)</strong>.
+              <strong className="text-white">BogaStock.com</strong> opera con el compromiso de observar las normativas financieras de la Unión Europea (UE), incluidas las directrices de la <strong className="text-white">ESMA</strong>, <strong className="text-white">MiFID II</strong> y el reglamento <strong className="text-white">MAR (Abuso de Mercado No 596/2014)</strong>.
             </p>
           </section>
 
@@ -72,7 +72,7 @@ export default function TermsPageEs() {
               4. Seguridad de la Cuenta y Propiedad Intelectual
             </h2>
             <p className="text-slate-300">
-              Las cuentas de usuario son personales e intransferibles. Queda estrictamente prohibida la extracción automatizada de datos (scraping), copia o redistribución comercial de los algoritmos de Blue Global sin autorización por escrito.
+              Las cuentas de usuario son personales e intransferibles. Queda estrictamente prohibida la extracción automatizada de datos (scraping), copia o redistribución comercial de los algoritmos de BogaStock.com sin autorización por escrito.
             </p>
           </section>
 
@@ -82,7 +82,7 @@ export default function TermsPageEs() {
               5. Privacidad de Datos (RGPD / GDPR y CCPA)
             </h2>
             <p className="text-slate-300">
-              Procesamos los datos de conformidad con el Reglamento General de Protección de Datos de la UE (<strong className="text-white">RGPD / GDPR</strong>) y la <strong className="text-white">CCPA</strong>. Blue Global nunca vende datos personales a terceros.
+              Procesamos los datos de conformidad con el Reglamento General de Protección de Datos de la UE (<strong className="text-white">RGPD / GDPR</strong>) y la <strong className="text-white">CCPA</strong>. BogaStock.com nunca vende datos personales a terceros.
             </p>
           </section>
 
@@ -90,10 +90,10 @@ export default function TermsPageEs() {
           <section className="pt-6 border-t border-[#1e2a3a]">
             <h2 className="text-lg font-semibold text-white mb-2">Vigencia Legal</h2>
             <p className="text-xs text-slate-400">
-              Al continuar utilizando Blue Global, usted acepta estos términos y las condiciones normativas aplicables.
+              Al continuar utilizando BogaStock.com, usted acepta estos términos y las condiciones normativas aplicables.
             </p>
             <p className="mt-4 text-xs font-mono text-[#38bdf8]">
-              Última actualización: 4 de agosto de 2026 | Blue Global Plataforma de Análisis Técnico y Soporte de Decisiones
+              Última actualización: 4 de agosto de 2026 | BogaStock.com Plataforma de Análisis Técnico y Soporte de Decisiones
             </p>
           </section>
 

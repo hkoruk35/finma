@@ -74,7 +74,7 @@ export function inferAssetType(symbol: string): AssetType {
   if (KNOWN_CRYPTO.has(s)) return "crypto";
   if (KNOWN_COMMODITIES.has(s)) return "commodity";
   if (KNOWN_FX.has(s)) return "fx_pair";
-  return "stock"; // varsayılan: BLUE GLOBAL'un asıl evreni ABD hisseleri
+  return "stock"; // varsayılan: BOGASTOCK'un asıl evreni ABD hisseleri
 }
 
 function pageTypeForRoute(routeKey: RouteKey | "unknown"): PageType {
