@@ -797,6 +797,51 @@ function AlertLog({ today, past, todayLabel }: { todayLabel: string; today: { da
 export type { EngineSymbol };
 
 /** Yedi motor arası geçiş çubuğu — tek kayıt: lib/spyengine/engines.ts */
+/** v3.18 ÇOKLU EKRAN: sayfa bölümleri ayrı pencerelerde (?panes=a,b) açılır — her pencere aynı motoru canlı çalıştırır, başka ekrana sürüklenir */
+const PANES: [string, string][] = [
+  ["karar", "Karar satırı + piyasa durumu"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
+  ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
+  ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"],
+];
+function openPaneWindow(symbol: string, list: string[]) {
+  if (!list.length) return;
+  const url = `${window.location.pathname}?panes=${list.join(",")}`;
+  window.open(url, `eng_${symbol}_${list.join("_")}`, "popup=yes,width=1500,height=950");
+}
+
+function MultiScreen({ symbol, panes }: { symbol: string; panes: string[] | null }) {
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = usePersistedState<string[]>("spyengine_ui_multiscreen", ["tech5", "tech15"]);
+  const toggle = (k: string) => setSel((v) => (v.includes(k) ? v.filter((x) => x !== k) : [...v, k]));
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen((v) => !v)} className={`rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${open ? "border-sky-400/70 bg-sky-500/20 text-sky-200" : "border-[#1c2635] bg-[#111827] text-slate-300 hover:bg-[#1c2635]"}`} title="Bölümleri/grafikleri ayrı pencerelerde aç — çoklu ekranda yan yana izle">
+        ⧉ Çoklu ekran{panes ? ` · ${panes.length}` : ""}
+      </button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-1 w-[290px] rounded-lg border border-[#1f2a3a] bg-[#0b111b] p-2 shadow-xl">
+          <div className="mb-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Gösterilecek bölümler</div>
+          <div className="flex flex-col gap-0.5">
+            {PANES.map(([k, l]) => (
+              <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-[11.5px] text-slate-300 hover:bg-white/[0.04]">
+                <input type="checkbox" checked={sel.includes(k)} onChange={() => toggle(k)} className="accent-sky-500" />
+                {l}
+                <button type="button" onClick={(e) => { e.preventDefault(); openPaneWindow(symbol, [k]); }} className="ml-auto rounded px-1 font-mono text-[10px] text-sky-300 hover:bg-sky-500/20" title="Yalnız bunu ayrı pencerede aç">⧉</button>
+              </label>
+            ))}
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-1">
+            <button type="button" disabled={!sel.length} onClick={() => openPaneWindow(symbol, PANES.map(([k]) => k).filter((k) => sel.includes(k)))} className="rounded border border-sky-500/60 bg-sky-500/15 px-1.5 py-1 text-[10.5px] font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-40" title="Seçilenler tek pencerede alt alta">Tek pencerede aç</button>
+            <button type="button" disabled={!sel.length} onClick={() => sel.forEach((k) => openPaneWindow(symbol, [k]))} className="rounded border border-sky-500/60 bg-sky-500/15 px-1.5 py-1 text-[10.5px] font-bold text-sky-200 hover:bg-sky-500/30 disabled:opacity-40" title="Her seçilen ayrı pencerede — ekranlara dağıt">Her biri ayrı</button>
+          </div>
+          {panes && <a href={typeof window !== "undefined" ? window.location.pathname : "#"} className="mt-1.5 block text-center text-[10.5px] text-amber-300 hover:underline">↩ Bu pencerede tam sayfaya dön</a>}
+          <div className="mt-1.5 text-[9.5px] leading-snug text-slate-600">Tarayıcı açılır pencereyi engellerse adres çubuğundan izin ver. Her pencere canlı akışı kendisi çeker.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function EngineSwitcher({ current }: { current: EngineSymbol }) {
   return (
     <nav className="flex flex-wrap items-center gap-1" aria-label="Motorlar">
@@ -824,6 +869,15 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const [showHtfComments, setShowHtfComments] = usePersistedState("spyengine_ui_htfcomments", false);
   const [alertSound, setAlertSound] = usePersistedState("spyengine_ui_sound", true);
   const [replayDate, setReplayDate] = useState("");
+  /** v3.18 çoklu ekran: adres çubuğunda ?panes=… varsa yalnız o bölümler gösterilir */
+  const [panes, setPanes] = useState<string[] | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("panes");
+    const list = p ? p.split(",").filter((k) => PANES.some(([x]) => x === k)) : [];
+    // adres çubuğu yalnız istemcide okunabilir (prerender uyumu) — bir kez
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (list.length) { setPanes(list); document.title = `${symbol} · ${list.map((k) => PANES.find(([x]) => x === k)?.[1] ?? k).join(" + ")}`; }
+  }, [symbol]);
   // 5 dk'da bir tam sayfa yenileme (ses izni yeniden tıklama ister) — geçmiş gün izlenirken yapılmaz; kullanıcı bir kutuya yazarken 60 sn ertelenir
   // Yenileme 5m kapanışına son 90 sn ile kapanıştan sonraki 15 sn'ye düşmez (erken uyarı/TETİK penceresi) — o aralığa
   // denk gelirse kapanıştan 15 sn sonraya ertelenir; yoksa her pencerede bir yenileme uyarıyı sessize alıp ses iznini düşürüyordu
@@ -1513,6 +1567,47 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     h1R: E.cfg.h1R,
   }), [track, prewarn, flow?.compression.active, pivotOdds, feedStaleSec, lastM1Time, E.cfg.h1R]);
 
+  // ── v3.18 çoklu ekran: tek bölüm çizimi ──
+  const mapProps = {
+    map, date, bars: todayRth5.bars, vwapSeries: todayRth5.vwap, emaSeries: todayRth5.ema, ema9Series: todayRth5.ema9, ema50: ema50Now, ema200: ema200Now, h4: h4Read,
+    htf: trackCur && !trackCur.pre ? trackCur.htf : null, wide: wideIn, tech: techIn, flow, optLevels, nowSec: evalNow, endSec: mapEnd, scenarios,
+    fc: trackCur && !trackCur.pre ? trackCur.fc : null, odds: pivotOdds, accuracy: forecastAccuracy, ema: trackCur?.ema5 ?? ema5Now,
+    onPopout: (t: "map" | "wide" | "tech") => openPaneWindow(symbol, [t]),
+  };
+  const renderPane = (k: string): ReactNode => {
+    switch (k) {
+      case "karar": return (
+        <Fragment key={k}>
+          <MarketBriefPanel brief={brief} />
+          <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
+          {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
+        </Fragment>
+      );
+      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} replay={!!replayDate} />;
+      case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
+      case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
+      case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
+      case "tech5": return <MapTerminal key={k} {...mapProps} forceTab="tech" techOnly="5m" />;
+      case "tech15": return <MapTerminal key={k} {...mapProps} forceTab="tech" techOnly="15m" />;
+      case "tracker": return <TrackerPanel key={k} r={track} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />;
+      case "pivot": return <PivotCard key={k} p={pivR} price={price} odds={pivotOdds} />;
+      case "flow": return <FlowPanel key={k} f={flow} price={price} opt={optLevels} />;
+      case "comments": return (
+        <div key={k} className="grid grid-cols-1 gap-1.5 lg:grid-cols-2">
+          <CommentFeed title="15m Mum Yorumları — bilgi, karar vermez" items={comments.c15} forming={comments.f15} />
+          <CommentFeed title="5m Mum Yorumları — bilgi, karar vermez" items={comments.c5} forming={comments.f5} />
+        </div>
+      );
+      case "log": return (
+        <Fragment key={k}>
+          <TradeLogPanel today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a))} past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+          <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+        </Fragment>
+      );
+      default: return null;
+    }
+  };
+
   // ── Render ──────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#0a0e17] p-2 text-slate-300">
@@ -1591,6 +1686,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           >
             {alertSound ? "🔔 UYARI AÇIK" : "🔕 UYARI KAPALI"}
           </button>
+          <MultiScreen symbol={symbol} panes={panes} />
           <button
             type="button"
             onClick={() => setShowTickers((v) => !v)}
@@ -1635,6 +1731,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       )}
 
       <div className="flex flex-col gap-1.5">
+        {panes ? panes.map(renderPane) : <>
         <MarketBriefPanel brief={brief} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
         <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
@@ -1653,6 +1750,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           map={map} date={date} bars={todayRth5.bars} vwapSeries={todayRth5.vwap} emaSeries={todayRth5.ema} ema9Series={todayRth5.ema9} ema50={ema50Now} ema200={ema200Now} h4={h4Read} htf={trackCur && !trackCur.pre ? trackCur.htf : null} wide={wideIn} tech={techIn} flow={flow} optLevels={optLevels}
           nowSec={evalNow} endSec={mapEnd} scenarios={scenarios} fc={trackCur && !trackCur.pre ? trackCur.fc : null}
           odds={pivotOdds} accuracy={forecastAccuracy} ema={trackCur?.ema5 ?? ema5Now}
+          onPopout={mapProps.onPopout}
         />
 
         {/* ── 0) Açılış tahmini — seans öncesi büyük, açılıştan sonra tek satır sonuç ── */}
@@ -1786,6 +1884,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         <Hideable title="Uyarı Kaydı" open={showAlerts} onToggle={() => setShowAlerts((v) => !v)}>
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Hideable>
+        </>}
       </div>
 
       <div className="mt-2 text-center font-mono text-[9.5px] text-slate-700">

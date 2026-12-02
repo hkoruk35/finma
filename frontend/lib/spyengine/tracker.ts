@@ -107,6 +107,7 @@
  *     · EMA8 × VWAP (T5_X8, yalnız 0DTE motorları): 5m EMA8 VWAP'ı 15m yönünde kesti (son 2 mum), 5m kapanış VWAP + EMA8 o tarafta,
  *       hacim yönde (RVOL ≥ 1), kapanış mumun yön ucundaki %40'ta → giriş (5m EMA20 tarafı şartı yok). Diğer kapılar aynı.
  *     · ERKEN UYARI: EMA8 ve EMA20 VWAP'a yaklaşırken (yakınlaşan fark) not, 15m yönünde kesişince HAZIRLAN uyarısı (sesli).
+ *   • v3.18 (2026-12-02): yalnız sayfa — ÇOKLU EKRAN (bölüm/grafikleri ayrı pencerelerde ?panes=…). Motor kuralları v3.17 ile aynı.
  */
 
 import { atr as atrCalc, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, type Bar } from "./core";
@@ -116,7 +117,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.17";
+export const TRACK_VERSION = "3.18";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-02";

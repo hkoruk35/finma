@@ -86,7 +86,7 @@ function StatTile({ theme, label, value, sub, title }: { theme: ThemeKey; label:
 }
 
 export default function MapTerminal({
-  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide, tech,
+  map, date, bars, vwapSeries, emaSeries, ema9Series, flow, optLevels, nowSec, endSec, scenarios, fc, odds, accuracy, ema, ema50, ema200, h4, htf, wide, tech, forceTab, techOnly, onPopout,
 }: {
   map: ForecastMapData | null;
   date: string | null;
@@ -116,11 +116,17 @@ export default function MapTerminal({
   wide?: { symbol: string; t: number; bars15: Bar[]; bars4h: Bar[]; levels: { price: number; label: string }[]; volRatio4h: number | null } | null;
   /** v3.17 Teknik Analiz sekmesi girdileri: kapanmış RTH 5m ve 15m mumlar (çok günlü) + dış seviyeler (pivot, POC/VAH/VAL) */
   tech?: { bars5: Bar[]; bars15: Bar[]; levels: { price: number; label: string }[] } | null;
+  /** v3.18 çoklu ekran: bu panel yalnız bu sekmeyi gösterir (sekme düğmeleri gizli) · techOnly = Teknik Analiz'de yalnız 5m ya da 15m */
+  forceTab?: "map" | "wide" | "tech";
+  techOnly?: "5m" | "15m";
+  /** v3.18: "⧉" — görünen sekmeyi ayrı pencerede aç (başka ekrana taşımak için) */
+  onPopout?: (tab: "map" | "wide" | "tech") => void;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [detail, setDetail] = usePersistedState("spyengine_ui_mapdetail", false);
-  const [tab, setTab] = usePersistedState<"map" | "wide" | "tech">("spyengine_ui_maptab", "map");
+  const [tabSel, setTab] = usePersistedState<"map" | "wide" | "tech">("spyengine_ui_maptab", "map");
+  const tab = forceTab ?? tabSel;
 
   // tam ekran: Fullscreen API (tarayıcı Esc'i kendisi yönetir); desteklenmezse sabit katman + Esc
   useEffect(() => {
@@ -204,9 +210,11 @@ export default function MapTerminal({
       {/* başlık şeridi */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2a3a] bg-[#0b111b] px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
+          {forceTab ? <span className="rounded border border-slate-300 bg-slate-400/20 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">{forceTab === "map" ? "Tahmin Haritası" : forceTab === "wide" ? "Geniş Harita" : `Teknik Analiz${techOnly ? ` · ${techOnly}` : ""}`}</span> : <>
           <button type="button" onClick={() => setTab("map")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "map" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Tahmin Haritası</button>
           <button type="button" onClick={() => setTab("wide")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "wide" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Geniş Harita</button>
           <button type="button" onClick={() => setTab("tech")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "tech" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Teknik Analiz</button>
+          </>}
           {tab === "map" && <span className="rounded border border-slate-600/60 bg-slate-500/10 px-1.5 py-px font-mono text-[9.5px] text-slate-400">ufuk +90 dk</span>}
           {tab === "map" && map && <span className={`rounded border px-1.5 py-px font-mono text-[10px] font-bold ${THEME[biasTheme].frame} ${THEME[biasTheme].bg} ${THEME[biasTheme].fg}`}>{biasWord}</span>}
           {tab === "map" && map && htf && ([
@@ -233,6 +241,11 @@ export default function MapTerminal({
           })()}
         </div>
         <div className="flex items-center gap-2">
+          {onPopout && (
+            <button type="button" onClick={() => onPopout(tab)} className="rounded border border-slate-600/70 bg-[#111827] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-slate-200 transition-colors hover:border-sky-400/70 hover:text-sky-200" title="Bu sekmeyi ayrı pencerede aç — başka ekrana sürükle">
+              ⧉ Ayrı pencere
+            </button>
+          )}
           {tab === "map" && map && (
             <span className="font-mono text-[10.5px] text-slate-500">
               kapanış bandı <b className="text-[12px] text-slate-100">{f2(map.closeLow)} – {f2(map.closeHigh)}</b>
@@ -251,7 +264,7 @@ export default function MapTerminal({
 
       {tab === "tech" ? (
         tech && tech.bars5.length >= 30 ? (
-          <TechAnalysis bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} />
+          <TechAnalysis bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} only={techOnly} />
         ) : (
           <div className="px-3 py-8 text-center text-[12px] text-slate-500">Teknik analiz için mum verisi bekleniyor.</div>
         )

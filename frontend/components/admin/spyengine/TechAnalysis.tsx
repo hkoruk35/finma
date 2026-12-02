@@ -169,7 +169,7 @@ function TfBlock({ r, show }: { r: TechRead | null; show: number }) {
   );
 }
 
-export default function TechAnalysis({ bars5, bars15, levels }: { bars5: Bar[]; bars15: Bar[]; levels: { price: number; label: string }[] }) {
+export default function TechAnalysis({ bars5, bars15, levels, only }: { bars5: Bar[]; bars15: Bar[]; levels: { price: number; label: string }[]; only?: "5m" | "15m" }) {
   const r5 = useMemo(() => techRead(bars5.slice(-400), "5m", levels), [bars5, levels]);
   const r15 = useMemo(() => techRead(bars15.slice(-300), "15m", levels), [bars15, levels]);
   const align = r5 && r15 ? (r5.verdict.dir && r5.verdict.dir === r15.verdict.dir ? (r5.verdict.dir > 0 ? "UYUMLU ▲ YUKARI" : "UYUMLU ▼ AŞAĞI") : r5.verdict.dir && r15.verdict.dir ? "ÇELİŞKİLİ (5m ↔ 15m)" : "KARARSIZ") : null;
@@ -182,9 +182,9 @@ export default function TechAnalysis({ bars5, bars15, levels }: { bars5: Bar[]; 
           <span className="text-[10px] text-slate-600">· teknik görüş — işlem tetiği Takip Sistemi&apos;nden (5m tetik + 15m teyit)</span>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
-        <TfBlock r={r5} show={90} />
-        <TfBlock r={r15} show={80} />
+      <div className={`grid grid-cols-1 gap-2 ${only ? "" : "xl:grid-cols-2"}`}>
+        {only !== "15m" && <TfBlock r={r5} show={only ? 140 : 90} />}
+        {only !== "5m" && <TfBlock r={r15} show={only ? 120 : 80} />}
       </div>
       <div className="text-[10px] leading-snug text-slate-600">
         Çizgiler: VWAP sarı · EMA8 camgöbeği · EMA20 beyaz · EMA50 kesikli gri · Bollinger mavi bant · kırmızı/yeşil kesikli = direnç/destek (uzun kesik = pivot/POC gibi dış seviye) ·
