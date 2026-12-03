@@ -1,0 +1,89 @@
+{
+  "ticker": "TRS",
+  "company": "TriMas Corporation",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T11:27:18.662Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Packaging & Containers",
+  "price": {
+    "current": 38.40999984741211,
+    "open": 38.54999923706055,
+    "high": 39.029998779296875,
+    "low": 38.29999923706055,
+    "prev_close": 38.720001220703125,
+    "change_pct": -0.800623356192617,
+    "change_pct_1w": 4.120359129607883,
+    "change_pct_1m": 1.1854604156814208,
+    "change_pct_1y": 11.917249967821828,
+    "volume": 383600,
+    "avg_volume_30d": 14601400
+  },
+  "scores": {
+    "master_score": 69,
+    "technical_score": 85,
+    "fundamental_score": 68.15,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 52.09144449222656,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 37.97938040956799,
+    "ema_50": 38.39706658203389,
+    "ema_200": 38.40768686855099,
+    "ema_stack_bullish": false,
+    "bb_upper": 40.33049983978272,
+    "bb_middle": 38.40999984741211,
+    "bb_lower": 36.4894998550415,
+    "bb_width": 10,
+    "atr": 1.22,
+    "atr_pct": 3.18,
+    "rvol": 0.872710835947238,
+    "52w_high": 45.43000030517578,
+    "52w_low": 32.5099983215332
+  },
+  "fundamental": {
+    "pe_ratio": 15.062745,
+    "pb_ratio": 0.9444308,
+    "gross_margin": 0.20773001,
+    "operating_margin": 0.051469997,
+    "net_margin": 1.3488201,
+    "market_cap": 1355299328,
+    "revenue_growth_ttm": 0.077,
+    "fcf_yield": 0.1385957685651564,
+    "institutional_ownership_pct": 0.87657,
+    "dividend_rate": 0.16,
+    "dividend_yield": 0.0042
+  },
+  "scores_detail": {
+    "entry_range_low": 37.68,
+    "entry_range_high": 38.53,
+    "target_range_low": 40.01,
+    "target_range_high": 43.82,
+    "target_1": 40.01,
+    "target_2": 41.92,
+    "target_3": 43.82,
+    "stop_loss": 36.49,
+    "risk_reward_ratio": 2.36,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $37.68 – $38.53 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $39.03 direnci veya $37.43 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $36.49 olarak belirlenmiştir. Fiyatın EMA20 ($37.98) veya günlük VWAP ($38.66) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($38.40) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($38.66) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 52 ile dengeli/nötr bir görünümde."
+  }
+}

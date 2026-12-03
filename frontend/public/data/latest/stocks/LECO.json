@@ -1,0 +1,89 @@
+{
+  "ticker": "LECO",
+  "company": "Lincoln Electric Holdings, Inc.",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T08:22:39.402Z",
+  "sector": "Industrials",
+  "industry": "Tools & Accessories",
+  "price": {
+    "current": 264.9700012207031,
+    "open": 266.3399963378906,
+    "high": 270.1400146484375,
+    "low": 263.6300048828125,
+    "prev_close": 267.3699951171875,
+    "change_pct": -0.8976302278916767,
+    "change_pct_1w": 4.024026362625072,
+    "change_pct_1m": -1.016101160258496,
+    "change_pct_1y": 11.594507452926148,
+    "volume": 395600,
+    "avg_volume_30d": 10496000
+  },
+  "scores": {
+    "master_score": 59,
+    "technical_score": 55,
+    "fundamental_score": 79.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 47.97964503898214,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 266.54141342300755,
+    "ema_50": 268.35684757077127,
+    "ema_200": 264.2334136685527,
+    "ema_stack_bullish": false,
+    "bb_upper": 278.21850128173827,
+    "bb_middle": 264.9700012207031,
+    "bb_lower": 251.72150115966795,
+    "bb_width": 10,
+    "atr": 8.75,
+    "atr_pct": 3.3,
+    "rvol": 1.0546875,
+    "52w_high": 310,
+    "52w_low": 234.0500030517578
+  },
+  "fundamental": {
+    "pe_ratio": 25.404602,
+    "pb_ratio": 9.229832,
+    "gross_margin": 0.35543,
+    "operating_margin": 0.17703,
+    "net_margin": 0.123950005,
+    "market_cap": 14349971456,
+    "revenue_growth_ttm": 0.151,
+    "fcf_yield": 0.027844845352143953,
+    "institutional_ownership_pct": 0.83108,
+    "dividend_rate": 3.48,
+    "dividend_yield": 0.013099999
+  },
+  "scores_detail": {
+    "entry_range_low": 259.72,
+    "entry_range_high": 265.84,
+    "target_range_low": 277.81,
+    "target_range_high": 302.2,
+    "target_1": 277.81,
+    "target_2": 291.12,
+    "target_3": 302.2,
+    "stop_loss": 251.72,
+    "risk_reward_ratio": 2.56,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $259.72 – $265.84 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $270.14 direnci veya $257.97 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $251.72 olarak belirlenmiştir. Fiyatın EMA200 ($264.23) veya günlük VWAP ($266.56) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($268.36) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($266.56) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 48 ile dengeli/nötr bir görünümde."
+  }
+}

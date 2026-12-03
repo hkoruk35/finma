@@ -1,0 +1,89 @@
+{
+  "ticker": "PHIN",
+  "company": "PHINIA Inc.",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T11:24:16.583Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Auto Parts",
+  "price": {
+    "current": 68.73999786376953,
+    "open": 69.37999725341797,
+    "high": 70.44499969482422,
+    "low": 68.62999725341797,
+    "prev_close": 69.72000122070312,
+    "change_pct": -1.4056272802281378,
+    "change_pct_1w": -1.687643501254944,
+    "change_pct_1m": -8.566111220091186,
+    "change_pct_1y": 26.52309138056789,
+    "volume": 294500,
+    "avg_volume_30d": 12030100
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 70,
+    "fundamental_score": 56.6,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 50.68395854988602,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 69.25102566586618,
+    "ema_50": 67.30023957647039,
+    "ema_200": 68.13882666188026,
+    "ema_stack_bullish": false,
+    "bb_upper": 72.17699775695802,
+    "bb_middle": 68.73999786376953,
+    "bb_lower": 65.30299797058105,
+    "bb_width": 10,
+    "atr": 2.41,
+    "atr_pct": 3.5,
+    "rvol": 1.1047788463936294,
+    "52w_high": 86.93499755859375,
+    "52w_low": 53.709999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 13.943205,
+    "pb_ratio": 1.6208823,
+    "gross_margin": 0.22132999,
+    "operating_margin": 0.09284,
+    "net_margin": 0.05222,
+    "market_cap": 2471868416,
+    "revenue_growth_ttm": 0.004,
+    "fcf_yield": 0.08986117163932403,
+    "institutional_ownership_pct": 1.06222,
+    "dividend_rate": 1.2,
+    "dividend_yield": 0.0175
+  },
+  "scores_detail": {
+    "entry_range_low": 67.29,
+    "entry_range_high": 68.98,
+    "target_range_low": 71.54,
+    "target_range_high": 78.36,
+    "target_1": 71.54,
+    "target_2": 74.95,
+    "target_3": 78.36,
+    "stop_loss": 65.3,
+    "risk_reward_ratio": 2.4,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $67.29 – $68.98 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $70.44 direnci veya $66.81 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $65.30 olarak belirlenmiştir. Fiyatın EMA50 ($67.30) veya günlük VWAP ($69.68) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($67.30) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($69.68) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}

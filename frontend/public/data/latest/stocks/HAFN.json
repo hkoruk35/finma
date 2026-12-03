@@ -1,0 +1,89 @@
+{
+  "ticker": "HAFN",
+  "company": "Hafnia Limited",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T11:24:32.519Z",
+  "sector": "Industrials",
+  "industry": "Marine Shipping",
+  "price": {
+    "current": 9.079999923706055,
+    "open": 9.029999732971191,
+    "high": 9.128999710083008,
+    "low": 8.949999809265137,
+    "prev_close": 9.020000457763672,
+    "change_pct": 0.6651825154924491,
+    "change_pct_1w": 2.483073087514261,
+    "change_pct_1m": 1.7937202471256661,
+    "change_pct_1y": 54.684839876129566,
+    "volume": 2086600,
+    "avg_volume_30d": 68921900
+  },
+  "scores": {
+    "master_score": 59,
+    "technical_score": 45,
+    "fundamental_score": 79.7,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 43.468920495884376,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 9.25507731497831,
+    "ema_50": 9.42588395368787,
+    "ema_200": 8.416936829338107,
+    "ema_stack_bullish": false,
+    "bb_upper": 9.533999919891357,
+    "bb_middle": 9.079999923706055,
+    "bb_lower": 8.625999927520752,
+    "bb_width": 10,
+    "atr": 0.3,
+    "atr_pct": 3.31,
+    "rvol": 0.9083150638621397,
+    "52w_high": 11.114999771118164,
+    "52w_low": 5.170000076293945
+  },
+  "fundamental": {
+    "pe_ratio": 6.1768703,
+    "pb_ratio": 1.477624,
+    "gross_margin": 0.32069,
+    "operating_margin": 0.23517999,
+    "net_margin": 0.26629,
+    "market_cap": 4860807168,
+    "revenue_growth_ttm": 0.178,
+    "fcf_yield": 0.08162952412762736,
+    "institutional_ownership_pct": 0.39353,
+    "dividend_rate": 1.11,
+    "dividend_yield": 0.1224
+  },
+  "scores_detail": {
+    "entry_range_low": 8.9,
+    "entry_range_high": 9.11,
+    "target_range_low": 9.53,
+    "target_range_high": 11.1,
+    "target_1": 9.53,
+    "target_2": 10.12,
+    "target_3": 11.1,
+    "stop_loss": 8.63,
+    "risk_reward_ratio": 2.94,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $8.90 – $9.11 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $9.30 direnci veya $8.84 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $8.63 olarak belirlenmiştir. Fiyatın EMA200 ($8.42) veya günlük VWAP ($9.06) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($9.43) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($9.06) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 43 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
