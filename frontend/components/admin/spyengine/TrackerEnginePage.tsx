@@ -1544,12 +1544,12 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!fresh.length) return;
     for (const a of fresh) seenAlerts.current.add(a.key);
     try { sessionStorage.setItem(store, JSON.stringify([...seenAlerts.current])); } catch { /* depolama yok */ }
-    if (alertSound) {
-      const fired = fresh.find((a) => a.level === "TETİK" || a.level === "ÇIKIŞ" || a.level === "DÜZELTME");
-      const soon = fresh.find((a) => a.level === "HAZIRLAN" || a.level === "YÖNET");
-      if (fired) chime("fired", fired.text);
-      else if (soon) chime("imminent", soon.text);
-    }
+    // v3.20 (kullanıcı kuralı): ERKEN UYARI (HAZIRLAN) ses düğmesinden bağımsız her zaman çalar — emir önceden hazırlanır.
+    // Düğme yalnız TETİK / ÇIKIŞ / DÜZELTME / YÖNET seslerini kapatır.
+    const fired = alertSound ? fresh.find((a) => a.level === "TETİK" || a.level === "ÇIKIŞ" || a.level === "DÜZELTME") : undefined;
+    const soon = fresh.find((a) => a.level === "HAZIRLAN" || (alertSound && a.level === "YÖNET"));
+    if (fired) chime("fired", fired.text);
+    else if (soon) chime("imminent", soon.text);
     void fetch(`/api/admin/spyengine/v2/tracker?symbol=${symbol}`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ date: track.date, alerts: fresh.map((a) => ({ t: a.t, clock: a.clock, level: a.level, tag: a.tag, side: a.side, text: a.text })) }),
@@ -1585,7 +1585,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
-      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} replay={!!replayDate} />;
+      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} />;
       case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
       case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
@@ -1687,9 +1687,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             className={`rounded border px-2 py-1 text-[11px] font-semibold transition-colors ${
               alertSound ? "border-amber-500/40 bg-amber-500/15 text-amber-300" : "border-[#1c2635] bg-[#111827] text-slate-500 hover:bg-[#1c2635]"
             }`}
-            title="Takip Sistemi: HAZIRLAN / YÖNET (ön uyarı sesi) · TETİK / ÇIKIŞ (giriş/çıkış sesi) — sesli + titreşimli"
+            title="Takip Sistemi: TETİK / ÇIKIŞ / YÖNET sesleri. ERKEN UYARI (HAZIRLAN) ve opsiyon TP +%20 KAPAT sesi her zaman açık."
           >
-            {alertSound ? "🔔 UYARI AÇIK" : "🔕 UYARI KAPALI"}
+            {alertSound ? "🔔 UYARI AÇIK" : "🔕 UYARI KAPALI (erken uyarı açık)"}
           </button>
           <MultiScreen symbol={symbol} panes={panes} />
           <button
@@ -1745,7 +1745,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         )}
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
-        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} replay={!!replayDate} />
+        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} />
 
         {/* SPY Piyasa Takibi — varsayılan gizli (bilgi; karar üst bantta) */}
         {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}

@@ -110,6 +110,11 @@
  *   • v3.18 (2026-12-02): yalnız sayfa — ÇOKLU EKRAN (bölüm/grafikleri ayrı pencerelerde ?panes=…). Motor kuralları v3.17 ile aynı.
  *   • v3.19 (2026-12-02): yalnız sayfa — "4H · HAFTALIK" sekmesi (htfTa.ts: kısa/orta/uzun vade, yapı, formasyonlar, setuplar,
  *     dönüş işaretleri, birleşik seviyeler). Tetik vermez; motor kuralları v3.17 ile aynı.
+ *   • v3.20 (2026-12-03, kullanıcı talebi): KONTRAT PANELİ ODAKLI + OPSİYON TAKİBİ (optionTrack.ts) — tek "emir hazırlığı" kartı
+ *     (erken uyarı her zaman görünür, HAZIRLAN sesi ses düğmesinden bağımsız), alış limiti tetikte + kovalama sınırı %10, TP +%20
+ *     sesli KAPAT, kontrat 15m yön dönene kadar izlenir, Greeks TP tahmini, arşiv (shared_store {sembol}engine_optarchive).
+ *     "Prim dibinde al" ölçüldü (1m, 17–21 seans): 0,25R geri çekilme limiti SPY +%582 → +%103 — kazananlar dolmuyor → alım tetikte.
+ *     Motor giriş/çıkış kuralları v3.17 ile aynı.
  */
 
 import { atr as atrCalc, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, type Bar } from "./core";
@@ -119,10 +124,10 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.19";
+export const TRACK_VERSION = "3.20";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-02";
+export const TRACK_VERSION_DATE = "2026-12-03";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
