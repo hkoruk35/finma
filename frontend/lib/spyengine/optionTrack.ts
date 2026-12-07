@@ -11,7 +11,8 @@
  * → Alım TETİK mumunun kapanışında, o anki primle (limit = tetik primi). En düşük ulaşılabilir prim budur: erken uyarıda emir hazır
  *   tutulur, tetikte gönderilir. Prim limitin %10'undan fazla üstündeyse KOVALAMA uyarısı (OPT_CHASE_PCT).
  *
- * Prim modeli: Black-Scholes (optionPick.bs), IV ve piyasa farkı (zincir ortası − model) kontrat seçildiği anda sabitlenir; mum içi en
+ * Prim modeli: Black-Scholes (optionPick.bs), IV kontrat seçildiği anda sabitlenir (v3.21: piyasa farkı IV'ye çevrilir, offset 0 —
+ * sabit $ farkı para dışına kayan kontratta primi $0,01'e çökertiyordu; ContractPanel PIN_FRESH_SEC); mum içi en
  * yüksek / en düşük prim dayanağın o mumdaki ucundan (delta tek yönlü). 1m mum varsa sıra 1m'den. Opsiyon mumu değil MODEL primidir.
  *
  * Takip (her mumda, yalnız kapanmış mumlar):

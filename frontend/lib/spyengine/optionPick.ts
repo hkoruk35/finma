@@ -68,7 +68,7 @@ export function yearsToExpiry(expiry: string, nowSec: number): number {
 
 const validIv = (v: number | null | undefined) => (v != null && v > 0.03 && v < 5 ? v : null);
 /** canlı orta fiyat: yalnız geçerli alış/satıştan (son işlem fiyatı eski olabilir — prim taşımada kullanılmaz) */
-const midOf = (q: LadderQuote | undefined | null): number | null =>
+export const midOf = (q: LadderQuote | undefined | null): number | null =>
   !q ? null : q.bid != null && q.ask != null && q.bid > 0 && q.ask > 0 && q.ask >= q.bid ? (q.bid + q.ask) / 2 : null;
 
 /** orta fiyattan IV (ikiye bölme) — Yahoo IV'si bozukken */

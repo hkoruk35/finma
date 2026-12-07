@@ -16,7 +16,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bar } from "@/lib/spyengine/core";
 import { nyParts } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
-import { contractNow, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
+import { bs, contractNow, impliedVol, midOf, pickContract, realizedVol, yearsToExpiry, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import { OPT_CHASE_PCT, OPT_TP_PCT, offsetOf, summarizeOpt, tpEstimates, trackOption, type OptPick, type OptRec, type TpEstimate } from "@/lib/spyengine/optionTrack";
 import { dteLabel, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
@@ -39,6 +39,13 @@ function contextOf(r: TrackRead | null, C: TrackCfg): Ctx | null {
   return { side, entry: cur.price, stop: cur.price - d * rPts, kind: `15m ${d > 0 ? "▲" : "▼"} · ${side} tarafı (tetik bekleniyor — stop ≈ 1,2 ATR5 varsayımı)` };
 }
 
+/**
+ * v3.21 (2026-12-07): kontrat yalnız zincir TETİK anına yakınken (±3 dk) sabitlenir. Sayfa geç açılınca eski kod saatler sonraki
+ * zincir ortasını tetik anına "piyasa farkı" (sabit offset) olarak taşıyordu: 720P 15:50'de $0,01 → offset −0,2…−0,6 → aynı kontrat
+ * kayıttan kayda farklı fiyat, stop primi $0,01, %−98. Artık fark IV'ye çevrilir (orta fiyattan ters IV, zincir IV'sinin 0,5–2 katı),
+ * offset 0; zincir bayatsa model primi (gerçekleşen oynaklık).
+ */
+const PIN_FRESH_SEC = 180;
 type Held = Record<string, { strike: number; expiry: string; entryPrem: number; iv: number; label?: string; dte?: number }>;
 
 const sideCls = (s: OptSide) => (s === "CALL" ? "text-emerald-300" : "text-rose-300");
@@ -85,7 +92,7 @@ export default function ContractPanel({
   const [ladder, setLadder] = useState<OptionLadder | null>(null);
   const [err, setErr] = useState<string | null>(null);
   /** kontrat takibi: işlem kimliği → girişte seçilen kontrat (strike sabit kalır) */
-  const [held, setHeld] = usePersistedState<Held>(`${symbol}_ui_heldcontracts`, {});
+  const [held, setHeld] = usePersistedState<Held>(`${symbol}_ui_heldcontracts_v2`, {});
   const [arch, setArch] = useState<{ date: string; recs: OptRec[] }[] | null>(null);
   const [archTick, setArchTick] = useState(0);
 
@@ -138,14 +145,24 @@ export default function ContractPanel({
     const add: Held = {};
     for (const t of trades) {
       if (held[t.id]) continue;
+      const sigT = t.entryTime + 300;
+      // zincir tetik anından uzaksa (sayfa geç açıldı / zincir gecikti) sabitleme yok → model primi
+      if (Math.abs(ladder.fetchedAt - sigT) > PIN_FRESH_SEC) continue;
       const tgt = t.dte ?? (daily ? 0 : ladderDtes[0]);
       const ex = ladder.expiries.find((e) => e.target === tgt) ?? ladder.expiries[0];
       if (!ex) continue;
       const p = pickContract({
         side: t.side, spot: ladder.spot, entry: t.entry, stop: t.stop0, target: t.entry + (t.side === "CALL" ? 1 : -1) * t.rPts,
-        nowSec: t.entryTime + 300, rv, strikeStep: cfg.strikeStep, dte: ex.dte, expiry: ex,
+        nowSec: sigT, rv, strikeStep: cfg.strikeStep, dte: ex.dte, expiry: ex,
       }, today);
-      if (p.best) add[t.id] = { strike: p.best.strike, expiry: p.expiry ?? ex.expiry, entryPrem: p.best.prem, iv: p.best.iv, label: p.best.label, dte: tgt };
+      if (!p.best) continue;
+      const K = p.best.strike, expiry = p.expiry ?? ex.expiry;
+      // piyasa farkı IV'ye çevrilir (offset yok): orta fiyattan ters IV, zincir IV'sinin 0,5–2 katı içindeyse
+      const mid = midOf((t.side === "CALL" ? ex.calls : ex.puts).find((q) => q.strike === K));
+      const mIv = mid != null ? impliedVol(t.side, mid, ladder.spot, K, yearsToExpiry(expiry, ladder.fetchedAt)) : null;
+      const iv = mIv != null && mIv >= p.best.iv * 0.5 && mIv <= p.best.iv * 2 ? mIv : p.best.iv;
+      const entryPrem = Math.max(0.01, bs(t.side, t.entry, K, yearsToExpiry(expiry, sigT), iv).price);
+      add[t.id] = { strike: K, expiry, entryPrem, iv, label: p.best.label, dte: tgt };
     }
     // girişte bir kez sabitlenen kontrat yerel kayda yazılır (strike sonradan oynamaz)
     if (Object.keys(add).length) setHeld((h) => ({ ...h, ...add }));
