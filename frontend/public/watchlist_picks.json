@@ -1,95 +1,35 @@
 {
-  "generated_at": "2026-12-01T17:02:05.485127-05:00",
+  "generated_at": "2026-12-07T17:01:54.080151-05:00",
   "picks": [
     {
-      "ticker": "APP",
-      "sector": "Communication Services",
-      "date_added": "2026-11-30",
-      "score": 40.0
-    },
-    {
-      "ticker": "XYZ",
+      "ticker": "SHOP",
       "sector": "Technology",
-      "date_added": "2026-12-01",
-      "score": 49.0
-    },
-    {
-      "ticker": "ARXS",
-      "sector": "Industrials",
-      "date_added": "2026-12-01",
-      "score": 48.5
-    },
-    {
-      "ticker": "RKT",
-      "sector": "Financial Services",
-      "date_added": "2026-12-01",
-      "score": 48.0
-    },
-    {
-      "ticker": "RL",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-01",
-      "score": 47.5
-    },
-    {
-      "ticker": "NAVN",
-      "sector": "Technology",
-      "date_added": "2026-12-01",
-      "score": 46.0
-    },
-    {
-      "ticker": "PH",
-      "sector": "Industrials",
-      "date_added": "2026-12-01",
-      "score": 43.5
-    },
-    {
-      "ticker": "TXN",
-      "sector": "Technology",
-      "date_added": "2026-12-01",
-      "score": 38.0
-    },
-    {
-      "ticker": "YOU",
-      "sector": "Technology",
-      "date_added": "2026-12-01",
-      "score": 37.5
-    },
-    {
-      "ticker": "CCL",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-01",
-      "score": 46.0
-    },
-    {
-      "ticker": "IMO",
-      "sector": "Energy",
-      "date_added": "2026-12-01",
-      "score": 45.5
-    },
-    {
-      "ticker": "FER",
-      "sector": "Industrials",
-      "date_added": "2026-12-01",
-      "score": 45.0
-    },
-    {
-      "ticker": "LNG",
-      "sector": "Energy",
-      "date_added": "2026-12-01",
+      "date_added": "2026-12-07",
       "score": 40.5
     },
     {
-      "ticker": "CRWD",
-      "sector": "Technology",
-      "date_added": "2026-12-01",
-      "score": 39.0
+      "ticker": "RMD",
+      "sector": "Healthcare",
+      "date_added": "2026-12-07",
+      "score": 40.0
     },
     {
-      "ticker": "EQIX",
-      "sector": "Real Estate",
-      "date_added": "2026-12-01",
-      "score": 37.0
+      "ticker": "SLDE",
+      "sector": "Financial Services",
+      "date_added": "2026-12-07",
+      "score": 37.5
+    },
+    {
+      "ticker": "EFX",
+      "sector": "Industrials",
+      "date_added": "2026-12-07",
+      "score": 36.0
+    },
+    {
+      "ticker": "ETSY",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-07",
+      "score": 33.5
     }
   ]
 }

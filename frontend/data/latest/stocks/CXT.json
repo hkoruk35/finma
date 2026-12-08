@@ -1,0 +1,89 @@
+{
+  "ticker": "CXT",
+  "company": "Crane NXT, Co.",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T06:18:03.211Z",
+  "sector": "Industrials",
+  "industry": "Business Equipment & Supplies",
+  "price": {
+    "current": 56.56999969482422,
+    "open": 57.02000045776367,
+    "high": 57.18000030517578,
+    "low": 55.630001068115234,
+    "prev_close": 57.16999816894531,
+    "change_pct": -1.0494988513870767,
+    "change_pct_1w": 0.9457508398256022,
+    "change_pct_1m": 7.588432340854288,
+    "change_pct_1y": -2.633388673802405,
+    "volume": 377800,
+    "avg_volume_30d": 20650600
+  },
+  "scores": {
+    "master_score": 84,
+    "technical_score": 100,
+    "fundamental_score": 79.7,
+    "momentum_score": 68,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 53.15628308448403,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 55.66437497377126,
+    "ema_50": 54.643603622034554,
+    "ema_200": 51.41996270954644,
+    "ema_stack_bullish": true,
+    "bb_upper": 59.39849967956543,
+    "bb_middle": 56.56999969482422,
+    "bb_lower": 53.741499710083005,
+    "bb_width": 10,
+    "atr": 2.51,
+    "atr_pct": 4.44,
+    "rvol": 0.9098524982324968,
+    "52w_high": 63.56999969482422,
+    "52w_low": 35.709999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 25.713636,
+    "pb_ratio": 2.5198216,
+    "gross_margin": 0.41221002,
+    "operating_margin": 0.15505,
+    "net_margin": 0.06911,
+    "market_cap": 3256613376,
+    "revenue_growth_ttm": 0.117,
+    "fcf_yield": 0.07935774811483179,
+    "institutional_ownership_pct": 1.07582,
+    "dividend_rate": 0.72,
+    "dividend_yield": 0.0127
+  },
+  "scores_detail": {
+    "entry_range_low": 55.23,
+    "entry_range_high": 56.82,
+    "target_range_low": 58.83,
+    "target_range_high": 64.84,
+    "target_1": 58.83,
+    "target_2": 63.57,
+    "target_3": 64.84,
+    "stop_loss": 53.47,
+    "risk_reward_ratio": 2.96,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $55.23 – $56.82 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $58.06 direnci veya $54.73 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $53.47 olarak belirlenmiştir. Fiyatın EMA50 ($54.64) veya günlük VWAP ($56.14) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($56.14) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 53 ile dengeli/nötr bir görünümde."
+  }
+}

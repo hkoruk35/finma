@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-02T17:02:33.591720-05:00",
-  "date": "2026-12-02",
+  "generated_at": "2026-12-07T17:01:53.832275-05:00",
+  "date": "2026-12-07",
   "model": "BOGA AI v117.v4.0 (Hybrid Model)",
-  "market_regime": "CHOPPY",
+  "market_regime": "HIGH_VOLATILITY",
   "regime_bucket": "CHOPPY",
   "total_picks": 0,
   "picks": [],

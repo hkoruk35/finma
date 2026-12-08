@@ -1,0 +1,89 @@
+{
+  "ticker": "CRL",
+  "company": "Charles River Laboratories International, Inc.",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T06:36:02.104Z",
+  "sector": "Healthcare",
+  "industry": "Diagnostics & Research",
+  "price": {
+    "current": 344,
+    "open": 351.760009765625,
+    "high": 353.1099853515625,
+    "low": 342.44000244140625,
+    "prev_close": 363.489990234375,
+    "change_pct": -5.361905625463863,
+    "change_pct_1w": -0.7616012395784729,
+    "change_pct_1m": 1.6969165933484565,
+    "change_pct_1y": 86.64207289712508,
+    "volume": 1916900,
+    "avg_volume_30d": 30297300
+  },
+  "scores": {
+    "master_score": 69,
+    "technical_score": 100,
+    "fundamental_score": 56.6,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.85766206931565,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 342.92786475271333,
+    "ema_50": 327.6420599982248,
+    "ema_200": 264.0402652621932,
+    "ema_stack_bullish": true,
+    "bb_upper": 361.2,
+    "bb_middle": 344,
+    "bb_lower": 326.8,
+    "bb_width": 10,
+    "atr": 15.55,
+    "atr_pct": 4.52,
+    "rvol": 0.9841867097068056,
+    "52w_high": 379.6300048828125,
+    "52w_low": 146.1999969482422
+  },
+  "fundamental": {
+    "pe_ratio": 373.91302,
+    "pb_ratio": 5.1035547,
+    "gross_margin": 0.35097998,
+    "operating_margin": 0.1427,
+    "net_margin": 0.01011,
+    "market_cap": 16483608576,
+    "revenue_growth_ttm": -0.022,
+    "fcf_yield": 0.026889719805974602,
+    "institutional_ownership_pct": 1.14293,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 334.67,
+    "entry_range_high": 345.56,
+    "target_range_low": 379.63,
+    "target_range_high": 394.97,
+    "target_1": 379.63,
+    "target_2": 387.22,
+    "target_3": 394.97,
+    "stop_loss": 323.78,
+    "risk_reward_ratio": 2.88,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $334.67 – $345.56 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $353.00 direnci veya $331.56 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $323.78 olarak belirlenmiştir. Fiyatın EMA50 ($327.64) veya günlük VWAP ($345.34) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($345.34) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 52 ile dengeli/nötr bir görünümde."
+  }
+}
