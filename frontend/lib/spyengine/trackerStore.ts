@@ -16,6 +16,7 @@ import { chart } from "./openForecastFetch";
 import { rvolBaseline } from "./ladder";
 import { trackerRead, refSide15Of, summarizeTrades, type D, type FcRule, type TagStat, type TrackCfg, type TrackRead, type TrackTrade } from "./tracker";
 import { ENGINES, ENGINE_SYMBOLS, type EngineSymbol } from "./engines";
+import type { Lesson } from "./learn";
 
 export type TrackSymbol = EngineSymbol;
 export const TRACK_SYMBOLS: TrackSymbol[] = [...ENGINE_SYMBOLS];
@@ -73,11 +74,10 @@ async function writeStore(sym: TrackSymbol, s: Store): Promise<void> {
 
 /** Bir günü canlı motorla oynatıp kayda çevirir (geriye dönük test de aynı fonksiyonu kullanır) */
 /** Günü seans sonuna (16:05 ET) kadar canlı motorla oynatır — günlük kayıt ve opsiyon arşivi (optArchiveStore) aynı oynatmayı kullanır */
-export function replayTrackDay(m5: Bar[], date: string, sym: TrackSymbol = "SPY", refM5?: Bar[] | null): TrackRead | null {
-  const nowSec = nyDateTimeToEpoch(date, 16 * 60 + 5);
+export function replayTrackDay(m5: Bar[], date: string, sym: TrackSymbol = "SPY", refM5?: Bar[] | null, lessons?: Lesson[] | null, nowSec = nyDateTimeToEpoch(date, 16 * 60 + 5)): TrackRead | null {
   const refSide15 = REF[sym] && refM5?.length ? refSide15Of(refM5, date, nowSec) : null;
   if (REF[sym] && !refSide15) return null; // referans verisi yoksa günü dondurma (sonra yeniden denenir)
-  return trackerRead({ date, m5, nowSec, rvol: rvolBaseline(m5, date), cfg: CFGS[sym], refSide15 });
+  return trackerRead({ date, m5, nowSec, rvol: rvolBaseline(m5, date), cfg: CFGS[sym], refSide15, lessons });
 }
 
 /** referans 15m yönü gereken sembolün referansı (yoksa null) */

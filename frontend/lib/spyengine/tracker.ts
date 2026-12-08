@@ -117,6 +117,7 @@
  *     Motor giriş/çıkış kuralları v3.17 ile aynı.
  */
 
+import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
 import { atr as atrCalc, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, type Bar } from "./core";
 import type { RvolBase } from "./ladder";
 import { barEnd, sessionAggregate } from "./setup15";
@@ -124,10 +125,10 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.23";
+export const TRACK_VERSION = "3.24";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-07";
+export const TRACK_VERSION_DATE = "2026-12-08";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -551,6 +552,8 @@ export interface TrackTrade {
   againstBars?: number;
   /** v3.17: önerilen vade (takvim günü; 0 = 0DTE) — yalnız günlük vadeli motorlarda */
   dte?: number;
+  /** v3.24: giriş anı özellikleri (öğrenme — learn.ts) */
+  feat?: TradeFeat;
 }
 
 export interface TrackAlert { t: number; clock: string; level: AlertLevel; tag: SetupTag | null; side: Side | null; text: string; key: string }
@@ -695,6 +698,8 @@ export interface TrackInput {
   cfg?: TrackCfg;
   /** referans sembolün (örn. SPY) kapanmış 15m yönü, 5m mum açılış zamanına göre (cfg.refAlign15 ile kullanılır) */
   refSide15?: Map<number, D> | null;
+  /** v3.24: öğrenilmiş dersler (learnStore) — etkin dersle eşleşen tetik alınmaz; ders yalnız kendi since anından sonrasını etkiler */
+  lessons?: Lesson[] | null;
 }
 
 // ── Yardımcılar ──────────────────────────────────────────────────────
@@ -948,6 +953,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
   let dayClass: DayClass | null = null;
   const trades: TrackTrade[] = [];
   let pos: TrackTrade | null = null;
+  /** öğrenme: günün önceki işleminin sonucu (yoksa undefined = günün ilk işlemi) */
+  const prevROf = (): number | null | undefined => (trades.length ? trades[trades.length - 1].resultR ?? trades[trades.length - 1].liveR : undefined);
   /** zayıf 15m teyidinde bekleyen tetik (bir 5m kapanış teyidi aranıyor) */
   type PendingWeak = { side: D; close: number; clock: string; tag: SetupTag; what: string; left: number };
   let pendingWeak: PendingWeak | null = null;
@@ -1295,8 +1302,17 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const sp = spike;
         spike = null;
         const sd = sp.side;
-        const okC = !pos && sd * (c - b.open) > 0 && sd * (c - sp.close) > 0 && vwap != null && eX != null && sd * (c - vwap) > 0 && sd * (c - eX) > 0
+        const okC0 = !pos && sd * (c - b.open) > 0 && sd * (c - sp.close) > 0 && vwap != null && eX != null && sd * (c - vwap) > 0 && sd * (c - eX) > 0
           && trades.length < C.maxTrades && m <= C.lastEntry;
+        // v3.24 öğrenme: etkin dersle eşleşen sıçrama kırılımı alınmaz
+        const featBrk = featOf({ side: sd > 0 ? "CALL" : "PUT", tag: "T5_BRK", entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
+        const lessonBrk = okC0 ? lessonHit(inp.lessons, featBrk, b.time) : null;
+        const okC = okC0 && !lessonBrk;
+        if (lessonBrk) {
+          const sk: Side = sd > 0 ? "CALL" : "PUT";
+          ev.push(`${sk} sıçrama kırılımı teyit edildi ama alınmadı — öğrenilmiş ders: ${lessonBrk.text}`);
+          pushAlert(b.time, "RED", "T5_BRK", sk, `RED · ${nyClock(T)} ${sk} sıçrama kırılımı alınmadı — öğrenilmiş ders: ${lessonBrk.text} (${lessonBrk.stats.n} işlem · %${lessonBrk.stats.winPct} kazanç)`);
+        }
         if (okC) {
           const s: Side = sd > 0 ? "CALL" : "PUT";
           const minStop = Math.max(atr5 ? C.minStopAtr5 * atr5 : 0.1, C.minStopPts);
@@ -1327,6 +1343,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
             entryTime: b.time, entryClock: nyClock(T), entry: r2(c), stop, stop0: stop, rPts, h1: tp1, h2, size: "full", confirm10: null, contracts, momWhy,
             strike: strikeHint(s, c, C, dteNow), dte: dteNow ?? undefined, exitTime: null, exitClock: null, exit: null, exitReason: null, resultR: null, mfeR: 0, maeR: 0,
             chop: false, h1RMult: C.h1R, barsHeld: 0, scoreEntry: score, rvolEntry: rvol5 != null ? r2(rvol5) : null, dayClass, bias: k0.bias, gapType, eventDay, h1Hit: false, h1Clock: null, liveR: 0, why,
+            feat: featBrk,
           };
           trades.push(tr);
           pos = tr;
@@ -1554,9 +1571,13 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const brkHit = !!brkOk && brkOk.side === d;
       const closeOk = !!confirmed || x8Only || C.entryClosePos <= 0 || (C.closePosBrkBypass && brkHit) || (C.closePosBypassRvol > 0 && volD === d && (rvol5 ?? 0) >= C.closePosBypassRvol) || (d > 0 ? cd.closePos >= C.entryClosePos : cd.closePos <= 100 - C.entryClosePos);
       const refD = inp.refSide15?.get(b.time) ?? 0;
+      // v3.24 öğrenme: giriş anı özellikleri + etkin ders kontrolü
+      const featNow = featOf({ side: s, tag: confirmed ? confirmed.tag : tag, entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
+      const lessonNow = lessonHit(inp.lessons, featNow, b.time);
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
         gapWhy,
+        lessonNow && `öğrenilmiş ders: ${lessonNow.text} (${lessonNow.stats.n} işlem · %${lessonNow.stats.winPct} kazanç · ort. ${String(lessonNow.stats.avgR).replace(".", ",")}R)`,
         C.refAlign15 !== "off" && inp.refSide15 && !(C.refAlign15 === "same" ? refD === d : refD !== -d) && `referans 15m yönü ${refD > 0 ? "▲" : refD < 0 ? "▼" : "belirsiz"}`,
         C.maxStopAtr5 > 0 && atr5 && Math.abs(c - stop) > C.maxStopAtr5 * atr5 && `stop ${f2(Math.abs(c - stop))} > ${C.maxStopAtr5} ATR5`,
         C.minEntryRvol > 0 && (rvol5 ?? 0) < C.minEntryRvol && `hacim zayıf (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.minEntryRvol})`,
@@ -1638,6 +1659,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           entryTime: b.time, entryClock: nyClock(T), entry: r2(c), stop, stop0: stop, rPts, h1: tp1, h2, size: warns.length ? "half" : "full", confirm10: null, contracts, momWhy, momF,
           strike: strikeHint(s, c, C, dteNow), dte: dteNow ?? undefined, exitTime: null, exitClock: null, exit: null, exitReason: null, resultR: null, mfeR: 0, maeR: 0,
           chop, h1RMult: h1Mult, barsHeld: 0, scoreEntry: score, rvolEntry: rvol5 != null ? r2(rvol5) : null, dayClass, bias: k0.bias, gapType, eventDay, h1Hit: false, h1Clock: null, liveR: 0, why,
+          feat: featNow,
         };
         trades.push(tr);
         pos = tr;
