@@ -1,0 +1,89 @@
+{
+  "ticker": "MWH",
+  "company": "SOLV Energy, Inc.",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T12:57:51.706Z",
+  "sector": "Utilities",
+  "industry": "Utilities - Renewable",
+  "price": {
+    "current": 27.889999389648438,
+    "open": 29.440000534057617,
+    "high": 29.450000762939453,
+    "low": 27.639999389648438,
+    "prev_close": 31.549999237060547,
+    "change_pct": -11.600633711308781,
+    "change_pct_1w": 1.0507210296033636,
+    "change_pct_1m": 2.839227605410372,
+    "change_pct_1y": -9.770302402691588,
+    "volume": 2120800,
+    "avg_volume_30d": 66245100
+  },
+  "scores": {
+    "master_score": 71,
+    "technical_score": 75,
+    "fundamental_score": 66.5,
+    "momentum_score": 84,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.79276973565827,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 27.81895966601085,
+    "ema_50": 26.777309951789565,
+    "ema_200": 28.77618308372132,
+    "ema_stack_bullish": false,
+    "bb_upper": 29.284499359130862,
+    "bb_middle": 27.889999389648438,
+    "bb_lower": 26.495499420166013,
+    "bb_width": 10,
+    "atr": 2.2,
+    "atr_pct": 7.88,
+    "rvol": 1.551601552416707,
+    "52w_high": 48.400001525878906,
+    "52w_low": 20.299999237060547
+  },
+  "fundamental": {
+    "pe_ratio": 27.89,
+    "pb_ratio": 5.997849,
+    "gross_margin": 0.17161,
+    "operating_margin": 0.07012,
+    "net_margin": 0.03249,
+    "market_cap": 5653561344,
+    "revenue_growth_ttm": 0.649,
+    "fcf_yield": 0.05600651283921047,
+    "institutional_ownership_pct": 1.05715,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 26.57,
+    "entry_range_high": 28.11,
+    "target_range_low": 28.92,
+    "target_range_high": 32.65,
+    "target_1": 28.92,
+    "target_2": 30.93,
+    "target_3": 32.65,
+    "stop_loss": 25.03,
+    "risk_reward_ratio": 1.55,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $26.57 – $28.11 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $30.70 direnci veya $26.13 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $25.03 olarak belirlenmiştir. Fiyatın EMA50 ($26.78) veya günlük VWAP ($28.16) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($26.78) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($28.16) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 1.6 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
+    "rationale_rsi": "RSI 52 ile dengeli/nötr bir görünümde."
+  }
+}

@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "RBLX",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 64.29,
+        "entry_zone": "62.42 - 66.16",
+        "SL": 56.8,
+        "TP": 75.52
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "ATEN",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 36.95,
+        "entry_zone": "35.93 - 37.97",
+        "SL": 32.88,
+        "TP": 45.08
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "CBOE",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 383.0,
+        "entry_zone": "377.50 - 388.50",
+        "SL": 360.99,
+        "TP": 427.02
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "CHTR",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 162.26,
+        "entry_zone": "158.27 - 166.25",
+        "SL": 146.3,
+        "TP": 194.17
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "YSWY",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 24.41,
+        "entry_zone": "23.70 - 25.12",
+        "SL": 21.57,
+        "TP": 28.67
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "CDNA",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 87.0,
+        "entry_zone": "84.70 - 89.30",
+        "SL": 77.78,
+        "TP": 105.43
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "LPG",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 48.8,
+        "entry_zone": "47.95 - 49.65",
+        "SL": 45.42,
+        "TP": 55.56
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "ADPT",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 31.75,
+        "entry_zone": "30.96 - 32.54",
+        "SL": 28.58,
+        "TP": 38.1
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "SONO",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 19.16,
+        "entry_zone": "18.75 - 19.57",
+        "SL": 17.54,
+        "TP": 22.4
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "META",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 664.5,
+        "entry_zone": "651.41 - 677.59",
+        "SL": 612.14,
+        "TP": 769.21
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "BR",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 186.75,
+        "entry_zone": "184.18 - 189.32",
+        "SL": 176.49,
+        "TP": 207.27
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "TNK",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 92.86,
+        "entry_zone": "91.51 - 94.21",
+        "SL": 87.46,
+        "TP": 103.67
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "URI",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 1167.94,
+        "entry_zone": "1142.68 - 1193.20",
+        "SL": 1066.91,
+        "TP": 1370.01
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "ABT",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 106.52,
+        "entry_zone": "105.02 - 108.02",
+        "SL": 100.52,
+        "TP": 118.53
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "AWK",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 159.91,
+        "entry_zone": "158.25 - 161.57",
+        "SL": 153.27,
+        "TP": 173.18
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "DASH",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 177.2,
+        "entry_zone": "173.38 - 181.02",
+        "SL": 161.92,
+        "TP": 207.77
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "LNG",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 321.24,
+        "entry_zone": "317.37 - 325.11",
+        "SL": 305.75,
+        "TP": 352.21
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "MOD",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 193.94,
+        "entry_zone": "186.85 - 201.03",
+        "SL": 165.6,
+        "TP": 250.63
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "DIS",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 132.82,
+        "entry_zone": "131.06 - 134.58",
+        "SL": 125.8,
+        "TP": 146.87
+    },
+    {
+        "date": "2026-12-08 14:03",
+        "symbol": "NVCR",
+        "sector": "Unknown",
+        "action": "WATCH",
+        "price": 12.15,
+        "entry_zone": "11.84 - 12.46",
+        "SL": 10.91,
+        "TP": 14.64
+    }
+]

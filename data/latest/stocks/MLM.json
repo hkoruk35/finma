@@ -1,0 +1,89 @@
+{
+  "ticker": "MLM",
+  "company": "Martin Marietta Materials, Inc.",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T13:20:41.999Z",
+  "sector": "Basic Materials",
+  "industry": "Building Materials",
+  "price": {
+    "current": 538.6799926757812,
+    "open": 557.0999755859375,
+    "high": 558.719970703125,
+    "low": 538.6599731445312,
+    "prev_close": 555.989990234375,
+    "change_pct": -3.1133649638722454,
+    "change_pct_1w": -0.9961373191240284,
+    "change_pct_1m": 3.331989641199076,
+    "change_pct_1y": -13.724234526248042,
+    "volume": 585500,
+    "avg_volume_30d": 27331500
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 70,
+    "fundamental_score": 79.7,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 54.25002962015724,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 532.7409647519031,
+    "ema_50": 523.449568719032,
+    "ema_200": 552.0563164720886,
+    "ema_stack_bullish": false,
+    "bb_upper": 565.6139923095703,
+    "bb_middle": 538.6799926757812,
+    "bb_lower": 511.74599304199216,
+    "bb_width": 10,
+    "atr": 17.1,
+    "atr_pct": 3.17,
+    "rvol": 0.9061412655726908,
+    "52w_high": 710.969970703125,
+    "52w_low": 464.9200134277344
+  },
+  "fundamental": {
+    "pe_ratio": 40.2,
+    "pb_ratio": 2.1694288,
+    "gross_margin": 0.26737,
+    "operating_margin": 0.20205,
+    "net_margin": 0.31882,
+    "market_cap": 38310105088,
+    "revenue_growth_ttm": 0.283,
+    "fcf_yield": 0.043660152332078095,
+    "institutional_ownership_pct": 0.87611,
+    "dividend_rate": 3.36,
+    "dividend_yield": 0.0062
+  },
+  "scores_detail": {
+    "entry_range_low": 528.42,
+    "entry_range_high": 540.39,
+    "target_range_low": 571.63,
+    "target_range_high": 638.25,
+    "target_1": 571.63,
+    "target_2": 588,
+    "target_3": 638.25,
+    "stop_loss": 511.75,
+    "risk_reward_ratio": 2.37,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $528.42 – $540.39 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $550.48 direnci veya $525.00 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $511.75 olarak belirlenmiştir. Fiyatın EMA50 ($523.45) veya günlük VWAP ($546.12) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($523.45) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($546.12) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 54 ile dengeli/nötr bir görünümde."
+  }
+}
