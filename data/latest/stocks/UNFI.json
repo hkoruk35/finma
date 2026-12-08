@@ -1,0 +1,89 @@
+{
+  "ticker": "UNFI",
+  "company": "United Natural Foods, Inc.",
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T18:00:44.002Z",
+  "sector": "Consumer Defensive",
+  "industry": "Food Distribution",
+  "price": {
+    "current": 55.380001068115234,
+    "open": 50.540000915527344,
+    "high": 55.5,
+    "low": 49.63999938964844,
+    "prev_close": 48.650001525878906,
+    "change_pct": 13.83350325005924,
+    "change_pct_1w": 18.10620982934172,
+    "change_pct_1m": 10.362695757901585,
+    "change_pct_1y": 59.73465241691397,
+    "volume": 563965,
+    "avg_volume_30d": 16324665
+  },
+  "scores": {
+    "master_score": 73,
+    "technical_score": 90,
+    "fundamental_score": 56.6,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 65.10712923104659,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 49.592057253405706,
+    "ema_50": 48.31814359350789,
+    "ema_200": 45.8775155326234,
+    "ema_stack_bullish": true,
+    "bb_upper": 58.149001121520996,
+    "bb_middle": 55.380001068115234,
+    "bb_lower": 52.61100101470947,
+    "bb_width": 10,
+    "atr": 2.18,
+    "atr_pct": 3.95,
+    "rvol": 1.075929582628495,
+    "52w_high": 57.02000045776367,
+    "52w_low": 30.90999984741211
+  },
+  "fundamental": {
+    "pe_ratio": 41.328358,
+    "pb_ratio": 2.0601146,
+    "gross_margin": 0.13534,
+    "operating_margin": 0.01053,
+    "net_margin": 0.0027,
+    "market_cap": 3325743616,
+    "revenue_growth_ttm": -0.007,
+    "fcf_yield": 0.12835475529331963,
+    "institutional_ownership_pct": 1.02093,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 50.43,
+    "entry_range_high": 55.6,
+    "target_range_low": 57.02,
+    "target_range_high": 60.96,
+    "target_1": 57.02,
+    "target_2": 58.31,
+    "target_3": 60.96,
+    "stop_loss": 48.9,
+    "risk_reward_ratio": 1.29,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $50.43 – $55.60 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $55.50 direnci veya $49.99 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $48.90 olarak belirlenmiştir. Fiyatın EMA50 ($48.32) veya günlük VWAP ($52.24) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($52.24) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 65 seviyesinde pozitif momentumu destekliyor."
+  }
+}
