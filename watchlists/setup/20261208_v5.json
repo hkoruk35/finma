@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "ADPT",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 31.91,
+        "entry_zone": "31.13 - 32.68",
+        "SL": 28.8,
+        "TP": 38.12
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "RBLX",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 66.71,
+        "entry_zone": "64.80 - 68.62",
+        "SL": 59.07,
+        "TP": 78.17
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "LNG",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 323.36,
+        "entry_zone": "319.55 - 327.17",
+        "SL": 308.13,
+        "TP": 353.81
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "SONO",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 19.24,
+        "entry_zone": "18.83 - 19.65",
+        "SL": 17.59,
+        "TP": 22.53
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "CDNA",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 86.27,
+        "entry_zone": "83.97 - 88.57",
+        "SL": 77.08,
+        "TP": 104.65
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "ABT",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 107.82,
+        "entry_zone": "106.39 - 109.25",
+        "SL": 102.09,
+        "TP": 119.27
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "ATEN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 39.07,
+        "entry_zone": "38.01 - 40.13",
+        "SL": 34.82,
+        "TP": 47.57
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "CHTR",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 176.5,
+        "entry_zone": "172.11 - 180.89",
+        "SL": 158.93,
+        "TP": 211.65
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "AWK",
+        "sector": "Utilities",
+        "action": "WATCH",
+        "price": 158.29,
+        "entry_zone": "156.69 - 159.89",
+        "SL": 151.88,
+        "TP": 171.1
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "LPG",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 49.29,
+        "entry_zone": "48.49 - 50.10",
+        "SL": 46.09,
+        "TP": 55.71
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "MOD",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 193.72,
+        "entry_zone": "186.50 - 200.94",
+        "SL": 164.86,
+        "TP": 251.45
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "TNK",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 92.69,
+        "entry_zone": "91.39 - 93.99",
+        "SL": 87.5,
+        "TP": 103.07
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "BR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 194.85,
+        "entry_zone": "192.16 - 197.53",
+        "SL": 184.11,
+        "TP": 216.32
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "CBOE",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 380.52,
+        "entry_zone": "375.14 - 385.89",
+        "SL": 359.0,
+        "TP": 423.55
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "YSWY",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 23.86,
+        "entry_zone": "23.14 - 24.58",
+        "SL": 20.97,
+        "TP": 28.2
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "META",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 659.16,
+        "entry_zone": "645.90 - 672.42",
+        "SL": 606.13,
+        "TP": 765.22
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "DIS",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 132.87,
+        "entry_zone": "131.30 - 134.43",
+        "SL": 126.6,
+        "TP": 145.39
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "URI",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 1115.1,
+        "entry_zone": "1089.16 - 1141.04",
+        "SL": 1011.35,
+        "TP": 1322.6
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "NVCR",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 12.2,
+        "entry_zone": "11.89 - 12.51",
+        "SL": 10.96,
+        "TP": 14.67
+    },
+    {
+        "date": "2026-12-08 16:00",
+        "symbol": "DASH",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 171.49,
+        "entry_zone": "167.54 - 175.45",
+        "SL": 155.66,
+        "TP": 203.17
+    }
+]
