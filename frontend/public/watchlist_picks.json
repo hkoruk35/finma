@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T14:03:55.577905-05:00",
+  "generated_at": "2026-12-08T17:02:28.281454-05:00",
   "picks": [
     {
       "ticker": "SHOP",
@@ -8,28 +8,10 @@
       "score": 40.5
     },
     {
-      "ticker": "RMD",
-      "sector": "Healthcare",
-      "date_added": "2026-12-07",
-      "score": 40.0
-    },
-    {
       "ticker": "EFX",
       "sector": "Industrials",
       "date_added": "2026-12-07",
       "score": 36.0
-    },
-    {
-      "ticker": "HSIC",
-      "sector": "Healthcare",
-      "date_added": "2026-12-08",
-      "score": 41.5
-    },
-    {
-      "ticker": "MORN",
-      "sector": "Financial Services",
-      "date_added": "2026-12-08",
-      "score": 41.0
     },
     {
       "ticker": "OSPN",
@@ -38,26 +20,8 @@
       "score": 40.0
     },
     {
-      "ticker": "MIRM",
-      "sector": "Healthcare",
-      "date_added": "2026-12-08",
-      "score": 36.0
-    },
-    {
-      "ticker": "RLJ",
-      "sector": "Real Estate",
-      "date_added": "2026-12-08",
-      "score": 35.0
-    },
-    {
       "ticker": "NET",
       "sector": "Technology",
-      "date_added": "2026-12-08",
-      "score": 32.5
-    },
-    {
-      "ticker": "IDXX",
-      "sector": "Healthcare",
       "date_added": "2026-12-08",
       "score": 32.5
     },
@@ -66,6 +30,24 @@
       "sector": "Technology",
       "date_added": "2026-12-08",
       "score": 30.0
+    },
+    {
+      "ticker": "GMAB",
+      "sector": "Healthcare",
+      "date_added": "2026-12-08",
+      "score": 38.5
+    },
+    {
+      "ticker": "RSKD",
+      "sector": "Technology",
+      "date_added": "2026-12-08",
+      "score": 37.0
+    },
+    {
+      "ticker": "CRWD",
+      "sector": "Technology",
+      "date_added": "2026-12-08",
+      "score": 34.5
     }
   ]
 }
