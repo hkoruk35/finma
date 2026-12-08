@@ -6,10 +6,14 @@
  *  · featOf: her işlemin GİRİŞ ANINDAKİ özellikleri (yön, kurulum, saat dilimi, seans öncesi eğilim, gap, hacim, testere, sıra, 1s trend).
  *  · mineLessons: ham motor işlemlerinde (öğrenme filtresi olmadan) tekrar eden ZARARLI KALIPLARI bulur — tek özellik ya da ikili.
  *    Ders olması için örnek yeterli, kazanç oranı düşük, ortalama R negatif ve kalıp HEM eski HEM yeni yarıda zararlı olmalı (tesadüf değil).
- *  · lessonHit: motor (tracker.ts) girişte etkin dersle eşleşen tetiği almaz — RED kaydı "öğrenilmiş ders" gerekçesiyle.
- *    Ders yalnız `since` anından SONRAKİ girişleri etkiler (geçmiş oynatmalar değişmez, her bakışta aynı sonuç).
- *  · DÜZELTME: engellenen işlemler gölgede izlenir (ham motor) — gölge sonuç kârlıysa ya da kalıp artık zararlı değilse ders kaldırılır
- *    (`until`), kaldırılan kalıp bir süre yeniden ders olamaz (gidip gelme yok).
+ *  · lessonHit: motor (tracker.ts) girişte etkin dersle eşleşen tetiği işaretler. Ders yalnız `since` anından SONRAKİ girişlere bakar
+ *    (geçmiş oynatmalar değişmez, her bakışta aynı sonuç).
+ *  · GÖZLEM MODU (kullanıcı kararı 2026-12-08): ders tetiği ENGELLEMEZ, TETİK kaydına uyarı ekler. Neden: ileriye dönük ölçüm
+ *    (25 motor, 36 seans, her gün yalnız geçmişten ders çıkarıp ertesi güne uygulama): gevşek eşikle engelleme 144,8 → 126,9R (−17,8R),
+ *    yalnız tek özellik −5,8R, sıkı eşik (aşağıdaki LEARN_ENGINE) +5,2R (4032 işlemde gürültü düzeyi), tüm motorların ortak dersi hiç oluşmadı.
+ *    Engellemeye geçiş (tracker learnMode "block") ancak dersin canlı gölge sonucu kanıtlarsa, kullanıcı kararıyla.
+ *  · DÜZELTME: derse uyan işlemlerin sonucu gölgede izlenir ("engelleseydik ne olurdu") — uyan işlemler toplamda kârlıysa ya da kalıp
+ *    artık zararlı değilse ders kaldırılır (`until`), kaldırılan kalıp bir süre yeniden ders olamaz (gidip gelme yok).
  *  · diagnose: saat sonu analizinde her biten işleme DOĞRU / YANLIŞ kararı ve nedeni.
  */
 import type { Side, SetupTag, TrackTrade } from "./tracker";
@@ -61,7 +65,7 @@ export interface PatStat { n: number; win: number; sumR: number; avgR: number; w
 
 export interface Lesson {
   id: string;
-  /** "ENGINE" = bu motorun kendi işlemlerinden · "ALL" = tüm motorların ortak işlemlerinden */
+  /** "ENGINE" = bu motorun kendi işlemlerinden (ortak "ALL" ölçümde hiç oluşmadı, kullanılmıyor) */
   scope: "ENGINE" | "ALL";
   when: Pattern;
   text: string;
@@ -72,7 +76,7 @@ export interface Lesson {
   createdDate: string;
   /** ders çıkarılırken ölçülen istatistik */
   stats: PatStat;
-  /** engellenen (gölge) işlemler — ham motorda yaşanan sonuç */
+  /** derse uyan (engelleseydik alınmayacak) işlemler — gerçekleşen sonuç; toplam > 0 ise ders yanlış */
   shadow: { n: number; sumR: number; ids: string[] };
   liftWhy?: string;
   liftDate?: string;
@@ -108,13 +112,10 @@ export interface LearnCfg {
   pairs: boolean;
 }
 
+/** ileriye dönük ölçümde en iyi sonuç veren (sıkı) eşik — en az 15 işlem, ort. ≤ −0,5R, toplam ≤ −6R, iki yarıda da zararlı */
 export const LEARN_ENGINE: LearnCfg = {
-  window: 40, minN: 8, maxWinPct: 30, maxAvgR: -0.35, maxSumR: -3, keepAvgR: -0.1, keepWinPct: 45,
+  window: 40, minN: 15, maxWinPct: 30, maxAvgR: -0.5, maxSumR: -6, keepAvgR: -0.1, keepWinPct: 45,
   shadowMinN: 3, shadowLiftR: 1.5, cooldown: 5, maxActive: 4, maxBlockShare: 0.3, pairs: true,
-};
-export const LEARN_ALL: LearnCfg = {
-  window: 40, minN: 40, maxWinPct: 33, maxAvgR: -0.3, maxSumR: -12, keepAvgR: -0.12, keepWinPct: 42,
-  shadowMinN: 8, shadowLiftR: 3, cooldown: 5, maxActive: 4, maxBlockShare: 0.25, pairs: true,
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -181,7 +182,7 @@ export function updateLessons(lessons: Lesson[], ts: LTrade[], now: number, toda
     l.shadow = { n: blocked.length, sumR: r2(blocked.reduce((a, t) => a + t.r, 0)), ids: blocked.slice(-20).map((t) => t.id) };
     const st = statOf(pool.filter((t) => patMatch(l.when, t.f)));
     let why = "";
-    if (l.shadow.n >= cfg.shadowMinN && l.shadow.sumR >= cfg.shadowLiftR) why = `ders yanlış çıktı: engellenen ${l.shadow.n} işlem toplam +${l.shadow.sumR}R kazanacaktı`;
+    if (l.shadow.n >= cfg.shadowMinN && l.shadow.sumR >= cfg.shadowLiftR) why = `ders yanlış çıktı: dersten sonra uyan ${l.shadow.n} işlem toplam +${l.shadow.sumR}R kazandı`;
     else if (!stillBad(st, cfg)) why = `kalıp düzeldi: son ${cfg.window} seansta ${st.n} işlem · %${st.winPct} kazanç · ort. ${st.avgR}R`;
     if (why) { l.until = now; l.liftWhy = why; l.liftDate = today; lifted.push(l); }
   }
@@ -218,17 +219,23 @@ function sessionsSince(sessions: string[], d: string): number {
 
 // ── saat sonu analizi ────────────────────────────────────────────────
 
-export interface Verdict { id: string; clock: string; side: Side; r: number; ok: boolean; why: string[]; lesson?: string }
+export interface Verdict {
+  id: string; clock: string; side: Side; r: number; ok: boolean; why: string[];
+  /** girişte uyan etkin ders (gözlem) ve dersin bu işlemde haklı çıkıp çıkmadığı (işlem kaybettiyse haklı) */
+  lesson?: string; lessonRight?: boolean;
+}
 export interface HourReport {
+  /** saat sonu (NY, "11:00") */
   hour: string;
   at: number;
-  /** bu saatte biten gerçek (dersli motor) işlemler */
+  /** bu saatte biten işlemler (motorun kendisi — gözlem modunda ders işlemi değiştirmez) */
   trades: Verdict[];
-  /** bu saatte biten ve öğrenilmiş dersle engellenen işlemler — gölge sonuç */
-  blocked: { id: string; clock: string; side: Side; r: number; lesson: string; right: boolean }[];
+  /** bu saat sonunda çıkarılan / kaldırılan dersler (metin) */
   created: string[];
   lifted: string[];
-  text: string;
+  /** günün o ana kadarki toplamı */
+  dayR: number;
+  dayN: number;
 }
 
 /** işlemin doğru/yanlış kararı + nedenleri. `stat` = pencere istatistiği (tek özellik bazında) */

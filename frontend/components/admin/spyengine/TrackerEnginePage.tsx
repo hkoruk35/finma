@@ -27,6 +27,8 @@ import { read4h, comment4h, closed4h, lastVolRatio4h } from "@/lib/spyengine/htf
 import { sessionAggregate } from "@/lib/spyengine/setup15";
 import TrackerPanel from "@/components/admin/spyengine/TrackerPanel";
 import ContractPanel from "@/components/admin/spyengine/ContractPanel";
+import LearnPanel from "@/components/admin/spyengine/LearnPanel";
+import type { LearnView } from "@/lib/spyengine/learnStore";
 import GexCard from "@/components/admin/spyengine/GexCard";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
@@ -802,7 +804,7 @@ const PANES: [string, string][] = [
   ["karar", "Karar satırı + piyasa durumu"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
   ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
-  ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"],
+  ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"], ["learn", "Öğrenme (gözlem)"],
 ];
 function openPaneWindow(symbol: string, list: string[]) {
   if (!list.length) return;
@@ -865,6 +867,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const [showOpenFc, setShowOpenFc] = usePersistedState("spyengine_ui_openfc", false);
   /** Kayıt bölümleri (sayfa altı) — varsayılan gizli */
   const [showTrades, setShowTrades] = usePersistedState("spyengine_ui_trades", false);
+  const [showLearn, setShowLearn] = usePersistedState("spyengine_ui_learn", true);
   const [showAlerts, setShowAlerts] = usePersistedState("spyengine_ui_alerts", false);
   const [showStops, setShowStops] = usePersistedState("spyengine_ui_stops", false);
   const [showHtfComments, setShowHtfComments] = usePersistedState("spyengine_ui_htfcomments", false);
@@ -1079,6 +1082,26 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const id = setInterval(load, 10 * 60 * 1000);
     return () => { cancelled = true; clearInterval(id); };
   }, [symbol]);
+
+  // v3.24 öğrenme (gözlem modu): açılışta + 5 dk'da bir — dersler motora uyarı olarak verilir (karar değişmez), panel saat sonu raporlarını gösterir
+  const [learn, setLearn] = useState<LearnView | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/admin/engine/${symbol}/learn`, { credentials: "include", cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled && json.ok) setLearn(json.learn as LearnView);
+      } catch {
+        // öğrenme ana akışı etkilemesin
+      }
+    };
+    load();
+    const id = setInterval(load, 5 * 60 * 1000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [symbol]);
+  const lessons = learn?.lessons ?? null;
+  const lessonSig = learn?.updatedAt ?? "";
 
   // Açılış tahmini: canlı modda 60 sn'de bir (sunucu 60 sn önbellekler); replay'de anlamsız
   useEffect(() => {
@@ -1307,10 +1330,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!date || !trackNow) return null;
     return trackerRead({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15,
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig]);
+  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig]);
   const trackCur = track?.current ?? null;
 
   /** Pivot noktaları: son kapanmış 4h mum + dünkü/bugünkü seans seviyeleri */
@@ -1499,7 +1522,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!cur || cur.time + 300 <= nowSec || nyParts(cur.time).ymd !== date) return null;
     return trackPrewarnLive({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15,
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn",
     }, cur, nowSec);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, prewarnSlot, replayDate, refSig]);
@@ -1609,6 +1632,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Fragment>
       );
+      case "learn": return <LearnPanel key={k} learn={learn} today={replayDate ? null : date} />;
       default: return null;
     }
   };
@@ -1888,6 +1912,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         </Hideable>
         <Hideable title="Uyarı Kaydı" open={showAlerts} onToggle={() => setShowAlerts((v) => !v)}>
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+        </Hideable>
+        {/* ── v3.24 Öğrenme (gözlem modu): saat sonu doğru/yanlış analizi + dersler — karar değişmez ── */}
+        <Hideable title="Öğrenme (gözlem modu)" open={showLearn} onToggle={() => setShowLearn((v) => !v)}>
+          <LearnPanel learn={learn} today={replayDate ? null : date} />
         </Hideable>
         </>}
       </div>
