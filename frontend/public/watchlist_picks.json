@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T09:02:49.091420-05:00",
+  "generated_at": "2026-12-08T14:03:55.577905-05:00",
   "picks": [
     {
       "ticker": "SHOP",
@@ -20,12 +20,6 @@
       "score": 36.0
     },
     {
-      "ticker": "ETSY",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-07",
-      "score": 33.5
-    },
-    {
       "ticker": "HSIC",
       "sector": "Healthcare",
       "date_added": "2026-12-08",
@@ -44,10 +38,34 @@
       "score": 40.0
     },
     {
-      "ticker": "PAYX",
+      "ticker": "MIRM",
+      "sector": "Healthcare",
+      "date_added": "2026-12-08",
+      "score": 36.0
+    },
+    {
+      "ticker": "RLJ",
+      "sector": "Real Estate",
+      "date_added": "2026-12-08",
+      "score": 35.0
+    },
+    {
+      "ticker": "NET",
       "sector": "Technology",
       "date_added": "2026-12-08",
-      "score": 38.5
+      "score": 32.5
+    },
+    {
+      "ticker": "IDXX",
+      "sector": "Healthcare",
+      "date_added": "2026-12-08",
+      "score": 32.5
+    },
+    {
+      "ticker": "FRSH",
+      "sector": "Technology",
+      "date_added": "2026-12-08",
+      "score": 30.0
     }
   ]
 }
