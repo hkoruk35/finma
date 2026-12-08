@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:01:54.080151-05:00",
+  "generated_at": "2026-12-08T09:02:49.091420-05:00",
   "picks": [
     {
       "ticker": "SHOP",
@@ -14,12 +14,6 @@
       "score": 40.0
     },
     {
-      "ticker": "SLDE",
-      "sector": "Financial Services",
-      "date_added": "2026-12-07",
-      "score": 37.5
-    },
-    {
       "ticker": "EFX",
       "sector": "Industrials",
       "date_added": "2026-12-07",
@@ -30,6 +24,30 @@
       "sector": "Consumer Cyclical",
       "date_added": "2026-12-07",
       "score": 33.5
+    },
+    {
+      "ticker": "HSIC",
+      "sector": "Healthcare",
+      "date_added": "2026-12-08",
+      "score": 41.5
+    },
+    {
+      "ticker": "MORN",
+      "sector": "Financial Services",
+      "date_added": "2026-12-08",
+      "score": 41.0
+    },
+    {
+      "ticker": "OSPN",
+      "sector": "Technology",
+      "date_added": "2026-12-08",
+      "score": 40.0
+    },
+    {
+      "ticker": "PAYX",
+      "sector": "Technology",
+      "date_added": "2026-12-08",
+      "score": 38.5
     }
   ]
 }
