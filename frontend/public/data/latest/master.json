@@ -1,8 +1,8 @@
 {
   "date": "2026-12-08",
-  "generated_at": "2026-12-08T09:02:48.760694-05:00",
+  "generated_at": "2026-12-08T14:03:55.133242-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 35,
+  "active_scores_count": 45,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,11 +21,12 @@
       ]
     },
     "breakout": {
-      "count": 3,
+      "count": 4,
       "tickers": [
         "ULTA",
         "RBLX",
-        "ELAN"
+        "ELAN",
+        "VRSK"
       ]
     },
     "value": {
