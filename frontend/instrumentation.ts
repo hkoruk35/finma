@@ -1,4 +1,4 @@
-/** Üretim sunucusu açılışı: SPY gamma gözlem kaydını ve Günlük Plan sürüm zamanlayıcısını başlatır. Yerel geliştirme ve build bu kayda yazmaz. */
+/** Üretim sunucusu açılışı: SPY gamma gözlem kaydını, Günlük Plan sürüm zamanlayıcısını ve opsiyon arşivi kilitleyicisini başlatır. Yerel geliştirme ve build bu kayda yazmaz. */
 export async function register() {
   if (
     process.env.NEXT_RUNTIME !== "nodejs"
@@ -12,4 +12,6 @@ export async function register() {
   startDayPlanScheduler();
   const { startTop100Scheduler } = await import("./lib/top100Scheduler");
   startTop100Scheduler();
+  const { startOptArchiveScheduler } = await import("./lib/spyengine/optArchiveScheduler");
+  startOptArchiveScheduler();
 }

@@ -14,11 +14,12 @@ export type Key = keyof typeof SYMBOLS;
 
 let cache: { at: number; value: OpenForecastRead } | null = null;
 
-export async function chart(symbol: string, range = "5d"): Promise<Bar[]> {
+export async function chart(symbol: string, range = "5d", interval: "5m" | "1m" = "5m"): Promise<Bar[]> {
+  const span = interval === "1m" ? 60 : 300;
   for (const host of HOSTS) {
     try {
       const res = await fetch(
-        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=5m&range=${range}&includePrePost=true`,
+        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=true`,
         { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(8000) },
       );
       if (!res.ok) continue;
@@ -29,7 +30,7 @@ export async function chart(symbol: string, range = "5d"): Promise<Bar[]> {
       const out: Bar[] = [];
       (r.timestamp as number[]).forEach((t, i) => {
         if (q.close[i] == null || q.open[i] == null) return;
-        out.push({ time: t - (t % 300), open: q.open[i], high: q.high[i], low: q.low[i], close: q.close[i], volume: q.volume?.[i] || 0 });
+        out.push({ time: t - (t % span), open: q.open[i], high: q.high[i], low: q.low[i], close: q.close[i], volume: q.volume?.[i] || 0 });
       });
       if (out.length) return out;
     } catch {

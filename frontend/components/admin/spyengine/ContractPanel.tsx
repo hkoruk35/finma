@@ -16,8 +16,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bar } from "@/lib/spyengine/core";
 import { nyParts } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
-import { bs, contractNow, impliedVol, midOf, pickContract, realizedVol, yearsToExpiry, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
-import { OPT_CHASE_PCT, OPT_TP_PCT, offsetOf, summarizeOpt, tpEstimates, trackOption, type OptPick, type OptRec, type TpEstimate } from "@/lib/spyengine/optionTrack";
+import { pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
+import { modelPick, OPT_CHASE_PCT, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, trackOption, type OptRec, type TpEstimate } from "@/lib/spyengine/optionTrack";
 import { dteLabel, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 
@@ -40,13 +40,11 @@ function contextOf(r: TrackRead | null, C: TrackCfg): Ctx | null {
 }
 
 /**
- * v3.21 (2026-12-07): kontrat yalnız zincir TETİK anına yakınken (±3 dk) sabitlenir. Sayfa geç açılınca eski kod saatler sonraki
- * zincir ortasını tetik anına "piyasa farkı" (sabit offset) olarak taşıyordu: 720P 15:50'de $0,01 → offset −0,2…−0,6 → aynı kontrat
- * kayıttan kayda farklı fiyat, stop primi $0,01, %−98. Artık fark IV'ye çevrilir (orta fiyattan ters IV, zincir IV'sinin 0,5–2 katı),
- * offset 0; zincir bayatsa model primi (gerçekleşen oynaklık).
+ * v3.22 (2026-12-07): opsiyon takibi tamamen deterministik — kontrat işlemden türetilir (optionTrack.modelPick), IV günün sabit
+ * IV'si (sunucu, optArchiveStore.dayIv), prim yalnız model (zincir/yerel kayıt yok). Biten kayıt ve kilitli gün sunucudan okunur:
+ * aynı işlem her açılışta aynı strike/prim, aynı kontrat aynı anda her satırda aynı fiyat. (v3.21'deki zincir sabitlemesi kaldırıldı.)
  */
-const PIN_FRESH_SEC = 180;
-type Held = Record<string, { strike: number; expiry: string; entryPrem: number; iv: number; label?: string; dte?: number }>;
+interface OptDay { date: string; recs: OptRec[]; iv: number | null; frozen: boolean }
 
 const sideCls = (s: OptSide) => (s === "CALL" ? "text-emerald-300" : "text-rose-300");
 const ctrName = (sym: string, s: OptSide, strike: number, expiry: string, dteTxt: string) =>
@@ -91,8 +89,8 @@ export default function ContractPanel({
   const [sel, setSel] = useState<number | null>(null);
   const [ladder, setLadder] = useState<OptionLadder | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  /** kontrat takibi: işlem kimliği → girişte seçilen kontrat (strike sabit kalır) */
-  const [held, setHeld] = usePersistedState<Held>(`${symbol}_ui_heldcontracts_v2`, {});
+  /** günün sabit IV'si + sunucuda donmuş kayıtlar */
+  const [optDay, setOptDay] = useState<OptDay | null>(null);
   const [arch, setArch] = useState<{ date: string; recs: OptRec[] }[] | null>(null);
   const [archTick, setArchTick] = useState(0);
 
@@ -138,67 +136,34 @@ export default function ContractPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, ladder, rv, slot30, today]);
 
-  // kontrat takibi: bugünün işlemlerine girişte kontrat sabitlenir (canlı zincirden)
   const trades = useMemo(() => track?.trades ?? [], [track]);
   useEffect(() => {
-    if (replay || !ladder) return;
-    const add: Held = {};
-    for (const t of trades) {
-      if (held[t.id]) continue;
-      const sigT = t.entryTime + 300;
-      // zincir tetik anından uzaksa (sayfa geç açıldı / zincir gecikti) sabitleme yok → model primi
-      if (Math.abs(ladder.fetchedAt - sigT) > PIN_FRESH_SEC) continue;
-      const tgt = t.dte ?? (daily ? 0 : ladderDtes[0]);
-      const ex = ladder.expiries.find((e) => e.target === tgt) ?? ladder.expiries[0];
-      if (!ex) continue;
-      const p = pickContract({
-        side: t.side, spot: ladder.spot, entry: t.entry, stop: t.stop0, target: t.entry + (t.side === "CALL" ? 1 : -1) * t.rPts,
-        nowSec: sigT, rv, strikeStep: cfg.strikeStep, dte: ex.dte, expiry: ex,
-      }, today);
-      if (!p.best) continue;
-      const K = p.best.strike, expiry = p.expiry ?? ex.expiry;
-      // piyasa farkı IV'ye çevrilir (offset yok): orta fiyattan ters IV, zincir IV'sinin 0,5–2 katı içindeyse
-      const mid = midOf((t.side === "CALL" ? ex.calls : ex.puts).find((q) => q.strike === K));
-      const mIv = mid != null ? impliedVol(t.side, mid, ladder.spot, K, yearsToExpiry(expiry, ladder.fetchedAt)) : null;
-      const iv = mIv != null && mIv >= p.best.iv * 0.5 && mIv <= p.best.iv * 2 ? mIv : p.best.iv;
-      const entryPrem = Math.max(0.01, bs(t.side, t.entry, K, yearsToExpiry(expiry, sigT), iv).price);
-      add[t.id] = { strike: K, expiry, entryPrem, iv, label: p.best.label, dte: tgt };
-    }
-    // girişte bir kez sabitlenen kontrat yerel kayda yazılır (strike sonradan oynamaz)
-    if (Object.keys(add).length) setHeld((h) => ({ ...h, ...add }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trades.length, ladder, replay]);
+    if (!today) return;
+    let alive = true;
+    const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?date=${today}`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json()).then((j) => { if (alive && j.ok && j.day) setOptDay(j.day as OptDay); }).catch(() => { /* sonraki denemede */ });
+    load();
+    // IV henüz yoksa (veri gecikti) ya da seans sürerken kilitlenmeyi yakalamak için 5 dk'da bir
+    const id = setInterval(load, 5 * 60_000);
+    return () => { alive = false; clearInterval(id); };
+  }, [symbol, today, archTick]);
 
-  // ── opsiyon takibi: her işlem için kontrat (zincirden sabitlenen ya da model) → trackOption ──
+  // ── opsiyon takibi: her işlem için deterministik kontrat (modelPick, günün sabit IV'si) → trackOption; donmuş kayıt sunucudan ──
   const closedSlot = Math.floor(nowSec / 60);
+  const dayOk = optDay && optDay.date === today ? optDay : null;
   const recs = useMemo<OptRec[]>(() => {
-    if (!track || !nowSec) return [];
-    return trades.map((t) => {
-      const sigT = t.entryTime + 300;
-      const tgt = t.dte ?? (daily ? 0 : ladderDtes[0]);
-      const h = held[t.id];
-      let pick: OptPick;
-      if (h) {
-        pick = { strike: h.strike, expiry: h.expiry, iv: h.iv, offset: offsetOf(t.side, h.strike, h.expiry, h.iv, h.entryPrem, t.entry, sigT), label: h.label ?? "", dte: h.dte ?? tgt, src: "zincir" };
-      } else {
-        const p = pickContract({
-          side: t.side, spot: t.entry, entry: t.entry, stop: t.stop0, target: t.entry + (t.side === "CALL" ? 1 : -1) * t.rPts,
-          nowSec: sigT, rv, strikeStep: cfg.strikeStep, dte: tgt, expiry: null,
-        }, today);
-        const b = p.best;
-        pick = { strike: b?.strike ?? Math.round(t.entry / cfg.strikeStep) * cfg.strikeStep, expiry: p.expiry ?? today, iv: b?.iv ?? (rv ?? 0.2) * 1.1, offset: 0, label: b?.label ?? "ATM", dte: tgt, src: "model" };
-      }
-      return trackOption({ date: today, sym: symbol, trade: t, pick, steps: track.steps, fine: m1, nowSec });
-    });
+    if (!track || !nowSec || !dayOk || dayOk.iv == null) return [];
+    if (dayOk.frozen) return dayOk.recs;
+    const iv = dayOk.iv;
+    const fz = new Map(dayOk.recs.filter((r) => r.end != null).map((r) => [r.tradeId, r]));
+    return trades.map((t) => fz.get(t.id) ?? trackOption({ date: today, sym: symbol, trade: t, pick: modelPick(t, cfg, today, iv), steps: track.steps, fine: m1, nowSec }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [track, held, closedSlot, rv, today, symbol]);
+  }, [track, dayOk, closedSlot, today, symbol]);
 
-  // canlı prim (zincir ortası, yoksa model) — açık kayıtlar için
+  // canlı prim — kaydın kendi modeliyle (günün sabit IV'si), tablodaki diğer primlerle tutarlı
   const liveOf = (r: OptRec) => {
     if (spot == null || replay) return null;
-    const ex = ladder?.expiries.find((e) => e.expiry === r.expiry);
-    const q = ex ? (r.side === "CALL" ? ex.calls : ex.puts).find((x) => x.strike === r.strike) : null;
-    return contractNow({ side: r.side, strike: r.strike, expiry: r.expiry, entryPrem: r.buy.prem, iv: r.iv, spot, nowSec, stop: r.stopUnder, target: r.buy.under, quote: q });
+    return { now: Math.round(premAt(r.side, r, spot, nowSec) * 100) / 100, src: "model" as const };
   };
 
   // ── uyarılar: TP +%20 KAPAT (canlı prim TP'ye değince ya da kapanmış mumda TP) · yön değişti (takip bitti) — her biri bir kez ──
@@ -231,7 +196,7 @@ export default function ContractPanel({
   // ── arşiv: değişen kayıtlar sunucuya (yalnız canlı gün) ──
   const posted = useRef<Map<string, string>>(new Map());
   useEffect(() => {
-    if (replay || !recs.length) return;
+    if (replay || !recs.length || !dayOk || dayOk.frozen) return;
     const changed = recs.filter((r) => {
       const sig = JSON.stringify({ ...r, updatedAt: 0 });
       return posted.current.get(r.id) !== sig;
@@ -244,7 +209,7 @@ export default function ContractPanel({
       for (const r of changed) posted.current.set(r.id, JSON.stringify({ ...r, updatedAt: 0 }));
       setArchTick((x) => x + 1);
     }).catch(() => { /* kayıt ana akışı etkilemesin */ });
-  }, [recs, replay, symbol]);
+  }, [recs, replay, symbol, dayOk]);
 
   useEffect(() => {
     if (!open || !showArch) return;
@@ -506,8 +471,8 @@ export default function ContractPanel({
             Alış TETİK mumunun kapanışında (o anki prim = limit); erken uyarıda emir hazır tutulur. Ölçüm (1m, 17–21 seans): tetikten sonra prim dibini
             beklemek (0,25R geri çekilme limiti) SPY/QQQ/IWM&apos;de toplam sonucu düşürdü — geri çekilmeden giden işlemler çoğunlukla kazananlar.
             Prim kovalama sınırının üstündeyse alma. TP +%{Math.round(OPT_TP_PCT * 100)}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;;
-            takip TP/stop sonrası da 15m yön dönene ya da 15:55&apos;e kadar sürer (tepe/dip ölçülür). Primler Black-Scholes modeli (IV ve zincir farkı
-            seçimde sabitlenir) — emir öncesi zinciri kontrol et. * = zincir yok, model. Seçim: delta hedefine en yakın strike (0DTE Δ 0,50 · 1–10 gün 0,55 · 11+ gün 0,60);
+            opsiyon takibinde stop yok — işlem 15m yön dönene ya da 15:55&apos;e kadar izlenir, bu sürede +%{Math.round(OPT_TP_PCT * 100)}&apos;ye değdiyse TP alındı (Stop sütunu
+            yalnız motor stopunda primin değeri, bilgi). Takip primleri Black-Scholes modeli, günün sabit IV&apos;siyle — emir öncesi zinciri kontrol et. * = zincir yok, model. Seçim: delta hedefine en yakın strike (0DTE Δ 0,50 · 1–10 gün 0,55 · 11+ gün 0,60);
             spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.
           </div>
         </div>

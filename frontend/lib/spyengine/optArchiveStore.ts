@@ -1,39 +1,61 @@
 /**
  * v3.20 (2026-12-03) — Opsiyon takip arşivi (sunucu): Supabase `shared_store` anahtarı `{sembol}engine_optarchive`
- * (spyengine_optarchive, qqqengine_optarchive, …). Değer: { days: Record<tarih, OptRec[]>, updatedAt }.
- * Kayıtlar canlı sayfadan gelir (lib/spyengine/optionTrack.ts · trackOption — kontrat seçimi canlı zincir IV'sine bağlı olduğundan
- * sunucuda yeniden üretilemez); aynı kimlik (tarih|işlem) güncellenir. Son 250 gün, gün başına en çok 80 kayıt.
+ * (spyengine_optarchive, qqqengine_optarchive, …). Değer: { days: Record<tarih, OptRec[]>, iv, built, updatedAt }.
+ *
+ * v3.22 (2026-12-07, kullanıcı talebi: "fiyatları tutarlı hale getir, verileri sabitle, her baktığımda değişmesin"):
+ *  · GÜNÜN SABİT IV'Sİ (`iv[tarih]`) burada bir kez hesaplanır (optionTrack.dayIvOf, Yahoo 5m) ve hiç değişmez; sayfa bunu okur.
+ *  · Biten kayıt (end != null) DONAR: sayfadan gelen güncelleme üzerine yazmaz.
+ *  · Seans bitince (16:05 ET sonrası) gün sunucuda canlı motorla yeniden oynatılır (trackerStore.replayTrackDay, Yahoo 5m + 1m)
+ *    ve eksik / bitmemiş / eski modelli (v1) kayıtlar tamamlanır; gün `built[tarih]` ile kilitlenir, sonra hiç değişmez.
+ *  · Son BACKFILL_SESSIONS seans her motor için (sayfası hiç açılmamış olsa da) aynı yolla doldurulur; eski v1 kayıtlar
+ *    (3–7 Ara, zincir offset'li — $0,01 stop primi hatası) bu yolla düzeltilir.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import type { OptRec } from "./optionTrack";
+import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
+import { chart } from "./openForecastFetch";
+import { dayIvOf, modelPick, OPT_REC_V, trackOption, type OptRec } from "./optionTrack";
+import { ENGINES, type EngineSymbol } from "./engines";
+import { refSymbolOf, replayTrackDay } from "./trackerStore";
 
 const keyOf = (sym: string) => `${sym.toLowerCase()}engine_optarchive`;
 const MAX_DAYS = 250;
 const MAX_PER_DAY = 80;
+/** sayfası açılmamış motorlarda da doldurulan son seans sayısı */
+const BACKFILL_SESSIONS = 10;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(["AÇIK", "TP ALINDI", "STOP", "KAPANDI"]);
+const BUILT_TAG = `v${OPT_REC_V}`;
 
-interface Store { days: Record<string, OptRec[]>; updatedAt: string }
+interface Store { days: Record<string, OptRec[]>; iv: Record<string, number>; built: Record<string, string>; updatedAt: string }
 
 async function readStore(sym: string): Promise<Store> {
   try {
     const { data } = await supabaseAdmin.from("shared_store").select("value").eq("key", keyOf(sym)).maybeSingle();
-    const v = data?.value as Store | undefined;
-    if (v && typeof v === "object" && v.days) return { days: v.days, updatedAt: v.updatedAt ?? "" };
+    const v = data?.value as Partial<Store> | undefined;
+    if (v && typeof v === "object" && v.days) return { days: v.days, iv: v.iv ?? {}, built: v.built ?? {}, updatedAt: v.updatedAt ?? "" };
   } catch {
     // Supabase erişilemiyorsa boş — sayfa yine çalışsın
   }
-  return { days: {}, updatedAt: "" };
+  return { days: {}, iv: {}, built: {}, updatedAt: "" };
+}
+
+async function writeStore(sym: string, s: Store): Promise<void> {
+  const keys = Object.keys(s.days).sort();
+  const cut = keys.length > MAX_DAYS ? keys[keys.length - MAX_DAYS] : null;
+  if (cut) for (const o of [s.days, s.iv, s.built] as Record<string, unknown>[]) for (const k of Object.keys(o)) if (k < cut) delete o[k];
+  s.updatedAt = new Date().toISOString();
+  await supabaseAdmin.from("shared_store").upsert({ key: keyOf(sym), value: s }, { onConflict: "key" });
 }
 
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const okEv = (e: unknown) => e == null || (typeof e === "object" && num((e as { t: unknown }).t) && num((e as { prem: unknown }).prem));
+const isFinal = (r: OptRec | undefined) => !!r && r.v === OPT_REC_V && r.end != null;
 
-/** gelen kaydın şeklini doğrular (fazla alan/uzun metin kırpılır) */
+/** gelen kaydın şeklini doğrular (fazla alan/uzun metin kırpılır) — yalnız güncel model sürümü */
 export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (!x || typeof x !== "object") return null;
   const r = x as OptRec;
-  if (r.v !== 1 || typeof r.id !== "string" || r.id.length > 80 || !DATE_RE.test(r.date) || r.sym !== sym) return null;
+  if (r.v !== OPT_REC_V || typeof r.id !== "string" || r.id.length > 80 || !DATE_RE.test(r.date) || r.sym !== sym) return null;
   if (r.side !== "CALL" && r.side !== "PUT") return null;
   if (!STATUSES.has(r.status) || !num(r.strike) || !num(r.tpPrem) || !num(r.stopPrem) || !r.buy || !okEv(r.buy)) return null;
   if (![r.tp, r.stop, r.peak, r.low, r.end].every(okEv)) return null;
@@ -46,29 +68,108 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   return c;
 }
 
+/** sayfadan gelen kayıtlar: sunucuda kilitli gün ve biten (donmuş) kayıt değişmez; IV günün sabit IV'si olmalı */
 export async function upsertOptRecs(sym: string, recs: OptRec[]): Promise<number> {
   if (!recs.length) return 0;
   const store = await readStore(sym);
   let n = 0;
   for (const r of recs) {
+    if (store.built[r.date] === BUILT_TAG) continue;
+    const iv = store.iv[r.date];
+    if (iv == null || Math.abs(r.iv - iv) > 0.0015) continue;
     const day = (store.days[r.date] ??= []);
     const i = day.findIndex((x) => x.id === r.id);
     if (i >= 0) {
-      if (JSON.stringify(day[i]) === JSON.stringify(r)) continue;
+      if (isFinal(day[i]) || JSON.stringify(day[i]) === JSON.stringify(r)) continue;
       day[i] = r;
     } else if (day.length < MAX_PER_DAY) day.push(r);
     else continue;
     n++;
   }
   if (!n) return 0;
-  const keys = Object.keys(store.days).sort();
-  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_DAYS))) delete store.days[k];
-  store.updatedAt = new Date().toISOString();
-  await supabaseAdmin.from("shared_store").upsert({ key: keyOf(sym), value: store }, { onConflict: "key" });
+  await writeStore(sym, store);
   return n;
 }
 
-export async function readOptArchive(sym: string, days = 60): Promise<{ date: string; recs: OptRec[] }[]> {
+const m5Of = async (sym: string, range: string): Promise<Bar[]> => dropBadPrints(snapToInterval(normalizeBars(await chart(sym, range)), 300)).bars;
+
+/** günün sabit IV'si — kayıtlıysa o, değilse Yahoo 5m'den bir kez hesaplanıp kaydedilir */
+export async function dayIv(sym: EngineSymbol, date: string): Promise<number | null> {
+  if (!DATE_RE.test(date)) return null;
   const store = await readStore(sym);
-  return Object.keys(store.days).sort().reverse().slice(0, days).map((d) => ({ date: d, recs: store.days[d] }));
+  if (store.iv[date] != null) return store.iv[date];
+  const iv = dayIvOf(await m5Of(sym, "1mo"), date);
+  if (iv == null) return null;
+  const fresh = await readStore(sym);
+  if (fresh.iv[date] != null) return fresh.iv[date];
+  fresh.iv[date] = iv;
+  await writeStore(sym, fresh);
+  return iv;
+}
+
+const memo: Partial<Record<string, number>> = {};
+
+/**
+ * Tamamlanmış seansları kilitler: son BACKFILL_SESSIONS seans + arşivde kilitsiz kalan her gün (5m kapsamı içinde).
+ * Her gün için motor yeniden oynatılır; donmuş (biten, güncel modelli) kayıtlar korunur, diğerleri sunucu verisiyle yeniden hesaplanır.
+ * 10 dk önbellekli (süreç başına).
+ */
+export async function freezeOptArchive(sym: EngineSymbol, force = false): Promise<number> {
+  if (!force && memo[sym] && Date.now() - memo[sym]! < 10 * 60 * 1000) return 0;
+  memo[sym] = Date.now();
+  const store = await readStore(sym);
+  const m5 = await m5Of(sym, "60d");
+  if (!m5.length) return 0;
+  const np = nyParts(Math.floor(Date.now() / 1000));
+  const done = (d: string) => d < np.ymd || (d === np.ymd && np.minutes >= 16 * 60 + 5);
+  const dates = Array.from(new Set(m5.filter(isRthBar).map((b) => nyParts(b.time).ymd))).sort().filter(done);
+  // ilk ~15 gün göstergelerin ısınması için (trackerStore ile aynı)
+  const usable = new Set(dates.slice(Math.min(15, Math.max(0, dates.length - 1))));
+  const want = new Set([...dates.slice(-BACKFILL_SESSIONS), ...Object.keys(store.days)].filter((d) => usable.has(d) && store.built[d] !== BUILT_TAG));
+  if (!want.size) return 0;
+  const refSym = refSymbolOf(sym);
+  const refM5 = refSym ? await m5Of(refSym, "60d") : null;
+  // 1m mumlar (Yahoo yalnız son ~7 gün) — mum içi TP/stop sırası; yoksa 5m
+  let m1: Bar[] = [];
+  try { m1 = normalizeBars(await chart(sym, "7d", "1m")); } catch { m1 = []; }
+  const cfg = ENGINES[sym].cfg;
+  let n = 0;
+  for (const d of [...want].sort()) {
+    const iv = store.iv[d] ?? dayIvOf(m5, d);
+    if (iv == null) continue;
+    const r = replayTrackDay(m5, d, sym, refM5);
+    if (!r) continue;
+    const nowSec = nyDateTimeToEpoch(d, 16 * 60 + 5);
+    const fine = m1.filter((b) => nyParts(b.time).ymd === d);
+    const old = new Map((store.days[d] ?? []).map((x) => [x.tradeId, x]));
+    const out: OptRec[] = [];
+    for (const t of r.trades) {
+      const prev = old.get(t.id);
+      // sayfada canlı biten (aynı model ve IV) kayıt donmuştur — korunur
+      if (isFinal(prev) && Math.abs(prev!.iv - iv) <= 0.0015) { out.push(prev!); old.delete(t.id); continue; }
+      old.delete(t.id);
+      out.push(trackOption({ date: d, sym, trade: t, pick: modelPick(t, cfg, d, iv), steps: r.steps, fine: fine.length ? fine : undefined, nowSec }));
+    }
+    // yeniden oynatmada çıkmayan ama sayfada canlı biten kayıtlar da korunur (canlı akış farkı); eski modelli olanlar atılır
+    for (const x of old.values()) if (isFinal(x) && Math.abs(x.iv - iv) <= 0.0015) out.push(x);
+    out.sort((a, b) => a.buy.t - b.buy.t);
+    store.days[d] = out.slice(0, MAX_PER_DAY);
+    store.iv[d] = iv;
+    store.built[d] = BUILT_TAG;
+    n++;
+  }
+  if (n) await writeStore(sym, store);
+  return n;
+}
+
+export async function readOptArchive(sym: string, days = 60): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }[]> {
+  const store = await readStore(sym);
+  return Object.keys(store.days).sort().reverse().slice(0, days)
+    .map((d) => ({ date: d, recs: store.days[d].filter((r) => r.v === OPT_REC_V), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
+}
+
+/** tek gün: kayıtlar + sabit IV + kilit durumu */
+export async function readOptDay(sym: string, date: string): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }> {
+  const store = await readStore(sym);
+  return { date, recs: (store.days[date] ?? []).filter((r) => r.v === OPT_REC_V), iv: store.iv[date] ?? null, frozen: store.built[date] === BUILT_TAG };
 }

@@ -14,7 +14,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { normalizeBars, snapToInterval, dropBadPrints, isRthBar, nyParts, nyDateTimeToEpoch, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
 import { rvolBaseline } from "./ladder";
-import { trackerRead, refSide15Of, summarizeTrades, type D, type FcRule, type TagStat, type TrackCfg, type TrackTrade } from "./tracker";
+import { trackerRead, refSide15Of, summarizeTrades, type D, type FcRule, type TagStat, type TrackCfg, type TrackRead, type TrackTrade } from "./tracker";
 import { ENGINES, ENGINE_SYMBOLS, type EngineSymbol } from "./engines";
 
 export type TrackSymbol = EngineSymbol;
@@ -72,11 +72,20 @@ async function writeStore(sym: TrackSymbol, s: Store): Promise<void> {
 }
 
 /** Bir günü canlı motorla oynatıp kayda çevirir (geriye dönük test de aynı fonksiyonu kullanır) */
-export function buildTrackDay(m5: Bar[], date: string, backfill: boolean, live?: LiveAlert[], sym: TrackSymbol = "SPY", refM5?: Bar[] | null): TrackDay | null {
+/** Günü seans sonuna (16:05 ET) kadar canlı motorla oynatır — günlük kayıt ve opsiyon arşivi (optArchiveStore) aynı oynatmayı kullanır */
+export function replayTrackDay(m5: Bar[], date: string, sym: TrackSymbol = "SPY", refM5?: Bar[] | null): TrackRead | null {
   const nowSec = nyDateTimeToEpoch(date, 16 * 60 + 5);
   const refSide15 = REF[sym] && refM5?.length ? refSide15Of(refM5, date, nowSec) : null;
   if (REF[sym] && !refSide15) return null; // referans verisi yoksa günü dondurma (sonra yeniden denenir)
-  const r = trackerRead({ date, m5, nowSec, rvol: rvolBaseline(m5, date), cfg: CFGS[sym], refSide15 });
+  return trackerRead({ date, m5, nowSec, rvol: rvolBaseline(m5, date), cfg: CFGS[sym], refSide15 });
+}
+
+/** referans 15m yönü gereken sembolün referansı (yoksa null) */
+export const refSymbolOf = (sym: TrackSymbol): TrackSymbol | null => REF[sym] ?? null;
+
+export function buildTrackDay(m5: Bar[], date: string, backfill: boolean, live?: LiveAlert[], sym: TrackSymbol = "SPY", refM5?: Bar[] | null): TrackDay | null {
+  const r = replayTrackDay(m5, date, sym, refM5);
+  if (!r) return null;
   const st = r.steps.filter((s) => !s.pre);
   if (st.length < 60) return null; // yarım seans
   const preds: CompactPred[] = st

@@ -11,20 +11,24 @@
  * → Alım TETİK mumunun kapanışında, o anki primle (limit = tetik primi). En düşük ulaşılabilir prim budur: erken uyarıda emir hazır
  *   tutulur, tetikte gönderilir. Prim limitin %10'undan fazla üstündeyse KOVALAMA uyarısı (OPT_CHASE_PCT).
  *
- * Prim modeli: Black-Scholes (optionPick.bs), IV kontrat seçildiği anda sabitlenir (v3.21: piyasa farkı IV'ye çevrilir, offset 0 —
- * sabit $ farkı para dışına kayan kontratta primi $0,01'e çökertiyordu; ContractPanel PIN_FRESH_SEC); mum içi en
+ * Prim modeli (v3.22, 2026-12-07 — "her baktığımda değişmesin"): Black-Scholes (optionPick.bs), offset yok, IV = GÜNÜN SABİT IV'Sİ
+ * (dayIvOf: seans açılışından ÖNCEKİ son 390 RTH 5m mumunun gerçekleşen oynaklığı × 1,1 — sunucuda bir kez hesaplanıp arşivde
+ * saklanır, sayfa sunucudan okur). Kontrat modelPick ile işlemden türetilir (zincir/yerel kayıt yok) → aynı işlem her yerde, her
+ * zaman aynı strike/prim; aynı kontrat aynı anda her satırda aynı fiyat. Biten kayıt sunucuda dondurulur (optArchiveStore). Mum içi en
  * yüksek / en düşük prim dayanağın o mumdaki ucundan (delta tek yönlü). 1m mum varsa sıra 1m'den. Opsiyon mumu değil MODEL primidir.
  *
  * Takip (her mumda, yalnız kapanmış mumlar):
  *  · TP: alış primi × (1 + OPT_TP_PCT) — prim değerse "TP +%20 KAPAT"
- *  · stop: dayanak motorun ilk stopuna (stop0) değerse STOP (aynı mumda TP ve stop → stop önce sayılır, ihtiyatlı)
- *  · takip TP/stop sonrası da sürer (tepe ve dip primi ölçülür): 15m yön ters dönünce (motor side15) ya da 15:55'te biter
- *  · sonuç: TP stoptan önce geldiyse +%20 · stop önce geldiyse stop primi · ikisi de yoksa takip sonundaki prim
+ *  · STOP YOK (v3.22, kullanıcı kuralı 2026-12-07: "aktif bir SL sistemi yok"): opsiyon takibi motorun dayanak stopunda kapanmaz.
+ *    stopPrem yalnız bilgi (motor stopunda primin değeri); `stop` olayı yazılmaz.
+ *  · takip TP sonrası da sürer (tepe ve dip primi ölçülür): 15m yön ters dönünce (motor side15) ya da 15:55'te biter
+ *  · sonuç: takip bitmeden prim +%20'ye değdiyse +%20 · değmediyse takip sonundaki prim
  */
 
-import { nyClock, nyParts, type Bar } from "./core";
-import { bs, yearsToExpiry, type OptSide } from "./optionPick";
-import type { TrackStep, TrackTrade } from "./tracker";
+import { isRthBar, nyClock, nyDateTimeToEpoch, nyParts, type Bar } from "./core";
+import { bs, pickContract, realizedVol, yearsToExpiry, type OptSide } from "./optionPick";
+import type { LadderExpiry } from "./optionFetch";
+import type { TrackCfg, TrackStep, TrackTrade } from "./tracker";
 
 /** +%20 TP (kullanıcı kuralı) */
 export const OPT_TP_PCT = 0.2;
@@ -48,8 +52,11 @@ export interface OptPick {
 export interface OptEvent { t: number; clock: string; prem: number; under: number }
 export type OptStatus = "AÇIK" | "TP ALINDI" | "STOP" | "KAPANDI";
 
+/** kayıt şeması/model sürümü — 1: zincir offset'li (hatalı, 3–7 Ara) · 2: günün sabit IV'si (motor stopunda STOP) · 3: STOP yok */
+export const OPT_REC_V = 3;
+
 export interface OptRec {
-  v: 1;
+  v: 3;
   /** `${tarih}|${işlem kimliği}` */
   id: string;
   date: string;
@@ -79,7 +86,7 @@ export interface OptRec {
   /** takip sonu: yön değişti / seans sonu */
   end: (OptEvent & { reason: string; pct: number }) | null;
   status: OptStatus;
-  /** sonuç (alış primine göre) — TP önce: +0,20 · stop önce: stop primi · yoksa takip sonu; açıkken null */
+  /** sonuç (alış primine göre) — takip içinde TP: +0,20 · yoksa takip sonu primi; açıkken null */
   resultPct: number | null;
   updatedAt: number;
 }
@@ -93,6 +100,39 @@ const ev = (t: number, prem: number, under: number): OptEvent => ({ t, clock: ny
 /** seçim anındaki zincir/model priminden piyasa farkı (offset) */
 export function offsetOf(side: OptSide, strike: number, expiry: string, iv: number, prem: number, S: number, t: number): number {
   return r2(prem - bs(side, S, strike, yearsToExpiry(expiry, t), iv).price);
+}
+
+/** günün sabit IV'si: seans açılışından (09:30 ET) önceki son 390 RTH 5m kapanışının gerçekleşen oynaklığı × 1,1 (yeterli veri yoksa null) */
+export function dayIvOf(m5: Bar[], date: string): number | null {
+  const open = nyDateTimeToEpoch(date, 9 * 60 + 30);
+  const rv = realizedVol(m5.filter((b) => b.time < open && isRthBar(b)));
+  return rv != null && rv > 0.03 ? Math.round(rv * 1.1 * 1000) / 1000 : null;
+}
+
+/** işlemin vadesi (gün): motorun verdiği dte · yoksa günlük vadeli motorda 0DTE · haftalıkta merdivenin ilk pozitif vadesi */
+export const tradeDte = (t: TrackTrade, cfg: TrackCfg) => t.dte ?? (cfg.optLabel === "0DTE" ? 0 : cfg.dteLadder.find((d) => d > 0) ?? 7);
+
+/** deterministik kontrat: tetik anında (giriş mumu kapanışı) Δ hedefine en yakın strike, günün sabit IV'siyle (zincirsiz) */
+export function modelPick(t: TrackTrade, cfg: TrackCfg, date: string, iv: number): OptPick {
+  const dte = tradeDte(t, cfg);
+  // haftalık vadeli (hisse) motorlar: vade = tarih + dte'den sonraki ilk Cuma (hisse opsiyonları Cuma biter)
+  let expiry: LadderExpiry | null = null;
+  if (cfg.optLabel !== "0DTE" && dte > 0) {
+    const d = new Date(`${date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + dte);
+    while (d.getUTCDay() !== 5) d.setUTCDate(d.getUTCDate() + 1);
+    const ymd = d.toISOString().slice(0, 10);
+    expiry = { target: dte, expiry: ymd, dte: Math.round((Date.parse(`${ymd}T12:00:00Z`) - Date.parse(`${date}T12:00:00Z`)) / 86400000), calls: [], puts: [] };
+  }
+  const p = pickContract({
+    side: t.side as OptSide, spot: t.entry, entry: t.entry, stop: t.stop0, target: t.entry + (t.side === "CALL" ? 1 : -1) * t.rPts,
+    nowSec: t.entryTime + 300, rv: iv / 1.1, strikeStep: cfg.strikeStep, dte: expiry?.dte ?? dte, expiry,
+  }, date);
+  const b = p.best;
+  return {
+    strike: b?.strike ?? Math.round(t.entry / cfg.strikeStep) * cfg.strikeStep, expiry: p.expiry ?? date, iv, offset: 0,
+    label: b?.label ?? "ATM", dte, src: "model",
+  };
 }
 
 export function trackOption(p: {
@@ -116,7 +156,8 @@ export function trackOption(p: {
   const tpPrem = r2(buy.prem * (1 + OPT_TP_PCT));
   const stopPrem = r2(pr(stopUnder, buyT));
 
-  let tp: OptEvent | null = null, stop: OptEvent | null = null;
+  let tp: OptEvent | null = null;
+  const stop: OptEvent | null = null;
   let peak: OptRec["peak"] = null, low: OptRec["low"] = null, end: OptRec["end"] = null;
 
   const fineBy = new Map<number, Bar[]>();
@@ -138,10 +179,7 @@ export function trackOption(p: {
       const tm = x.t + x.len / 2;
       const fav = d > 0 ? x.high : x.low, adv = d > 0 ? x.low : x.high;
       const pFav = pr(fav, tm), pAdv = pr(adv, tm);
-      if (!tp && !stop) {
-        if (d * (adv - stopUnder) <= 0) stop = ev(tm, pr(stopUnder, tm), stopUnder);
-        else if (pFav >= tpPrem) tp = ev(tm, tpPrem, fav);
-      }
+      if (!tp && pFav >= tpPrem) tp = ev(tm, tpPrem, fav);
       if (!peak || pFav > peak.prem) peak = { ...ev(tm, pFav, fav), pct: pct(pFav) };
       if (!low || pAdv < low.prem) low = { ...ev(tm, pAdv, adv), pct: pct(pAdv) };
     }
@@ -151,13 +189,12 @@ export function trackOption(p: {
 
   let status: OptStatus = "AÇIK";
   let resultPct: number | null = null;
-  if (tp && (!stop || tp.t <= stop.t)) { status = "TP ALINDI"; resultPct = OPT_TP_PCT; }
-  else if (stop) { status = "STOP"; resultPct = pct(stop.prem); }
+  if (tp) { status = "TP ALINDI"; resultPct = OPT_TP_PCT; }
   else if (end) { status = "KAPANDI"; resultPct = end.pct; }
   const rp = (v: number) => Math.round(v * 1000) / 1000;
 
   return {
-    v: 1, id: `${p.date}|${trade.id}`, date: p.date, sym: p.sym, tradeId: trade.id, tag: trade.tag, side, dte: pick.dte,
+    v: 3, id: `${p.date}|${trade.id}`, date: p.date, sym: p.sym, tradeId: trade.id, tag: trade.tag, side, dte: pick.dte,
     strike: pick.strike, expiry: pick.expiry, label: pick.label, iv: Math.round(pick.iv * 1000) / 1000, offset: pick.offset, src: pick.src,
     buy, chaseMax: r2(buy.prem * (1 + OPT_CHASE_PCT)), tpPrem, tp, stopUnder: r2(stopUnder), stopPrem, stop,
     peak: peak ? { ...peak, pct: rp(peak.pct) } : null, low: low ? { ...low, pct: rp(low.pct) } : null,
