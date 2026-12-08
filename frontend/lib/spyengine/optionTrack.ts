@@ -52,11 +52,11 @@ export interface OptPick {
 export interface OptEvent { t: number; clock: string; prem: number; under: number }
 export type OptStatus = "AÇIK" | "TP ALINDI" | "STOP" | "KAPANDI";
 
-/** kayıt şeması/model sürümü — 1: zincir offset'li (hatalı, 3–7 Ara) · 2: günün sabit IV'si (motor stopunda STOP) · 3: STOP yok */
-export const OPT_REC_V = 3;
+/** kayıt şeması/model sürümü — 1: zincir offset'li (hatalı, 3–7 Ara) · 2: günün sabit IV'si (motor stopunda STOP) · 3: STOP yok · 4: kaynak (by) — sayfa kaydı asıl */
+export const OPT_REC_V = 4;
 
 export interface OptRec {
-  v: 3;
+  v: 4;
   /** `${tarih}|${işlem kimliği}` */
   id: string;
   date: string;
@@ -86,6 +86,8 @@ export interface OptRec {
   /** takip sonu: yön değişti / seans sonu */
   end: (OptEvent & { reason: string; pct: number }) | null;
   status: OptStatus;
+  /** kaynak: "page" = canlı sayfanın motor işlemi (asıl kayıt) · "server" = sunucuda Yahoo 5m ile yeniden oynatma (sayfa verisi olmayan gün) */
+  by?: "page" | "server";
   /** sonuç (alış primine göre) — takip içinde TP: +0,20 · yoksa takip sonu primi; açıkken null */
   resultPct: number | null;
   updatedAt: number;
@@ -145,6 +147,7 @@ export function trackOption(p: {
   /** 1m mumlar (varsa mum içi sıra bunlardan) */
   fine?: Bar[];
   nowSec: number;
+  by?: "page" | "server";
 }): OptRec {
   const { trade, pick } = p;
   const side = trade.side as OptSide;
@@ -194,11 +197,11 @@ export function trackOption(p: {
   const rp = (v: number) => Math.round(v * 1000) / 1000;
 
   return {
-    v: 3, id: `${p.date}|${trade.id}`, date: p.date, sym: p.sym, tradeId: trade.id, tag: trade.tag, side, dte: pick.dte,
+    v: 4, id: `${p.date}|${trade.id}`, date: p.date, sym: p.sym, tradeId: trade.id, tag: trade.tag, side, dte: pick.dte,
     strike: pick.strike, expiry: pick.expiry, label: pick.label, iv: Math.round(pick.iv * 1000) / 1000, offset: pick.offset, src: pick.src,
     buy, chaseMax: r2(buy.prem * (1 + OPT_CHASE_PCT)), tpPrem, tp, stopUnder: r2(stopUnder), stopPrem, stop,
     peak: peak ? { ...peak, pct: rp(peak.pct) } : null, low: low ? { ...low, pct: rp(low.pct) } : null,
-    end: end ? { ...end, pct: rp(end.pct) } : null, status, resultPct: resultPct != null ? rp(resultPct) : null, updatedAt: p.nowSec,
+    end: end ? { ...end, pct: rp(end.pct) } : null, status, resultPct: resultPct != null ? rp(resultPct) : null, by: p.by ?? "page", updatedAt: p.nowSec,
   };
 }
 

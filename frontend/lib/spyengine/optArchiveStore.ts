@@ -7,6 +7,9 @@
  *  · Biten kayıt (end != null) DONAR: sayfadan gelen güncelleme üzerine yazmaz.
  *  · Seans bitince (16:05 ET sonrası) gün sunucuda canlı motorla yeniden oynatılır (trackerStore.replayTrackDay, Yahoo 5m + 1m)
  *    ve eksik / bitmemiş / eski modelli (v1) kayıtlar tamamlanır; gün `built[tarih]` ile kilitlenir, sonra hiç değişmez.
+ *  · ASIL KAYIT SAYFANIN MOTOR İŞLEMLERİDİR (by "page"): sayfa canlı motorun (1m'den 5m) işlemlerini gösterir ve yazar. Sunucu
+ *    oynatması (Yahoo 5m, by "server") işlem saatlerini kaydırabilir (7 Ara: sayfada 12:35 PUT → oynatmada 12:55) — yalnız hiç sayfa
+ *    kaydı olmayan günü doldurur; o güne sayfa kaydı gelince sunucu kayıtlarının yerini alır.
  *  · Son BACKFILL_SESSIONS seans her motor için (sayfası hiç açılmamış olsa da) aynı yolla doldurulur; eski v1 kayıtlar
  *    (3–7 Ara, zincir offset'li — $0,01 stop primi hatası) bu yolla düzeltilir.
  */
@@ -65,18 +68,19 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (c.end) c.end.reason = String(c.end.reason).slice(0, 80);
   c.tag = String(c.tag).slice(0, 16);
   c.label = String(c.label).slice(0, 8);
+  c.by = "page";
   return c;
 }
 
-/** sayfadan gelen kayıtlar: sunucuda kilitli gün ve biten (donmuş) kayıt değişmez; IV günün sabit IV'si olmalı */
+/** sayfadan gelen kayıtlar: biten (donmuş) sayfa kaydı değişmez; sunucu oynatması kayıtları sayfa kaydı gelince silinir; IV günün sabit IV'si olmalı */
 export async function upsertOptRecs(sym: string, recs: OptRec[]): Promise<number> {
   if (!recs.length) return 0;
   const store = await readStore(sym);
   let n = 0;
   for (const r of recs) {
-    if (store.built[r.date] === BUILT_TAG) continue;
     const iv = store.iv[r.date];
     if (iv == null || Math.abs(r.iv - iv) > 0.0015) continue;
+    if ((store.days[r.date] ?? []).some((x) => x.by === "server")) { store.days[r.date] = store.days[r.date].filter((x) => x.by !== "server"); n++; }
     const day = (store.days[r.date] ??= []);
     const i = day.findIndex((x) => x.id === r.id);
     if (i >= 0) {
@@ -141,17 +145,16 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
     if (!r) continue;
     const nowSec = nyDateTimeToEpoch(d, 16 * 60 + 5);
     const fine = m1.filter((b) => nyParts(b.time).ymd === d);
+    // sayfa kaydı olan gün sayfanınkiyle kalır (asıl kayıt) — yalnız kilitlenir
+    const pageRecs = (store.days[d] ?? []).filter((x) => x.v === OPT_REC_V && x.by !== "server");
+    if (pageRecs.length) { store.days[d] = pageRecs; store.iv[d] = iv; store.built[d] = BUILT_TAG; n++; continue; }
     const old = new Map((store.days[d] ?? []).map((x) => [x.tradeId, x]));
     const out: OptRec[] = [];
     for (const t of r.trades) {
       const prev = old.get(t.id);
-      // sayfada canlı biten (aynı model ve IV) kayıt donmuştur — korunur
-      if (isFinal(prev) && Math.abs(prev!.iv - iv) <= 0.0015) { out.push(prev!); old.delete(t.id); continue; }
-      old.delete(t.id);
-      out.push(trackOption({ date: d, sym, trade: t, pick: modelPick(t, cfg, d, iv), steps: r.steps, fine: fine.length ? fine : undefined, nowSec }));
+      if (isFinal(prev) && Math.abs(prev!.iv - iv) <= 0.0015) { out.push(prev!); continue; }
+      out.push(trackOption({ date: d, sym, trade: t, pick: modelPick(t, cfg, d, iv), steps: r.steps, fine: fine.length ? fine : undefined, nowSec, by: "server" }));
     }
-    // yeniden oynatmada çıkmayan ama sayfada canlı biten kayıtlar da korunur (canlı akış farkı); eski modelli olanlar atılır
-    for (const x of old.values()) if (isFinal(x) && Math.abs(x.iv - iv) <= 0.0015) out.push(x);
     out.sort((a, b) => a.buy.t - b.buy.t);
     store.days[d] = out.slice(0, MAX_PER_DAY);
     store.iv[d] = iv;

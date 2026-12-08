@@ -153,9 +153,9 @@ export default function ContractPanel({
   const dayOk = optDay && optDay.date === today ? optDay : null;
   const recs = useMemo<OptRec[]>(() => {
     if (!track || !nowSec || !dayOk || dayOk.iv == null) return [];
-    if (dayOk.frozen) return dayOk.recs;
+    // her zaman sayfanın kendi motor işlemleri (sunucu oynatması saatleri kaydırabilir); biten sayfa kaydı sunucudan, donmuş
     const iv = dayOk.iv;
-    const fz = new Map(dayOk.recs.filter((r) => r.end != null).map((r) => [r.tradeId, r]));
+    const fz = new Map(dayOk.recs.filter((r) => r.end != null && r.by !== "server").map((r) => [r.tradeId, r]));
     return trades.map((t) => fz.get(t.id) ?? trackOption({ date: today, sym: symbol, trade: t, pick: modelPick(t, cfg, today, iv), steps: track.steps, fine: m1, nowSec }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, dayOk, closedSlot, today, symbol]);
@@ -196,7 +196,7 @@ export default function ContractPanel({
   // ── arşiv: değişen kayıtlar sunucuya (yalnız canlı gün) ──
   const posted = useRef<Map<string, string>>(new Map());
   useEffect(() => {
-    if (replay || !recs.length || !dayOk || dayOk.frozen) return;
+    if (replay || !recs.length || !dayOk) return;
     const changed = recs.filter((r) => {
       const sig = JSON.stringify({ ...r, updatedAt: 0 });
       return posted.current.get(r.id) !== sig;
