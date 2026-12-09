@@ -121,6 +121,11 @@
  *   • v3.27 (2026-12-09, kullanıcı kararı): GECE GÖZLEMİ — SPY/QQQ/IWM'de 14:00/15:00/15:30/15:50 ET'de CALL + PUT 3DTE gerçek
  *     zincirden aynı anda kaydedilir, 5 dk yol, +%20 yarışı, ertesi gün sabit noktaları, straddle (overnight.ts · overnightStore.ts).
  *     Geçmiş yön testinde kapıyı geçen aday olmadığından yön önerisi yok ("TA görüşü"). Motor giriş/çıkış kuralları aynı.
+ *   • v3.28 (2026-12-09, kullanıcı bildirimi "09:55 tetiği erken, bu bir geri çekilme değil"): Yahoo canlı 1m verisinde 09:45–09:50
+ *     mumunun dibi ≈723,2 göründü (gerçek 725,37), ≥5 dk kaldı, sonra düzeltildi → 09:45 CALL sahte STOP (−1R) aldı ve 09:55'te
+ *     zirveden (727,13) T5_PB "geri çekilme sonrası" etiketiyle yeniden girildi; temiz veriyle tek işlem (09:45 → 10:05 REV_2BAR).
+ *     Sayfa 1m verisi artık clipIsolatedSpikes (core.ts) ile süzülür: komşu iki mumun doğrulamadığı ≥ 2,5× medyan aralık VE ≥ %0,2
+ *     iğne komşu uca kırpılır (yalnız 09:31–15:59). Motor giriş/çıkış kuralları aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -131,7 +136,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.27";
+export const TRACK_VERSION = "3.28";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-09";

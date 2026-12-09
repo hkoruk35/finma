@@ -327,6 +327,57 @@ export function dropBadPrints(
   return { bars: out, dropped };
 }
 
+/**
+ * v3.28 (2026-12-09) — Doğrulanmamış tek mum iğnesi kırpma (hacimli mumlarda da).
+ *
+ * 9 Ara 09:45–09:50: Yahoo canlı 1m verisinde hacimli bir mumun dibi ≈723,2 göründü (gerçek dip 725,37; 723,25 =
+ * 09:30 resmi açılış printi), ≥5 dk kaldı, sonra Yahoo düzeltti. Motor bu dipten 09:45 CALL'u sahte STOP'la (−1R)
+ * kapattı ve 09:55'te tepeden "geri çekilme sonrası" (T5_PB) yeniden girdi. dropBadPrints yalnız hacimsiz mumlara
+ * baktığı için yakalamadı.
+ *
+ * Kural: mumun dibi (tepesi) HEM önceki HEM sonraki mumun dibinin (tepesinin) `k` × medyan aralık (son `look` mum)
+ * VE fiyatın `minPct` oranı kadar ötesindeyse iğne doğrulanmamıştır → dip (tepe) komşuların ve gövdenin en uç
+ * değerine çekilir. Mum atılmaz, açılış/kapanış/hacim değişmez. Son mum (henüz komşusu yok) dokunulmaz.
+ * Yalnız seans içi 1m mumlar (09:31–15:59, komşular aynı gün ve bitişik): 09:30 açılış / 16:00 kapanış müzayedesi
+ * ve uzatılmış seans (hacimsiz çöp mumları dropBadPrints'in işi) dokunulmaz; medyan da yalnız seans içi mumlardan.
+ * Ölçüm (7 seans, 7 sembol 1m RTH, 6.905 mum): SPY/QQQ/IWM'de temiz mumların hiçbiri %0,2'yi geçmez; "≥ 2,5× VE ≥ %0,2"
+ * yalnız 3 mumda (hepsi tekil hisse: AMZN ×2, TSLA) — 9 Ara bozuk dibi ≈ 3,0× · %0,30 (açılış saatinde medyan 1m aralık 0,71).
+ */
+export function clipIsolatedSpikes(
+  bars: Bar[],
+  k = 2.5,
+  minPct = 0.002,
+  look = 20
+): { bars: Bar[]; clipped: number } {
+  if (bars.length < 3) return { bars, clipped: 0 };
+  const out = bars.slice();
+  let clipped = 0;
+  const ranges: number[] = [];
+  const inner = (b: Bar) => { const m = nyParts(b.time).minutes; return m > RTH_OPEN_MIN && m < RTH_CLOSE_MIN; };
+  for (let i = 0; i < bars.length; i++) {
+    const b = bars[i];
+    if (!isRthBar(b)) continue;
+    const p = bars[i - 1], n = bars[i + 1];
+    if (p && n && inner(b) && b.time - p.time === 60 && n.time - b.time === 60 && ranges.length >= 5) {
+      const sorted = ranges.slice(-look).sort((x, y) => x - y);
+      const med = sorted[Math.floor(sorted.length / 2)];
+      const lim = Math.max(k * med, minPct * b.close);
+      const isoL = Math.min(p.low, n.low) - b.low;
+      const isoH = b.high - Math.max(p.high, n.high);
+      if (med > 0 && (isoL > lim || isoH > lim)) {
+        const nb = { ...b };
+        if (isoL > lim) nb.low = Math.min(b.open, b.close, p.low, n.low);
+        if (isoH > lim) nb.high = Math.max(b.open, b.close, p.high, n.high);
+        out[i] = nb;
+        clipped++;
+      }
+    }
+    // medyan, ham (kırpılmamış) aralıklardan değil kırpılmış mumdan beslenir — iğne tabanı şişirmez
+    ranges.push(out[i].high - out[i].low);
+  }
+  return { bars: out, clipped };
+}
+
 /** Aynı zaman damgalı tekrarları eler, artan sıraya dizer, bozukları atar */
 export function normalizeBars(bars: Bar[]): Bar[] {
   const map = new Map<number, Bar>();

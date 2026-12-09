@@ -46,7 +46,7 @@ import {
   type SpotStats,
 } from "@/components/admin/spyengine/panels";
 import {
-  fromCompact, nyClock, nyParts, isRthBar, bucketAggregate, atr, lastNum, feedStaleAge,
+  fromCompact, nyClock, nyParts, isRthBar, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
   type Bar, type SessionInfo, type CompactBar,
 } from "@/lib/spyengine/core";
 import {
@@ -945,7 +945,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const riskUsd = E.cfg.riskUsd;
 
   const [data, setData] = useState<StreamResponse | null>(null);
-  const [m1, setM1] = useState<Bar[]>([]);
+  const [m1Raw, setM1] = useState<Bar[]>([]);
+  /** v3.28: Yahoo canlı 1m'deki doğrulanmamış tek mum iğneleri kırpılır (9 Ara 09:45 sahte STOP → 09:55 hayalet giriş) — motor, grafik, opsiyon takibi aynı temiz diziyi görür */
+  const m1 = useMemo(() => clipIsolatedSpikes(m1Raw).bars, [m1Raw]);
   /** 1h geçmişi (~6 ay, RTH) — Takip Sistemi 1h/4h EMA20 yönü, günlük ATR ve 4h/1h pivotları için; 5 dk'da bir yenilenir */
   const [h1Hist, setH1Hist] = useState<Bar[]>([]);
   useEffect(() => {
