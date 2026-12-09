@@ -126,6 +126,12 @@
  *     zirveden (727,13) T5_PB "geri çekilme sonrası" etiketiyle yeniden girildi; temiz veriyle tek işlem (09:45 → 10:05 REV_2BAR).
  *     Sayfa 1m verisi artık clipIsolatedSpikes (core.ts) ile süzülür: komşu iki mumun doğrulamadığı ≥ 2,5× medyan aralık VE ≥ %0,2
  *     iğne komşu uca kırpılır (yalnız 09:31–15:59). Motor giriş/çıkış kuralları aynı.
+ *   • v3.29 (2026-12-09, kullanıcı bildirimi "10:35 PUT çok geç, tereddütlü girdi"): 10:35 PUT düşüşün dibinde (VWAP'ın 1,68 ATR5
+ *     altı), RVOL 0,52 ile, 15m yönü yalnız yeni açılan 15m mumunun ilk 5 dakikasıyla aşağı dönmüşken ve 30m hâlâ yukarıyken
+ *     girdi; bir sonraki mumda 15m yine belirsizdi → −1R. YALNIZ SPY'da iki giriş süzgeci: (1) 30m EMA20 yönü işlem yönüne tersse
+ *     giriş yok · (2) 15m yönü bu mumda döndüyse giriş mumu RVOL ≥ 0,7. 45 seans: 235 işlem 13,6R (yarılar 12,3/1,3) maxDD −11,1 →
+ *     215 işlem 23,5R (14,8/8,7) maxDD −6,5; eşik 0,6–0,8 arası 21,6–23,5R. REDDEDİLEN: kovalama sınırı (VWAP'tan > 1–2 ATR5 uzakta
+ *     giriş yok) 13,6 → −1,6…7,5R (erken trend girişlerini de kesiyor) · 15m dönüşü 1–2 mum tutsun 16,0/15,8R (2. yarı −2,0/+0,4).
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -136,7 +142,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.28";
+export const TRACK_VERSION = "3.29";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-09";
@@ -295,6 +301,13 @@ export const TRACK_CFG = {
   maxStopAtr5: 0,
   minEntryRvol: 0,
   maxCrosses: 0,
+  /** v3.29 aday süzgeçler (0/false = kapalı): kovalama — giriş kapanışı VWAP'tan yön tarafında > maxEntryDevAtr5 × ATR5 ise giriş yok ·
+   *  taze 15m dönüşü (bu mumda) RVOL < freshFlipRvolMin ise giriş yok · 30m EMA20 yönü tersse giriş yok · 15m dönüşü flipHoldBars mumdan yeniyse giriş yok */
+  maxEntryDevAtr5: 0,
+  /** v3.29 (yalnız SPY): 45 seans 235 işlem 13,6R (12,3/1,3) maxDD −11,1 → 215 işlem 23,5R (14,8/8,7) maxDD −6,5 (block30Against ile birlikte; eşik 0,6–0,8 kararlı) */
+  freshFlipRvolMin: 0.7,
+  block30Against: true,
+  flipHoldBars: 0,
   /** 12:00 sonrası: gün içi VWAP kesişimi bu sayıya ulaştıysa giriş yok (öğleden sonra testere) · 0 = kapalı. 45 seans: +29,3R → +37,7R, yarılar +24,1/+13,6 */
   pmMaxCrosses: 3,
   /** ters yön kilidi: STOP ile kapanan işlemden sonra bu kadar dakika ters yönde giriş yok (aynı yön serbest) · 0 = kapalı.
@@ -427,6 +440,8 @@ export const NON_SPY_RULES: Partial<TrackCfg> = {
   confirmAll: false, confirmBars: 2, weak15Confirm: true, confirmBody: 0, minEntryRvol: 0,
   premStopPct: 0, sizeRiskMax: 100, chopBlock: false, namedVC: false, minBarAtr5: 0, blockOpposeNamed: false, alertPrewarnSec: 180,
   trailBufAtr15: 0.25, brkSpike: false, stopPremOnly: false, pmRvolMin: 0, sizeMode: "risk",
+  // v3.29 süzgeçleri yalnız SPY'da ölçüldü → diğer motorlarda kapalı
+  freshFlipRvolMin: 0, block30Against: false,
   // v3.14 (2026-11-17 kullanıcı kararı "hepsinde aç"): canlı 15m teyidi TÜM motorlarda açık (5m ana zaman dilimi, gecikmesiz).
   // 44 seans ölçümü (bilgi): SPY 45,8 → 47,1R · IWM 31,0 → 45,3 · AAPL −3,7 → −2,8 · QQQ 18,1 → 13,4 · NVDA 6,4 → 5,2 ·
   // TSLA 15,8 → 12,3 (DD −2,5 → −4,8) · AMZN 18,0 → 7,9R. Geri almak için live15: false (motor bazında).
@@ -1604,6 +1619,10 @@ export function trackerRead(inp: TrackInput): TrackRead {
         lessonNow && `öğrenilmiş ders: ${lessonNow.text} (${lessonNow.stats.n} işlem · %${lessonNow.stats.winPct} kazanç · ort. ${String(lessonNow.stats.avgR).replace(".", ",")}R)`,
         C.refAlign15 !== "off" && inp.refSide15 && !(C.refAlign15 === "same" ? refD === d : refD !== -d) && `referans 15m yönü ${refD > 0 ? "▲" : refD < 0 ? "▼" : "belirsiz"}`,
         C.maxStopAtr5 > 0 && atr5 && Math.abs(c - stop) > C.maxStopAtr5 * atr5 && `stop ${f2(Math.abs(c - stop))} > ${C.maxStopAtr5} ATR5`,
+        C.maxEntryDevAtr5 > 0 && vwap != null && atr5 && d * (c - vwap) > C.maxEntryDevAtr5 * atr5 && `kovalama: kapanış VWAP'tan ${(d * (c - vwap) / atr5).toFixed(2)} ATR5 uzakta (> ${C.maxEntryDevAtr5})`,
+        C.freshFlipRvolMin > 0 && side15Since === i && (rvol5 ?? 0) < C.freshFlipRvolMin && `taze 15m dönüşü hacimsiz (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.freshFlipRvolMin})`,
+        C.block30Against && m30.d === -d && `30m yönü ters (${arrow(-d as D)})`,
+        C.flipHoldBars > 0 && i - side15Since < C.flipHoldBars && `15m dönüşü yeni (${i - side15Since + 1}. mum) — tutması bekleniyor`,
         C.minEntryRvol > 0 && (rvol5 ?? 0) < C.minEntryRvol && `hacim zayıf (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.minEntryRvol})`,
         C.pmRvolMin > 0 && m > 12 * 60 && (rvol5 ?? 0) < C.pmRvolMin && !trendDay(d) && (() => {
           let on = 0;
