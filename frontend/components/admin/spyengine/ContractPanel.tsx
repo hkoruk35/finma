@@ -12,7 +12,7 @@
  * Zincir: /api/admin/engine/{SEMBOL}/optladder (Yahoo, 60 sn önbellek; gecikmeli olabilir). Zincir yoksa model (gerçekleşen oynaklık).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Bar } from "@/lib/spyengine/core";
 import { nyParts } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
@@ -20,6 +20,7 @@ import { pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/
 import { modelPick, OPT_CHASE_PCT, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, trackOption, type OptRec, type TpEstimate } from "@/lib/spyengine/optionTrack";
 import { dteLabel, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
+import { SURFACE } from "@/components/admin/spyengine/panels";
 
 const f2 = (v: number) => v.toFixed(2);
 const pct = (v: number) => `${v >= 0 ? "+" : "−"}%${Math.abs(Math.round(v * 100))}`;
@@ -36,7 +37,7 @@ function contextOf(r: TrackRead | null, C: TrackCfg): Ctx | null {
   if (!d || !cur.atr5) return null;
   const side: OptSide = d > 0 ? "CALL" : "PUT";
   const rPts = Math.max(C.minStopPts, C.minStopAtr5 * cur.atr5, cur.atr5 * 1.2);
-  return { side, entry: cur.price, stop: cur.price - d * rPts, kind: `15m ${d > 0 ? "▲" : "▼"} · ${side} tarafı (tetik bekleniyor — stop ≈ 1,2 ATR5 varsayımı)` };
+  return { side, entry: cur.price, stop: cur.price - d * rPts, kind: `15m yön ${d > 0 ? "yukarı ▲" : "aşağı ▼"} → ${side} tarafı hazır tutuluyor · tetik bekleniyor (stop varsayımı ≈ 1,2 ATR5)` };
 }
 
 /**
@@ -55,32 +56,60 @@ const STATUS_CLS: Record<string, string> = {
   STOP: "border-rose-500/60 bg-rose-500/10 text-rose-300", KAPANDI: "border-slate-500/50 text-slate-300",
 };
 
-/** v3.26 okunaklı TP tahmini: her satır "dayanak şuraya gelirse → prim şu olur" (alış limitine göre) */
-function TpTable({ rows, sym, side, buy }: { rows: TpEstimate[]; sym: string; side: OptSide; buy: number }) {
+/** v3.27 senaryo kartları: "dayanak şu seviyeye gelirse → prim şu olur" (alış limitine göre) — tablo yerine eşit kartlar, satır kırılmaz */
+const SCEN_TEXT: Record<string, { title: string; help: string }> = {
+  tp20: { title: "Kâr al (+%20)", help: "TP primine ulaşmak için gereken fiyat" },
+  h1: { title: "+1R hedefi", help: "motorun ilk hedefi" },
+  h2: { title: "+2R hedefi", help: "motorun ikinci hedefi" },
+  em: { title: "Güçlü gün (1σ)", help: "seansın kalanında olağan en geniş hareket — tavan değil" },
+  theta: { title: "Fiyat yerinde sayarsa", help: "yalnız zaman kaybı" },
+};
+
+function ScenarioCards({ rows, sym, side }: { rows: TpEstimate[]; sym: string; side: OptSide }) {
   const arrow = side === "CALL" ? "≥" : "≤";
   return (
-    <table className="w-full max-w-[640px] border-collapse font-mono text-[11px]">
-      <thead>
-        <tr className="text-left text-[9px] uppercase tracking-wider text-slate-500">
-          <th className="px-1.5 py-0.5 font-normal">Senaryo</th><th className="px-1.5 font-normal">{sym} gelirse</th>
-          <th className="px-1.5 text-right font-normal">Prim</th><th className="px-1.5 text-right font-normal">Kâr (alış ${f2(buy)})</th><th className="px-1.5 font-normal">Süre</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((e) => {
-          const main = e.key === "tp20";
-          return (
-            <tr key={e.key} title={e.note} className={`border-t border-[#1c2635] ${main ? "bg-emerald-500/10 text-emerald-100" : "text-slate-300"}`}>
-              <td className={`px-1.5 py-0.5 ${main ? "font-bold" : ""}`}>{main ? "🎯 " : ""}{e.label}</td>
-              <td className="px-1.5">{e.key === "theta" ? `yerinde (${f2(e.under)})` : `${arrow} ${f2(e.under)}`}</td>
-              <td className="px-1.5 text-right font-bold">${f2(e.prem)}</td>
-              <td className={`px-1.5 text-right font-bold ${e.pct >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : e.pct >= 0 ? "text-amber-200" : "text-rose-300"}`}>{pct(e.pct)}</td>
-              <td className="max-w-[260px] truncate px-1.5 text-slate-500">{e.note ?? ""}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-5">
+      {rows.map((e) => {
+        const main = e.key === "tp20";
+        const t = SCEN_TEXT[e.key] ?? { title: e.label, help: "" };
+        const tone = e.pct >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : e.pct >= 0 ? "text-amber-200" : "text-rose-300";
+        return (
+          <div key={e.key} title={e.note} className={`flex min-w-0 flex-col gap-0.5 rounded-md border px-2.5 py-2 ${main ? "border-emerald-500/60 bg-emerald-500/10" : "border-[#1c2635] bg-[#0b1019]"}`}>
+            <div className={`truncate text-[12.5px] font-semibold ${main ? "text-emerald-200" : "text-slate-300"}`}>{t.title}</div>
+            <div className="truncate font-mono text-[12.5px] text-slate-400">{e.key === "theta" ? `${sym} ${f2(e.under)}'de kalırsa` : `${sym} ${arrow} ${f2(e.under)}`}</div>
+            <div className="flex items-baseline gap-2 font-mono">
+              <span className="text-[17px] font-bold text-slate-100">${f2(e.prem)}</span>
+              <span className={`text-[13px] font-bold ${tone}`}>{pct(e.pct)}</span>
+            </div>
+            <div className="text-[11.5px] leading-snug text-slate-400">{e.key === "em" ? "seansın kalanında" : e.note ?? ""}</div>
+            {t.help && <div className="text-[11.5px] leading-snug text-slate-500">{t.help}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** başlık + açıklama — sayfanın diğer bölümleriyle aynı yazı düzeni */
+function SectionHead({ n, title, sub, right }: { n: number; title: string; sub?: string; right?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+      <div className="min-w-0">
+        <div className="text-[13px] font-semibold text-slate-200"><span className="mr-1.5 text-slate-500">{n}.</span>{title}</div>
+        {sub && <div className="text-[11.5px] leading-snug text-slate-500">{sub}</div>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+function Tile({ label, value, sub, cls }: { label: string; value: string; sub: string; cls: string }) {
+  return (
+    <div className={`min-w-0 rounded-md border px-2.5 py-2 ${cls}`}>
+      <div className="truncate text-[11.5px] font-semibold opacity-90">{label}</div>
+      <div className="font-mono text-[19px] font-bold leading-tight">{value}</div>
+      <div className="truncate font-mono text-[11.5px] text-slate-400">{sub}</div>
+    </div>
   );
 }
 
@@ -272,131 +301,171 @@ export default function ContractPanel({
     : cur?.pos ? { cls: "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `AÇIK ${cur.pos.side} — opsiyon takibi aşağıda` }
     : track?.armed ? { cls: "animate-pulse border-amber-400 bg-amber-400/15 text-amber-200", text: `HAZIR ${track.armed.side} · 5m ${f2(track.armed.trigger)} ${track.armed.side === "CALL" ? "üstünde" : "altında"} kapanırsa TETİK — emri hazırla` }
     : earlyX ? { cls: "border-amber-500/60 bg-amber-500/10 text-amber-200", text: `ERKEN UYARI · ${earlyX}` }
-    : { cls: "border-[#1f2a3a] text-slate-400", text: ctx.kind };
+    : { cls: "border-[#1c2635] bg-[#0b1019] text-slate-300", text: ctx.kind };
 
   const sumAll = useMemo(() => (arch ? summarizeOpt(arch.flatMap((d) => d.recs)) : null), [arch]);
+  /** son giriş saatinden sonra (açık pozisyon yoksa) emir hazırlığı gösterilmez — 15:55'te $0,02'lik öneri anlamsızdı */
+  const lateNoEntry = !!nowSec && !cur?.pos && nowMin > cfg.trackEnd && nowMin < 20 * 60;
+  const tpPctTxt = `+%${Math.round(OPT_TP_PCT * 100)}`;
+  const todayTp = recs.filter((r) => r.tp).length;
+  const todayPeak = recs.filter((r) => r.peak).map((r) => r.peak!.pct);
+  const avgTodayPeak = todayPeak.length ? todayPeak.reduce((x, y) => x + y, 0) / todayPeak.length : null;
+  const chainTxt = ladder
+    ? `zincir ${new Date(ladder.fetchedAt * 1000).toLocaleTimeString("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" })} ET`
+    : replay ? "geçmiş gün · model fiyat" : err ? "zincir yok · model fiyat" : "zincir bekleniyor";
+  const TH = "whitespace-nowrap px-2 py-1.5 text-[11.5px] font-semibold text-slate-500";
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[#1f2a3a] bg-[#0b111b]">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-[#1f2a3a] px-3 py-1.5 text-left">
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-slate-300">
-          Kontrat · Opsiyon Takibi <span className="font-normal normal-case tracking-normal text-slate-500">· emir hazırlığı · TP +%{Math.round(OPT_TP_PCT * 100)} · yön değişene kadar takip · arşiv</span>
+    <div className={`${SURFACE} overflow-hidden`}>
+      {/* ── başlık (sayfanın diğer bölümleriyle aynı) ── */}
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full flex-wrap items-center justify-between gap-2 border-b border-[#1c2635] px-3 py-2 text-left hover:bg-white/[0.02]">
+        <span className="min-w-0">
+          <span className="block text-[13px] font-semibold text-slate-200">Opsiyon · Emir Hazırlığı ve Takip</span>
+          <span className="block text-[11.5px] text-slate-500">Önerilen kontrat, kâr al ({tpPctTxt}) seviyesi ve bugün açılan kontratların takibi</span>
         </span>
-        <span className="flex items-center gap-2 font-mono text-[10.5px] text-slate-500">
-          {daily && <span className={`rounded border px-1.5 py-px font-bold ${zeroOpen ? "border-emerald-500/50 text-emerald-300" : "border-rose-500/50 text-rose-300"}`}>{zeroOpen ? "0DTE AÇIK" : "0DTE KAPALI (12:00)"}</span>}
-          {rv != null && <span>RV %{Math.round(rv * 100)}</span>}
-          {ladder ? <span>zincir {new Date(ladder.fetchedAt * 1000).toLocaleTimeString("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" })} ET</span> : <span>{replay ? "geçmiş gün: model" : err ? `zincir yok (${err}) — model` : "zincir bekleniyor"}</span>}
-          <span>{open ? "▾" : "▸"}</span>
+        <span className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+          {daily && <span className={`whitespace-nowrap rounded border px-2 py-0.5 font-semibold ${zeroOpen ? "border-emerald-500/50 text-emerald-300" : "border-rose-500/50 text-rose-300"}`}>{zeroOpen ? "0DTE açık" : "0DTE kapalı (12:00)"}</span>}
+          {rv != null && <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-400" title="Gerçekleşen oynaklık (bugünkü 5m)">oynaklık %{Math.round(rv * 100)}</span>}
+          <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-400" title={err ?? ""}>{chainTxt}</span>
+          <span className="w-4 text-center text-slate-400">{open ? "▾" : "▸"}</span>
         </span>
       </button>
       {open && (
-        <div className="flex flex-col gap-2 p-2">
-          {/* ── EMİR HAZIRLIĞI (tek kart) ── */}
-          {!ctx ? (
-            <div className="px-1 py-2 text-[12px] text-slate-500">Takip Sistemi yön vermiyor (15m belirsiz) — kontrat önerisi yok. Erken uyarı gelince bu kart emri hazırlar.</div>
-          ) : (
-            <div className={`rounded-md border-2 p-2 ${stage?.cls ?? ""}`}>
-              <div className="mb-1 text-[12.5px] font-bold">{stage?.text}</div>
-              {rb && recPick?.expiry ? (
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-[12px] text-slate-200">
-                    <span className={`text-[14px] font-extrabold ${sideCls(ctx.side)}`}>{ctrName(symbol, ctx.side, rb.strike, recPick.expiry, recPick.target === 0 ? "0DTE" : `${recPick.target}DTE`)}</span>
-                    <span className="text-slate-400">{rb.label} · Δ {Math.abs(rb.delta).toFixed(2)} · IV %{Math.round(rb.iv * 100)}{rb.ivSrc === "model" ? "*" : ""}{rb.mid != null ? ` · şimdi $${f2(rb.mid)}` : ""}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-1.5 font-mono text-[11.5px] sm:grid-cols-4">
-                    <div className="rounded border border-sky-500/40 bg-sky-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-sky-300/80">Alış limiti (tetikte)</div><b className="text-[14px] text-sky-200">${f2(rb.prem)}</b> <span className="text-slate-400">@ {f2(ctx.entry)}</span></div>
-                    <div className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-amber-300/80">Kovalama sınırı</div><b className="text-[14px] text-amber-200">${f2(rb.prem * (1 + OPT_CHASE_PCT))}</b> <span className="text-slate-400">üstünde alma</span></div>
-                    <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-emerald-300/80">TP +%{Math.round(OPT_TP_PCT * 100)} · kapat</div><b className="text-[14px] text-emerald-200">${f2(rb.prem * (1 + OPT_TP_PCT))}</b> <span className="text-slate-400">{(() => { const e = tpEst.find((x) => x.key === "tp20"); return e ? `@ ${f2(e.under)}` : ""; })()}</span></div>
-                    <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-rose-300/80">Stop (dayanak {f2(ctx.stop)})</div><b className="text-[14px] text-rose-200">${f2(rb.premStop)}</b> <span className="text-slate-400">{pct(-rb.lossPct)}</span></div>
-                  </div>
-                  {tpEst.length > 0 && <div><div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">TP hedef tahmini — {symbol} bu seviyeye gelirse prim ne olur (Black-Scholes, zaman kaybı dahil)</div><TpTable rows={tpEst} sym={symbol} side={ctx.side} buy={rb.prem} /></div>}
-                  {rb.expensive.length > 0 && <div className="text-[11px] text-amber-300">⚠ {rb.expensive.join(" · ")}</div>}
-                </div>
-              ) : (
-                <div className="text-[11.5px] text-slate-400">{recPick?.why ?? "kontrat hesaplanıyor"}</div>
-              )}
-            </div>
-          )}
+        <div className="flex flex-col gap-4 p-3">
+          {/* ── 1. EMİR HAZIRLIĞI ── */}
+          <section className="flex flex-col gap-2">
+            <SectionHead n={1} title="Emir hazırlığı" sub="Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim" />
+            {lateNoEntry ? (
+              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {String(Math.floor(cfg.trackEnd / 60)).padStart(2, "0")}:{String(cfg.trackEnd % 60).padStart(2, "0")} ET geçti. Açılan kontratların takibi aşağıda.</div>
+            ) : !ctx ? (
+              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Takip Sistemi şu an yön vermiyor (15m belirsiz) — kontrat önerisi yok. Erken uyarı gelince bu bölüm emri hazırlar.</div>
+            ) : (
+              <div className={`flex flex-col gap-2.5 rounded-md border-2 p-2.5 ${stage?.cls ?? ""}`}>
+                <div className="text-[13px] font-bold leading-snug">{stage?.text}</div>
+                {rb && recPick?.expiry ? (
+                  <>
+                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className={`whitespace-nowrap font-mono text-[16px] font-extrabold ${sideCls(ctx.side)}`}>{ctrName(symbol, ctx.side, rb.strike, recPick.expiry, recPick.target === 0 ? "0DTE" : `${recPick.target}DTE`)}</span>
+                      <span className="whitespace-nowrap text-[12.5px] text-slate-400">{rb.label} · delta {Math.abs(rb.delta).toFixed(2)} · IV %{Math.round(rb.iv * 100)}{rb.ivSrc === "model" ? " (model)" : ""}{rb.mid != null ? ` · zincir ortası $${f2(rb.mid)}` : ""}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                      <Tile label="Alış limiti" value={`$${f2(rb.prem)}`} sub={`tetikte · ${symbol} ${f2(ctx.entry)}`} cls="border-sky-500/40 bg-sky-500/10 text-sky-200" />
+                      <Tile label="Kovalama sınırı" value={`$${f2(rb.prem * (1 + OPT_CHASE_PCT))}`} sub="prim bunun üstündeyse alma" cls="border-amber-500/40 bg-amber-500/10 text-amber-200" />
+                      <Tile label={`Kâr al (${tpPctTxt})`} value={`$${f2(rb.prem * (1 + OPT_TP_PCT))}`} sub={(() => { const e = tpEst.find((x) => x.key === "tp20"); return e ? `${symbol} ${ctx.side === "CALL" ? "≥" : "≤"} ${f2(e.under)}` : "prim hedefi"; })()} cls="border-emerald-500/40 bg-emerald-500/10 text-emerald-200" />
+                      <Tile label="Motor stopunda prim" value={`$${f2(rb.premStop)}`} sub={`${symbol} ${f2(ctx.stop)} · ${pct(-rb.lossPct)}`} cls="border-rose-500/40 bg-rose-500/10 text-rose-200" />
+                    </div>
+                    {rb.expensive.length > 0 && <div className="text-[12.5px] text-amber-300">⚠ {rb.expensive.join(" · ")}</div>}
+                    {tpEst.length > 0 && (
+                      <div className="flex flex-col gap-1.5">
+                        <div className="text-[12.5px] font-semibold text-slate-300">Senaryolar — {symbol} bu seviyeye gelirse prim ne olur <span className="font-normal text-slate-500">(alış ${f2(rb.prem)}&apos;a göre, zaman kaybı dahil)</span></div>
+                        <ScenarioCards rows={tpEst} sym={symbol} side={ctx.side} />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-[12.5px] text-slate-400">{recPick?.why ?? "kontrat hesaplanıyor"}</div>
+                )}
+              </div>
+            )}
+          </section>
 
-          {/* ── OPSİYON TAKİBİ: bugünün önerileri, yön değişene kadar ── */}
+          {/* ── 2. BUGÜNKÜ OPSİYON TAKİBİ ── */}
           {recs.length > 0 && (
-            <div className="overflow-x-auto">
-              <div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Opsiyon takibi · TP +%{Math.round(OPT_TP_PCT * 100)}&apos;de kâr alınır ve işaretlenir, kontrat 15m yön dönene kadar TAŞINIR — taşısaydık ne olurdu görülür (model prim{m1 && m1.length ? ", 1m sıra" : ""})</div>
-              <table className="w-full min-w-[960px] border-collapse font-mono text-[11px]">
-                <thead>
-                  <tr className="text-left text-[9.5px] uppercase tracking-wider text-slate-500">
-                    <th className="px-1.5">Tetik</th><th className="px-1.5">Kontrat</th><th className="px-1.5 text-right">Alış</th>
-                    <th className="px-1.5 text-right">TP +%{Math.round(OPT_TP_PCT * 100)}</th><th className="px-1.5 text-right" title="Başarı kriteri: TP +%20'ye değdiyse +%20 (kâr alındı); değmediyse takip sonu / şimdiki prim">Sonuç</th>
-                    <th className="px-1.5 text-right" title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi · taşıma</th>
-                    <th className="px-1.5 text-right">Zirve</th><th className="px-1.5 text-right">Dip</th><th className="px-1.5 text-right" title="Motorun dayanak stopunda primin değeri — bilgi, opsiyon takibinde stop yok">Stop</th>
-                    <th className="px-1.5">Durum</th><th className="px-1.5">Not</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recs.slice().reverse().map((r) => {
-                    const live = !r.end && !replay ? liveOf(r) : null;
-                    const nowP = r.end ? r.end.prem : live?.now ?? null;
-                    /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
-                    const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
-                    const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
-                    // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
-                    const res = r.tp || tpLive ? OPT_TP_PCT : carry;
-                    const carrying = !!r.tp && !r.end;
-                    const est = !r.tp && !r.end && spot != null && !replay
-                      ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
-                      : null;
-                    const stLabel = tpLive ? "TP — KAPAT" : carrying ? "TP ✓ TAŞINIYOR" : r.status;
-                    const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
-                    const note = r.tp && r.end
-                      ? `kâr alındı ${r.tp.clock} · taşısaydık ${r.end.clock}: ${pct(r.end.pct)} (${r.end.reason}) · zirve ${r.peak ? `${pct(r.peak.pct)} ${r.peak.clock}` : "—"}`
-                      : carrying ? `kâr alındı ${r.tp!.clock} (+%${Math.round(OPT_TP_PCT * 100)}) · taşınıyor ${carry != null ? pct(carry) : ""} — 15m yön dönene kadar`
-                      : r.end ? `${r.end.reason} · TP'ye değmedi`
-                      : tpLive ? "prim TP'de — KAPAT (kâr al, taşıma izlenir)"
-                      : est ? `TP için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} (${est.note ?? ""})` : "TP bekleniyor";
-                    return (
-                      <tr key={r.id} className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
-                        <td className="px-1.5 py-0.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
-                        <td className="px-1.5 text-slate-200">{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))} <span className="text-slate-500">{r.label}{r.src === "model" ? "*" : ""}</span></td>
-                        <td className="px-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
-                        <td className="px-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp ? <b> ✓{r.tp.clock}</b> : ""}</td>
-                        <td className={`px-1.5 text-right font-bold ${res == null ? "" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}{(r.tp || tpLive) && " ✓"}</td>
-                        <td className={`px-1.5 text-right ${carry == null ? "text-slate-500" : carry >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{nowP != null ? `$${f2(nowP)}` : "—"} {carry != null && <b>{pct(carry)}</b>} <span className="text-slate-500">{r.end ? r.end.clock : ""}</span></td>
-                        <td className="px-1.5 text-right text-emerald-200" title={r.peak ? `${r.peak.clock} · dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? <>${f2(r.peak.prem)} <b>{pct(r.peak.pct)}</b> <span className="text-slate-500">{r.peak.clock}</span></> : "—"}</td>
-                        <td className="px-1.5 text-right text-rose-200" title={r.low ? `${r.low.clock} · dayanak ${f2(r.low.under)}` : ""}>{r.low ? `$${f2(r.low.prem)} ${pct(r.low.pct)}` : "—"}</td>
-                        <td className="px-1.5 text-right text-rose-300/70">${f2(r.stopPrem)}</td>
-                        <td className="px-1.5"><span className={`whitespace-nowrap rounded border px-1.5 py-px text-[10px] font-bold ${stCls}`}>{stLabel}</span></td>
-                        <td className="max-w-[320px] truncate px-1.5 text-slate-400" title={note}>{note}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <section className="flex flex-col gap-2">
+              <SectionHead
+                n={2}
+                title="Bugünkü opsiyon takibi"
+                sub={`${tpPctTxt}'de kâr alınır ve işaretlenir; kontrat 15m yön dönene kadar taşınır — "taşısaydık" sonucu ayrıca görünür`}
+                right={
+                  <span className="flex flex-wrap gap-1.5 text-[12.5px]">
+                    <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">{recs.length} işlem</span>
+                    <span className="whitespace-nowrap rounded border border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-300">kâr al {todayTp}/{recs.length}</span>
+                    {avgTodayPeak != null && <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-emerald-200">ort. zirve {pct(avgTodayPeak)}</span>}
+                  </span>
+                }
+              />
+              <div className="overflow-x-auto rounded-md border border-[#1c2635]">
+                <table className="w-full min-w-[800px] border-collapse text-[12.5px]">
+                  <thead className="bg-[#0b1019]">
+                    <tr className="text-left">
+                      <th className={TH}>Tetik</th><th className={TH}>Kontrat</th><th className={`${TH} text-right`}>Alış</th>
+                      <th className={`${TH} text-right`}>Kâr al ({tpPctTxt})</th>
+                      <th className={`${TH} text-right`} title={`Başarı: ${tpPctTxt}'ye değdiyse ${tpPctTxt}; değmediyse takip sonu / şimdiki prim`}>Sonuç</th>
+                      <th className={`${TH} text-right`} title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi / taşıma</th>
+                      <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Durum</th>
+                    </tr>
+                  </thead>
+                  <tbody className="font-mono">
+                    {recs.slice().reverse().map((r) => {
+                      const live = !r.end && !replay ? liveOf(r) : null;
+                      const nowP = r.end ? r.end.prem : live?.now ?? null;
+                      /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
+                      const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
+                      const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
+                      // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
+                      const res = r.tp || tpLive ? OPT_TP_PCT : carry;
+                      const carrying = !!r.tp && !r.end;
+                      const est = !r.tp && !r.end && spot != null && !replay
+                        ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
+                        : null;
+                      const stLabel = tpLive ? "KAPAT — KÂR AL" : carrying ? "✓ TAŞINIYOR" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
+                      const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
+                      const note = r.tp && r.end
+                        ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}). Taşısaydık ${r.end.clock}'de ${pct(r.end.pct)} olurdu — ${r.end.reason}.`
+                        : carrying ? `Kâr ${r.tp!.clock}'de alındı (${tpPctTxt}). Kontrat taşınıyor${carry != null ? `, şu an ${pct(carry)}` : ""} — 15m yön dönene kadar izlenir.`
+                        : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
+                        : tpLive ? `Prim kâr al seviyesinde — KAPAT. Sonrası taşıma olarak izlenir.`
+                        : est ? `Kâr al için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} gerekli (${est.note ?? ""}).` : "Kâr al seviyesi bekleniyor.";
+                      return (
+                        <Fragment key={r.id}>
+                          <tr className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-slate-100" title={`${r.label}${r.src === "model" ? " · model fiyat" : ""}`}>{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}</td>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp && <b className="ml-1">✓ {r.tp.clock}</b>}</td>
+                            <td className={`whitespace-nowrap px-2 pt-1.5 text-right font-bold ${res == null ? "text-slate-500" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}</td>
+                            <td className={`whitespace-nowrap px-2 pt-1.5 text-right ${carry == null ? "text-slate-500" : carry >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{nowP != null ? `$${f2(nowP)}` : "—"}{carry != null && <b className="ml-1">{pct(carry)}</b>}{r.end && <span className="ml-1 text-[11.5px] text-slate-500">{r.end.clock}</span>}</td>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-200" title={r.peak ? `dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? <>${f2(r.peak.prem)} <b>{pct(r.peak.pct)}</b> <span className="text-[11.5px] text-slate-500">{r.peak.clock}</span></> : "—"}</td>
+                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-rose-200" title={r.low ? `${r.low.clock} · dayanak ${f2(r.low.under)}` : ""}>{r.low ? <>${f2(r.low.prem)} <b>{pct(r.low.pct)}</b></> : "—"}</td>
+                            <td className="whitespace-nowrap px-2 pt-1.5"><span className={`rounded border px-2 py-0.5 font-sans text-[11.5px] font-bold ${stCls}`}>{stLabel}</span></td>
+                          </tr>
+                          <tr className={tpLive ? "bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}>
+                            <td colSpan={9} className="px-2 pb-1.5 pt-0.5 font-sans text-[12.5px] leading-snug text-slate-400">
+                              {note} <span className="text-slate-600">· motor stopunda prim ${f2(r.stopPrem)} (bilgi)</span>
+                            </td>
+                          </tr>
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           )}
 
           {/* ── vade merdiveni (açılır) ── */}
           {ctx && (
-            <div>
-              <button type="button" onClick={() => setShowLadder((v) => !v)} className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 hover:text-slate-300">
-                {showLadder ? "▾" : "▸"} Tüm vadeler · strike merdiveni (0 · 3 · 7 · 14 · 21 · 30 DTE)
+            <section className="flex flex-col gap-2">
+              <button type="button" onClick={() => setShowLadder((v) => !v)} className="self-start text-[12.5px] font-semibold text-slate-300 hover:text-white">
+                {showLadder ? "▾" : "▸"} Tüm vadeler ve strike merdiveni <span className="font-normal text-slate-500">(0 · 3 · 7 · 14 · 21 · 30 gün)</span>
               </button>
               {showLadder && (
-                <div className="mt-1 flex flex-col gap-2">
-                  <div className="flex flex-wrap items-baseline gap-x-3 text-[11.5px] text-slate-400">
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12.5px] text-slate-400">
                     <b className={sideCls(ctx.side)}>{ctx.kind}</b>
-                    <span>giriş {f2(ctx.entry)} · stop {f2(ctx.stop)} · +1R {f2(ctx.entry + (ctx.side === "CALL" ? 1 : -1) * Math.abs(ctx.entry - ctx.stop))}</span>
+                    <span className="font-mono">giriş {f2(ctx.entry)} · stop {f2(ctx.stop)} · +1R {f2(ctx.entry + (ctx.side === "CALL" ? 1 : -1) * Math.abs(ctx.entry - ctx.stop))}</span>
                     {daily && dteNow != null && <span className="text-amber-300">yeni giriş vadesi: {dteLabel(dteNow, cfg)}</span>}
                   </div>
-              <div className="overflow-x-auto">
-                    <table className="w-full min-w-[720px] border-collapse font-mono text-[11px]">
-                      <thead>
-                        <tr className="text-left text-[9.5px] uppercase tracking-wider text-slate-500">
-                          <th className="px-1.5 py-1">Vade</th><th className="px-1.5">Önerilen</th><th className="px-1.5 text-right">Prim</th><th className="px-1.5 text-right">Δ</th>
-                          <th className="px-1.5 text-right">IV</th><th className="px-1.5 text-right">+1R&apos;de</th><th className="px-1.5 text-right">Stopta</th><th className="px-1.5 text-right">R/R</th>
-                          <th className="px-1.5 text-right" title="Fiyat girişten stopa doğru %25 geri çekilirken alınırsa (limit emir)">Limit alım</th><th className="px-1.5">Not</th>
+                  <div className="overflow-x-auto rounded-md border border-[#1c2635]">
+                    <table className="w-full min-w-[820px] border-collapse text-[12.5px]">
+                      <thead className="bg-[#0b1019]">
+                        <tr className="text-left">
+                          <th className={TH}>Vade</th><th className={TH}>Önerilen</th><th className={`${TH} text-right`}>Prim</th><th className={`${TH} text-right`}>Delta</th>
+                          <th className={`${TH} text-right`}>IV</th><th className={`${TH} text-right`}>+1R&apos;de</th><th className={`${TH} text-right`}>Stopta</th><th className={`${TH} text-right`}>Kazanç/kayıp</th>
+                          <th className={`${TH} text-right`} title="Fiyat girişten stopa doğru %25 geri çekilirken alınırsa (limit emir)">Geri çekilme limiti</th><th className={TH}>Not</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="font-mono">
                         {picks.map((p) => {
                           const closed = daily && p.target === 0 && !zeroOpen;
                           const rec = daily ? p.target === dteNow : false;
@@ -404,18 +473,18 @@ export default function ContractPanel({
                           return (
                             <tr key={p.target} onClick={() => setSel(sel === p.target ? null : p.target)}
                               className={`cursor-pointer border-t border-[#1c2635] hover:bg-white/[0.03] ${closed ? "opacity-40" : ""} ${rec ? "bg-amber-400/[0.06]" : ""}`}>
-                              <td className="px-1.5 py-1 font-bold text-slate-200">{p.target === 0 ? "0DTE" : `${p.target}DTE`}<span className="ml-1 font-normal text-slate-500">{p.expiry?.slice(5).split("-").reverse().join(".")}{p.dte !== p.target ? ` (${p.dte}g)` : ""}</span>{rec && <span className="ml-1 text-amber-300">◀</span>}</td>
-                              {closed ? <td colSpan={9} className="px-1.5 text-rose-300">kapalı — 12:00&apos;ye kadar 0DTE işlemi olmadı, bugün yeni 0DTE girişi yok</td> : !b ? <td colSpan={9} className="px-1.5 text-slate-500">{p.why}</td> : (
+                              <td className="whitespace-nowrap px-2 py-1 font-bold text-slate-200">{p.target === 0 ? "0DTE" : `${p.target}DTE`}<span className="ml-1 font-normal text-slate-500">{p.expiry?.slice(5).split("-").reverse().join(".")}{p.dte !== p.target ? ` (${p.dte}g)` : ""}</span>{rec && <span className="ml-1 text-amber-300">◀</span>}</td>
+                              {closed ? <td colSpan={9} className="px-2 font-sans text-rose-300">kapalı — 12:00&apos;ye kadar 0DTE işlemi olmadı, bugün yeni 0DTE girişi yok</td> : !b ? <td colSpan={9} className="px-2 font-sans text-slate-500">{p.why}</td> : (
                                 <>
-                                  <td className={`px-1.5 font-bold ${ctx.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{ctx.side === "CALL" ? "C" : "P"} {b.strike} <span className="font-normal text-slate-400">{b.label}</span></td>
-                                  <td className="px-1.5 text-right text-slate-100">${f2(b.prem)}</td>
-                                  <td className="px-1.5 text-right">{Math.abs(b.delta).toFixed(2)}</td>
-                                  <td className={`px-1.5 text-right ${b.tooExpensive ? "text-rose-300" : b.expensive.length ? "text-amber-300" : ""}`}>%{Math.round(b.iv * 100)}{b.ivSrc === "model" ? "*" : ""}</td>
-                                  <td className="px-1.5 text-right text-emerald-300">{pct(b.gainPct)}</td>
-                                  <td className="px-1.5 text-right text-rose-300">{pct(-b.lossPct)}</td>
-                                  <td className="px-1.5 text-right text-slate-200">{b.rr.toFixed(2)}</td>
-                                  <td className="px-1.5 text-right text-sky-300">{p.limit ? `$${f2(p.limit.prem)} @${f2(p.limit.under)}` : "—"}</td>
-                                  <td className={`max-w-[260px] truncate px-1.5 ${b.expensive.length ? "text-amber-300" : "text-slate-500"}`} title={[p.why, ...b.expensive].join(" · ")}>{b.expensive.length ? `⚠ ${b.expensive.join(" · ")}` : p.live ? "uygun" : "model"}</td>
+                                  <td className={`whitespace-nowrap px-2 font-bold ${ctx.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{ctx.side === "CALL" ? "C" : "P"} {b.strike} <span className="font-normal text-slate-400">{b.label}</span></td>
+                                  <td className="whitespace-nowrap px-2 text-right text-slate-100">${f2(b.prem)}</td>
+                                  <td className="whitespace-nowrap px-2 text-right">{Math.abs(b.delta).toFixed(2)}</td>
+                                  <td className={`whitespace-nowrap px-2 text-right ${b.tooExpensive ? "text-rose-300" : b.expensive.length ? "text-amber-300" : ""}`}>%{Math.round(b.iv * 100)}{b.ivSrc === "model" ? "*" : ""}</td>
+                                  <td className="whitespace-nowrap px-2 text-right text-emerald-300">{pct(b.gainPct)}</td>
+                                  <td className="whitespace-nowrap px-2 text-right text-rose-300">{pct(-b.lossPct)}</td>
+                                  <td className="whitespace-nowrap px-2 text-right text-slate-200">{b.rr.toFixed(2)}</td>
+                                  <td className="whitespace-nowrap px-2 text-right text-sky-300">{p.limit ? `$${f2(p.limit.prem)} @${f2(p.limit.under)}` : "—"}</td>
+                                  <td className={`max-w-[240px] truncate px-2 font-sans ${b.expensive.length ? "text-amber-300" : "text-slate-500"}`} title={[p.why, ...b.expensive].join(" · ")}>{b.expensive.length ? `⚠ ${b.expensive.join(" · ")}` : p.live ? "uygun" : "model"}</td>
                                 </>
                               )}
                             </tr>
@@ -425,30 +494,30 @@ export default function ContractPanel({
                     </table>
                   </div>
                   {selPick && (
-                    <div className="overflow-x-auto rounded border border-[#1c2635] bg-[#070b12] p-1.5">
-                      <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">{selPick.target === 0 ? "0DTE" : `${selPick.target}DTE`} · {selPick.expiry} · strike merdiveni ({selPick.why})</div>
-                      <table className="w-full min-w-[720px] border-collapse font-mono text-[10.5px]">
+                    <div className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019] p-2">
+                      <div className="mb-1 text-[12.5px] font-semibold text-slate-300">{selPick.target === 0 ? "0DTE" : `${selPick.target}DTE`} · {selPick.expiry} · strike merdiveni <span className="font-normal text-slate-500">({selPick.why})</span></div>
+                      <table className="w-full min-w-[820px] border-collapse text-[12.5px]">
                         <thead>
-                          <tr className="text-left text-[9px] uppercase tracking-wider text-slate-500">
-                            <th className="px-1">Strike</th><th className="px-1 text-right">Alış/Satış</th><th className="px-1 text-right">Prim</th><th className="px-1 text-right">Δ</th><th className="px-1 text-right">Γ</th>
-                            <th className="px-1 text-right">Θ/gün</th><th className="px-1 text-right">Vega</th><th className="px-1 text-right">IV</th><th className="px-1 text-right">+1R</th><th className="px-1 text-right">Stop</th><th className="px-1 text-right">R/R</th><th className="px-1">Uyarı</th>
+                          <tr className="text-left">
+                            <th className={TH}>Strike</th><th className={`${TH} text-right`}>Alış/Satış</th><th className={`${TH} text-right`}>Prim</th><th className={`${TH} text-right`}>Delta</th><th className={`${TH} text-right`}>Gamma</th>
+                            <th className={`${TH} text-right`}>Theta/gün</th><th className={`${TH} text-right`}>Vega</th><th className={`${TH} text-right`}>IV</th><th className={`${TH} text-right`}>+1R</th><th className={`${TH} text-right`}>Stop</th><th className={`${TH} text-right`}>K/K</th><th className={TH}>Uyarı</th>
                           </tr>
                         </thead>
-                        <tbody>
+                        <tbody className="font-mono">
                           {selPick.rows.map((r) => (
                             <tr key={r.strike} className={`border-t border-[#1c2635] ${selPick.best?.strike === r.strike ? "bg-emerald-500/[0.08]" : ""}`}>
-                              <td className="px-1 py-0.5 text-slate-200">{r.strike} <span className="text-slate-500">{r.label}</span>{selPick.best?.strike === r.strike && <b className="ml-1 text-emerald-300">★</b>}</td>
-                              <td className="px-1 text-right text-slate-400">{r.bid != null && r.ask != null ? `${f2(r.bid)}/${f2(r.ask)}` : "—"}</td>
-                              <td className="px-1 text-right text-slate-100">{f2(r.prem)}</td>
-                              <td className="px-1 text-right">{Math.abs(r.delta).toFixed(2)}</td>
-                              <td className="px-1 text-right">{r.gamma.toFixed(3)}</td>
-                              <td className="px-1 text-right">{f2(r.thetaDay)}</td>
-                              <td className="px-1 text-right">{f2(r.vega)}</td>
-                              <td className="px-1 text-right">%{Math.round(r.iv * 100)}</td>
-                              <td className="px-1 text-right text-emerald-300">{pct(r.gainPct)}</td>
-                              <td className="px-1 text-right text-rose-300">{pct(-r.lossPct)}</td>
-                              <td className="px-1 text-right">{r.rr.toFixed(2)}</td>
-                              <td className="max-w-[220px] truncate px-1 text-amber-300" title={r.expensive.join(" · ")}>{r.expensive.join(" · ")}</td>
+                              <td className="whitespace-nowrap px-2 py-1 text-slate-200">{r.strike} <span className="text-slate-500">{r.label}</span>{selPick.best?.strike === r.strike && <b className="ml-1 text-emerald-300">★</b>}</td>
+                              <td className="whitespace-nowrap px-2 text-right text-slate-400">{r.bid != null && r.ask != null ? `${f2(r.bid)}/${f2(r.ask)}` : "—"}</td>
+                              <td className="whitespace-nowrap px-2 text-right text-slate-100">{f2(r.prem)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">{Math.abs(r.delta).toFixed(2)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">{r.gamma.toFixed(3)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">{f2(r.thetaDay)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">{f2(r.vega)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">%{Math.round(r.iv * 100)}</td>
+                              <td className="whitespace-nowrap px-2 text-right text-emerald-300">{pct(r.gainPct)}</td>
+                              <td className="whitespace-nowrap px-2 text-right text-rose-300">{pct(-r.lossPct)}</td>
+                              <td className="whitespace-nowrap px-2 text-right">{r.rr.toFixed(2)}</td>
+                              <td className="max-w-[220px] truncate px-2 font-sans text-amber-300" title={r.expensive.join(" · ")}>{r.expensive.join(" · ")}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -457,67 +526,64 @@ export default function ContractPanel({
                   )}
                 </div>
               )}
-            </div>
+            </section>
           )}
 
           {/* ── arşiv ── */}
-          <div>
-            <button type="button" onClick={() => setShowArch((v) => !v)} className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500 hover:text-slate-300">
-              {showArch ? "▾" : "▸"} Arşiv · öneriler, takip ve sonuçlar (son 60 gün)
+          <section className="flex flex-col gap-2">
+            <button type="button" onClick={() => setShowArch((v) => !v)} className="self-start text-[12.5px] font-semibold text-slate-300 hover:text-white">
+              {showArch ? "▾" : "▸"} Arşiv — öneriler, takip ve sonuçlar <span className="font-normal text-slate-500">(son 60 gün)</span>
             </button>
             {showArch && (
-              <div className="mt-1 overflow-x-auto">
-                {!arch ? <div className="text-[11px] text-slate-500">yükleniyor…</div> : !arch.length ? <div className="text-[11px] text-slate-500">Henüz kayıt yok — kayıtlar canlı sayfa açıkken her tetikte yazılır.</div> : (
-                  <>
-                    {sumAll && (
-                      <div className="mb-1 flex flex-wrap gap-x-4 font-mono text-[11px] text-slate-300">
-                        <span>{sumAll.n} öneri · {sumAll.done} sonuçlandı</span>
-                        <span className="text-emerald-300">TP +%{Math.round(OPT_TP_PCT * 100)}: {sumAll.tp} ({sumAll.done ? Math.round((100 * sumAll.tp) / sumAll.done) : 0}%)</span>
-                        <span className="text-rose-300">stop: {sumAll.stop}</span>
-                        {sumAll.avgPct != null && <span>ort. sonuç {pct(sumAll.avgPct)}</span>}
-                        {sumAll.avgPeak != null && <span className="text-emerald-200">ort. tepe {pct(sumAll.avgPeak)}</span>}
-                        {sumAll.avgLow != null && <span className="text-rose-200">ort. dip {pct(sumAll.avgLow)}</span>}
-                      </div>
-                    )}
-                    <table className="w-full min-w-[820px] border-collapse font-mono text-[10.5px]">
-                      <thead>
-                        <tr className="text-left text-[9px] uppercase tracking-wider text-slate-500">
-                          <th className="px-1">Tarih</th><th className="px-1">Tetik</th><th className="px-1">Kontrat</th><th className="px-1 text-right">Alış</th><th className="px-1 text-right">TP</th>
-                          <th className="px-1 text-right">Stop</th><th className="px-1 text-right">Tepe</th><th className="px-1 text-right">Dip</th><th className="px-1">Bitiş</th><th className="px-1">Durum</th><th className="px-1 text-right">Sonuç</th>
+              !arch ? <div className="text-[12.5px] text-slate-500">yükleniyor…</div> : !arch.length ? <div className="text-[12.5px] text-slate-500">Henüz kayıt yok — kayıtlar canlı sayfa açıkken her tetikte yazılır.</div> : (
+                <>
+                  {sumAll && (
+                    <div className="flex flex-wrap gap-1.5 text-[12.5px]">
+                      <span className="rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">{sumAll.n} öneri · {sumAll.done} sonuçlandı</span>
+                      <span className="rounded border border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-300">kâr al {tpPctTxt}: {sumAll.tp} (%{sumAll.done ? Math.round((100 * sumAll.tp) / sumAll.done) : 0})</span>
+                      {sumAll.avgPct != null && <span className="rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">ort. sonuç {pct(sumAll.avgPct)}</span>}
+                      {sumAll.avgPeak != null && <span className="rounded border border-[#1c2635] px-2 py-0.5 text-emerald-200">ort. zirve {pct(sumAll.avgPeak)}</span>}
+                      {sumAll.avgLow != null && <span className="rounded border border-[#1c2635] px-2 py-0.5 text-rose-200">ort. dip {pct(sumAll.avgLow)}</span>}
+                    </div>
+                  )}
+                  <div className="max-h-[420px] overflow-auto rounded-md border border-[#1c2635]">
+                    <table className="w-full min-w-[860px] border-collapse text-[12.5px]">
+                      <thead className="sticky top-0 bg-[#0b1019]">
+                        <tr className="text-left">
+                          <th className={TH}>Tarih</th><th className={TH}>Tetik</th><th className={TH}>Kontrat</th><th className={`${TH} text-right`}>Alış</th><th className={`${TH} text-right`}>Kâr al</th>
+                          <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Takip sonu</th><th className={TH}>Durum</th><th className={`${TH} text-right`}>Sonuç</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody className="font-mono">
                         {arch.flatMap((d) => d.recs.slice().sort((a, b) => b.buy.t - a.buy.t)).map((r) => (
                           <tr key={r.id} className="border-t border-[#1c2635]">
-                            <td className="px-1 py-0.5 text-slate-400">{r.date.slice(5).split("-").reverse().join(".")}</td>
-                            <td className="px-1 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
-                            <td className="px-1 text-slate-200">{r.dte === 0 ? "0DTE" : `${r.dte}DTE`} {r.strike}{r.side === "CALL" ? "C" : "P"} <span className="text-slate-500">{r.label}{r.src === "model" ? "*" : ""}</span></td>
-                            <td className="px-1 text-right">${f2(r.buy.prem)}</td>
-                            <td className="px-1 text-right text-emerald-300">{r.tp ? `✓ ${r.tp.clock}` : "—"}</td>
-                            <td className="px-1 text-right text-rose-300">{r.stop ? `✗ ${r.stop.clock}` : "—"}</td>
-                            <td className="px-1 text-right text-emerald-200">{r.peak ? `${pct(r.peak.pct)} ${r.peak.clock}` : "—"}</td>
-                            <td className="px-1 text-right text-rose-200">{r.low ? `${pct(r.low.pct)} ${r.low.clock}` : "—"}</td>
-                            <td className="max-w-[200px] truncate px-1 text-slate-400" title={r.end?.reason}>{r.end ? `${r.end.clock} ${r.end.reason}` : "takipte"}</td>
-                            <td className="px-1"><span className={`rounded border px-1 py-px text-[9.5px] font-bold ${STATUS_CLS[r.status]}`}>{r.status}</span></td>
-                            <td className={`px-1 text-right font-bold ${r.resultPct == null ? "text-slate-500" : r.resultPct >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{r.resultPct != null ? pct(r.resultPct) : "—"}</td>
+                            <td className="whitespace-nowrap px-2 py-1 text-slate-400">{r.date.slice(5).split("-").reverse().join(".")}</td>
+                            <td className="whitespace-nowrap px-2 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
+                            <td className="whitespace-nowrap px-2 text-slate-200">{r.dte === 0 ? "0DTE" : `${r.dte}DTE`} {r.strike}{r.side === "CALL" ? "C" : "P"} <span className="text-slate-500">{r.label}</span></td>
+                            <td className="whitespace-nowrap px-2 text-right">${f2(r.buy.prem)}</td>
+                            <td className="whitespace-nowrap px-2 text-right text-emerald-300">{r.tp ? `✓ ${r.tp.clock}` : "—"}</td>
+                            <td className="whitespace-nowrap px-2 text-right text-emerald-200">{r.peak ? `${pct(r.peak.pct)} ${r.peak.clock}` : "—"}</td>
+                            <td className="whitespace-nowrap px-2 text-right text-rose-200">{r.low ? `${pct(r.low.pct)} ${r.low.clock}` : "—"}</td>
+                            <td className="max-w-[220px] truncate px-2 font-sans text-slate-400" title={r.end?.reason}>{r.end ? `${r.end.clock} · ${r.end.reason}` : "takipte"}</td>
+                            <td className="whitespace-nowrap px-2"><span className={`rounded border px-1.5 py-0.5 font-sans text-[11.5px] font-bold ${STATUS_CLS[r.status]}`}>{r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status}</span></td>
+                            <td className={`whitespace-nowrap px-2 text-right font-bold ${r.resultPct == null ? "text-slate-500" : r.resultPct >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{r.resultPct != null ? pct(r.resultPct) : "—"}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )
             )}
-          </div>
+          </section>
 
-          <div className="text-[10px] leading-snug text-slate-600">
-            Alış TETİK mumunun kapanışında (o anki prim = limit); erken uyarıda emir hazır tutulur. Ölçüm (1m, 17–21 seans): tetikten sonra prim dibini
-            beklemek (0,25R geri çekilme limiti) SPY/QQQ/IWM&apos;de toplam sonucu düşürdü — geri çekilmeden giden işlemler çoğunlukla kazananlar.
-            Prim kovalama sınırının üstündeyse alma. TP +%{Math.round(OPT_TP_PCT * 100)}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;;
-            opsiyon takibinde stop yok — işlem 15m yön dönene ya da 15:55&apos;e kadar izlenir, bu sürede +%{Math.round(OPT_TP_PCT * 100)}&apos;ye değdiyse TP alındı (Stop sütunu
-            yalnız motor stopunda primin değeri, bilgi). Takip primleri Black-Scholes modeli, günün sabit IV&apos;siyle — emir öncesi zinciri kontrol et. * = zincir yok, model. Seçim: delta hedefine en yakın strike (0DTE Δ 0,50 · 1–10 gün 0,55 · 11+ gün 0,60);
-            spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.
-          </div>
+          {/* ── açıklama ── */}
+          <ul className="list-disc space-y-0.5 border-t border-[#1c2635] pl-5 pt-2 text-[11.5px] leading-snug text-slate-500">
+            <li>Alış: TETİK mumunun kapanışındaki prim (limit). Erken uyarıda emri hazırla, tetikte gönder; prim kovalama sınırının üstündeyse alma.</li>
+            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Kontrat sonra da 15m yön dönene ya da 15:55&apos;e kadar izlenir (taşıma); opsiyon takibinde stop yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
+            <li>Primler Black-Scholes modeli, günün sabit IV&apos;siyle — emir öncesi zinciri kontrol et. Seçim: delta hedefine en yakın strike (0DTE 0,50 · 1–10 gün 0,55 · 11+ gün 0,60); spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.</li>
+            <li>Ölçüm (1m, 17–21 seans): tetikten sonra prim dibini beklemek (0,25R geri çekilme) toplam sonucu düşürdü — geri çekilmeden giden işlemler çoğunlukla kazananlar.</li>
+          </ul>
         </div>
       )}
     </div>
