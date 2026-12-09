@@ -1,41 +1,11 @@
 {
-  "generated_at": "2026-12-09T09:03:34.690013-05:00",
+  "generated_at": "2026-12-09T14:03:56.589139-05:00",
   "picks": [
     {
       "ticker": "SHOP",
       "sector": "Technology",
       "date_added": "2026-12-07",
       "score": 40.5
-    },
-    {
-      "ticker": "EFX",
-      "sector": "Industrials",
-      "date_added": "2026-12-07",
-      "score": 36.0
-    },
-    {
-      "ticker": "OSPN",
-      "sector": "Technology",
-      "date_added": "2026-12-08",
-      "score": 40.0
-    },
-    {
-      "ticker": "NET",
-      "sector": "Technology",
-      "date_added": "2026-12-08",
-      "score": 32.5
-    },
-    {
-      "ticker": "FRSH",
-      "sector": "Technology",
-      "date_added": "2026-12-08",
-      "score": 30.0
-    },
-    {
-      "ticker": "RSKD",
-      "sector": "Technology",
-      "date_added": "2026-12-08",
-      "score": 37.0
     },
     {
       "ticker": "CRWD",
@@ -68,10 +38,28 @@
       "score": 40.0
     },
     {
-      "ticker": "LFST",
+      "ticker": "NET",
+      "sector": "Technology",
+      "date_added": "2026-12-09",
+      "score": 31.5
+    },
+    {
+      "ticker": "MOH",
       "sector": "Healthcare",
       "date_added": "2026-12-09",
-      "score": 37.5
+      "score": 31.5
+    },
+    {
+      "ticker": "FRSH",
+      "sector": "Technology",
+      "date_added": "2026-12-09",
+      "score": 31.0
+    },
+    {
+      "ticker": "TGLS",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-09",
+      "score": 25.0
     }
   ]
 }
