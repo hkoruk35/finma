@@ -1,34 +1,36 @@
 {
-  "date": "2026-12-08",
-  "generated_at": "2026-12-08T17:02:27.841890-05:00",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T09:03:34.253013-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 50,
+  "active_scores_count": 27,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "SNDA",
-        "ULTA",
-        "ALH",
-        "CPAY",
-        "CSX",
-        "RBLX",
-        "MLM",
-        "ELAN",
-        "FWONK",
-        "MWH"
+        "TNET",
+        "SHW",
+        "CMG",
+        "IPAR",
+        "EW",
+        "CXT",
+        "CRL",
+        "BMI",
+        "GATX",
+        "FOX"
       ]
     },
     "breakout": {
-      "count": 6,
+      "count": 8,
       "tickers": [
-        "ULTA",
-        "RBLX",
-        "ELAN",
+        "FOX",
         "VRSK",
+        "H",
+        "LNG",
         "HEI",
-        "MORN"
+        "MORN",
+        "ARXS",
+        "SONO"
       ]
     },
     "value": {
@@ -50,18 +52,18 @@
   },
   "top_3_overall": [
     {
-      "ticker": "SNDA",
+      "ticker": "TNET",
       "score": 47.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "ULTA",
-      "score": 45.5,
+      "ticker": "SHW",
+      "score": 53.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "ALH",
-      "score": 53.5,
+      "ticker": "CMG",
+      "score": 52.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],

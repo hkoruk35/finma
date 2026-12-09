@@ -1,325 +1,6 @@
 {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "tickers": [
-    {
-      "ticker": "SNDA",
-      "company": "SNDA",
-      "sector": "Healthcare",
-      "master_score": 47.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 36.380001068115234,
-      "change_pct": -2.86,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 47.0 | System: DEFAULT"
-    },
-    {
-      "ticker": "ULTA",
-      "company": "ULTA",
-      "sector": "Consumer Cyclical",
-      "master_score": 45.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 662.4400024414062,
-      "change_pct": 1.17,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 45.5 | System: BREAKOUT"
-    },
-    {
-      "ticker": "ALH",
-      "company": "ALH",
-      "sector": "Consumer Cyclical",
-      "master_score": 53.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 26.219999313354492,
-      "change_pct": -0.49,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 53.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "CPAY",
-      "company": "CPAY",
-      "sector": "Technology",
-      "master_score": 49.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 464.6199951171875,
-      "change_pct": -0.22,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "CSX",
-      "company": "CSX",
-      "sector": "Industrials",
-      "master_score": 52.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 52.36000061035156,
-      "change_pct": -0.61,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 52.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "RBLX",
-      "company": "RBLX",
-      "sector": "Communication Services",
-      "master_score": 51.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 59.7400016784668,
-      "change_pct": 4.62,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 51.5 | System: BREAKOUT"
-    },
-    {
-      "ticker": "MLM",
-      "company": "MLM",
-      "sector": "Basic Materials",
-      "master_score": 49.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 555.989990234375,
-      "change_pct": -0.92,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "ELAN",
-      "company": "ELAN",
-      "sector": "Healthcare",
-      "master_score": 48.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 27.610000610351562,
-      "change_pct": 1.25,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.5 | System: BREAKOUT"
-    },
-    {
-      "ticker": "FWONK",
-      "company": "FWONK",
-      "sector": "Communication Services",
-      "master_score": 44.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 110.75,
-      "change_pct": 0.87,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 44.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "MWH",
-      "company": "MWH",
-      "sector": "Utilities",
-      "master_score": 42.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 31.549999237060547,
-      "change_pct": -0.19,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 42.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "ENSG",
-      "company": "ENSG",
-      "sector": "Healthcare",
-      "master_score": 59.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 192.4600067138672,
-      "change_pct": -0.5,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "DAC",
-      "company": "DAC",
-      "sector": "Industrials",
-      "master_score": 59.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 151.14999389648438,
-      "change_pct": 0.12,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "MMM",
-      "company": "MMM",
-      "sector": "Industrials",
-      "master_score": 53.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 191.0800018310547,
-      "change_pct": -0.5,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 53.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "SBLK",
-      "company": "SBLK",
-      "sector": "Industrials",
-      "master_score": 51.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 28.30500030517578,
-      "change_pct": 0.34,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 51.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "SPOT",
-      "company": "SPOT",
-      "sector": "Communication Services",
-      "master_score": 51.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 646.4199829101562,
-      "change_pct": 1.07,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 51.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "DFTX",
-      "company": "DFTX",
-      "sector": "Healthcare",
-      "master_score": 48.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 34.56999969482422,
-      "change_pct": -3.46,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.0 | System: DEFAULT"
-    },
-    {
-      "ticker": "COMP",
-      "company": "COMP",
-      "sector": "Real Estate",
-      "master_score": 47.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 10.899999618530273,
-      "change_pct": -1.36,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 47.0 | System: DEFAULT"
-    },
-    {
-      "ticker": "VERX",
-      "company": "VERX",
-      "sector": "Technology",
-      "master_score": 46.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 18.774999618530273,
-      "change_pct": 0.89,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 46.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "SBUX",
-      "company": "SBUX",
-      "sector": "Consumer Cyclical",
-      "master_score": 44.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 110.23999786376953,
-      "change_pct": 0.8,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 44.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "YSWY",
-      "company": "YSWY",
-      "sector": "Consumer Defensive",
-      "master_score": 42.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 24.09000015258789,
-      "change_pct": 2.95,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 42.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "MEDP",
-      "company": "MEDP",
-      "sector": "Healthcare",
-      "master_score": 58.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 633.739990234375,
-      "change_pct": -0.73,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 58.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "ASND",
-      "company": "ASND",
-      "sector": "Healthcare",
-      "master_score": 58.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 279.4700012207031,
-      "change_pct": -0.67,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 58.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "AXTA",
-      "company": "AXTA",
-      "sector": "Basic Materials",
-      "master_score": 53.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 38.959999084472656,
-      "change_pct": -0.56,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 53.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "LYV",
-      "company": "LYV",
-      "sector": "Communication Services",
-      "master_score": 52.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 191.3699951171875,
-      "change_pct": -0.15,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 52.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "AMPL",
-      "company": "AMPL",
-      "sector": "Technology",
-      "master_score": 48.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 19.450000762939453,
-      "change_pct": -0.41,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "VVV",
-      "company": "VVV",
-      "sector": "Consumer Cyclical",
-      "master_score": 48.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 39.52000045776367,
-      "change_pct": 1.1,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "WEX",
-      "company": "WEX",
-      "sector": "Technology",
-      "master_score": 45.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 191.2899932861328,
-      "change_pct": -0.93,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 45.5 | System: TREND_CONT"
-    },
-    {
-      "ticker": "SARO",
-      "company": "SARO",
-      "sector": "Industrials",
-      "master_score": 45.0,
-      "score_type": "POSITIVE_BIAS",
-      "price": 29.290000915527344,
-      "change_pct": -0.88,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 45.0 | System: TREND_CONT"
-    },
-    {
-      "ticker": "MTD",
-      "company": "MTD",
-      "sector": "Healthcare",
-      "master_score": 41.5,
-      "score_type": "POSITIVE_BIAS",
-      "price": 1703.9599609375,
-      "change_pct": -0.42,
-      "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 41.5 | System: TREND_CONT"
-    },
     {
       "ticker": "TNET",
       "company": "TNET",
@@ -423,23 +104,23 @@
       "ticker": "FOX",
       "company": "FOX",
       "sector": "Communication Services",
-      "master_score": 44.0,
+      "master_score": 52.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 64.37000274658203,
-      "change_pct": 3.14,
+      "price": 63.72999954223633,
+      "change_pct": 2.12,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 44.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 52.5 | System: BREAKOUT"
     },
     {
       "ticker": "VRSK",
       "company": "VRSK",
       "sector": "Industrials",
-      "master_score": 42.0,
+      "master_score": 48.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 209.60499572753906,
-      "change_pct": 3.52,
+      "price": 210.89999389648438,
+      "change_pct": 4.16,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 42.0 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 48.0 | System: BREAKOUT"
     },
     {
       "ticker": "H",
@@ -447,10 +128,10 @@
       "sector": "Consumer Cyclical",
       "master_score": 42.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 193.14999389648438,
-      "change_pct": 1.57,
+      "price": 195.5,
+      "change_pct": 2.8,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 42.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 42.0 | System: BREAKOUT"
     },
     {
       "ticker": "NTCT",
@@ -489,12 +170,12 @@
       "ticker": "LNG",
       "company": "LNG",
       "sector": "Energy",
-      "master_score": 39.0,
+      "master_score": 45.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 325.9049987792969,
-      "change_pct": 1.67,
+      "price": 325.7900085449219,
+      "change_pct": 1.63,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 39.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: BREAKOUT"
     },
     {
       "ticker": "PFGC",
@@ -550,6 +231,72 @@
       "change_pct": 0.42,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 39.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "DAC",
+      "company": "DAC",
+      "sector": "Industrials",
+      "master_score": 54.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 153.0500030517578,
+      "change_pct": 1.08,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "PRG",
+      "company": "PRG",
+      "sector": "Industrials",
+      "master_score": 49.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 44.66999816894531,
+      "change_pct": 0.59,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CDW",
+      "company": "CDW",
+      "sector": "Technology",
+      "master_score": 49.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 184.1699981689453,
+      "change_pct": 0.07,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "WMG",
+      "company": "WMG",
+      "sector": "Communication Services",
+      "master_score": 48.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 33.5099983215332,
+      "change_pct": -0.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ARXS",
+      "company": "ARXS",
+      "sector": "Industrials",
+      "master_score": 47.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 53.650001525878906,
+      "change_pct": 4.17,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 47.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "SONO",
+      "company": "SONO",
+      "sector": "Technology",
+      "master_score": 44.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 19.84000015258789,
+      "change_pct": 4.31,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.5 | System: BREAKOUT"
     }
   ]
 }
