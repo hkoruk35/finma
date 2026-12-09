@@ -297,6 +297,116 @@
       "change_pct": 4.31,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 44.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "OKE",
+      "company": "OKE",
+      "sector": "Energy",
+      "master_score": 59.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 93.15499877929688,
+      "change_pct": -0.46,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "LLYVK",
+      "company": "LLYVK",
+      "sector": "Communication Services",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 113.4800033569336,
+      "change_pct": -0.58,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "MIRM",
+      "company": "MIRM",
+      "sector": "Healthcare",
+      "master_score": 48.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 108.30000305175781,
+      "change_pct": 0.38,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "TDG",
+      "company": "TDG",
+      "sector": "Industrials",
+      "master_score": 43.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 1258.3499755859375,
+      "change_pct": 4.17,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 43.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "COMP",
+      "company": "COMP",
+      "sector": "Real Estate",
+      "master_score": 42.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.9399995803833,
+      "change_pct": 0.64,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "OSPN",
+      "company": "OSPN",
+      "sector": "Technology",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 24.989999771118164,
+      "change_pct": -4.44,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "DT",
+      "company": "DT",
+      "sector": "Technology",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 48.720001220703125,
+      "change_pct": -1.99,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "PAYX",
+      "company": "PAYX",
+      "sector": "Technology",
+      "master_score": 37.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 115.40499877929688,
+      "change_pct": -0.34,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "META",
+      "company": "Meta Platforms",
+      "sector": "Communication Services",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 648.010009765625,
+      "change_pct": -1.91,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "WLY",
+      "company": "WLY",
+      "sector": "Communication Services",
+      "master_score": 35.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 49.435001373291016,
+      "change_pct": -7.29,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
     }
   ]
 }
