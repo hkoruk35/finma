@@ -305,3 +305,38 @@ export async function fetchOptionLadder(symbol = "SPY", targets: number[] = [0, 
   ladderCache.set(key, { at: Date.now(), value });
   return value;
 }
+
+// ── v3.27 gece gözlemi: tek vadenin tam zinciri (gerçek bid/ask; model yok) ──
+
+export interface ExpiryChain { symbol: string; spot: number; fetchedAt: number; expiry: string; dte: number; calls: LadderQuote[]; puts: LadderQuote[] }
+const expListCache = new Map<string, { at: number; list: { e: number; ymd: string }[] }>();
+
+/** `pick`: vade tarihi (YYYY-MM-DD) ya da { minDte } → zincirdeki ilk ≥ minDte takvim günü vadesi. Önbelleksiz (her çağrı canlı). Gelmezse null. */
+export async function fetchExpiryChain(symbol: string, pick: string | { minDte: number }): Promise<ExpiryChain | null> {
+  let L = expListCache.get(symbol);
+  if (!L || Date.now() - L.at > 10 * 60 * 1000) {
+    const list = await callAuthed(`/v7/finance/options/${symbol}`);
+    const dates = ((list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0]?.expirationDates ?? [])
+      .map(Number).filter(Number.isFinite).sort((x, y) => x - y);
+    if (!dates.length) return null;
+    L = { at: Date.now(), list: dates.map((e) => ({ e, ymd: new Date(e * 1000).toISOString().slice(0, 10) })) };
+    expListCache.set(symbol, L);
+  }
+  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
+  const dteOf = (ymd: string) => Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / 86_400_000);
+  const hit = typeof pick === "string" ? L.list.find((x) => x.ymd === pick) : L.list.find((x) => dteOf(x.ymd) >= pick.minDte);
+  if (!hit) return null;
+  const chain = await callAuthed(`/v7/finance/options/${symbol}?date=${hit.e}`);
+  const r = (chain.json as {
+    optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
+  } | null)?.optionChain?.result?.[0];
+  const opt = r?.options?.[0];
+  const spot = Number(r?.quote?.regularMarketPrice);
+  if (!opt || !Number.isFinite(spot) || spot <= 0) return null;
+  const q = (raw: unknown): LadderQuote[] => (Array.isArray(raw) ? raw : []).map((x) => {
+    const o = x as Record<string, unknown>;
+    const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+    return { strike: n(o.strike), bid: num(o.bid), ask: num(o.ask), last: num(o.lastPrice), iv: num(o.impliedVolatility), volume: n(o.volume), openInterest: n(o.openInterest) };
+  });
+  return { symbol, spot, fetchedAt: Math.floor(Date.now() / 1000), expiry: hit.ymd, dte: dteOf(hit.ymd), calls: q(opt.calls), puts: q(opt.puts) };
+}

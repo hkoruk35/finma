@@ -27,6 +27,7 @@ import { read4h, comment4h, closed4h, lastVolRatio4h } from "@/lib/spyengine/htf
 import { sessionAggregate } from "@/lib/spyengine/setup15";
 import TrackerPanel from "@/components/admin/spyengine/TrackerPanel";
 import ContractPanel from "@/components/admin/spyengine/ContractPanel";
+import OvernightPanel from "@/components/admin/spyengine/OvernightPanel";
 import LearnPanel from "@/components/admin/spyengine/LearnPanel";
 import type { LearnView } from "@/lib/spyengine/learnStore";
 import GexCard from "@/components/admin/spyengine/GexCard";
@@ -1646,7 +1647,12 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
-      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />;
+      case "contracts": return (
+        <Fragment key={k}>
+          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />
+          <OvernightPanel symbol={symbol} />
+        </Fragment>
+      );
       case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
       case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
@@ -1790,6 +1796,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
         <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />
+
+        {/* ── v3.27 Gece gözlemi: 14:00–15:50 CALL + PUT 3DTE kaydı (yön önerisi yok) ── */}
+        <OvernightPanel symbol={symbol} />
 
         {/* SPY Piyasa Takibi — varsayılan gizli (bilgi; karar üst bantta) */}
         {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}

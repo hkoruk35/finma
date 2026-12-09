@@ -118,6 +118,9 @@
  *   • v3.26 (2026-12-09, kullanıcı talebi): işlem başı risk $200 → $1000 (sayfadaki risk/tarih kutuları kaldırıldı; kontrat üst
  *     sınırı 20 → 100) · erken uyarı (HAZIRLAN) penceresi 60 → 180 sn · Önerilen İşlemler başarı kriteri opsiyon TP +%20 + zirve
  *     (R bilgi) · opsiyon takibi TP sonrası "TP ✓ TAŞINIYOR". Giriş/çıkış kuralları aynı.
+ *   • v3.27 (2026-12-09, kullanıcı kararı): GECE GÖZLEMİ — SPY/QQQ/IWM'de 14:00/15:00/15:30/15:50 ET'de CALL + PUT 3DTE gerçek
+ *     zincirden aynı anda kaydedilir, 5 dk yol, +%20 yarışı, ertesi gün sabit noktaları, straddle (overnight.ts · overnightStore.ts).
+ *     Geçmiş yön testinde kapıyı geçen aday olmadığından yön önerisi yok ("TA görüşü"). Motor giriş/çıkış kuralları aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -128,7 +131,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.26";
+export const TRACK_VERSION = "3.27";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-09";
