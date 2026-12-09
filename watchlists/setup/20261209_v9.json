@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "MOD",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 251.88,
+        "entry_zone": "243.08 - 260.68",
+        "SL": 216.69,
+        "TP": 322.26
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "CMG",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 40.32,
+        "entry_zone": "39.76 - 40.88",
+        "SL": 38.08,
+        "TP": 43.67
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "TNGX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 27.35,
+        "entry_zone": "26.44 - 28.27",
+        "SL": 23.69,
+        "TP": 34.68
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "QXO",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 12.09,
+        "entry_zone": "11.76 - 12.41",
+        "SL": 10.77,
+        "TP": 14.72
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "VAC",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 118.48,
+        "entry_zone": "116.10 - 120.86",
+        "SL": 108.95,
+        "TP": 137.54
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "DNTH",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 97.1,
+        "entry_zone": "93.70 - 100.50",
+        "SL": 83.5,
+        "TP": 124.3
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "TDG",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 1275.02,
+        "entry_zone": "1257.63 - 1292.40",
+        "SL": 1205.47,
+        "TP": 1379.33
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "PRCH",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 23.4,
+        "entry_zone": "22.80 - 24.00",
+        "SL": 21.01,
+        "TP": 28.19
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "SNPS",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 456.25,
+        "entry_zone": "445.04 - 467.46",
+        "SL": 411.39,
+        "TP": 545.96
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "NU",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 12.98,
+        "entry_zone": "12.70 - 13.25",
+        "SL": 11.86,
+        "TP": 15.2
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "NE",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 42.25,
+        "entry_zone": "41.54 - 42.96",
+        "SL": 39.42,
+        "TP": 47.9
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "FTAI",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 186.73,
+        "entry_zone": "180.95 - 192.50",
+        "SL": 163.64,
+        "TP": 232.89
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "GME",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 25.24,
+        "entry_zone": "24.75 - 25.73",
+        "SL": 23.27,
+        "TP": 29.17
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "NRIX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 15.84,
+        "entry_zone": "15.44 - 16.24",
+        "SL": 14.23,
+        "TP": 19.07
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "KTOS",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 32.36,
+        "entry_zone": "31.46 - 33.26",
+        "SL": 28.75,
+        "TP": 39.58
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "RIG",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 4.93,
+        "entry_zone": "4.81 - 5.06",
+        "SL": 4.43,
+        "TP": 5.95
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "MBX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 78.97,
+        "entry_zone": "75.78 - 82.16",
+        "SL": 66.2,
+        "TP": 104.51
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "MU",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 729.19,
+        "entry_zone": "694.65 - 763.74",
+        "SL": 591.01,
+        "TP": 1005.55
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "IONQ",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 31.8,
+        "entry_zone": "30.24 - 33.35",
+        "SL": 25.58,
+        "TP": 44.23
+    },
+    {
+        "date": "2026-12-09 20:00",
+        "symbol": "ABSI",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 10.68,
+        "entry_zone": "10.19 - 11.17",
+        "SL": 8.72,
+        "TP": 14.6
+    }
+]
