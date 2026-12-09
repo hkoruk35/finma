@@ -1,0 +1,89 @@
+{
+  "ticker": "MGNI",
+  "company": "Magnite, Inc.",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T16:56:10.936Z",
+  "sector": "Communication Services",
+  "industry": "Advertising Agencies",
+  "price": {
+    "current": 30.780000686645508,
+    "open": 30.920000076293945,
+    "high": 31.170000076293945,
+    "low": 30.6299991607666,
+    "prev_close": 30.90999984741211,
+    "change_pct": -0.42057315240486987,
+    "change_pct_1w": 8.724836691270859,
+    "change_pct_1m": 16.41452369487472,
+    "change_pct_1y": 98.45261271710848,
+    "volume": 650887,
+    "avg_volume_30d": 85812687
+  },
+  "scores": {
+    "master_score": 76,
+    "technical_score": 90,
+    "fundamental_score": 86.3,
+    "momentum_score": 38,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 69.490129216513,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 28.051539565704193,
+    "ema_50": 26.319341001020746,
+    "ema_200": 21.41649031673753,
+    "ema_stack_bullish": true,
+    "bb_upper": 32.31900072097778,
+    "bb_middle": 30.780000686645508,
+    "bb_lower": 29.241000652313232,
+    "bb_width": 10,
+    "atr": 1.29,
+    "atr_pct": 4.18,
+    "rvol": 1.054409611949338,
+    "52w_high": 31.170000076293945,
+    "52w_low": 10.819999694824219
+  },
+  "fundamental": {
+    "pe_ratio": 25.01626,
+    "pb_ratio": 4.593223,
+    "gross_margin": 0.66616,
+    "operating_margin": 0.18469,
+    "net_margin": 0.23584999,
+    "market_cap": 4417325056,
+    "revenue_growth_ttm": 0.138,
+    "fcf_yield": 0.04264121965490239,
+    "institutional_ownership_pct": 0.97793996,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 29.85,
+    "entry_range_high": 30.91,
+    "target_range_low": 31.9,
+    "target_range_high": 34.93,
+    "target_1": 31.9,
+    "target_2": 33.42,
+    "target_3": 34.93,
+    "stop_loss": 28.95,
+    "risk_reward_ratio": 2.12,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $29.85 – $30.91 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $31.17 direnci veya $29.59 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $28.95 olarak belirlenmiştir. Fiyatın EMA20 ($28.05) veya günlük VWAP ($30.89) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($30.89) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 69 seviyesinde pozitif momentumu destekliyor."
+  }
+}

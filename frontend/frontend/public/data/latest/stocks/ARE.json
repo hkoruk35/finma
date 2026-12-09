@@ -1,0 +1,89 @@
+{
+  "ticker": "ARE",
+  "company": "Alexandria Real Estate Equities, Inc.",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T16:37:44.256Z",
+  "sector": "Real Estate",
+  "industry": "REIT - Healthcare Facilities",
+  "price": {
+    "current": 38.97999954223633,
+    "open": 39.52000045776367,
+    "high": 39.81999969482422,
+    "low": 38.849998474121094,
+    "prev_close": 39.16999816894531,
+    "change_pct": -0.4850616175407911,
+    "change_pct_1w": -2.914077058972082,
+    "change_pct_1m": -9.538177293565697,
+    "change_pct_1y": -13.932438166782369,
+    "volume": 650311,
+    "avg_volume_30d": 74761211
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 30,
+    "fundamental_score": 56.6,
+    "momentum_score": 60,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 38.11404702776968,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 41.33759252099325,
+    "ema_50": 43.41043762620085,
+    "ema_200": 46.95071948704723,
+    "ema_stack_bullish": false,
+    "bb_upper": 40.928999519348146,
+    "bb_middle": 38.97999954223633,
+    "bb_lower": 37.03099956512451,
+    "bb_width": 10,
+    "atr": 1.8,
+    "atr_pct": 4.61,
+    "rvol": 1.2206231651330528,
+    "52w_high": 59.7599983215332,
+    "52w_low": 37.90999984741211
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 0.44952637,
+    "gross_margin": 0.67676,
+    "operating_margin": 0.17783001,
+    "net_margin": -0.51811004,
+    "market_cap": 6785298432,
+    "revenue_growth_ttm": -0.108,
+    "fcf_yield": 0.19005656728644238,
+    "institutional_ownership_pct": 0.99099,
+    "dividend_rate": 2.88,
+    "dividend_yield": 0.0753
+  },
+  "scores_detail": {
+    "entry_range_low": 37.9,
+    "entry_range_high": 39.16,
+    "target_range_low": 44.24,
+    "target_range_high": 49.18,
+    "target_1": 44.24,
+    "target_2": 47.87,
+    "target_3": 49.18,
+    "stop_loss": 36.64,
+    "risk_reward_ratio": 4.95,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $37.90 – $39.16 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $40.02 direnci veya $37.54 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $36.64 olarak belirlenmiştir. Fiyatın EMA20 ($41.34) veya günlük VWAP ($39.22) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($43.41) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($39.22) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 38 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
