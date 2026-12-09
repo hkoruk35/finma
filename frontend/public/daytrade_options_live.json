@@ -1,73 +1,108 @@
 {
-  "generated_at": "2026-12-08T08:00:13.202084",
+  "generated_at": "2026-12-09T08:00:15.189355",
   "options": {
-    "COIN": {
+    "MSFT": {
       "dte_30": {
-        "strike": 100.0,
-        "lastPrice": 9.2,
+        "strike": 475.0,
+        "lastPrice": 21.0,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 169,
+        "volume": 122,
         "openInterest": 0,
-        "impliedVolatility": 0.015634843750000002,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-08",
         "type": "CALL"
       },
       "dte_45": {
-        "strike": 100.0,
-        "lastPrice": 10.74,
+        "strike": 475.0,
+        "lastPrice": 25.03,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 72,
+        "volume": 17,
         "openInterest": 0,
-        "impliedVolatility": 0.015634843750000002,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-22",
         "type": "CALL"
       },
       "dte_60": {
-        "strike": 100.0,
-        "lastPrice": 14.2,
+        "strike": 475.0,
+        "lastPrice": 34.65,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 226,
+        "volume": 5352,
         "openInterest": 0,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
     },
-    "CELH": {
+    "SOFI": {
       "dte_30": {
-        "strike": 36.0,
-        "lastPrice": 1.97,
+        "strike": 13.0,
+        "lastPrice": 0.9,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 22,
+        "volume": 94,
         "openInterest": 0,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-08",
         "type": "CALL"
       },
       "dte_45": {
-        "strike": 36.0,
-        "lastPrice": 2.39,
+        "strike": 13.0,
+        "lastPrice": 1.19,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 26,
+        "volume": 154,
         "openInterest": 0,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-22",
         "type": "CALL"
       },
       "dte_60": {
-        "strike": 36.0,
-        "lastPrice": 2.39,
+        "strike": 13.0,
+        "lastPrice": 1.5,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 26,
+        "volume": 343,
         "openInterest": 0,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
+    "PLTR": {
+      "dte_30": {
+        "strike": 185.0,
+        "lastPrice": 11.1,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 107,
+        "openInterest": 0,
+        "impliedVolatility": 0.0039162109375,
+        "expiry": "2027-01-08",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 185.0,
+        "lastPrice": 13.39,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 177,
+        "openInterest": 0,
+        "impliedVolatility": 0.00196310546875,
         "expiry": "2027-01-22",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 185.0,
+        "lastPrice": 19.95,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 187,
+        "openInterest": 0,
+        "impliedVolatility": 0.00196310546875,
+        "expiry": "2027-02-19",
         "type": "CALL"
       }
     }
