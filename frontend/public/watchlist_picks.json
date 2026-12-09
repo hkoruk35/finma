@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T17:02:28.281454-05:00",
+  "generated_at": "2026-12-09T09:03:34.690013-05:00",
   "picks": [
     {
       "ticker": "SHOP",
@@ -32,12 +32,6 @@
       "score": 30.0
     },
     {
-      "ticker": "GMAB",
-      "sector": "Healthcare",
-      "date_added": "2026-12-08",
-      "score": 38.5
-    },
-    {
       "ticker": "RSKD",
       "sector": "Technology",
       "date_added": "2026-12-08",
@@ -48,6 +42,36 @@
       "sector": "Technology",
       "date_added": "2026-12-08",
       "score": 34.5
+    },
+    {
+      "ticker": "SUNB",
+      "sector": "Industrials",
+      "date_added": "2026-12-09",
+      "score": 41.5
+    },
+    {
+      "ticker": "DUOL",
+      "sector": "Technology",
+      "date_added": "2026-12-09",
+      "score": 40.5
+    },
+    {
+      "ticker": "PAYS",
+      "sector": "Unknown",
+      "date_added": "2026-12-09",
+      "score": 40.0
+    },
+    {
+      "ticker": "NEO",
+      "sector": "Unknown",
+      "date_added": "2026-12-09",
+      "score": 40.0
+    },
+    {
+      "ticker": "LFST",
+      "sector": "Healthcare",
+      "date_added": "2026-12-09",
+      "score": 37.5
     }
   ]
 }
