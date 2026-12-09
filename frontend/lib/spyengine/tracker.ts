@@ -132,6 +132,10 @@
  *     giriş yok · (2) 15m yönü bu mumda döndüyse giriş mumu RVOL ≥ 0,7. 45 seans: 235 işlem 13,6R (yarılar 12,3/1,3) maxDD −11,1 →
  *     215 işlem 23,5R (14,8/8,7) maxDD −6,5; eşik 0,6–0,8 arası 21,6–23,5R. REDDEDİLEN: kovalama sınırı (VWAP'tan > 1–2 ATR5 uzakta
  *     giriş yok) 13,6 → −1,6…7,5R (erken trend girişlerini de kesiyor) · 15m dönüşü 1–2 mum tutsun 16,0/15,8R (2. yarı −2,0/+0,4).
+ *   • v3.30 (2026-12-09, kullanıcı kararı): v3.29 kuralları opsiyon +%20 başarı ölçüsüyle yeniden ölçüldü (model prim, günün sabit IV'si,
+ *     45 seans). Taze 15m dönüşü hacim kuralı (RVOL ≥ 0,7) KAPATILDI: kestiği 12 işlemin 8'i +%20'ye ulaşıyordu, bugün 10:50 CALL'u
+ *     (TP alındı) kesti. YALNIZ 30m ters yön süzgeci açık (yalnız SPY): 236 → 222 işlem, TP %89 → %90 (200), ort. sonuç %8,5 → %9,5,
+ *     toplam %2016 → %2105, R 13,6 → 20,3. Bugün: 10:35 PUT engellenir (30m ▲), 10:50 CALL alınır.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -142,7 +146,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.29";
+export const TRACK_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-09";
@@ -304,8 +308,10 @@ export const TRACK_CFG = {
   /** v3.29 aday süzgeçler (0/false = kapalı): kovalama — giriş kapanışı VWAP'tan yön tarafında > maxEntryDevAtr5 × ATR5 ise giriş yok ·
    *  taze 15m dönüşü (bu mumda) RVOL < freshFlipRvolMin ise giriş yok · 30m EMA20 yönü tersse giriş yok · 15m dönüşü flipHoldBars mumdan yeniyse giriş yok */
   maxEntryDevAtr5: 0,
-  /** v3.29 (yalnız SPY): 45 seans 235 işlem 13,6R (12,3/1,3) maxDD −11,1 → 215 işlem 23,5R (14,8/8,7) maxDD −6,5 (block30Against ile birlikte; eşik 0,6–0,8 kararlı) */
-  freshFlipRvolMin: 0.7,
+  /** v3.30 (kullanıcı kararı): taze dönüş hacim kuralı KAPALI — opsiyon +%20 ölçüsünde kestiği 12 işlemin 8'i TP'ye ulaşıyordu
+   *  (9 Ara 10:50 CALL TP'yi kesti); yalnız 30m ters yön süzgeci açık (yalnız SPY): 45 seans 236 → 222 işlem, TP %89 → %90,
+   *  ort. sonuç %8,5 → %9,5, toplam %2016 → %2105, R 13,6 → 20,3 (maxDD −11,1 → −9,2) */
+  freshFlipRvolMin: 0,
   block30Against: true,
   flipHoldBars: 0,
   /** 12:00 sonrası: gün içi VWAP kesişimi bu sayıya ulaştıysa giriş yok (öğleden sonra testere) · 0 = kapalı. 45 seans: +29,3R → +37,7R, yarılar +24,1/+13,6 */
