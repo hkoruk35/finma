@@ -1,0 +1,89 @@
+{
+  "ticker": "PATK",
+  "company": "Patrick Industries, Inc.",
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T20:32:06.200Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Recreational Vehicles",
+  "price": {
+    "current": 85.29000091552734,
+    "open": 84.79000091552734,
+    "high": 85.29000091552734,
+    "low": 83.83000183105469,
+    "prev_close": 83.61000061035156,
+    "change_pct": 2.009329377959345,
+    "change_pct_1w": 0.7560536067477555,
+    "change_pct_1m": -0.23394192682153025,
+    "change_pct_1y": -21.41343234604623,
+    "volume": 165496,
+    "avg_volume_30d": 18504196
+  },
+  "scores": {
+    "master_score": 64,
+    "technical_score": 70,
+    "fundamental_score": 56.6,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 59.8969848838866,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 82.98063591852124,
+    "ema_50": 79.67056532947484,
+    "ema_200": 87.24844350554748,
+    "ema_stack_bullish": false,
+    "bb_upper": 89.55450096130372,
+    "bb_middle": 85.29000091552734,
+    "bb_lower": 81.02550086975097,
+    "bb_width": 10,
+    "atr": 2.46,
+    "atr_pct": 2.89,
+    "rvol": 0.5216209339762722,
+    "52w_high": 148.5,
+    "52w_low": 63
+  },
+  "fundamental": {
+    "pe_ratio": 22.210938,
+    "pb_ratio": 2.3968637,
+    "gross_margin": 0.23284,
+    "operating_margin": 0.06757,
+    "net_margin": 0.03378,
+    "market_cap": 2739366656,
+    "revenue_growth_ttm": 0,
+    "fcf_yield": 0.058277885382861286,
+    "institutional_ownership_pct": 1.23453,
+    "dividend_rate": 2.08,
+    "dividend_yield": 0.0247
+  },
+  "scores_detail": {
+    "entry_range_low": 83.81,
+    "entry_range_high": 85.54,
+    "target_range_low": 88.91,
+    "target_range_high": 97.38,
+    "target_1": 88.91,
+    "target_2": 93.14,
+    "target_3": 97.38,
+    "stop_loss": 81.03,
+    "risk_reward_ratio": 2.32,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $83.81 – $85.54 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $86.89 direnci veya $83.32 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $81.03 olarak belirlenmiştir. Fiyatın EMA50 ($79.67) veya günlük VWAP ($84.68) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($79.67) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($84.68) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.5x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 60 seviyesinde pozitif momentumu destekliyor."
+  }
+}
