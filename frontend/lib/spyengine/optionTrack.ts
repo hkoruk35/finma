@@ -221,27 +221,30 @@ export function tpEstimates(p: {
   const d = p.side === "CALL" ? 1 : -1;
   const pr = (S: number, t: number) => premAt(p.side, p.pick, S, t);
   const out: TpEstimate[] = [];
+  // v3.26: seans dışında (açılış öncesi) süreler 09:30'dan sayılır — önceden 1σ "seansın kalanı" gece saatlerini de katıp +%391 gibi
+  // şişik tepe veriyordu (00:46 ET örneği)
+  const nm0 = nyParts(p.nowSec).minutes;
+  const t0 = nm0 < 570 ? p.nowSec + (570 - nm0) * 60 : p.nowSec;
   const mk = (key: string, label: string, S: number, t: number, note?: string) => {
     const v = pr(S, t);
     out.push({ key, label, under: r2(S), prem: r2(v), pct: v / p.buyPrem - 1, note });
   };
   // +%20 için gereken dayanak (ikiye bölme, 15 dk sonra)
   const goal = p.buyPrem * (1 + OPT_TP_PCT);
-  const t15 = p.nowSec + 900;
+  const t15 = t0 + 900;
   let lo = p.spot, hi = p.spot * (1 + d * 0.1);
   if (pr(hi, t15) >= goal) {
     for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (pr(m, t15) >= goal) hi = m; else lo = m; }
-    out.push({ key: "tp20", label: `+%${Math.round(OPT_TP_PCT * 100)} TP`, under: r2(hi), prem: r2(goal), pct: OPT_TP_PCT, note: `dayanak ${d > 0 ? "≥" : "≤"} ${hi.toFixed(2)} (15 dk içinde)` });
+    out.push({ key: "tp20", label: `+%${Math.round(OPT_TP_PCT * 100)} TP`, under: r2(hi), prem: r2(goal), pct: OPT_TP_PCT, note: "15 dk içinde" });
   }
-  mk("h1", "+1R hedefi", p.h1, p.nowSec + 1800, "30 dk sonra");
-  if (p.h2 != null) mk("h2", "H2 hedefi", p.h2, p.nowSec + 2700, "45 dk sonra");
-  const nm = nyParts(p.nowSec).minutes;
-  const remMin = Math.max(0, 16 * 60 - nm);
+  mk("h1", "+1R hedefi", p.h1, t0 + 1800, "30 dk içinde");
+  if (p.h2 != null) mk("h2", "H2 (+2R) hedefi", p.h2, t0 + 2700, "45 dk içinde");
+  const remMin = Math.max(0, 16 * 60 - Math.max(nm0, 570));
   if (p.rv != null && p.rv > 0.03 && remMin >= 15) {
     const em = p.spot * p.rv * Math.sqrt(remMin / (252 * 390));
-    mk("em", "1σ beklenen hareket", p.spot + d * em, p.nowSec + (remMin * 60) / 2, `seansın kalanında ±${em.toFixed(2)} (RV %${Math.round(p.rv * 100)})`);
+    mk("em", "Olağan en iyi (1σ)", p.spot + d * em, t0 + (remMin * 60) / 2, `seansın kalanında ±${em.toFixed(2)} (RV %${Math.round(p.rv * 100)}) — tavan değil, sık görülen hareket`);
   }
-  mk("theta", "yerinde sayarsa", p.spot, p.nowSec + 1800, "30 dk sonra (zaman kaybı)");
+  mk("theta", "Yerinde sayarsa", p.spot, t0 + 1800, "30 dk sonra (zaman kaybı)");
   return out;
 }
 

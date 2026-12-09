@@ -84,7 +84,7 @@ export const AAPL_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEK
 /** TSLA — çok oynak, kırılımlar sık geri dönüyor: kırılım-tazeliği girişi yok, stop tamponu 0,3 ATR15, 1R'de tamamı kapanır,
  *  testere günde (VWAP 6+ kez) yeni giriş yok. 135 işlem −21,6R (−8,1 / −11,7 / −1,7) → 68 işlem %50 +0,1R (−0,2 / +1,1 / −0,8).
  *  SPY kurallarının kaybı silindi ama KANIT YOK (≈ başabaş) — varsayılan risk yarıya (100 $) indirildi. */
-export const TSLA_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY, freshBreakBars: 0, stopBufAtr15: 0.3, exitMode: "full", maxCrosses: 6, riskUsd: 100 };
+export const TSLA_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY, freshBreakBars: 0, stopBufAtr15: 0.3, exitMode: "full", maxCrosses: 6 };
 /** AMZN — stop tamponu 0,2 ATR15, kapanış konumu şartı yok (AMZN'de güçlü mumlar ortada kapanabiliyor), testere günde (6+) yeni giriş yok.
  *  161 işlem +1,7R (−0,8 / −14,2 / +16,7) → 132 işlem %58 +22,0R (+2,5 / +2,9 / +16,7); kesişme 4–8 arası +19,6…+22R. */
 /** v3.17: red mumu (ters fitil) süzgeci AMZN'de kapalı — 45 seans 17,9 → 15,6R (kapanış konumu şartı zaten yok) */

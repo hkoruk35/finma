@@ -33,8 +33,9 @@ import GexCard from "@/components/admin/spyengine/GexCard";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
 import TradeLogPanel, { type TradeRow } from "@/components/admin/spyengine/TradeLogPanel";
+import { OPT_TP_PCT, type OptRec } from "@/lib/spyengine/optionTrack";
 import { fmtR, trackerRead, trackPrewarnLive, FC_RULES, type D, type TrackRead, type TrackAlert, type TrackStep, type TrackTrade } from "@/lib/spyengine/tracker";
-import { ENGINES, ENGINE_SYMBOLS, type EngineSymbol } from "@/lib/spyengine/engines";
+import { ENGINES, type EngineSymbol } from "@/lib/spyengine/engines";
 import type { TrackerSummary } from "@/lib/spyengine/trackerStore";
 import { mergeHourly } from "@/lib/spyengine/setup15";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
@@ -745,13 +746,37 @@ function PriceStrip({ symbol, price, change, changePct, badge, hour, day, vwap, 
 
 // ── Kayıt yardımcıları ─────────────────────────────────────────────
 
-/** Takip işlemi → Önerilen İşlemler satırı (R kontrat başına; kontrat önerisi kurulum metninde) */
-function tradeRow(date: string, a: TrackTrade): TradeRow {
+/** İşlemin opsiyon takip kaydı (Kontrat paneliyle aynı kayıt): önce işlem kimliği, yoksa aynı gün + yön + alış zamanı (±15 dk; sunucu
+ *  oynatması saatleri kaydırabilir) */
+type OptIndex = Map<string, OptRec[]>;
+const optIndexOf = (recs: OptRec[]): OptIndex => {
+  const m: OptIndex = new Map();
+  for (const r of recs) (m.get(r.date) ?? m.set(r.date, []).get(r.date)!).push(r);
+  return m;
+};
+function optOfTrade(idx: OptIndex, date: string, a: TrackTrade): OptRec | null {
+  const day = idx.get(date);
+  if (!day?.length) return null;
+  return day.find((r) => r.tradeId === a.id)
+    ?? day.filter((r) => r.side === a.side && Math.abs(r.buy.t - (a.entryTime + 300)) <= 900).sort((x, y) => Math.abs(x.buy.t - a.entryTime) - Math.abs(y.buy.t - a.entryTime))[0]
+    ?? null;
+}
+
+/** Takip işlemi → Önerilen İşlemler satırı (R kontrat başına; kontrat önerisi kurulum metninde) · v3.26: başarı = opsiyon TP +%20 */
+function tradeRow(date: string, a: TrackTrade, idx?: OptIndex): TradeRow {
+  const o = idx ? optOfTrade(idx, date, a) : null;
   return {
     date, clock: a.entryClock, side: a.side, mode: a.tag,
     setup: `${a.contracts ?? 2} kontrat · ${a.why ?? ""}${a.momWhy?.length ? ` · ${a.contracts === 1 ? "" : "momentum: "}${a.momWhy.join(", ")}` : ""}`,
     entry: a.entry, stop: a.stop0, target: a.h1,
     exitClock: a.exitClock, exit: a.exit, exitWhy: a.exitReason, r: a.resultR,
+    opt: o ? {
+      contract: `${o.dte === 0 ? "0DTE" : `${o.dte}DTE`} ${o.strike}${o.side === "CALL" ? "C" : "P"}`, buy: o.buy.prem,
+      tpClock: o.tp?.clock ?? null, tpPct: OPT_TP_PCT,
+      res: o.tp ? OPT_TP_PCT : o.end ? o.end.pct : null,
+      peak: o.peak?.pct ?? null, peakClock: o.peak?.clock ?? null,
+      carry: o.end ? o.end.pct : null, endClock: o.end?.clock ?? null, open: !o.end,
+    } : null,
   };
 }
 
@@ -845,10 +870,14 @@ function MultiScreen({ symbol, panes }: { symbol: string; panes: string[] | null
   );
 }
 
+/** başlıkta yalnız ana endeksler (kullanıcı kararı 2026-12-09) — diğer motorlar soldaki menüden; açık motor listede yoksa yine görünür */
+const HEADER_ENGINES: EngineSymbol[] = ["SPY", "QQQ", "IWM"];
+
 function EngineSwitcher({ current }: { current: EngineSymbol }) {
+  const list = HEADER_ENGINES.includes(current) ? HEADER_ENGINES : [...HEADER_ENGINES, current];
   return (
     <nav className="flex flex-wrap items-center gap-1" aria-label="Motorlar">
-      {ENGINE_SYMBOLS.map((s) => (
+      {list.map((s) => (
         s === current
           ? <span key={s} className="rounded-md border border-[#eab308] bg-[#eab308]/20 px-2 py-0.5 text-[11px] font-extrabold text-[#facc15]" aria-current="page">{s}</span>
           : <Link key={s} href={ENGINES[s].page} title={`${s} Engine · ${ENGINES[s].name}`} className="rounded-md border border-slate-600/60 bg-slate-500/10 px-2 py-0.5 text-[11px] font-bold text-slate-300 hover:border-slate-400 hover:bg-slate-500/25 hover:text-white">{s}</Link>
@@ -859,7 +888,7 @@ function EngineSwitcher({ current }: { current: EngineSymbol }) {
 
 export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) {
   const E = ENGINES[symbol];
-  const { stream, optlevels, openForecast, closeForecast, riskKey } = E;
+  const { stream, optlevels, openForecast, closeForecast } = E;
   const pollMs = POLL_MS;
   /** Tickerlar varsayılan GİZLİ — "göster" deyince görünür */
   const [showTickers, setShowTickers] = usePersistedState("spyengine_ui_tickers", false);
@@ -876,10 +905,14 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   /** v3.18 çoklu ekran: adres çubuğunda ?panes=… varsa yalnız o bölümler gösterilir */
   const [panes, setPanes] = useState<string[] | null>(null);
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("panes");
+    const qs = new URLSearchParams(window.location.search);
+    const p = qs.get("panes");
+    // geçmiş seans oynatma: tarih kutusu başlıktan kaldırıldı (2026-12-09) — adres çubuğunda ?date=YYYY-MM-DD ile açılır
+    const qd = qs.get("date");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) setReplayDate(qd);
     const list = p ? p.split(",").filter((k) => PANES.some(([x]) => x === k)) : [];
     // adres çubuğu yalnız istemcide okunabilir (prerender uyumu) — bir kez
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (list.length) { setPanes(list); document.title = `${symbol} · ${list.map((k) => PANES.find(([x]) => x === k)?.[1] ?? k).join(" + ")}`; }
   }, [symbol]);
   // 5 dk'da bir tam sayfa yenileme (ses izni yeniden tıklama ister) — geçmiş gün izlenirken yapılmaz; kullanıcı bir kutuya yazarken 60 sn ertelenir
@@ -906,24 +939,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     [engineStopMult, "motor"],
     ...([[0.25, "normal"], [0.4, "yüksek vol."], [0.5, "veri günü"]] as const).filter(([m]) => m !== engineStopMult),
   ];
-  /** işlem başı dolar riski — kontrat sayısı = risk ÷ (stop × Δ × 100); tarayıcıda hatırlanır (sayfa 60 sn'de yenilenir) */
-  const [riskUsd, setRiskUsd] = useState(E.cfg.riskUsd);
-  useEffect(() => {
-    const id = setTimeout(() => {
-      try {
-        const v = Number(localStorage.getItem(riskKey));
-        if (Number.isFinite(v) && v > 0) setRiskUsd(v);
-      } catch {
-        // depolama yoksa varsayılan risk
-      }
-    }, 0);
-    return () => clearTimeout(id);
-  }, [riskKey]);
-  const changeRisk = (v: number) => {
-    if (!Number.isFinite(v) || v <= 0) return;
-    setRiskUsd(v);
-    try { localStorage.setItem(riskKey, String(v)); } catch { /* depolama yok */ }
-  };
+  /** işlem başı dolar riski — kontrat sayısı = risk ÷ (stop × Δ × 100). v3.26 (kullanıcı kararı 2026-12-09): sabit $1000 (motor ayarı
+   *  TRACK_CFG.riskUsd), sayfadaki kutu kaldırıldı; eski tarayıcı kaydı ({riskKey}) artık okunmaz */
+  const riskUsd = E.cfg.riskUsd;
 
   const [data, setData] = useState<StreamResponse | null>(null);
   const [m1, setM1] = useState<Bar[]>([]);
@@ -1064,6 +1082,26 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   }, [symbol, refSym, refDate, replayDate]);
   const refSide15 = useMemo(() => (refSym ? new Map(refRaw ?? []) : null), [refSym, refRaw]);
   const refSig = refRaw ? `${refRaw.length}:${refRaw.length ? refRaw[refRaw.length - 1].join(",") : ""}` : "";
+
+  // v3.26 Önerilen İşlemler ↔ opsiyon takibi tek kaynak: bugün Kontrat panelinin kayıtları, geçmiş günler opsiyon arşivi (10 dk'da bir)
+  const [todayOpt, setTodayOpt] = useState<OptRec[]>([]);
+  const [pastOpt, setPastOpt] = useState<OptRec[]>([]);
+  const tradesVisible = showTrades || !!panes?.includes("log");
+  useEffect(() => {
+    if (!tradesVisible) return;
+    let cancelled = false;
+    const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?days=60`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json()).then((j) => { if (!cancelled && j.ok) setPastOpt((j.days as { recs: OptRec[] }[]).flatMap((d) => d.recs)); })
+      .catch(() => { /* arşiv yoksa opsiyon sütunları boş */ });
+    load();
+    const id = setInterval(load, 10 * 60 * 1000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [symbol, tradesVisible]);
+
+  const optIdx = useMemo(() => {
+    const todayD = todayOpt[0]?.date;
+    return optIndexOf([...pastOpt.filter((r) => r.date !== todayD), ...todayOpt]);
+  }, [pastOpt, todayOpt]);
 
   // Takip Sistemi günlüğü: açılışta bir kez + 10 dk'da bir (sunucu biten seansları dondurur; özet döner)
   const [trackHist, setTrackHist] = useState<TrackerSummary | null>(null);
@@ -1508,13 +1546,13 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (alertSound) chime("fired", `VERİ BAYAT · ${symbol} · son mum ${nyClock(lastM1Time)} ET · yeni sinyal üretilmiyor`);
   }, [feedIsStale, lastM1Time, date, symbol, alertSound, chime]);
 
-  // Takip Sistemi uyarıları: TETİK / YÖNET / ÇIKIŞ / İPTAL (kapanışta) + HAZIRLAN (kapanışa ≤ 60 sn) — her biri bir kez
+  // Takip Sistemi uyarıları: TETİK / YÖNET / ÇIKIŞ / İPTAL (kapanışta) + HAZIRLAN (kapanışa ≤ 180 sn, v3.26) — her biri bir kez
   const seenAlerts = useRef<Set<string> | null>(null);
   /** Duyurulmuş karar uyarıları (yuva → TETİK/İPTAL/ÇIKIŞ uyarısı). Kapanmış mum verisi düzelip motor kararı değişirse
    *  eski uyarı sessizce kaybolmaz: DÜZELTME uyarısı çalar ve kayda geçer (10 Kas 10:05: aynı mum için TETİK ve İPTAL birlikte görünmüştü). */
   const announced = useRef<{ date: string; map: Map<string, TrackAlert> } | null>(null);
   const [corrections, setCorrections] = useState<TrackAlert[]>([]);
-  /** Erken uyarı: kapanışa ≤ 60 sn kala oluşan 5m mum şu anki haliyle kapanırsa motor giriş veriyor mu (2 sn'de bir ön okuma) */
+  /** Erken uyarı: kapanışa ≤ cfg.alertPrewarnSec (180 sn) kala oluşan 5m mum şu anki haliyle kapanırsa motor giriş veriyor mu (2 sn'de bir ön okuma) */
   const prewarnSlot = Math.floor(nowSec / 2);
   const prewarn = useMemo<TrackAlert | null>(() => {
     if (replayDate || !nowSec || !track || !date) return null;
@@ -1608,7 +1646,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
-      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} />;
+      case "contracts": return <ContractPanel key={k} symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />;
       case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
       case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
@@ -1628,7 +1666,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       );
       case "log": return (
         <Fragment key={k}>
-          <TradeLogPanel today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a))} past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+          <TradeLogPanel today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a, optIdx))} past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a, optIdx))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Fragment>
       );
@@ -1682,27 +1720,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <span className="rounded border border-[#1c2635] bg-[#111827] px-2 py-1 font-mono text-[11px] text-slate-400">
             {nowSec ? `${nyClock(nowSec, true)} ET` : "—"}
           </span>
-          <label className="flex items-center gap-1 rounded border border-[#1c2635] bg-[#111827] px-2 py-1 font-mono text-[11px] text-slate-400" title="İşlem başı dolar riski: kontrat = risk ÷ (stop puanı × Δ0,45 × 100)">
-            risk $
-            <input
-              type="number"
-              min={10}
-              step={10}
-              value={riskUsd}
-              onChange={(e) => changeRisk(Number(e.target.value))}
-              className="w-14 bg-transparent text-right text-slate-200 outline-none"
-            />
-          </label>
-          <input
-            type="date"
-            value={replayDate}
-            onChange={(e) => setReplayDate(e.target.value)}
-            className="rounded border border-[#1c2635] bg-[#111827] px-2 py-1 font-mono text-[11px] text-slate-400"
-            title="Geriye dönük seans oynatma (boş = canlı)"
-          />
           {replayDate && (
-            <button type="button" onClick={() => setReplayDate("")} className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
-              canlıya dön
+            <button type="button" onClick={() => { setReplayDate(""); try { const u = new URL(window.location.href); u.searchParams.delete("date"); window.history.replaceState(null, "", u.toString()); } catch { /* adres değişmez */ } }} className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">
+              {replayDate} · canlıya dön
             </button>
           )}
           <button
@@ -1769,7 +1789,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         )}
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
-        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} />
+        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />
 
         {/* SPY Piyasa Takibi — varsayılan gizli (bilgi; karar üst bantta) */}
         {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}
@@ -1905,8 +1925,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {/* ── Kayıtlar: Takip Sistemi'nin önerdiği işlemler (bugün canlı + arşiv) ve uyarılar ── */}
         <Hideable title="Önerilen İşlemler (kayıt)" open={showTrades} onToggle={() => setShowTrades((v) => !v)}>
           <TradeLogPanel
-            today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a))}
-            past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a))}
+            today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a, optIdx))}
+            past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a, optIdx))}
             todayLabel={replayDate ? "seçilen gün" : "bugün"}
           />
         </Hideable>

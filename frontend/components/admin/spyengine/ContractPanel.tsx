@@ -51,23 +51,41 @@ const ctrName = (sym: string, s: OptSide, strike: number, expiry: string, dteTxt
   `${sym} ${dteTxt} ${strike}${s === "CALL" ? "C" : "P"} ${expiry.slice(5).split("-").reverse().join(".")}`;
 const STATUS_CLS: Record<string, string> = {
   "AÇIK": "border-sky-500/50 text-sky-300", "TP ALINDI": "border-emerald-500/60 bg-emerald-500/10 text-emerald-300",
+  "TAŞINIYOR": "border-emerald-400 bg-emerald-500/20 text-emerald-200",
   STOP: "border-rose-500/60 bg-rose-500/10 text-rose-300", KAPANDI: "border-slate-500/50 text-slate-300",
 };
 
-function TpTable({ rows }: { rows: TpEstimate[] }) {
+/** v3.26 okunaklı TP tahmini: her satır "dayanak şuraya gelirse → prim şu olur" (alış limitine göre) */
+function TpTable({ rows, sym, side, buy }: { rows: TpEstimate[]; sym: string; side: OptSide; buy: number }) {
+  const arrow = side === "CALL" ? "≥" : "≤";
   return (
-    <div className="flex flex-wrap gap-1">
-      {rows.map((e) => (
-        <span key={e.key} title={e.note} className={`rounded border px-1.5 py-0.5 font-mono text-[10.5px] ${e.key === "tp20" ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200" : "border-[#1f2a3a] text-slate-300"}`}>
-          {e.label}: <b>${f2(e.prem)}</b> <span className={e.pct >= 0 ? "text-emerald-300" : "text-rose-300"}>{pct(e.pct)}</span> <span className="text-slate-500">@{f2(e.under)}</span>
-        </span>
-      ))}
-    </div>
+    <table className="w-full max-w-[640px] border-collapse font-mono text-[11px]">
+      <thead>
+        <tr className="text-left text-[9px] uppercase tracking-wider text-slate-500">
+          <th className="px-1.5 py-0.5 font-normal">Senaryo</th><th className="px-1.5 font-normal">{sym} gelirse</th>
+          <th className="px-1.5 text-right font-normal">Prim</th><th className="px-1.5 text-right font-normal">Kâr (alış ${f2(buy)})</th><th className="px-1.5 font-normal">Süre</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((e) => {
+          const main = e.key === "tp20";
+          return (
+            <tr key={e.key} title={e.note} className={`border-t border-[#1c2635] ${main ? "bg-emerald-500/10 text-emerald-100" : "text-slate-300"}`}>
+              <td className={`px-1.5 py-0.5 ${main ? "font-bold" : ""}`}>{main ? "🎯 " : ""}{e.label}</td>
+              <td className="px-1.5">{e.key === "theta" ? `yerinde (${f2(e.under)})` : `${arrow} ${f2(e.under)}`}</td>
+              <td className="px-1.5 text-right font-bold">${f2(e.prem)}</td>
+              <td className={`px-1.5 text-right font-bold ${e.pct >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : e.pct >= 0 ? "text-amber-200" : "text-rose-300"}`}>{pct(e.pct)}</td>
+              <td className="max-w-[260px] truncate px-1.5 text-slate-500">{e.note ?? ""}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
 export default function ContractPanel({
-  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, onAlarm,
+  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, onAlarm, onRecs,
 }: {
   symbol: string;
   track: TrackRead | null;
@@ -78,10 +96,12 @@ export default function ContractPanel({
   /** 1m mumlar — opsiyon takibinde mum içi sıra (TP / stop hangisi önce) */
   m1?: Bar[];
   replay: boolean;
-  /** sayfanın canlı ön okuması (HAZIRLAN · kapanışa ≤ 60 sn) */
+  /** sayfanın canlı ön okuması (HAZIRLAN · kapanışa ≤ cfg.alertPrewarnSec) */
   prewarn?: TrackAlert | null;
   /** sesli uyarı (TP +%20 KAPAT · yön değişti) — ses düğmesinden bağımsız çalar */
   onAlarm?: (kind: "fired" | "imminent", text: string) => void;
+  /** bugünün opsiyon takip kayıtları — Önerilen İşlemler aynı kayıtla TP +%20 başarısını gösterir (tek kaynak) */
+  onRecs?: (recs: OptRec[]) => void;
 }) {
   const [open, setOpen] = usePersistedState("spyengine_ui_contracts", true);
   const [showLadder, setShowLadder] = usePersistedState("spyengine_ui_ladder", false);
@@ -122,6 +142,10 @@ export default function ContractPanel({
   const spot = price ?? track?.current?.price ?? null;
 
   const slot30 = Math.floor(nowSec / 30);
+  /** v3.26: seans açılmadan (09:30 ET öncesi) emir hazırlığı primleri açılış anına göre — gece saatlerinin zaman değeri alış limitini
+   *  şişiriyordu, TP tahminleri ise açılıştan sayılıyordu (ikisi tutarsızdı) */
+  const nowMin = nowSec ? nyParts(nowSec).minutes : 570;
+  const tEval = nowMin < 570 ? nowSec + (570 - nowMin) * 60 : nowSec;
   const picks = useMemo<PickResult[]>(() => {
     if (!ctx || spot == null || !nowSec) return [];
     const rPts = Math.abs(ctx.entry - ctx.stop);
@@ -130,7 +154,7 @@ export default function ContractPanel({
       const ex = ladder?.expiries.find((e) => e.target === dte) ?? null;
       return pickContract({
         side: ctx.side, spot: ladder?.spot ?? spot, entry: ctx.entry, stop: ctx.stop, target: ctx.entry + d * rPts,
-        nowSec, rv, strikeStep: cfg.strikeStep, dte: ex?.dte ?? dte, expiry: ex,
+        nowSec: tEval, rv, strikeStep: cfg.strikeStep, dte: ex?.dte ?? dte, expiry: ex,
       }, today);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,6 +183,8 @@ export default function ContractPanel({
     return trades.map((t) => fz.get(t.id) ?? trackOption({ date: today, sym: symbol, trade: t, pick: modelPick(t, cfg, today, iv), steps: track.steps, fine: m1, nowSec }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, dayOk, closedSlot, today, symbol]);
+
+  useEffect(() => { onRecs?.(recs); }, [recs, onRecs]);
 
   // canlı prim — kaydın kendi modeliyle (günün sabit IV'si), tablodaki diğer primlerle tutarlı
   const liveOf = (r: OptRec) => {
@@ -227,16 +253,22 @@ export default function ContractPanel({
     if (!ctx || !rb || !recPick?.expiry || !nowSec) return [];
     const d = ctx.side === "CALL" ? 1 : -1;
     const rPts = Math.abs(ctx.entry - ctx.stop);
-    const off = offsetOf(ctx.side, rb.strike, recPick.expiry, rb.iv, rb.prem, ctx.entry, nowSec);
-    return tpEstimates({ side: ctx.side, pick: { strike: rb.strike, expiry: recPick.expiry, iv: rb.iv, offset: off }, buyPrem: rb.prem, spot: ctx.entry, nowSec, h1: ctx.entry + d * rPts, h2: ctx.entry + d * 2 * rPts, rv });
+    const off = offsetOf(ctx.side, rb.strike, recPick.expiry, rb.iv, rb.prem, ctx.entry, tEval);
+    return tpEstimates({ side: ctx.side, pick: { strike: rb.strike, expiry: recPick.expiry, iv: rb.iv, offset: off }, buyPrem: rb.prem, spot: ctx.entry, nowSec: tEval, h1: ctx.entry + d * rPts, h2: ctx.entry + d * 2 * rPts, rv });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, rb?.strike, rb?.prem, recPick?.expiry, slot30, rv]);
 
   // erken uyarı durumu — her zaman görünür
   const cur = track?.current ?? null;
   const earlyX = cur?.earlyX && cur.earlyX.includes("yönünde") ? cur.earlyX : null;
+  // v3.26: erken uyarı aynı 5m mumda kaybolursa (koşul bozuldu) kart bunu söyler — sessizce eski hâline dönmez
+  const [lastPw, setLastPw] = useState<TrackAlert | null>(null);
+  if (prewarn && prewarn.key !== lastPw?.key) setLastPw(prewarn);
+  const pwLeft = prewarn ? Math.max(0, prewarn.t + 300 - nowSec) : null;
+  const pwGone = !prewarn && lastPw && nowSec < lastPw.t + 300 ? lastPw : null;
   const stage: { cls: string; text: string } | null = !ctx ? null
-    : prewarn ? { cls: "animate-pulse border-green-400 bg-green-500/20 text-green-200", text: `⚡ ERKEN UYARI · ${prewarn.side} · 5m böyle kapanırsa TETİK — emri şimdi hazırla (${prewarn.clock})` }
+    : prewarn ? { cls: "animate-pulse border-green-400 bg-green-500/20 text-green-200", text: `⚡ ERKEN UYARI · ${prewarn.side} · 5m böyle kapanırsa ${prewarn.clock}'de TETİK — emri şimdi hazırla · kapanışa ${pwLeft} sn` }
+    : pwGone && !cur?.pos ? { cls: "border-slate-500/60 bg-slate-500/10 text-slate-300", text: `Erken uyarı geri çekildi (${pwGone.side} · ${pwGone.clock}) — mum koşulu bozdu, emri gönderme; kapanışı bekle` }
     : cur?.pos ? { cls: "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `AÇIK ${cur.pos.side} — opsiyon takibi aşağıda` }
     : track?.armed ? { cls: "animate-pulse border-amber-400 bg-amber-400/15 text-amber-200", text: `HAZIR ${track.armed.side} · 5m ${f2(track.armed.trigger)} ${track.armed.side === "CALL" ? "üstünde" : "altında"} kapanırsa TETİK — emri hazırla` }
     : earlyX ? { cls: "border-amber-500/60 bg-amber-500/10 text-amber-200", text: `ERKEN UYARI · ${earlyX}` }
@@ -277,7 +309,7 @@ export default function ContractPanel({
                     <div className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-emerald-300/80">TP +%{Math.round(OPT_TP_PCT * 100)} · kapat</div><b className="text-[14px] text-emerald-200">${f2(rb.prem * (1 + OPT_TP_PCT))}</b> <span className="text-slate-400">{(() => { const e = tpEst.find((x) => x.key === "tp20"); return e ? `@ ${f2(e.under)}` : ""; })()}</span></div>
                     <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2 py-1"><div className="text-[9.5px] uppercase tracking-wider text-rose-300/80">Stop (dayanak {f2(ctx.stop)})</div><b className="text-[14px] text-rose-200">${f2(rb.premStop)}</b> <span className="text-slate-400">{pct(-rb.lossPct)}</span></div>
                   </div>
-                  {tpEst.length > 0 && <div><div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">TP hedef tahmini (Greeks + dayanak · alış limitine göre)</div><TpTable rows={tpEst} /></div>}
+                  {tpEst.length > 0 && <div><div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">TP hedef tahmini — {symbol} bu seviyeye gelirse prim ne olur (Black-Scholes, zaman kaybı dahil)</div><TpTable rows={tpEst} sym={symbol} side={ctx.side} buy={rb.prem} /></div>}
                   {rb.expensive.length > 0 && <div className="text-[11px] text-amber-300">⚠ {rb.expensive.join(" · ")}</div>}
                 </div>
               ) : (
@@ -289,40 +321,51 @@ export default function ContractPanel({
           {/* ── OPSİYON TAKİBİ: bugünün önerileri, yön değişene kadar ── */}
           {recs.length > 0 && (
             <div className="overflow-x-auto">
-              <div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Opsiyon takibi · tetikte alınan kontrat yön değişene kadar izlenir (model prim{m1 && m1.length ? ", 1m sıra" : ""})</div>
-              <table className="w-full min-w-[860px] border-collapse font-mono text-[11px]">
+              <div className="mb-0.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">Opsiyon takibi · TP +%{Math.round(OPT_TP_PCT * 100)}&apos;de kâr alınır ve işaretlenir, kontrat 15m yön dönene kadar TAŞINIR — taşısaydık ne olurdu görülür (model prim{m1 && m1.length ? ", 1m sıra" : ""})</div>
+              <table className="w-full min-w-[960px] border-collapse font-mono text-[11px]">
                 <thead>
                   <tr className="text-left text-[9.5px] uppercase tracking-wider text-slate-500">
-                    <th className="px-1.5">Tetik</th><th className="px-1.5">Kontrat</th><th className="px-1.5 text-right">Alış</th><th className="px-1.5 text-right">Şimdi</th>
-                    <th className="px-1.5 text-right">K/Z</th><th className="px-1.5 text-right">TP +%{Math.round(OPT_TP_PCT * 100)}</th><th className="px-1.5 text-right">Stop</th>
-                    <th className="px-1.5 text-right">Tepe</th><th className="px-1.5 text-right">Dip</th><th className="px-1.5">Durum</th><th className="px-1.5">TP tahmini / bitiş</th>
+                    <th className="px-1.5">Tetik</th><th className="px-1.5">Kontrat</th><th className="px-1.5 text-right">Alış</th>
+                    <th className="px-1.5 text-right">TP +%{Math.round(OPT_TP_PCT * 100)}</th><th className="px-1.5 text-right" title="Başarı kriteri: TP +%20'ye değdiyse +%20 (kâr alındı); değmediyse takip sonu / şimdiki prim">Sonuç</th>
+                    <th className="px-1.5 text-right" title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi · taşıma</th>
+                    <th className="px-1.5 text-right">Zirve</th><th className="px-1.5 text-right">Dip</th><th className="px-1.5 text-right" title="Motorun dayanak stopunda primin değeri — bilgi, opsiyon takibinde stop yok">Stop</th>
+                    <th className="px-1.5">Durum</th><th className="px-1.5">Not</th>
                   </tr>
                 </thead>
                 <tbody>
                   {recs.slice().reverse().map((r) => {
-                    const live = r.status === "AÇIK" || (!r.end && !replay) ? liveOf(r) : null;
+                    const live = !r.end && !replay ? liveOf(r) : null;
                     const nowP = r.end ? r.end.prem : live?.now ?? null;
-                    // K/Z: TP ya da stop sonuçlandıysa sonuç; değilse şimdiki prim
-                    const k = r.resultPct != null && r.status !== "KAPANDI" ? r.resultPct : nowP != null ? nowP / r.buy.prem - 1 : null;
-                    const tpLive = r.status === "AÇIK" && live && live.now >= r.tpPrem;
-                    const est = r.status === "AÇIK" && spot != null && !replay
+                    /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
+                    const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
+                    const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
+                    // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
+                    const res = r.tp || tpLive ? OPT_TP_PCT : carry;
+                    const carrying = !!r.tp && !r.end;
+                    const est = !r.tp && !r.end && spot != null && !replay
                       ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
                       : null;
+                    const stLabel = tpLive ? "TP — KAPAT" : carrying ? "TP ✓ TAŞINIYOR" : r.status;
+                    const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
+                    const note = r.tp && r.end
+                      ? `kâr alındı ${r.tp.clock} · taşısaydık ${r.end.clock}: ${pct(r.end.pct)} (${r.end.reason}) · zirve ${r.peak ? `${pct(r.peak.pct)} ${r.peak.clock}` : "—"}`
+                      : carrying ? `kâr alındı ${r.tp!.clock} (+%${Math.round(OPT_TP_PCT * 100)}) · taşınıyor ${carry != null ? pct(carry) : ""} — 15m yön dönene kadar`
+                      : r.end ? `${r.end.reason} · TP'ye değmedi`
+                      : tpLive ? "prim TP'de — KAPAT (kâr al, taşıma izlenir)"
+                      : est ? `TP için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} (${est.note ?? ""})` : "TP bekleniyor";
                     return (
-                      <tr key={r.id} className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : ""}`}>
+                      <tr key={r.id} className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
                         <td className="px-1.5 py-0.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
                         <td className="px-1.5 text-slate-200">{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))} <span className="text-slate-500">{r.label}{r.src === "model" ? "*" : ""}</span></td>
                         <td className="px-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
-                        <td className="px-1.5 text-right text-slate-100">{nowP != null ? `$${f2(nowP)}` : "—"} <span className="text-slate-500">{r.end ? r.end.clock : live?.src ?? ""}</span></td>
-                        <td className={`px-1.5 text-right font-bold ${k == null ? "" : k >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{k != null ? pct(k) : "—"}</td>
                         <td className="px-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp ? <b> ✓{r.tp.clock}</b> : ""}</td>
-                        <td className="px-1.5 text-right text-rose-300">${f2(r.stopPrem)}{r.stop ? <b> ✗{r.stop.clock}</b> : ""}</td>
-                        <td className="px-1.5 text-right text-emerald-200" title={r.peak ? `${r.peak.clock} · dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? `$${f2(r.peak.prem)} ${pct(r.peak.pct)}` : "—"}</td>
+                        <td className={`px-1.5 text-right font-bold ${res == null ? "" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}{(r.tp || tpLive) && " ✓"}</td>
+                        <td className={`px-1.5 text-right ${carry == null ? "text-slate-500" : carry >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{nowP != null ? `$${f2(nowP)}` : "—"} {carry != null && <b>{pct(carry)}</b>} <span className="text-slate-500">{r.end ? r.end.clock : ""}</span></td>
+                        <td className="px-1.5 text-right text-emerald-200" title={r.peak ? `${r.peak.clock} · dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? <>${f2(r.peak.prem)} <b>{pct(r.peak.pct)}</b> <span className="text-slate-500">{r.peak.clock}</span></> : "—"}</td>
                         <td className="px-1.5 text-right text-rose-200" title={r.low ? `${r.low.clock} · dayanak ${f2(r.low.under)}` : ""}>{r.low ? `$${f2(r.low.prem)} ${pct(r.low.pct)}` : "—"}</td>
-                        <td className="px-1.5"><span className={`rounded border px-1.5 py-px text-[10px] font-bold ${tpLive ? STATUS_CLS["TP ALINDI"] : STATUS_CLS[r.status]}`}>{tpLive ? "TP — KAPAT" : r.status}</span></td>
-                        <td className="max-w-[260px] truncate px-1.5 text-slate-400" title={r.end?.reason ?? est?.note ?? ""}>
-                          {r.end ? `${r.end.reason}` : r.status !== "AÇIK" ? `${r.status === "TP ALINDI" ? "TP alındı" : "stop oldu"} — 15m yön dönene kadar izleniyor` : tpLive ? "prim TP'de — KAPAT" : est ? `+%${Math.round(OPT_TP_PCT * 100)} için dayanak ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)}` : "—"}
-                        </td>
+                        <td className="px-1.5 text-right text-rose-300/70">${f2(r.stopPrem)}</td>
+                        <td className="px-1.5"><span className={`whitespace-nowrap rounded border px-1.5 py-px text-[10px] font-bold ${stCls}`}>{stLabel}</span></td>
+                        <td className="max-w-[320px] truncate px-1.5 text-slate-400" title={note}>{note}</td>
                       </tr>
                     );
                   })}

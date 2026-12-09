@@ -115,6 +115,9 @@
  *     sesli KAPAT, kontrat 15m yön dönene kadar izlenir, Greeks TP tahmini, arşiv (shared_store {sembol}engine_optarchive).
  *     "Prim dibinde al" ölçüldü (1m, 17–21 seans): 0,25R geri çekilme limiti SPY +%582 → +%103 — kazananlar dolmuyor → alım tetikte.
  *     Motor giriş/çıkış kuralları v3.17 ile aynı.
+ *   • v3.26 (2026-12-09, kullanıcı talebi): işlem başı risk $200 → $1000 (sayfadaki risk/tarih kutuları kaldırıldı; kontrat üst
+ *     sınırı 20 → 100) · erken uyarı (HAZIRLAN) penceresi 60 → 180 sn · Önerilen İşlemler başarı kriteri opsiyon TP +%20 + zirve
+ *     (R bilgi) · opsiyon takibi TP sonrası "TP ✓ TAŞINIYOR". Giriş/çıkış kuralları aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -125,10 +128,10 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.25";
+export const TRACK_VERSION = "3.26";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-08";
+export const TRACK_VERSION_DATE = "2026-12-09";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -182,13 +185,13 @@ export const TRACK_CFG = {
   /** kontrat hesabı: "risk" = sabit dolar riski ÷ (stop puanı × Δ × 100) · "momentum" = taban + momentum işaretleri (eski) */
   sizeMode: "risk" as "risk" | "momentum",
   /** işlem başı dolar riski (sayfadan değiştirilebilir) */
-  riskUsd: 200,
+  riskUsd: 1000,
   /** önerilen 0DTE kontratın yaklaşık deltası (strikeHint ≈0,45Δ) */
   optDelta: 0.45,
   /** düşük hacimli sinyalde risk çarpanı */
   sizeLowRvolMult: 0.5,
   /** risk modunda üst sınır (kontrat) */
-  sizeRiskMax: 20,
+  sizeRiskMax: 100,
   sizeMax: 4,
   /** düşük hacimli sinyal (RVOL 5m, medyan tabanlı, bu değerin altında) → yalnız 1 kontrat (kullanıcı kuralı, 2026-10-15) */
   sizeLowRvol: 0.7,
@@ -272,7 +275,10 @@ export const TRACK_CFG = {
   trackEnd: 15 * 60,
   forceExit: 15 * 60 + 45,
   predBars: 6,
-  alertPrewarnSec: 60,
+  /** v3.26 (2026-12-09, kullanıcı: "erken uyarı daha hassas, hazırlanmaya vaktimiz olsun"): 60 → 180 sn. Ölçüm (SPY+IWM 1m, 12 seans-gün,
+   *  59 TETİK, mum başına ilk okumada bir kez çalar): 60 sn → yakalanan %63 · isabet %82 · ort. hazırlık 60 sn · 180 sn → %71 · %72 ·
+   *  136 sn (boşa çalan 8 → 16; kart koşul bozulunca "geri çekildi" der). 240 sn ek kazanç vermedi (%73, isabet %70). */
+  alertPrewarnSec: 180,
   eventDays: [] as string[],
   /** referans sembol (QQQ için SPY) kapanmış 15m yönü şartı: "off" · "same" = referans 15m aynı yönde · "notAgainst" = referans ters yönde değil.
    *  Referans yönü TrackInput.refSide15 ile verilir; verilmezse şart uygulanmaz */
@@ -411,7 +417,7 @@ export type TrackCfg = typeof TRACK_CFG;
 export const NON_SPY_RULES: Partial<TrackCfg> = {
   oppAfterStopMin: 0, chopCross: 0, earlyExitBars: 0, pmMaxCrosses: 3,
   confirmAll: false, confirmBars: 2, weak15Confirm: true, confirmBody: 0, minEntryRvol: 0,
-  premStopPct: 0, sizeRiskMax: 20, chopBlock: false, namedVC: false, minBarAtr5: 0, blockOpposeNamed: false, alertPrewarnSec: 60,
+  premStopPct: 0, sizeRiskMax: 100, chopBlock: false, namedVC: false, minBarAtr5: 0, blockOpposeNamed: false, alertPrewarnSec: 180,
   trailBufAtr15: 0.25, brkSpike: false, stopPremOnly: false, pmRvolMin: 0, sizeMode: "risk",
   // v3.14 (2026-11-17 kullanıcı kararı "hepsinde aç"): canlı 15m teyidi TÜM motorlarda açık (5m ana zaman dilimi, gecikmesiz).
   // 44 seans ölçümü (bilgi): SPY 45,8 → 47,1R · IWM 31,0 → 45,3 · AAPL −3,7 → −2,8 · QQQ 18,1 → 13,4 · NVDA 6,4 → 5,2 ·
