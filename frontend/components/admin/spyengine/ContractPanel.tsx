@@ -329,8 +329,11 @@ export default function ContractPanel({
       </tr>
     </thead>
   );
+  /** önerilen kontrat sayısı (Takip işlemi · yoksa 2) — bugünkü işlemler; arşiv günlerinde bilinmez */
+  const ctrOf = new Map(trades.map((t) => [t.id, t.contracts ?? 2]));
   /** bir opsiyon kaydı satırı — bugünkü takip ve arşiv aynı biçimde (arşivde canlı prim/tahmin yok) */
   const rowOf = (r: OptRec, isLive: boolean) => {
+    const nCtr = isLive ? ctrOf.get(r.tradeId) ?? null : null;
     const live = isLive && !r.end && !replay ? liveOf(r) : null;
     const nowP = r.end ? r.end.prem : live?.now ?? null;
     /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
@@ -354,7 +357,7 @@ export default function ContractPanel({
       <Fragment key={r.id}>
         <tr className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
           <td className="whitespace-nowrap px-2 pt-1.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
-          <td className="whitespace-nowrap px-2 pt-1.5 text-slate-100" title={`${r.label}${r.src === "model" ? " · model fiyat" : ""}`}>{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-slate-100" title={`${r.label}${r.src === "model" ? " · model fiyat" : ""}`}>{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}{nCtr != null && <b className="ml-1.5 rounded border border-sky-500/50 bg-sky-500/10 px-1.5 py-px font-sans text-[11.5px] text-sky-200">{nCtr} kontrat</b>}</td>
           <td className="whitespace-nowrap px-2 pt-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
           <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp && <b className="ml-1">✓ {r.tp.clock}</b>}</td>
           <td className={`whitespace-nowrap px-2 pt-1.5 text-right font-bold ${res == null ? "text-slate-500" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}</td>
@@ -374,7 +377,6 @@ export default function ContractPanel({
 
   /** 2026-12-10: bugünkü takibin sermaye özeti — önerilen kontrat sayısıyla (Takip işlemi · yoksa 2), 1 kontrat = 100 hisse.
    *  Maliyet = alış primi · +%20 sonucu = tablodaki "Sonuç" sütunu · taşıma = şimdiki (biten kontratta takip sonu) prim */
-  const ctrOf = new Map(trades.map((t) => [t.id, t.contracts ?? 2]));
   const cap = (() => {
     if (!recs.length) return null;
     let cost = 0, nCtr = 0, tpUsd = 0, value = 0, openCost = 0, openVal = 0, openCtr = 0, tpN = 0;
