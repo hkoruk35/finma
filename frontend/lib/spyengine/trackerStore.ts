@@ -183,7 +183,13 @@ export interface TrackerSummary {
   alertLog: { date: string; clock: string; level: string; side: string | null; text: string }[];
 }
 
-export function summarizeLog(days: TrackDay[]): TrackerSummary {
+export function summarizeLog(allDays: TrackDay[], deleted?: Set<string>): TrackerSummary {
+  // kullanıcının sildiği işlemler (opsiyon arşivi `deleted`, 2026-12-09) hiçbir özete girmez; günün R'ı da düzeltilir
+  const days = !deleted?.size ? allDays : allDays.map((d) => {
+    const drop = d.trades.filter((t) => deleted.has(`${d.date}|${t.id}`));
+    if (!drop.length) return d;
+    return { ...d, trades: d.trades.filter((t) => !drop.includes(t)), realizedR: Math.round((d.realizedR - drop.reduce((a, t) => a + (t.resultR ?? 0), 0)) * 100) / 100 };
+  });
   const all = days.flatMap((d) => d.trades.map((t) => ({ ...t, date: d.date })));
   const rules = new Map<FcRule, RuleStat>();
   for (const d of days) {

@@ -181,6 +181,12 @@ export async function readOptArchive(sym: string, days = 60): Promise<{ date: st
     .map((d) => ({ date: d, recs: visible(store, d), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
 }
 
+/** kullanıcının sildiği işlemler (`tarih|tradeId`) — Önerilen İşlemler ve Takip günlüğü özetleri de bunları dışarıda bırakır */
+export async function readOptDeleted(sym: string): Promise<Set<string>> {
+  const store = await readStore(sym);
+  return new Set(Object.values(store.deleted).flat());
+}
+
 /** tek gün: kayıtlar + sabit IV + kilit durumu */
 export async function readOptDay(sym: string, date: string): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean; deleted: string[] }> {
   const store = await readStore(sym);

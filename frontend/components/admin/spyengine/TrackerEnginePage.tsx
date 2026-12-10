@@ -767,7 +767,7 @@ function optOfTrade(idx: OptIndex, date: string, a: TrackTrade): OptRec | null {
 function tradeRow(date: string, a: TrackTrade, idx?: OptIndex): TradeRow {
   const o = idx ? optOfTrade(idx, date, a) : null;
   return {
-    date, clock: a.entryClock, side: a.side, mode: a.tag,
+    date, clock: a.entryClock, side: a.side, mode: a.tag, contracts: a.contracts ?? 2,
     setup: `${a.contracts ?? 2} kontrat · ${a.why ?? ""}${a.momWhy?.length ? ` · ${a.contracts === 1 ? "" : "momentum: "}${a.momWhy.join(", ")}` : ""}`,
     entry: a.entry, stop: a.stop0, target: a.h1,
     exitClock: a.exitClock, exit: a.exit, exitWhy: a.exitReason, r: a.resultR,
@@ -1089,12 +1089,18 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   // v3.26 Önerilen İşlemler ↔ opsiyon takibi tek kaynak: bugün Kontrat panelinin kayıtları, geçmiş günler opsiyon arşivi (10 dk'da bir)
   const [todayOpt, setTodayOpt] = useState<OptRec[]>([]);
   const [pastOpt, setPastOpt] = useState<OptRec[]>([]);
+  /** kullanıcının sildiği işlemler (`tarih|tradeId`, opsiyon arşivi) — Önerilen İşlemler'de gösterilmez, özetlere girmez */
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
   const tradesVisible = showTrades || !!panes?.includes("log");
   useEffect(() => {
     if (!tradesVisible) return;
     let cancelled = false;
     const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?days=60`, { credentials: "include", cache: "no-store" })
-      .then((r) => r.json()).then((j) => { if (!cancelled && j.ok) setPastOpt((j.days as { recs: OptRec[] }[]).flatMap((d) => d.recs)); })
+      .then((r) => r.json()).then((j) => {
+        if (cancelled || !j.ok) return;
+        setPastOpt((j.days as { recs: OptRec[] }[]).flatMap((d) => d.recs));
+        setDeletedIds(new Set(Array.isArray(j.deleted) ? (j.deleted as string[]) : []));
+      })
       .catch(() => { /* arşiv yoksa opsiyon sütunları boş */ });
     load();
     const id = setInterval(load, 10 * 60 * 1000);
@@ -1674,7 +1680,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       );
       case "log": return (
         <Fragment key={k}>
-          <TradeLogPanel today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a, optIdx))} past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a, optIdx))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+          <TradeLogPanel today={(track?.trades ?? []).filter((a) => !deletedIds.has(`${date}|${a.id}`)).map((a) => tradeRow(date ?? "", a, optIdx))} past={(trackHist?.allTrades ?? []).filter((a) => !deletedIds.has(`${a.date}|${a.id}`)).map((a) => tradeRow(a.date, a, optIdx))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Fragment>
       );
@@ -1936,8 +1942,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {/* ── Kayıtlar: Takip Sistemi'nin önerdiği işlemler (bugün canlı + arşiv) ve uyarılar ── */}
         <Hideable title="Önerilen İşlemler (kayıt)" open={showTrades} onToggle={() => setShowTrades((v) => !v)}>
           <TradeLogPanel
-            today={(track?.trades ?? []).map((a) => tradeRow(date ?? "", a, optIdx))}
-            past={(trackHist?.allTrades ?? []).map((a) => tradeRow(a.date, a, optIdx))}
+            today={(track?.trades ?? []).filter((a) => !deletedIds.has(`${date}|${a.id}`)).map((a) => tradeRow(date ?? "", a, optIdx))}
+            past={(trackHist?.allTrades ?? []).filter((a) => !deletedIds.has(`${a.date}|${a.id}`)).map((a) => tradeRow(a.date, a, optIdx))}
             todayLabel={replayDate ? "seçilen gün" : "bugün"}
           />
         </Hideable>

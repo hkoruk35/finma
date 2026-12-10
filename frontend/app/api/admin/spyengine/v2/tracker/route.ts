@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { appendTrackerAlerts, liveRefSide15, summarizeLog, updateTrackerLog, TRACK_SYMBOLS, type LiveAlert, type TrackSymbol } from "@/lib/spyengine/trackerStore";
+import { readOptDeleted } from "@/lib/spyengine/optArchiveStore";
 
 const symOf = (req: NextRequest): TrackSymbol | null => {
   const v = (req.nextUrl.searchParams.get("symbol") || "SPY").toUpperCase();
@@ -29,7 +30,8 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ok: true, ref }, { headers: { "Cache-Control": "no-store, max-age=0" } });
     }
     const days = await updateTrackerLog(req.nextUrl.searchParams.get("force") === "1", sym);
-    return NextResponse.json({ ok: true, ...summarizeLog(days) }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+    const deleted = await readOptDeleted(sym).catch(() => new Set<string>());
+    return NextResponse.json({ ok: true, ...summarizeLog(days, deleted) }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

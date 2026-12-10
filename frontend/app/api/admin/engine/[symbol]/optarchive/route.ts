@@ -8,7 +8,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { isEngineSymbol } from "@/lib/spyengine/engines";
-import { cleanRec, dayIv, freezeOptArchive, readOptArchive, readOptDay, upsertOptRecs } from "@/lib/spyengine/optArchiveStore";
+import { cleanRec, dayIv, freezeOptArchive, readOptArchive, readOptDay, readOptDeleted, upsertOptRecs } from "@/lib/spyengine/optArchiveStore";
 import type { OptRec } from "@/lib/spyengine/optionTrack";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ symb
       return NextResponse.json({ ok: true, day: await readOptDay(sym, date) }, { headers: NO_STORE });
     }
     const n = Math.min(250, Math.max(1, Number(req.nextUrl.searchParams.get("days")) || 60));
-    return NextResponse.json({ ok: true, days: await readOptArchive(sym, n) }, { headers: NO_STORE });
+    return NextResponse.json({ ok: true, days: await readOptArchive(sym, n), deleted: [...(await readOptDeleted(sym))] }, { headers: NO_STORE });
   } catch (e) {
     return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
