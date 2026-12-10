@@ -1,8 +1,8 @@
 {
   "date": "2026-12-10",
-  "generated_at": "2026-12-10T09:03:40.803350-05:00",
+  "generated_at": "2026-12-10T14:05:06.613804-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 28,
+  "active_scores_count": 37,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,7 +21,7 @@
       ]
     },
     "breakout": {
-      "count": 8,
+      "count": 10,
       "tickers": [
         "ARXS",
         "SONO",
@@ -30,7 +30,9 @@
         "MLM",
         "ALSN",
         "IBP",
-        "HON"
+        "HON",
+        "VRSK",
+        "GKOS"
       ]
     },
     "value": {

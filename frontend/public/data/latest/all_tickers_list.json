@@ -38,12 +38,12 @@
       "ticker": "WMG",
       "company": "WMG",
       "sector": "Communication Services",
-      "master_score": 48.5,
+      "master_score": 50.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 33.5099983215332,
-      "change_pct": -0.86,
+      "price": 33.58000183105469,
+      "change_pct": -0.21,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 48.5 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 50.0 | System: TREND_CONT"
     },
     {
       "ticker": "ARXS",
@@ -308,6 +308,105 @@
       "change_pct": 0.71,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 42.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "VRSK",
+      "company": "VRSK",
+      "sector": "Industrials",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 210.69000244140625,
+      "change_pct": 1.03,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "EXTR",
+      "company": "EXTR",
+      "sector": "Technology",
+      "master_score": 47.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 28.298999786376953,
+      "change_pct": -2.69,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 47.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "ATAT",
+      "company": "ATAT",
+      "sector": "Consumer Cyclical",
+      "master_score": 45.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 40.67250061035156,
+      "change_pct": 0.72,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "HALO",
+      "company": "HALO",
+      "sector": "Healthcare",
+      "master_score": 45.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 100.5199966430664,
+      "change_pct": -1.42,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "FWONK",
+      "company": "FWONK",
+      "sector": "Communication Services",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 111.4749984741211,
+      "change_pct": -1.03,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "ATRO",
+      "company": "ATRO",
+      "sector": "Industrials",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 66.93000030517578,
+      "change_pct": 1.52,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "GKOS",
+      "company": "GKOS",
+      "sector": "Healthcare",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 256.6600036621094,
+      "change_pct": 2.3,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "FNV",
+      "company": "FNV",
+      "sector": "Basic Materials",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 257.9949951171875,
+      "change_pct": -5.03,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "WDS",
+      "company": "WDS",
+      "sector": "Energy",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 21.850000381469727,
+      "change_pct": -2.63,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
     }
   ]
 }
