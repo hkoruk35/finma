@@ -12,6 +12,10 @@
  *    kaydı olmayan günü doldurur; o güne sayfa kaydı gelince sunucu kayıtlarının yerini alır.
  *  · Son BACKFILL_SESSIONS seans her motor için (sayfası hiç açılmamış olsa da) aynı yolla doldurulur; eski v1 kayıtlar
  *    (3–7 Ara, zincir offset'li — $0,01 stop primi hatası) bu yolla düzeltilir.
+ *
+ * 2026-12-09 (kullanıcı talebi: "bunu silmen gerekiyor"): SİLİNEN KAYITLAR `deleted[tarih]` (kayıt id'leri) listesinde tutulur.
+ *  Silinen kayıt arşivde gösterilmez, sayfadan tekrar yazılamaz, sunucu oynatmasıyla geri eklenmez; sayfa (ContractPanel) o
+ *  işlemi bugünkü opsiyon takibinde göstermez. Sayfa motoru işlemi üretmeye devam etse bile kayıt geri gelmez.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
@@ -29,23 +33,23 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(["AÇIK", "TP ALINDI", "STOP", "KAPANDI"]);
 const BUILT_TAG = `v${OPT_REC_V}`;
 
-interface Store { days: Record<string, OptRec[]>; iv: Record<string, number>; built: Record<string, string>; updatedAt: string }
+interface Store { days: Record<string, OptRec[]>; iv: Record<string, number>; built: Record<string, string>; deleted: Record<string, string[]>; updatedAt: string }
 
 async function readStore(sym: string): Promise<Store> {
   try {
     const { data } = await supabaseAdmin.from("shared_store").select("value").eq("key", keyOf(sym)).maybeSingle();
     const v = data?.value as Partial<Store> | undefined;
-    if (v && typeof v === "object" && v.days) return { days: v.days, iv: v.iv ?? {}, built: v.built ?? {}, updatedAt: v.updatedAt ?? "" };
+    if (v && typeof v === "object" && v.days) return { days: v.days, iv: v.iv ?? {}, built: v.built ?? {}, deleted: v.deleted ?? {}, updatedAt: v.updatedAt ?? "" };
   } catch {
     // Supabase erişilemiyorsa boş — sayfa yine çalışsın
   }
-  return { days: {}, iv: {}, built: {}, updatedAt: "" };
+  return { days: {}, iv: {}, built: {}, deleted: {}, updatedAt: "" };
 }
 
 async function writeStore(sym: string, s: Store): Promise<void> {
   const keys = Object.keys(s.days).sort();
   const cut = keys.length > MAX_DAYS ? keys[keys.length - MAX_DAYS] : null;
-  if (cut) for (const o of [s.days, s.iv, s.built] as Record<string, unknown>[]) for (const k of Object.keys(o)) if (k < cut) delete o[k];
+  if (cut) for (const o of [s.days, s.iv, s.built, s.deleted] as Record<string, unknown>[]) for (const k of Object.keys(o)) if (k < cut) delete o[k];
   s.updatedAt = new Date().toISOString();
   await supabaseAdmin.from("shared_store").upsert({ key: keyOf(sym), value: s }, { onConflict: "key" });
 }
@@ -53,6 +57,9 @@ async function writeStore(sym: string, s: Store): Promise<void> {
 const num = (v: unknown) => typeof v === "number" && Number.isFinite(v);
 const okEv = (e: unknown) => e == null || (typeof e === "object" && num((e as { t: unknown }).t) && num((e as { prem: unknown }).prem));
 const isFinal = (r: OptRec | undefined) => !!r && r.v === OPT_REC_V && r.end != null;
+/** kullanıcının sildiği kayıt (2026-12-09) — gösterilmez, geri yazılmaz */
+const isDeleted = (s: Store, date: string, id: string) => (s.deleted[date] ?? []).includes(id);
+const visible = (s: Store, date: string) => (s.days[date] ?? []).filter((r) => r.v === OPT_REC_V && !isDeleted(s, date, r.id));
 
 /** gelen kaydın şeklini doğrular (fazla alan/uzun metin kırpılır) — yalnız güncel model sürümü */
 export function cleanRec(x: unknown, sym: string): OptRec | null {
@@ -80,6 +87,7 @@ export async function upsertOptRecs(sym: string, recs: OptRec[]): Promise<number
   for (const r of recs) {
     const iv = store.iv[r.date];
     if (iv == null || Math.abs(r.iv - iv) > 0.0015) continue;
+    if (isDeleted(store, r.date, r.id)) continue;
     if ((store.days[r.date] ?? []).some((x) => x.by === "server")) { store.days[r.date] = store.days[r.date].filter((x) => x.by !== "server"); n++; }
     const day = (store.days[r.date] ??= []);
     const i = day.findIndex((x) => x.id === r.id);
@@ -146,11 +154,12 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
     const nowSec = nyDateTimeToEpoch(d, 16 * 60 + 5);
     const fine = m1.filter((b) => nyParts(b.time).ymd === d);
     // sayfa kaydı olan gün sayfanınkiyle kalır (asıl kayıt) — yalnız kilitlenir
-    const pageRecs = (store.days[d] ?? []).filter((x) => x.v === OPT_REC_V && x.by !== "server");
+    const pageRecs = visible(store, d).filter((x) => x.by !== "server");
     if (pageRecs.length) { store.days[d] = pageRecs; store.iv[d] = iv; store.built[d] = BUILT_TAG; n++; continue; }
     const old = new Map((store.days[d] ?? []).map((x) => [x.tradeId, x]));
     const out: OptRec[] = [];
     for (const t of r.trades) {
+      if (isDeleted(store, d, `${d}|${t.id}`)) continue;
       const prev = old.get(t.id);
       if (isFinal(prev) && Math.abs(prev!.iv - iv) <= 0.0015) { out.push(prev!); continue; }
       out.push(trackOption({ date: d, sym, trade: t, pick: modelPick(t, cfg, d, iv), steps: r.steps, fine: fine.length ? fine : undefined, nowSec, by: "server" }));
@@ -168,11 +177,11 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
 export async function readOptArchive(sym: string, days = 60): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }[]> {
   const store = await readStore(sym);
   return Object.keys(store.days).sort().reverse().slice(0, days)
-    .map((d) => ({ date: d, recs: store.days[d].filter((r) => r.v === OPT_REC_V), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
+    .map((d) => ({ date: d, recs: visible(store, d), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
 }
 
 /** tek gün: kayıtlar + sabit IV + kilit durumu */
-export async function readOptDay(sym: string, date: string): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }> {
+export async function readOptDay(sym: string, date: string): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean; deleted: string[] }> {
   const store = await readStore(sym);
-  return { date, recs: (store.days[date] ?? []).filter((r) => r.v === OPT_REC_V), iv: store.iv[date] ?? null, frozen: store.built[date] === BUILT_TAG };
+  return { date, recs: visible(store, date), iv: store.iv[date] ?? null, frozen: store.built[date] === BUILT_TAG, deleted: store.deleted[date] ?? [] };
 }

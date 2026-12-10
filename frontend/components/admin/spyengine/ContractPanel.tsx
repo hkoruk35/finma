@@ -45,7 +45,7 @@ function contextOf(r: TrackRead | null, C: TrackCfg): Ctx | null {
  * IV'si (sunucu, optArchiveStore.dayIv), prim yalnız model (zincir/yerel kayıt yok). Biten kayıt ve kilitli gün sunucudan okunur:
  * aynı işlem her açılışta aynı strike/prim, aynı kontrat aynı anda her satırda aynı fiyat. (v3.21'deki zincir sabitlemesi kaldırıldı.)
  */
-interface OptDay { date: string; recs: OptRec[]; iv: number | null; frozen: boolean }
+interface OptDay { date: string; recs: OptRec[]; iv: number | null; frozen: boolean; deleted?: string[] }
 
 const sideCls = (s: OptSide) => (s === "CALL" ? "text-emerald-300" : "text-rose-300");
 const ctrName = (sym: string, s: OptSide, strike: number, expiry: string, dteTxt: string) =>
@@ -209,7 +209,9 @@ export default function ContractPanel({
     // her zaman sayfanın kendi motor işlemleri (sunucu oynatması saatleri kaydırabilir); biten sayfa kaydı sunucudan, donmuş
     const iv = dayOk.iv;
     const fz = new Map(dayOk.recs.filter((r) => r.end != null && r.by !== "server").map((r) => [r.tradeId, r]));
-    return trades.map((t) => fz.get(t.id) ?? trackOption({ date: today, sym: symbol, trade: t, pick: modelPick(t, cfg, today, iv), steps: track.steps, fine: m1, nowSec }));
+    // 2026-12-09: kullanıcının arşivden sildiği işlem gösterilmez (motor üretse de)
+    const del = new Set(dayOk.deleted ?? []);
+    return trades.filter((t) => !del.has(`${today}|${t.id}`)).map((t) => fz.get(t.id) ?? trackOption({ date: today, sym: symbol, trade: t, pick: modelPick(t, cfg, today, iv), steps: track.steps, fine: m1, nowSec }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, dayOk, closedSlot, today, symbol]);
 
