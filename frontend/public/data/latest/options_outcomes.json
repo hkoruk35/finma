@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T16:30:40.395232-05:00",
+  "updated_at": "2026-12-10T17:30:18.016340-05:00",
   "tracker_version": "2.0-v242",
   "summary": {
     "total": 1107,
@@ -3748,8 +3748,8 @@
       "exit_date": null,
       "exit_reason": null,
       "pnl_pct": null,
-      "current_premium": 21.765,
-      "unrealized_pnl_pct": 19.8,
+      "current_premium": 21.685,
+      "unrealized_pnl_pct": 19.3,
       "days_held": 0,
       "peak_premium": 21.765,
       "trough_premium": 18.99,
@@ -5608,8 +5608,8 @@
       "exit_date": null,
       "exit_reason": null,
       "pnl_pct": null,
-      "current_premium": 17.01,
-      "unrealized_pnl_pct": 34.6,
+      "current_premium": 17.07,
+      "unrealized_pnl_pct": 35.0,
       "days_held": 1,
       "peak_premium": 17.325,
       "trough_premium": 11.05,
