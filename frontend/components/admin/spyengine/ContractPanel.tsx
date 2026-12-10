@@ -24,6 +24,8 @@ import { SURFACE } from "@/components/admin/spyengine/panels";
 
 const f2 = (v: number) => v.toFixed(2);
 const pct = (v: number) => `${v >= 0 ? "+" : "−"}%${Math.abs(Math.round(v * 100))}`;
+const usd = (v: number) => `${v < 0 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
+const usdS = (v: number) => `${v >= 0 ? "+" : "−"}$${Math.abs(Math.round(v)).toLocaleString("en-US")}`;
 
 interface Ctx { side: OptSide; entry: number; stop: number; kind: string }
 
@@ -370,6 +372,28 @@ export default function ContractPanel({
     );
   };
 
+  /** 2026-12-10: bugünkü takibin sermaye özeti — önerilen kontrat sayısıyla (Takip işlemi · yoksa 2), 1 kontrat = 100 hisse.
+   *  Maliyet = alış primi · +%20 sonucu = tablodaki "Sonuç" sütunu · taşıma = şimdiki (biten kontratta takip sonu) prim */
+  const ctrOf = new Map(trades.map((t) => [t.id, t.contracts ?? 2]));
+  const cap = (() => {
+    if (!recs.length) return null;
+    let cost = 0, nCtr = 0, tpUsd = 0, value = 0, openCost = 0, openVal = 0, openCtr = 0, tpN = 0;
+    for (const r of recs) {
+      const n = ctrOf.get(r.tradeId) ?? 2;
+      const c = r.buy.prem * 100 * n;
+      const live = !r.end ? liveOf(r) : null;
+      const nowP = r.end ? r.end.prem : live?.now ?? null;
+      const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
+      const res = r.tp || tpLive ? OPT_TP_PCT : nowP != null ? nowP / r.buy.prem - 1 : 0;
+      const v = nowP != null ? nowP * 100 * n : c;
+      cost += c; nCtr += n; tpUsd += c * res; value += v;
+      if (r.tp || tpLive) tpN++;
+      if (!r.end) { openCost += c; openVal += v; openCtr += n; }
+    }
+    return { cost, nCtr, tpUsd, value, openCost, openVal, openCtr, tpN };
+  })();
+  const sgnCls = (v: number) => (v >= 0 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" : "border-rose-500/40 bg-rose-500/10 text-rose-200");
+
   return (
     <div className={`${SURFACE} overflow-hidden`}>
       {/* ── başlık (sayfanın diğer bölümleriyle aynı) ── */}
@@ -439,6 +463,17 @@ export default function ContractPanel({
                   </span>
                 }
               />
+              {cap && (
+                <div className="flex flex-col gap-1">
+                  <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                    <Tile label="Günlük maliyet" value={usd(cap.cost)} sub={`${cap.nCtr} kontrat · ${recs.length} işlem`} cls="border-sky-500/40 bg-sky-500/10 text-sky-200" />
+                    <Tile label="Anlık maliyet (açık)" value={usd(cap.openCost)} sub={cap.openCtr ? `${cap.openCtr} kontrat · şimdi ${usd(cap.openVal)}` : "açık kontrat yok"} cls="border-[#1c2635] bg-[#0b1019] text-slate-200" />
+                    <Tile label={`${tpPctTxt}'de kâr realizasyonu`} value={usdS(cap.tpUsd)} sub={`${pct(cap.cost ? cap.tpUsd / cap.cost : 0)} · kâr al ${cap.tpN}/${recs.length}`} cls={sgnCls(cap.tpUsd)} />
+                    <Tile label="Taşıma — mevcut sermaye" value={usd(cap.value)} sub={`${usdS(cap.value - cap.cost)} · ${pct(cap.cost ? cap.value / cap.cost - 1 : 0)}`} cls={sgnCls(cap.value - cap.cost)} />
+                  </div>
+                  <div className="text-[11.5px] text-slate-500">Önerilen kontrat sayısıyla (1 kontrat = 100 hisse) · açık kontratlar anlık model primiyle, biten kontratlar takip sonu primiyle · yaklaşık değer, komisyon hariç</div>
+                </div>
+              )}
               <div className="overflow-x-auto rounded-md border border-[#1c2635]">
                 <table className="w-full min-w-[800px] border-collapse text-[12.5px]">
                   {optHead}
