@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "SPHR",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 146.21,
+        "entry_zone": "143.13 - 149.29",
+        "SL": 133.88,
+        "TP": 170.87
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "MOD",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 252.4,
+        "entry_zone": "243.90 - 260.90",
+        "SL": 218.4,
+        "TP": 320.41
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "LQDA",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 64.41,
+        "entry_zone": "62.82 - 66.00",
+        "SL": 58.07,
+        "TP": 77.1
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "UNFI",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 57.39,
+        "entry_zone": "56.20 - 58.58",
+        "SL": 52.63,
+        "TP": 66.91
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "S",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 32.01,
+        "entry_zone": "31.12 - 32.90",
+        "SL": 28.47,
+        "TP": 39.1
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "VRSK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 210.6,
+        "entry_zone": "207.20 - 213.99",
+        "SL": 197.0,
+        "TP": 237.78
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "VAC",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 125.0,
+        "entry_zone": "122.62 - 127.37",
+        "SL": 115.48,
+        "TP": 144.03
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "CTRE",
+        "sector": "Real Estate",
+        "action": "WATCH",
+        "price": 38.63,
+        "entry_zone": "38.20 - 39.06",
+        "SL": 36.93,
+        "TP": 42.04
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "ATEN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 37.3,
+        "entry_zone": "36.16 - 38.45",
+        "SL": 32.72,
+        "TP": 46.46
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "AMG",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 403.4,
+        "entry_zone": "396.56 - 410.24",
+        "SL": 376.03,
+        "TP": 458.13
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "INSW",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 103.67,
+        "entry_zone": "101.91 - 105.43",
+        "SL": 96.64,
+        "TP": 117.73
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "ZTO",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 20.92,
+        "entry_zone": "20.67 - 21.18",
+        "SL": 19.91,
+        "TP": 22.96
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "DIS",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 133.0,
+        "entry_zone": "131.64 - 134.36",
+        "SL": 127.56,
+        "TP": 143.89
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "GNK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 24.25,
+        "entry_zone": "23.86 - 24.64",
+        "SL": 22.71,
+        "TP": 27.34
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "WTRG",
+        "sector": "Utilities",
+        "action": "WATCH",
+        "price": 47.51,
+        "entry_zone": "47.08 - 47.95",
+        "SL": 45.78,
+        "TP": 50.98
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "GD",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 376.03,
+        "entry_zone": "372.59 - 379.47",
+        "SL": 362.25,
+        "TP": 403.59
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "OHI",
+        "sector": "Real Estate",
+        "action": "WATCH",
+        "price": 48.15,
+        "entry_zone": "47.73 - 48.57",
+        "SL": 46.46,
+        "TP": 51.52
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "MBX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 85.45,
+        "entry_zone": "81.97 - 88.93",
+        "SL": 71.52,
+        "TP": 113.31
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "AWK",
+        "sector": "Utilities",
+        "action": "WATCH",
+        "price": 157.6,
+        "entry_zone": "156.12 - 159.08",
+        "SL": 151.66,
+        "TP": 169.48
+    },
+    {
+        "date": "2026-12-10 19:00",
+        "symbol": "CZR",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 29.49,
+        "entry_zone": "29.40 - 29.58",
+        "SL": 29.12,
+        "TP": 30.23
+    }
+]
