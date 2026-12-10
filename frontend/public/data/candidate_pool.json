@@ -7,7 +7,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DAC",
@@ -153,7 +153,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "PRG",
@@ -299,7 +299,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CDW",
@@ -444,7 +444,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "WMG",
@@ -591,7 +591,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ARXS",
@@ -736,7 +736,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "SONO",
@@ -881,7 +881,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "OKE",
@@ -1026,7 +1026,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "LLYVK",
@@ -1171,7 +1171,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MIRM",
@@ -1317,7 +1317,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TDG",
@@ -1461,7 +1461,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "COMP",
@@ -1605,7 +1605,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "OSPN",
@@ -1749,7 +1749,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DT",
@@ -1894,7 +1894,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "PAYX",
@@ -2040,7 +2040,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "META",
@@ -2184,7 +2184,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "WLY",
@@ -2328,7 +2328,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "KNTK",
@@ -2473,7 +2473,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MSCI",
@@ -2619,7 +2619,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "A",
@@ -2764,7 +2764,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MMM",
@@ -2909,7 +2909,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "PBI",
@@ -3054,7 +3054,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MLM",
@@ -3199,7 +3199,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "IDXX",
@@ -3345,7 +3345,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ALSN",
@@ -3489,7 +3489,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "IBP",
@@ -3633,7 +3633,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "LNG",
@@ -3777,7 +3777,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "HON",
@@ -3922,7 +3922,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10 13:00",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MATX",
@@ -4066,7 +4066,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "VRSK",
@@ -4211,7 +4211,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "EXTR",
@@ -4355,7 +4355,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ATAT",
@@ -4500,7 +4500,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "HALO",
@@ -4644,7 +4644,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "FWONK",
@@ -4788,7 +4788,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ATRO",
@@ -4932,7 +4932,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GKOS",
@@ -5076,7 +5076,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "FNV",
@@ -5220,7 +5220,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-10",
+      "last_checked": "2026-12-10 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "WDS",
