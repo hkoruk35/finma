@@ -2,7 +2,7 @@
   "ticker": "WEN",
   "company": "The Wendy's Company",
   "date": "2026-12-10",
-  "generated_at": "2026-12-10T04:07:54.415Z",
+  "generated_at": "2026-12-10T12:50:11.231Z",
   "sector": "Consumer Cyclical",
   "industry": "Restaurants",
   "price": {
@@ -52,7 +52,7 @@
     "52w_low": 5.940000057220459
   },
   "fundamental": {
-    "pe_ratio": 19.122448,
+    "pe_ratio": 18.37255,
     "pb_ratio": 14.393241,
     "gross_margin": 0.32344002,
     "operating_margin": 0.12087,
@@ -60,9 +60,9 @@
     "market_cap": 1791945856,
     "revenue_growth_ttm": -0.005,
     "fcf_yield": 0.1067721992600205,
-    "institutional_ownership_pct": 0.91433996,
+    "institutional_ownership_pct": 0.91462,
     "dividend_rate": 0.28,
-    "dividend_yield": 0.028900001
+    "dividend_yield": 0.030199999
   },
   "scores_detail": {
     "entry_range_low": 9.16,
