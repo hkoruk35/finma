@@ -176,6 +176,10 @@ export const TRACK_CFG = {
   /** stop: "bar" = son 2 mumun ucu · "line" = VWAP/EMA20'nin (hangisi uzaksa) ötesi */
   stopMode: "bar" as "bar" | "line",
   stopPad: 0.03,
+  /** 2026-12-10: fiyat ölçeği (SPY = 1). Puan cinsinden sabit eşikler (hacim profili kovası, POC/VWAP bölgesi, sonraki seviye
+   *  toleransı, tahmin isabet eşiği, PM-kapanış farkı) bununla çarpılır — SPX ≈ 10, GLD ≈ 0,5, DRAM ≈ 0,06, IBIT ≈ 0,04.
+   *  stopPad / minStopPts sembol ayarında ayrıca ölçeklenir. Mevcut motorlar 1 (davranış aynı). */
+  pxScale: 1,
   /** giriş stopu: son N 5m mumun dibi (CALL) / tepesi (PUT) */
   stopBars: 2,
   /** dip/tepeye eklenen tampon (ATR15 x) — 15m izleyen stoptaki tamponla aynı mantık · 0 = yalnız stopPad */
@@ -817,17 +821,18 @@ function candleText(b: Bar, vwap: number | null, ema: number | null, rv: number 
 
 class Profile {
   private bins = new Map<number, number>();
+  constructor(private step = 0.05) {}
   add(b: Bar) {
     const v = b.volume || 0;
     if (v <= 0) return;
-    const lo = Math.round(b.low / 0.05), hi = Math.round(b.high / 0.05);
+    const lo = Math.round(b.low / this.step), hi = Math.round(b.high / this.step);
     const n = Math.max(1, hi - lo + 1);
     for (let k = lo; k <= hi; k++) this.bins.set(k, (this.bins.get(k) ?? 0) + v / n);
   }
   poc(): number | null {
     let best = -1, bk = 0;
     for (const [k, v] of this.bins) if (v > best) { best = v; bk = k; }
-    return best < 0 ? null : r2(bk * 0.05);
+    return best < 0 ? null : r2(bk * this.step);
   }
 }
 
@@ -957,7 +962,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   const k0At = (price: number, t: number, pmB: Bar[]): TrackK0 => {
     const h4 = emaDir(tf240, t, price).d;
     const h1 = emaDir(tf60, t, price).d;
-    const pmVsClose = prevClose == null ? 0 : price > prevClose + 0.05 ? 1 : price < prevClose - 0.05 ? -1 : 0;
+    const pmVsClose = prevClose == null ? 0 : price > prevClose + 0.05 * C.pxScale ? 1 : price < prevClose - 0.05 * C.pxScale ? -1 : 0;
     const early = pmB.filter((b) => nyParts(b.time).minutes < 9 * 60);
     const eh = early.length ? Math.max(...early.map((b) => b.high)) : null;
     const el = early.length ? Math.min(...early.map((b) => b.low)) : null;
@@ -1020,7 +1025,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
 
   // ── RTH ──
   const fine = (inp.fine ?? []).filter((b) => nyParts(b.time).ymd === date && isRth(b.time)).sort((a, b) => a.time - b.time);
-  const prof = new Profile();
+  const prof = new Profile(0.05 * C.pxScale);
   let fineIdx = 0;
   let pv = 0, vv = 0;
   const vwaps: number[] = [];
@@ -1473,7 +1478,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const warns: VetoCode[] = [];
     if (rvol5 != null && rvol5 < C.warnRvol) warns.push("LOW_RVOL");
     if (crossIdx.filter((k) => k > i - 12).length >= C.warnChop) warns.push("VWAP_CHOP");
-    if (vwap != null && poc != null && Math.abs(vwap - poc) >= 0.05 && c > Math.min(vwap, poc) && c < Math.max(vwap, poc)) warns.push("VWAP_POC_ZONE");
+    if (vwap != null && poc != null && Math.abs(vwap - poc) >= 0.05 * C.pxScale && c > Math.min(vwap, poc) && c < Math.max(vwap, poc)) warns.push("VWAP_POC_ZONE");
     if (eventDay) warns.push("EVENT_K1");
 
     // tetik yönü = 15m yönü; 15m VWAP–EMA20 arasındaysa (mixedEntry) 15m EMA20 tarafı — o zaman hacim VE formasyon birlikte aranır
@@ -1708,7 +1713,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const h1Mult = chop ? C.chopH1R : C.h1R;
         const tp1 = r2(c + d * h1Mult * rPts);
         const h2R = r2(c + d * C.h2R * rPts);
-        const nl = nextLevel(d, tp1, 0.05);
+        const nl = nextLevel(d, tp1, 0.05 * C.pxScale);
         const h2 = nl && d * (nl.price - h2R) < 0 ? r2(nl.price) : h2R;
         // kuvvetli momentum → daha büyük pozisyon önerisi (piyasa gerçeği: trend sürerken her geri çekilmede ekle)
         const momF = {
@@ -1848,7 +1853,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const target = tgt && Math.abs(tgt.price - c) <= 2.5 * a15 ? tgt : { price: r2(c + fdir * a15), label: "1 ATR15 hareket" };
       // iptal = 15m teyidinin bozulacağı çizgi (VWAP / EMA20'nin uzak olanı)
       const invP = fdir > 0 ? Math.min(vwap ?? c, ema15 ?? c, ema5 ?? c) : Math.max(vwap ?? c, ema15 ?? c, ema5 ?? c);
-      const inv = fdir * (c - invP) > 0.05 ? { price: invP, label: "VWAP/EMA20" } : { price: r2(c - fdir * 0.6 * a15), label: "0,6 ATR15 ters" };
+      const inv = fdir * (c - invP) > 0.05 * C.pxScale ? { price: invP, label: "VWAP/EMA20" } : { price: r2(c - fdir * 0.6 * a15), label: "0,6 ATR15 ters" };
       const rs = FC_RULES[rule];
       fc = {
         dir: fdir, target: r2(target.price), targetLabel: target.label, invalid: r2(inv.price), invalidLabel: inv.label, rule,
@@ -1956,7 +1961,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         if (s.fc.dir > 0 ? x.high >= s.fc.target : x.low <= s.fc.target) { tHit = true; break; }
       }
     }
-    s.out = { move, hit: s.fc.dir ? Math.sign(move) === s.fc.dir && Math.abs(move) >= 0.05 : null, targetHit: tHit, invalidHit: iHit, done };
+    s.out = { move, hit: s.fc.dir ? Math.sign(move) === s.fc.dir && Math.abs(move) >= 0.05 * C.pxScale : null, targetHit: tHit, invalidHit: iHit, done };
   });
   const scored = rthSteps.filter((s) => s.fc.dir && s.out?.done && s.min <= C.trackEnd);
   const pred = { n: scored.length, hit: scored.filter((s) => s.out?.hit).length, tHit: scored.filter((s) => s.out?.targetHit).length };

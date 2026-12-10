@@ -74,6 +74,9 @@ export interface NyParts {
 
 const nyCache = new Map<number, NyParts>();
 
+/** Motor sembolü → Yahoo sembolü (2026-12-10: SPX endeksi Yahoo'da ^SPX; zincir SPXW günlük vadeleri dahil). Diğerleri aynen. */
+export const yahooSym = (s: string): string => (s === "SPX" ? "^SPX" : s);
+
 export function nyParts(unixSec: number): NyParts {
   const key = Math.floor(unixSec);
   const hit = nyCache.get(key);

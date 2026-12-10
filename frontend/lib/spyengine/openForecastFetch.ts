@@ -4,7 +4,7 @@
  * 60 sn önbellek. Hesap saf modülde (openForecast.ts).
  */
 
-import { nyParts, nyDateTimeToEpoch, isRthBar, bucketAggregate, ema, type Bar } from "./core";
+import { nyParts, nyDateTimeToEpoch, isRthBar, bucketAggregate, ema, yahooSym, type Bar } from "./core";
 import { openForecast, CHECKPOINTS, type OpenForecast, type FutQuote } from "./openForecast";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -19,7 +19,7 @@ export async function chart(symbol: string, range = "5d", interval: "5m" | "1m" 
   for (const host of HOSTS) {
     try {
       const res = await fetch(
-        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=true`,
+        `https://${host}/v8/finance/chart/${encodeURIComponent(yahooSym(symbol))}?interval=${interval}&range=${range}&includePrePost=true`,
         { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(8000) },
       );
       if (!res.ok) continue;

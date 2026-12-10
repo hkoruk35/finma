@@ -1,5 +1,5 @@
 /**
- * Takip Sistemi motorları — tek kayıt (SPY · QQQ · IWM · NVDA · AAPL · TSLA · AMZN).
+ * Takip Sistemi motorları — tek kayıt (SPY · QQQ · IWM · IBIT · GLD · DRAM · SPX · NVDA · AAPL · TSLA · AMZN + hub hisseleri).
  *
  * Yedi sayfa birebir aynı tasarım ve aynı saf motorla (lib/spyengine/tracker.ts · trackerRead) çalışır; ayrışan yalnız
  * veri ucu, sayfa adresi, renk ve sembol başına Takip ayarı (TRACK_CFG + o sembole ölçülmüş küçük farklar).
@@ -12,7 +12,8 @@ import { QQQ_TRACK_CFG, QQQ_TRACK_LOG_VERSION, QQQ_TRACK_VERSION } from "../qqqe
 
 /** 2026-11-11: öncelik/ikinci liste hisseleri de motor oldu (HUB_STOCKS) — ölçülmemiş genel hisse ayarıyla, sayfa /admin/stockengine/{SEMBOL}. */
 export const HUB_STOCKS = ["AMD", "META", "PLTR", "COIN", "HOOD", "AVGO", "MU", "MSFT", "GOOGL", "NFLX", "ORCL", "TSM", "INTC", "SMCI", "MSTR", "SOFI", "JPM", "XOM"] as const;
-export const ENGINE_SYMBOLS = ["SPY", "QQQ", "IWM", "NVDA", "AAPL", "TSLA", "AMZN", ...HUB_STOCKS] as const;
+/** 2026-12-10 (kullanıcı talebi): ana takip 7 endeks/ETF — SPY · QQQ · IWM · IBIT · GLD · DRAM · SPX (adminHub INDEX_ENGINES) */
+export const ENGINE_SYMBOLS = ["SPY", "QQQ", "IWM", "IBIT", "GLD", "DRAM", "SPX", "NVDA", "AAPL", "TSLA", "AMZN", ...HUB_STOCKS] as const;
 export type EngineSymbol = (typeof ENGINE_SYMBOLS)[number];
 
 export const isEngineSymbol = (v: string): v is EngineSymbol => (ENGINE_SYMBOLS as readonly string[]).includes(v);
@@ -51,7 +52,7 @@ function versionOf(sym: string, cfg: TrackCfg): string {
   return `${TRACK_LOG_VERSION}-${sym.toLowerCase()}-${h.toString(36)}`;
 }
 
-const LEGACY_PAGES = new Set(["IWM", "NVDA", "AAPL", "TSLA", "AMZN"]);
+const LEGACY_PAGES = new Set(["IWM", "IBIT", "GLD", "DRAM", "SPX", "NVDA", "AAPL", "TSLA", "AMZN"]);
 const stock = (s: string) => ({
   page: LEGACY_PAGES.has(s) ? `/admin/${s.toLowerCase()}engine/v1` : `/admin/stockengine/${s}`,
   stream: `/api/admin/engine/${s}`,
@@ -92,6 +93,21 @@ export const AMZN_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEK
 
 /** Genel hisse ayarı — SPY'a özel kurallar kapalı + haftalık vade; HİSSEYE ÖZEL ÖLÇÜM YOK (NVDA/AAPL/TSLA/AMZN gibi kalibre edilmedi). */
 export const GENERIC_STOCK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...WEEKLY };
+
+/**
+ * 2026-12-10 (kullanıcı talebi: "SPY formatını bu yeni tickerlara uygula") — endeks/ETF motorları IBIT · GLD · DRAM · SPX.
+ * SPY ile aynı sayfa, motor ve kurallar; fiyata bağlı puan ayarları SPY fiyatına (~725) oranla ölçeklenir: pxScale (sabit 0,05 eşikleri),
+ * stopPad (0,03) ve minStopPts (0,3). Kontrat: v3.31 momentum/hacim puanı (1–10) TÜM günlerde (yeni motor — korunacak eski arşiv yok).
+ * Opsiyon vadeleri Yahoo zincirinden (2026-12-10): IBIT / GLD / SPX her gün (0DTE) · DRAM yalnız Pzt/Çrş/Cum → en yakın vade.
+ * Strike adımı zincirden: IBIT 0,5 · GLD 1 · DRAM 0,5 · SPX 5. SEMBOLE ÖZEL ÖLÇÜM/KALİBRASYON YOK.
+ */
+const NEW_SCALE = { sizeScaleFrom: "2000-01-01" };
+/** SPX = S&P 500 endeksinin kendisi (SPY × ~10): SPY'a özel kurallar dahil SPY ayarının tamamı · Yahoo ^SPX (core.yahooSym) */
+export const SPX_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...NEW_SCALE, pxScale: 10, stopPad: 0.3, minStopPts: 3, strikeStep: 5 };
+/** GLD (~350 $) · IBIT (~28 $) · DRAM (~42 $): SPY'a özel kurallar kapalı (IWM gibi) */
+export const GLD_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...NEW_SCALE, pxScale: 0.5, stopPad: 0.015, minStopPts: 0.15, strikeStep: 1 };
+export const IBIT_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...NEW_SCALE, pxScale: 0.04, stopPad: 0.01, minStopPts: 0.012, strikeStep: 0.5 };
+export const DRAM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...NEW_SCALE, pxScale: 0.06, stopPad: 0.01, minStopPts: 0.02, strikeStep: 0.5, optLabel: "haftalık", x8Entry: false };
 const HUB_META: Record<(typeof HUB_STOCKS)[number], [string, string]> = {
   AMD: ["AMD", "border-red-500/60 bg-red-500/15 text-red-300 hover:bg-red-500/30"],
   META: ["Meta", "border-blue-500/60 bg-blue-500/15 text-blue-300 hover:bg-blue-500/30"],
@@ -137,6 +153,10 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
   NVDA: { symbol: "NVDA", name: "NVIDIA", ...stock("NVDA"), cls: "border-lime-500/60 bg-lime-500/15 text-lime-300 hover:bg-lime-500/30", cfg: NVDA_TRACK_CFG, version: versionOf("NVDA", NVDA_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "NVDA: stop > 2 ATR5 ise giriş yok · zayıf 15m'de ek onay beklenmez · aşırı testere günde (VWAP 8+ kesişme) giriş yok · en yakın haftalık vade." },
   AAPL: { symbol: "AAPL", name: "Apple", ...stock("AAPL"), cls: "border-slate-400/60 bg-slate-400/15 text-slate-200 hover:bg-slate-400/30", cfg: AAPL_TRACK_CFG, version: versionOf("AAPL", AAPL_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "AAPL: stop tamponu 0,5 ATR15 · ilk hedef 2R · en yakın haftalık vade. Ölçüm kanıtı zayıf — küçük riskle izleyin." },
   TSLA: { symbol: "TSLA", name: "Tesla", ...stock("TSLA"), cls: "border-rose-500/60 bg-rose-500/15 text-rose-300 hover:bg-rose-500/30", cfg: TSLA_TRACK_CFG, version: versionOf("TSLA", TSLA_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "TSLA: kırılım-tazeliği girişi yok · 1R'de tamamı kapanır · testere günde giriş yok · varsayılan risk 100 $. 45 seansta ≈ başabaş — KANITLANMIŞ KENAR YOK." },
+  IBIT: { symbol: "IBIT", name: "iShares Bitcoin ETF", ...stock("IBIT"), cls: "border-orange-400/60 bg-orange-400/15 text-orange-200 hover:bg-orange-400/30", cfg: IBIT_TRACK_CFG, version: versionOf("IBIT", IBIT_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "IBIT (Bitcoin ETF): SPY formatı, SPY'a özel kurallar kapalı · fiyat ölçeği 0,04 · günlük vade (0DTE), strike adımı 0,5 · kontrat 1–10 momentum/hacim puanı. Ölçüm/kalibrasyon yok — küçük riskle izleyin." },
+  GLD: { symbol: "GLD", name: "SPDR Altın ETF", ...stock("GLD"), cls: "border-yellow-400/60 bg-yellow-400/15 text-yellow-200 hover:bg-yellow-400/30", cfg: GLD_TRACK_CFG, version: versionOf("GLD", GLD_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "GLD (altın): SPY formatı, SPY'a özel kurallar kapalı · fiyat ölçeği 0,5 · günlük vade (0DTE), strike adımı 1 · kontrat 1–10 momentum/hacim puanı. Ölçüm/kalibrasyon yok — küçük riskle izleyin." },
+  DRAM: { symbol: "DRAM", name: "Roundhill Memory ETF", ...stock("DRAM"), cls: "border-teal-500/60 bg-teal-500/15 text-teal-300 hover:bg-teal-500/30", cfg: DRAM_TRACK_CFG, version: versionOf("DRAM", DRAM_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "en yakın vade", note: "DRAM (bellek çipleri ETF): SPY formatı, SPY'a özel kurallar kapalı · fiyat ölçeği 0,06 · vadeler yalnız Pzt/Çrş/Cum → en yakın vade, strike adımı 0,5 · kontrat 1–10 momentum/hacim puanı. Ölçüm/kalibrasyon yok — küçük riskle izleyin." },
+  SPX: { symbol: "SPX", name: "S&P 500 Endeksi", ...stock("SPX"), cls: "border-fuchsia-500/60 bg-fuchsia-500/15 text-fuchsia-300 hover:bg-fuchsia-500/30", cfg: SPX_TRACK_CFG, version: versionOf("SPX", SPX_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPX (S&P 500 endeksi, Yahoo ^SPX): SPY'ın tüm kuralları (SPY'a özel olanlar dahil) · fiyat ölçeği 10 (stop tamponu 0,3 · asgari stop 3 puan) · günlük SPXW vadesi (0DTE), strike adımı 5 · kontrat 1–10 momentum/hacim puanı. Nakit uzlaşmalı, kontrat primi SPY'ın ~10 katı." },
   AMZN: { symbol: "AMZN", name: "Amazon", ...stock("AMZN"), cls: "border-orange-500/60 bg-orange-500/15 text-orange-300 hover:bg-orange-500/30", cfg: AMZN_TRACK_CFG, version: versionOf("AMZN", AMZN_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "AMZN: stop tamponu 0,2 ATR15 · kapanış konumu şartı yok · testere günde (VWAP 6+ kesişme) giriş yok · en yakın haftalık vade." },
   ...(Object.fromEntries(HUB_STOCKS.map((h) => [h, hubEngine(h)])) as Record<(typeof HUB_STOCKS)[number], EngineDef>),
 };

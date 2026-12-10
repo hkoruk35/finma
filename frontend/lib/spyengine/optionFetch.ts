@@ -10,7 +10,7 @@
  * bugünün NY tarihiyle karşılaştırılır.
  */
 
-import { nyParts } from "./core";
+import { nyParts, yahooSym } from "./core";
 import { computeOptionLevels, type OptionLevels, type OptionRow } from "./optionLevels";
 
 const UA =
@@ -86,7 +86,7 @@ export async function fetchOptionLevels(symbol = "SPY"): Promise<OptionLevels | 
     return r;
   };
 
-  const list = await call(`/v7/finance/options/${symbol}`);
+  const list = await call(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
   const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0];
   const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite);
   if (!dates.length) return cache?.value ?? null;
@@ -96,7 +96,7 @@ export async function fetchOptionLevels(symbol = "SPY"): Promise<OptionLevels | 
   const pick = withYmd.find((x) => x.ymd >= todayNy);
   if (!pick) return cache?.value ?? null;
 
-  const chain = await call(`/v7/finance/options/${symbol}?date=${pick.e}`);
+  const chain = await call(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${pick.e}`);
   const r = (chain.json as {
     optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown; puts?: unknown }[] }[] };
   } | null)?.optionChain?.result?.[0];
@@ -153,7 +153,7 @@ const bookCache = new Map<string, { at: number; value: QuoteBook }>();
 export async function fetchQuoteBook(symbol = "SPY"): Promise<QuoteBook | null> {
   const c = bookCache.get(symbol);
   if (c && Date.now() - c.at < 2000) return c.value;
-  const r = await callAuthed(`/v7/finance/quote?symbols=${symbol}`);
+  const r = await callAuthed(`/v7/finance/quote?symbols=${encodeURIComponent(yahooSym(symbol))}`);
   const q = (r.json as { quoteResponse?: { result?: Record<string, unknown>[] } } | null)?.quoteResponse?.result?.[0];
   if (!q) return c?.value ?? null;
   const num = (v: unknown) => (Number.isFinite(Number(v)) && v != null ? Number(v) : null);
@@ -195,13 +195,13 @@ const flowCache = new Map<string, { at: number; value: OptionFlow }>();
 export async function fetchOptionFlow(symbol = "SPY"): Promise<OptionFlow | null> {
   const c = flowCache.get(symbol);
   if (c && Date.now() - c.at < 60_000) return c.value;
-  const list = await callAuthed(`/v7/finance/options/${symbol}`);
+  const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
   const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0];
   const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
   const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
   const pick = dates.map((e) => ({ e, ymd: new Date(e * 1000).toISOString().slice(0, 10) })).find((x) => x.ymd >= todayNy);
   if (!pick) return c?.value ?? null;
-  const chain = await callAuthed(`/v7/finance/options/${symbol}?date=${pick.e}`);
+  const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${pick.e}`);
   const r = (chain.json as {
     optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
   } | null)?.optionChain?.result?.[0];
@@ -263,7 +263,7 @@ export async function fetchOptionLadder(symbol = "SPY", targets: number[] = [0, 
   const key = `${symbol}|${targets.join(",")}`;
   const c = ladderCache.get(key);
   if (c && Date.now() - c.at < LADDER_MS) return c.value;
-  const list = await callAuthed(`/v7/finance/options/${symbol}`);
+  const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
   const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[]; quote?: { regularMarketPrice?: number } }[] } } | null)?.optionChain?.result?.[0];
   const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
   if (!dates.length) return c?.value ?? null;
@@ -289,7 +289,7 @@ export async function fetchOptionLadder(symbol = "SPY", targets: number[] = [0, 
   let spot = Number(res0?.quote?.regularMarketPrice);
   const expiries: LadderExpiry[] = [];
   for (const p of picks) {
-    const chain = await callAuthed(`/v7/finance/options/${symbol}?date=${p.e}`);
+    const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${p.e}`);
     const r = (chain.json as {
       optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
     } | null)?.optionChain?.result?.[0];
@@ -315,7 +315,7 @@ const expListCache = new Map<string, { at: number; list: { e: number; ymd: strin
 export async function fetchExpiryChain(symbol: string, pick: string | { minDte: number }): Promise<ExpiryChain | null> {
   let L = expListCache.get(symbol);
   if (!L || Date.now() - L.at > 10 * 60 * 1000) {
-    const list = await callAuthed(`/v7/finance/options/${symbol}`);
+    const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
     const dates = ((list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0]?.expirationDates ?? [])
       .map(Number).filter(Number.isFinite).sort((x, y) => x - y);
     if (!dates.length) return null;
@@ -326,7 +326,7 @@ export async function fetchExpiryChain(symbol: string, pick: string | { minDte: 
   const dteOf = (ymd: string) => Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / 86_400_000);
   const hit = typeof pick === "string" ? L.list.find((x) => x.ymd === pick) : L.list.find((x) => dteOf(x.ymd) >= pick.minDte);
   if (!hit) return null;
-  const chain = await callAuthed(`/v7/finance/options/${symbol}?date=${hit.e}`);
+  const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${hit.e}`);
   const r = (chain.json as {
     optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
   } | null)?.optionChain?.result?.[0];

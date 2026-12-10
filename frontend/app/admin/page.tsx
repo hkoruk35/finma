@@ -27,11 +27,15 @@ async function safeCount(url: string, pick: (d: any) => number): Promise<number 
 /** Dört ana bölüm — her biri merkez sayfasına gider, kart içinde canlı özet fiyatlar */
 const SECTIONS = [
   {
-    href: "/admin/merkez/endeks", icon: "⚡", title: "Endeks", sub: "SPY · QQQ · IWM gün içi motorları", accent: "#d29922",
+    href: "/admin/merkez/endeks", icon: "⚡", title: "Endeks", sub: "SPY · QQQ · IWM · IBIT · GLD · DRAM · SPX gün içi motorları", accent: "#d29922",
     items: [
       { symbol: "SPY", name: "S&P 500", href: "/admin/spyengine/v1" },
       { symbol: "QQQ", name: "Nasdaq 100", href: "/admin/qqqengine/v1" },
       { symbol: "IWM", name: "Russell 2000", href: "/admin/iwmengine/v1" },
+      { symbol: "IBIT", name: "Bitcoin ETF", href: "/admin/ibitengine/v1" },
+      { symbol: "GLD", name: "Altın ETF", href: "/admin/gldengine/v1" },
+      { symbol: "DRAM", name: "Bellek ETF", href: "/admin/dramengine/v1" },
+      { symbol: "SPX", name: "S&P 500 Endeksi", href: "/admin/spxengine/v1" },
     ],
   },
   {

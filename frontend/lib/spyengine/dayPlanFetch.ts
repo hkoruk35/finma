@@ -7,7 +7,7 @@
  *   • Bilanço: Yahoo quoteSummary calendarEvents (crumb) — mega cap listesi; saat yalnız kaynak verirse yazılır
  */
 
-import { nyParts, type Bar } from "./core";
+import { nyParts, yahooSym, type Bar } from "./core";
 import { IV_INDEX, MEGA_CAPS, DAYPLAN_CFG } from "./dayPlanConfig";
 import type { DayEvent } from "./dayPlan";
 
@@ -35,7 +35,7 @@ export async function yahooBars(symbol: string, interval: "5m" | "1d", range: st
   for (const host of HOSTS) {
     try {
       const res = await fetch(
-        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${interval}&range=${range}&includePrePost=${prePost}`,
+        `https://${host}/v8/finance/chart/${encodeURIComponent(yahooSym(symbol))}?interval=${interval}&range=${range}&includePrePost=${prePost}`,
         { headers: { "User-Agent": UA }, cache: "no-store", signal: AbortSignal.timeout(12000) },
       );
       if (!res.ok) continue;

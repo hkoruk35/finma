@@ -871,8 +871,9 @@ function MultiScreen({ symbol, panes }: { symbol: string; panes: string[] | null
   );
 }
 
-/** başlıkta yalnız ana endeksler (kullanıcı kararı 2026-12-09) — diğer motorlar soldaki menüden; açık motor listede yoksa yine görünür */
-const HEADER_ENGINES: EngineSymbol[] = ["SPY", "QQQ", "IWM"];
+/** başlıkta yalnız ana endeks/ETF'ler (kullanıcı kararı 2026-12-09; 2026-12-10 IBIT · GLD · DRAM · SPX eklendi — toplam 7) — diğer motorlar
+ *  soldaki menüden; açık motor listede yoksa yine görünür */
+const HEADER_ENGINES: EngineSymbol[] = ["SPY", "QQQ", "IWM", "IBIT", "GLD", "DRAM", "SPX"];
 
 function EngineSwitcher({ current }: { current: EngineSymbol }) {
   const list = HEADER_ENGINES.includes(current) ? HEADER_ENGINES : [...HEADER_ENGINES, current];

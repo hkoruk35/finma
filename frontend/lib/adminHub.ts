@@ -5,7 +5,8 @@
 
 import type { EngineSymbol } from "./spyengine/engines";
 
-export const INDEX_ENGINES: EngineSymbol[] = ["SPY", "QQQ", "IWM"];
+/** ana takip edilen 7 endeks/ETF (2026-12-10: IBIT · GLD · DRAM · SPX eklendi) */
+export const INDEX_ENGINES: EngineSymbol[] = ["SPY", "QQQ", "IWM", "IBIT", "GLD", "DRAM", "SPX"];
 
 /** Kaldıraçlı ETF'ler (SPY sinyalli). Yeni ETF eklemek = bu listeye bir satır. Henüz kendi motoru yok — yalnız canlı fiyat + SPY motoru bağlantısı. */
 export const LEVERAGED_ETFS: { symbol: string; name: string; note: string }[] = [

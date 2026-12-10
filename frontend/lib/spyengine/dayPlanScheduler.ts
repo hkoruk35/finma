@@ -9,7 +9,7 @@ import { nyParts } from "./core";
 import { SNAPSHOT_MIN } from "./dayPlanConfig";
 import { computePlan, saveVersion } from "./dayPlanStore";
 
-const SYMBOLS = ["SPY", "QQQ", "IWM"];
+const SYMBOLS = ["SPY", "QQQ", "IWM", "IBIT", "GLD", "DRAM", "SPX"];
 const TICK_MS = 60 * 1000;
 const state = globalThis as typeof globalThis & { __dayPlanScheduler?: NodeJS.Timeout };
 let done = "";

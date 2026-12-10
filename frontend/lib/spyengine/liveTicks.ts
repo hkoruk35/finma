@@ -14,11 +14,11 @@
  *   Motorun kararları yalnız KAPANMIŞ mumlarla verildiği için bu yalnız canlı fiyatı ve oluşan mumu hızlandırır.
  */
 import WebSocket from "ws";
-import type { Bar } from "./core";
+import { yahooSym, type Bar } from "./core";
 import type { SpyBundle } from "./market";
 
 const URL = "wss://streamer.finance.yahoo.com/?version=2";
-const SYMBOLS = ["SPY", "QQQ", "IWM", "NVDA", "AAPL", "TSLA", "AMZN"];
+const SYMBOLS = ["SPY", "QQQ", "IWM", "NVDA", "AAPL", "TSLA", "AMZN", "IBIT", "GLD", "DRAM", "^SPX"];
 const IDLE_CLOSE_MS = 10 * 60 * 1000;
 const SILENT_RECONNECT_MS = 45 * 1000;
 const MAX_TICK_AGE_SEC = 20;
@@ -160,7 +160,7 @@ function connect() {
 export function getLiveTick(symbol: string, nowSec = Math.floor(Date.now() / 1000)): LiveTick | null {
   S.lastRead = Date.now();
   if (!S.ws && !S.timer) connect();
-  const t = S.ticks.get(symbol.toUpperCase());
+  const t = S.ticks.get(yahooSym(symbol.toUpperCase()));
   if (!t || nowSec - t.time > MAX_TICK_AGE_SEC) return null;
   return t;
 }

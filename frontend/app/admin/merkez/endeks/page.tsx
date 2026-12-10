@@ -13,7 +13,7 @@ export default function IndexHubPage() {
     ...SECONDARY_STOCKS.map((s) => ({ symbol: s, page: ENGINES[s].page, group: "2. grup" })),
   ];
   return (
-    <HubShell title="⚡ Endeks Merkezi" subtitle="SPY · QQQ · IWM — gün içi Takip Sistemi motorları (0DTE).">
+    <HubShell title="⚡ Endeks Merkezi" subtitle="SPY · QQQ · IWM · IBIT · GLD · DRAM · SPX — gün içi Takip Sistemi motorları.">
       <HubSection title="Motor izleme listesi — tüm motorlar" hint="Pozisyon / tetik hazır / erken uyarı olanlar en üstte · ticker üzerine gel: grafik · tıkla: motor sayfası">
         <EngineMonitor symbols={monitor} />
       </HubSection>

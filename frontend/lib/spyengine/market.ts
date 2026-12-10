@@ -21,7 +21,7 @@
  */
 
 import "server-only";
-import type { Bar } from "./core";
+import { yahooSym, type Bar } from "./core";
 import {
   normalizeBars, snapToInterval, dropBadPrints, nyParts,
   PRE_OPEN_MIN, POST_CLOSE_MIN, RTH_OPEN_MIN, RTH_CLOSE_MIN,
@@ -126,7 +126,7 @@ async function fetchChartRaw(
   for (const host of HOSTS) {
     try {
       const url =
-        `https://${host}/v8/finance/chart/${encodeURIComponent(symbol)}` +
+        `https://${host}/v8/finance/chart/${encodeURIComponent(yahooSym(symbol))}` +
         `?interval=${interval}&range=${range}&includePrePost=${prePost ? "true" : "false"}`;
       const res = await fetch(url, {
         headers: YF_HEADERS,
@@ -602,7 +602,7 @@ export async function fetchAtmContract(
   return cached(`chain:${underlying}:${expiryEpoch}:${isCall}:${Math.round(spot)}`, TTL.chain, async () => {
     for (const host of HOSTS) {
       try {
-        const url = `https://${host}/v7/finance/options/${encodeURIComponent(underlying)}?date=${expiryEpoch}`;
+        const url = `https://${host}/v7/finance/options/${encodeURIComponent(yahooSym(underlying))}?date=${expiryEpoch}`;
         const res = await fetch(url, {
           headers: YF_HEADERS,
           cache: "no-store",
