@@ -13,7 +13,7 @@
  */
 
 import { LADDER_CFG, type LadderCfg } from "../spyengine/ladder";
-import { TRACK_CFG, TRACK_VERSION, type TrackCfg } from "../spyengine/tracker";
+import { TRACK_CFG, TRACK_LOG_VERSION, TRACK_VERSION, type TrackCfg } from "../spyengine/tracker";
 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -85,3 +85,5 @@ export const QQQ_TRACK_CFG: TrackCfg = { ...TRACK_CFG, live15: true, live15Exit:
 // v3.7: SPY'ın gap kapısı ve sıçrama eğilim şartı QQQ'da da açık (TRACK_CFG'den miras) — 45 seans 18,2 → 19,8R
 /** QQQ kayıt sürümü (kurallar SPY'dan ayrıştı — değişince QQQ geriye dönük kayıtları yeniden üretilir) */
 export const QQQ_TRACK_VERSION = `${TRACK_VERSION}-q3`;
+/** geçmiş günleri yeniden üretme sürümü (tracker.ts TRACK_LOG_VERSION) */
+export const QQQ_TRACK_LOG_VERSION = `${TRACK_LOG_VERSION}-q3`;

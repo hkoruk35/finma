@@ -7,8 +7,8 @@
  * Sayfa (TrackerEnginePage), sunucu günlüğü (trackerStore) ve motor geçiş çubuğu buradan okur.
  */
 
-import { TRACK_CFG, TRACK_VERSION, TRACK_VERSION_DATE, NON_SPY_RULES, type TrackCfg } from "./tracker";
-import { QQQ_TRACK_CFG, QQQ_TRACK_VERSION } from "../qqqengine/config";
+import { TRACK_CFG, TRACK_LOG_VERSION, TRACK_VERSION, TRACK_VERSION_DATE, NON_SPY_RULES, type TrackCfg } from "./tracker";
+import { QQQ_TRACK_CFG, QQQ_TRACK_LOG_VERSION, QQQ_TRACK_VERSION } from "../qqqengine/config";
 
 /** 2026-11-11: öncelik/ikinci liste hisseleri de motor oldu (HUB_STOCKS) — ölçülmemiş genel hisse ayarıyla, sayfa /admin/stockengine/{SEMBOL}. */
 export const HUB_STOCKS = ["AMD", "META", "PLTR", "COIN", "HOOD", "AVGO", "MU", "MSFT", "GOOGL", "NFLX", "ORCL", "TSM", "INTC", "SMCI", "MSTR", "SOFI", "JPM", "XOM"] as const;
@@ -48,7 +48,7 @@ function versionOf(sym: string, cfg: TrackCfg): string {
   const diff = JSON.stringify(Object.keys(cfg).filter((k) => JSON.stringify(cfg[k as keyof TrackCfg]) !== JSON.stringify(TRACK_CFG[k as keyof TrackCfg])).sort().map((k) => [k, cfg[k as keyof TrackCfg]]));
   let h = 0;
   for (let i = 0; i < diff.length; i++) h = (h * 31 + diff.charCodeAt(i)) >>> 0;
-  return `${TRACK_VERSION}-${sym.toLowerCase()}-${h.toString(36)}`;
+  return `${TRACK_LOG_VERSION}-${sym.toLowerCase()}-${h.toString(36)}`;
 }
 
 const LEGACY_PAGES = new Set(["IWM", "NVDA", "AAPL", "TSLA", "AMZN"]);
@@ -124,14 +124,14 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
     stream: "/api/admin/spyengine/v2", optlevels: "/api/admin/spyengine/v2/optlevels",
     openForecast: "/api/admin/spyengine/v2/openforecast", closeForecast: "/api/admin/spyengine/v2/forecast",
     riskKey: "spyengine_risk_usd", cls: "border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/30",
-    cfg: TRACK_CFG, version: TRACK_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
+    cfg: TRACK_CFG, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
   },
   QQQ: {
     symbol: "QQQ", name: "Nasdaq 100 ETF", page: "/admin/qqqengine/v1",
     stream: "/api/admin/qqqengine/v2", optlevels: "/api/admin/qqqengine/v2/optlevels",
     openForecast: null, closeForecast: null,
     riskKey: "qqqengine_risk_usd", cls: "border-sky-500/60 bg-sky-500/15 text-sky-300 hover:bg-sky-500/30",
-    cfg: QQQ_TRACK_CFG, version: QQQ_TRACK_VERSION, versionLabel: `v${QQQ_TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "QQQ'nun kendi 5m süzgeçleri: SPY v3.2 kuralları (sıçrama kırılımı, erken çıkış, 12:00 sonrası RVOL şartı) + RVOL ≥ 0,85 · testere günde giriş yok · QQQ oynaklığı için gevşek stop (tampon 0,2 ATR15, asgari 0,65 ATR5).",
+    cfg: QQQ_TRACK_CFG, version: QQQ_TRACK_LOG_VERSION, versionLabel: `v${QQQ_TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "QQQ'nun kendi 5m süzgeçleri: SPY v3.2 kuralları (sıçrama kırılımı, erken çıkış, 12:00 sonrası RVOL şartı) + RVOL ≥ 0,85 · testere günde giriş yok · QQQ oynaklığı için gevşek stop (tampon 0,2 ATR15, asgari 0,65 ATR5).",
   },
   IWM: { symbol: "IWM", name: "Russell 2000 ETF", ...stock("IWM"), cls: "border-violet-500/60 bg-violet-500/15 text-violet-300 hover:bg-violet-500/30", cfg: IWM_TRACK_CFG, version: versionOf("IWM", IWM_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "IWM v3.13: 15m teyidi oluşan 15m mumdan (gecikmesiz) · 15m yön teyidi VWAP'tan en az 0,3 ATR15 uzakta kapanmalı (VWAP etrafında salınım süzgeci)." },
   NVDA: { symbol: "NVDA", name: "NVIDIA", ...stock("NVDA"), cls: "border-lime-500/60 bg-lime-500/15 text-lime-300 hover:bg-lime-500/30", cfg: NVDA_TRACK_CFG, version: versionOf("NVDA", NVDA_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "NVDA: stop > 2 ATR5 ise giriş yok · zayıf 15m'de ek onay beklenmez · aşırı testere günde (VWAP 8+ kesişme) giriş yok · en yakın haftalık vade." },

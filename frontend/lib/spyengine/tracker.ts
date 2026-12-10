@@ -136,6 +136,10 @@
  *     45 seans). Taze 15m dönüşü hacim kuralı (RVOL ≥ 0,7) KAPATILDI: kestiği 12 işlemin 8'i +%20'ye ulaşıyordu, bugün 10:50 CALL'u
  *     (TP alındı) kesti. YALNIZ 30m ters yön süzgeci açık (yalnız SPY): 236 → 222 işlem, TP %89 → %90 (200), ort. sonuç %8,5 → %9,5,
  *     toplam %2016 → %2105, R 13,6 → 20,3. Bugün: 10:35 PUT engellenir (30m ▲), 10:50 CALL alınır.
+ *   • v3.31 (2026-12-09, kullanıcı kararı, 10 Ara'dan itibaren): KONTRAT EN ÇOK 10 — momentum/hacim puanı (sizeScore): RVOL +1/+2/+3,
+ *     30 dk itki +1/+2, hacim+formasyon, yeni gün tepe/dip, 30m ve 1h aynı yön, kârdaki taşınan pozisyon +1 → 1–10 kontrat; testerede yarı.
+ *     Eski sabit-risk hesabı (risk ÷ stop × Δ × 100) 42 kontrata çıkıyordu. Önceki günler ve arşiv değişmez (sizeScaleFrom tarih kapısı,
+ *     TRACK_LOG_VERSION 3.30). Giriş/çıkış kuralları aynı: 45 seansta işlem listesi birebir aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -146,7 +150,11 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.30";
+export const TRACK_VERSION = "3.31";
+/** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
+ *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
+ *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
+export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
 export const TRACK_VERSION_DATE = "2026-12-09";
@@ -210,6 +218,11 @@ export const TRACK_CFG = {
   sizeLowRvolMult: 0.5,
   /** risk modunda üst sınır (kontrat) */
   sizeRiskMax: 100,
+  /** v3.31 (KULLANICI KARARI 2026-12-09, "kontrat miktarı en çok 10, momentuma / hacme göre; en güçlü trend/momentum 10'dan geriye"):
+   *  bu tarihten (dahil) itibaren kontrat = momentum/hacim puanı (sizeScore), 1–sizeScaleMax. Önceki günler eski hesapla kalır
+   *  (arşiv ve geçmiş kayıtlar değişmez). "" = kapalı. */
+  sizeScaleFrom: "2026-12-10",
+  sizeScaleMax: 10,
   sizeMax: 4,
   /** düşük hacimli sinyal (RVOL 5m, medyan tabanlı, bu değerin altında) → yalnız 1 kontrat (kullanıcı kuralı, 2026-10-15) */
   sizeLowRvol: 0.7,
@@ -853,6 +866,33 @@ export function dteLabel(dte: number | null | undefined, C: TrackCfg = TRACK_CFG
 
 // ── Ana oynatma ──────────────────────────────────────────────────────
 
+/**
+ * v3.31 momentum/hacim puanı → kontrat (1–10). Puanlar (en çok 10):
+ *  hacim RVOL (5m, saat-normalize): ≥ sizeRvol (1,5) +3 · ≥ 1,0 +2 · ≥ sizeLowRvol (0,7) +1
+ *  30 dk itki (ATR5, işlem yönünde): ≥ sizeImpulse (2) +2 · ≥ 1 +1
+ *  hacim + formasyon aynı yönde +1 · gün içi yeni tepe/dip +1 · 30m yönü aynı +1 · 1h yönü aynı +1 · aynı yönde kârdaki taşınan pozisyon +1
+ *  VWAP testeresinde kontrat × chopSizeMult. En az 1.
+ */
+export function sizeScore(C: TrackCfg, f: { rvol: number | null; impulse: number; both: boolean; ext: boolean; m30: boolean; h1: boolean; runner: boolean; chop?: boolean; extLabel: string }): { n: number; why: string } {
+  const rv = f.rvol ?? 0;
+  const rvP = rv >= C.sizeRvol ? 3 : rv >= 1 ? 2 : rv >= C.sizeLowRvol ? 1 : 0;
+  const imP = f.impulse >= C.sizeImpulse ? 2 : f.impulse >= 1 ? 1 : 0;
+  const parts: [string, number][] = [
+    [`RVOL ${f.rvol != null ? f.rvol.toFixed(2) : "—"}`, rvP],
+    [`30 dk itki ${f.impulse.toFixed(1)} ATR`, imP],
+    ["hacim + formasyon", f.both ? 1 : 0],
+    [f.extLabel, f.ext ? 1 : 0],
+    ["30m aynı yön", f.m30 ? 1 : 0],
+    ["1h aynı yön", f.h1 ? 1 : 0],
+    ["kârdaki taşınan pozisyon", f.runner ? 1 : 0],
+  ];
+  const pts = parts.reduce((a, x) => a + x[1], 0);
+  let n = Math.max(1, Math.min(C.sizeScaleMax, pts));
+  if (f.chop) n = Math.max(1, Math.floor(n * C.chopSizeMult));
+  const got = parts.filter((x) => x[1] > 0).map((x) => `${x[0]} +${x[1]}`).join(", ") || "işaret yok";
+  return { n, why: `momentum/hacim puanı ${pts}/${C.sizeScaleMax}: ${got}${f.chop ? ` · VWAP testeresi ×${C.chopSizeMult}` : ""} → ${n} kontrat` };
+}
+
 export function trackerRead(inp: TrackInput): TrackRead {
   const C = inp.cfg ?? TRACK_CFG;
   const { date, nowSec } = inp;
@@ -1373,13 +1413,16 @@ export function trackerRead(inp: TrackInput): TrackRead {
           const riskUsd = inp.riskUsd && inp.riskUsd > 0 ? inp.riskUsd : C.riskUsd;
           const perC = rPts * C.optDelta * 100;
           const momPts = [(rvol5 ?? 0) >= C.sizeRvol, atr5 != null && sd * impulse >= C.sizeImpulse, newExt === sd, runners.some((x) => dOfSide(x.side) === sd && (x.liveR ?? 0) > 0)];
-          const contracts = C.sizeMode === "momentum"
+          const scaleB = C.sizeScaleFrom && date >= C.sizeScaleFrom
+            ? sizeScore(C, { rvol: rvol5, impulse: sd * impulse, both: volD === sd && candleD === sd, ext: newExt === sd, m30: m30.d === sd, h1: h1.d === sd, runner: !!momPts[3], extLabel: `gün içi yeni ${sd > 0 ? "tepe" : "dip"}` })
+            : null;
+          const contracts = scaleB ? scaleB.n : C.sizeMode === "momentum"
             ? Math.min(C.sizeMax, C.sizeBase + momPts.filter(Boolean).length)
             : Math.max(1, Math.min(C.sizeRiskMax, Math.floor(riskUsd / Math.max(perC, 1))));
           const tp1 = r2(c + sd * C.h1R * rPts);
           const h2 = r2(c + sd * C.h2R * rPts);
           const why = `${sp.clock} sert hacimli mum VWAP+EMA20'yi kesti + ${nyClock(T)} aynı yönde 5m kapanış (15m beklenmedi)`;
-          const momWhy = C.sizeMode === "momentum"
+          const momWhy = scaleB ? [scaleB.why, ...(premTxt ? [premTxt] : [])] : C.sizeMode === "momentum"
             ? [`momentum: taban ${C.sizeBase} + ${[momPts[0] && `RVOL ${(rvol5 ?? 0).toFixed(1)}`, momPts[1] && "30 dk itki", momPts[2] && `yeni gün ${sd > 0 ? "tepesi" : "dibi"}`, momPts[3] && "kârdaki taşınan pozisyon"].filter(Boolean).join(", ") || "ek işaret yok"} → ${contracts} kontrat`, ...(premTxt ? [premTxt] : [])]
             : [`risk $${Math.round(riskUsd)} ÷ (stop ${f2(rPts)} × Δ${C.optDelta} × 100 = $${Math.round(perC)}) → ${contracts} kontrat`];
           const tr: TrackTrade = {
@@ -1680,7 +1723,11 @@ export function trackerRead(inp: TrackInput): TrackRead {
         // düşük hacim → 1 kontrat; normal hacimde taban 2, her momentum işareti +1 (en çok 4)
         const lowVol = rvol5 != null && r2(rvol5) < C.sizeLowRvol; // gösterilen (2 basamak) değerle karşılaştır
         let contracts: number;
-        if (C.sizeMode === "risk") {
+        if (C.sizeScaleFrom && date >= C.sizeScaleFrom) {
+          const sc = sizeScore(C, { rvol: rvol5, impulse: d * impulse, both: momF.both, ext: momF.ext, m30: m30.d === d, h1: h1.d === d, runner: momF.runner, chop, extLabel: `gün içi yeni ${d > 0 ? "tepe" : "dip"}` });
+          contracts = sc.n;
+          momWhy.splice(0, momWhy.length, sc.why);
+        } else if (C.sizeMode === "risk") {
           // sabit dolar riski: kontrat = risk ÷ (stop mesafesi × Δ × 100); düşük hacimde risk yarıya iner
           const riskUsd = inp.riskUsd && inp.riskUsd > 0 ? inp.riskUsd : C.riskUsd;
           const perC = rPts * C.optDelta * 100;
