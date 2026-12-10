@@ -1,8 +1,8 @@
 {
   "date": "2026-12-10",
-  "generated_at": "2026-12-10T14:05:06.613804-05:00",
+  "generated_at": "2026-12-10T17:03:57.268367-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 37,
+  "active_scores_count": 44,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,7 +21,7 @@
       ]
     },
     "breakout": {
-      "count": 10,
+      "count": 11,
       "tickers": [
         "ARXS",
         "SONO",
@@ -32,7 +32,8 @@
         "IBP",
         "HON",
         "VRSK",
-        "GKOS"
+        "GKOS",
+        "VSNT"
       ]
     },
     "value": {

@@ -71,23 +71,23 @@
       "ticker": "OKE",
       "company": "OKE",
       "sector": "Energy",
-      "master_score": 59.0,
+      "master_score": 42.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 93.20999908447266,
-      "change_pct": -0.41,
+      "price": 92.1500015258789,
+      "change_pct": -1.14,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
     },
     {
       "ticker": "LLYVK",
       "company": "LLYVK",
       "sector": "Communication Services",
-      "master_score": 58.0,
+      "master_score": 42.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 114.08000183105469,
-      "change_pct": -0.05,
+      "price": 113.41999816894531,
+      "change_pct": -0.58,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 58.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
     },
     {
       "ticker": "MIRM",
@@ -280,12 +280,12 @@
       "ticker": "LNG",
       "company": "LNG",
       "sector": "Energy",
-      "master_score": 45.0,
+      "master_score": 38.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 323.3999938964844,
-      "change_pct": -0.73,
+      "price": 320.8399963378906,
+      "change_pct": -0.79,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 45.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 38.0 | System: DEFAULT"
     },
     {
       "ticker": "HON",
@@ -405,6 +405,83 @@
       "score_type": "POSITIVE_BIAS",
       "price": 21.850000381469727,
       "change_pct": -2.63,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "VSNT",
+      "company": "VSNT",
+      "sector": "Communication Services",
+      "master_score": 56.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 37.720001220703125,
+      "change_pct": 5.42,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 56.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "ENSG",
+      "company": "ENSG",
+      "sector": "Healthcare",
+      "master_score": 49.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 192.82000732421875,
+      "change_pct": -0.01,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "BB",
+      "company": "BB",
+      "sector": "Technology",
+      "master_score": 45.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.59000015258789,
+      "change_pct": -1.21,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "IBM",
+      "company": "IBM",
+      "sector": "Technology",
+      "master_score": 45.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 278.3800048828125,
+      "change_pct": -1.84,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "TNK",
+      "company": "TNK",
+      "sector": "Energy",
+      "master_score": 44.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 91.94000244140625,
+      "change_pct": -1.75,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "HAE",
+      "company": "HAE",
+      "sector": "Healthcare",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 124.95999908447266,
+      "change_pct": -0.61,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "DPZ",
+      "company": "DPZ",
+      "sector": "Consumer Cyclical",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 366.0400085449219,
+      "change_pct": -1.05,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
     }
