@@ -27,8 +27,9 @@ import { refSymbolOf, replayTrackDay } from "./trackerStore";
 const keyOf = (sym: string) => `${sym.toLowerCase()}engine_optarchive`;
 const MAX_DAYS = 250;
 const MAX_PER_DAY = 80;
-/** sayfası açılmamış motorlarda da doldurulan son seans sayısı */
-const BACKFILL_SESSIONS = 10;
+/** sayfası açılmamış motorlarda da doldurulan son seans sayısı — 2026-12-09: 10 → 60 (kullanıcı: "ne kadar kayda ulaşabiliyorsan");
+ *  pratikte Yahoo 60 günlük 5m'nin ısınma (15 gün) sonrası tüm seansları */
+const BACKFILL_SESSIONS = 60;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(["AÇIK", "TP ALINDI", "STOP", "KAPANDI"]);
 const BUILT_TAG = `v${OPT_REC_V}`;

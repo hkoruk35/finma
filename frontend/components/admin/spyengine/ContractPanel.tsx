@@ -271,7 +271,7 @@ export default function ContractPanel({
   useEffect(() => {
     if (!open || !showArch) return;
     let alive = true;
-    void fetch(`/api/admin/engine/${symbol}/optarchive?days=60`, { credentials: "include", cache: "no-store" })
+    void fetch(`/api/admin/engine/${symbol}/optarchive?days=250`, { credentials: "include", cache: "no-store" })
       .then((r) => r.json()).then((j) => { if (alive && j.ok) setArch(j.days); }).catch(() => { /* arşiv yok */ });
     return () => { alive = false; };
   }, [open, showArch, symbol, archTick]);
@@ -316,6 +316,59 @@ export default function ContractPanel({
     ? `zincir ${new Date(ladder.fetchedAt * 1000).toLocaleTimeString("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" })} ET`
     : replay ? "geçmiş gün · model fiyat" : err ? "zincir yok · model fiyat" : "zincir bekleniyor";
   const TH = "whitespace-nowrap px-2 py-1.5 text-[11.5px] font-semibold text-slate-500";
+  const optHead = (
+    <thead className="bg-[#0b1019]">
+      <tr className="text-left">
+        <th className={TH}>Tetik</th><th className={TH}>Kontrat</th><th className={`${TH} text-right`}>Alış</th>
+        <th className={`${TH} text-right`}>Kâr al ({tpPctTxt})</th>
+        <th className={`${TH} text-right`} title={`Başarı: ${tpPctTxt}'ye değdiyse ${tpPctTxt}; değmediyse takip sonu / şimdiki prim`}>Sonuç</th>
+        <th className={`${TH} text-right`} title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi / taşıma</th>
+        <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Durum</th>
+      </tr>
+    </thead>
+  );
+  /** bir opsiyon kaydı satırı — bugünkü takip ve arşiv aynı biçimde (arşivde canlı prim/tahmin yok) */
+  const rowOf = (r: OptRec, isLive: boolean) => {
+    const live = isLive && !r.end && !replay ? liveOf(r) : null;
+    const nowP = r.end ? r.end.prem : live?.now ?? null;
+    /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
+    const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
+    const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
+    // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
+    const res = r.tp || tpLive ? OPT_TP_PCT : carry;
+    const carrying = !!r.tp && !r.end;
+    const est = isLive && !r.tp && !r.end && spot != null && !replay
+      ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
+      : null;
+    const stLabel = tpLive ? "KAPAT — KÂR AL" : carrying ? "✓ TAŞINIYOR" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
+    const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
+    const note = r.tp && r.end
+      ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}). Taşısaydık ${r.end.clock}'de ${pct(r.end.pct)} olurdu — ${r.end.reason}.`
+      : carrying ? `Kâr ${r.tp!.clock}'de alındı (${tpPctTxt}). Kontrat taşınıyor${carry != null ? `, şu an ${pct(carry)}` : ""} — 15m yön dönene kadar izlenir.`
+      : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
+      : tpLive ? `Prim kâr al seviyesinde — KAPAT. Sonrası taşıma olarak izlenir.`
+      : est ? `Kâr al için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} gerekli (${est.note ?? ""}).` : "Kâr al seviyesi bekleniyor.";
+    return (
+      <Fragment key={r.id}>
+        <tr className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-slate-100" title={`${r.label}${r.src === "model" ? " · model fiyat" : ""}`}>{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp && <b className="ml-1">✓ {r.tp.clock}</b>}</td>
+          <td className={`whitespace-nowrap px-2 pt-1.5 text-right font-bold ${res == null ? "text-slate-500" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}</td>
+          <td className={`whitespace-nowrap px-2 pt-1.5 text-right ${carry == null ? "text-slate-500" : carry >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{nowP != null ? `$${f2(nowP)}` : "—"}{carry != null && <b className="ml-1">{pct(carry)}</b>}{r.end && <span className="ml-1 text-[11.5px] text-slate-500">{r.end.clock}</span>}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-200" title={r.peak ? `dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? <>${f2(r.peak.prem)} <b>{pct(r.peak.pct)}</b> <span className="text-[11.5px] text-slate-500">{r.peak.clock}</span></> : "—"}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5 text-right text-rose-200" title={r.low ? `${r.low.clock} · dayanak ${f2(r.low.under)}` : ""}>{r.low ? <>${f2(r.low.prem)} <b>{pct(r.low.pct)}</b></> : "—"}</td>
+          <td className="whitespace-nowrap px-2 pt-1.5"><span className={`rounded border px-2 py-0.5 font-sans text-[11.5px] font-bold ${stCls}`}>{stLabel}</span></td>
+        </tr>
+        <tr className={tpLive ? "bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}>
+          <td colSpan={9} className="px-2 pb-1.5 pt-0.5 font-sans text-[12.5px] leading-snug text-slate-400">
+            {note} <span className="text-slate-600">· motor stopunda prim ${f2(r.stopPrem)} (bilgi)</span>
+          </td>
+        </tr>
+      </Fragment>
+    );
+  };
 
   return (
     <div className={`${SURFACE} overflow-hidden`}>
@@ -388,57 +441,9 @@ export default function ContractPanel({
               />
               <div className="overflow-x-auto rounded-md border border-[#1c2635]">
                 <table className="w-full min-w-[800px] border-collapse text-[12.5px]">
-                  <thead className="bg-[#0b1019]">
-                    <tr className="text-left">
-                      <th className={TH}>Tetik</th><th className={TH}>Kontrat</th><th className={`${TH} text-right`}>Alış</th>
-                      <th className={`${TH} text-right`}>Kâr al ({tpPctTxt})</th>
-                      <th className={`${TH} text-right`} title={`Başarı: ${tpPctTxt}'ye değdiyse ${tpPctTxt}; değmediyse takip sonu / şimdiki prim`}>Sonuç</th>
-                      <th className={`${TH} text-right`} title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi / taşıma</th>
-                      <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Durum</th>
-                    </tr>
-                  </thead>
+                  {optHead}
                   <tbody className="font-mono">
-                    {recs.slice().reverse().map((r) => {
-                      const live = !r.end && !replay ? liveOf(r) : null;
-                      const nowP = r.end ? r.end.prem : live?.now ?? null;
-                      /** taşıma: şimdiki / takip sonu prim, alışa göre (TP alındıktan sonra da) */
-                      const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
-                      const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
-                      // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
-                      const res = r.tp || tpLive ? OPT_TP_PCT : carry;
-                      const carrying = !!r.tp && !r.end;
-                      const est = !r.tp && !r.end && spot != null && !replay
-                        ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
-                        : null;
-                      const stLabel = tpLive ? "KAPAT — KÂR AL" : carrying ? "✓ TAŞINIYOR" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
-                      const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
-                      const note = r.tp && r.end
-                        ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}). Taşısaydık ${r.end.clock}'de ${pct(r.end.pct)} olurdu — ${r.end.reason}.`
-                        : carrying ? `Kâr ${r.tp!.clock}'de alındı (${tpPctTxt}). Kontrat taşınıyor${carry != null ? `, şu an ${pct(carry)}` : ""} — 15m yön dönene kadar izlenir.`
-                        : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
-                        : tpLive ? `Prim kâr al seviyesinde — KAPAT. Sonrası taşıma olarak izlenir.`
-                        : est ? `Kâr al için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} gerekli (${est.note ?? ""}).` : "Kâr al seviyesi bekleniyor.";
-                      return (
-                        <Fragment key={r.id}>
-                          <tr className={`border-t border-[#1c2635] ${tpLive ? "animate-pulse bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}`}>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-slate-100" title={`${r.label}${r.src === "model" ? " · model fiyat" : ""}`}>{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}</td>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-sky-200">${f2(r.buy.prem)}</td>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-300">${f2(r.tpPrem)}{r.tp && <b className="ml-1">✓ {r.tp.clock}</b>}</td>
-                            <td className={`whitespace-nowrap px-2 pt-1.5 text-right font-bold ${res == null ? "text-slate-500" : res >= OPT_TP_PCT - 0.005 ? "text-emerald-300" : res >= 0 ? "text-amber-200" : "text-rose-300"}`}>{res != null ? pct(res) : "—"}</td>
-                            <td className={`whitespace-nowrap px-2 pt-1.5 text-right ${carry == null ? "text-slate-500" : carry >= 0 ? "text-emerald-200" : "text-rose-200"}`}>{nowP != null ? `$${f2(nowP)}` : "—"}{carry != null && <b className="ml-1">{pct(carry)}</b>}{r.end && <span className="ml-1 text-[11.5px] text-slate-500">{r.end.clock}</span>}</td>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-emerald-200" title={r.peak ? `dayanak ${f2(r.peak.under)}` : ""}>{r.peak ? <>${f2(r.peak.prem)} <b>{pct(r.peak.pct)}</b> <span className="text-[11.5px] text-slate-500">{r.peak.clock}</span></> : "—"}</td>
-                            <td className="whitespace-nowrap px-2 pt-1.5 text-right text-rose-200" title={r.low ? `${r.low.clock} · dayanak ${f2(r.low.under)}` : ""}>{r.low ? <>${f2(r.low.prem)} <b>{pct(r.low.pct)}</b></> : "—"}</td>
-                            <td className="whitespace-nowrap px-2 pt-1.5"><span className={`rounded border px-2 py-0.5 font-sans text-[11.5px] font-bold ${stCls}`}>{stLabel}</span></td>
-                          </tr>
-                          <tr className={tpLive ? "bg-emerald-500/15" : carrying ? "bg-emerald-500/[0.06]" : ""}>
-                            <td colSpan={9} className="px-2 pb-1.5 pt-0.5 font-sans text-[12.5px] leading-snug text-slate-400">
-                              {note} <span className="text-slate-600">· motor stopunda prim ${f2(r.stopPrem)} (bilgi)</span>
-                            </td>
-                          </tr>
-                        </Fragment>
-                      );
-                    })}
+                    {recs.slice().reverse().map((r) => rowOf(r, true))}
                   </tbody>
                 </table>
               </div>
@@ -534,7 +539,7 @@ export default function ContractPanel({
           {/* ── arşiv ── */}
           <section className="flex flex-col gap-2">
             <button type="button" onClick={() => setShowArch((v) => !v)} className="self-start text-[12.5px] font-semibold text-slate-300 hover:text-white">
-              {showArch ? "▾" : "▸"} Arşiv — öneriler, takip ve sonuçlar <span className="font-normal text-slate-500">(son 60 gün)</span>
+              {showArch ? "▾" : "▸"} Arşiv — öneriler, takip ve sonuçlar <span className="font-normal text-slate-500">(tüm kayıtlar, gün gün)</span>
             </button>
             {showArch && (
               !arch ? <div className="text-[12.5px] text-slate-500">yükleniyor…</div> : !arch.length ? <div className="text-[12.5px] text-slate-500">Henüz kayıt yok — kayıtlar canlı sayfa açıkken her tetikte yazılır.</div> : (
@@ -548,31 +553,34 @@ export default function ContractPanel({
                       {sumAll.avgLow != null && <span className="rounded border border-[#1c2635] px-2 py-0.5 text-rose-200">ort. dip {pct(sumAll.avgLow)}</span>}
                     </div>
                   )}
-                  <div className="max-h-[420px] overflow-auto rounded-md border border-[#1c2635]">
-                    <table className="w-full min-w-[860px] border-collapse text-[12.5px]">
-                      <thead className="sticky top-0 bg-[#0b1019]">
-                        <tr className="text-left">
-                          <th className={TH}>Tarih</th><th className={TH}>Tetik</th><th className={TH}>Kontrat</th><th className={`${TH} text-right`}>Alış</th><th className={`${TH} text-right`}>Kâr al</th>
-                          <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Takip sonu</th><th className={TH}>Durum</th><th className={`${TH} text-right`}>Sonuç</th>
-                        </tr>
-                      </thead>
-                      <tbody className="font-mono">
-                        {arch.flatMap((d) => d.recs.slice().sort((a, b) => b.buy.t - a.buy.t)).map((r) => (
-                          <tr key={r.id} className="border-t border-[#1c2635]">
-                            <td className="whitespace-nowrap px-2 py-1 text-slate-400">{r.date.slice(5).split("-").reverse().join(".")}</td>
-                            <td className="whitespace-nowrap px-2 text-slate-300">{r.buy.clock} <b className={sideCls(r.side)}>{r.side}</b></td>
-                            <td className="whitespace-nowrap px-2 text-slate-200">{r.dte === 0 ? "0DTE" : `${r.dte}DTE`} {r.strike}{r.side === "CALL" ? "C" : "P"} <span className="text-slate-500">{r.label}</span></td>
-                            <td className="whitespace-nowrap px-2 text-right">${f2(r.buy.prem)}</td>
-                            <td className="whitespace-nowrap px-2 text-right text-emerald-300">{r.tp ? `✓ ${r.tp.clock}` : "—"}</td>
-                            <td className="whitespace-nowrap px-2 text-right text-emerald-200">{r.peak ? `${pct(r.peak.pct)} ${r.peak.clock}` : "—"}</td>
-                            <td className="whitespace-nowrap px-2 text-right text-rose-200">{r.low ? `${pct(r.low.pct)} ${r.low.clock}` : "—"}</td>
-                            <td className="max-w-[220px] truncate px-2 font-sans text-slate-400" title={r.end?.reason}>{r.end ? `${r.end.clock} · ${r.end.reason}` : "takipte"}</td>
-                            <td className="whitespace-nowrap px-2"><span className={`rounded border px-1.5 py-0.5 font-sans text-[11.5px] font-bold ${STATUS_CLS[r.status]}`}>{r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status}</span></td>
-                            <td className={`whitespace-nowrap px-2 text-right font-bold ${r.resultPct == null ? "text-slate-500" : r.resultPct >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{r.resultPct != null ? pct(r.resultPct) : "—"}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="flex max-h-[900px] flex-col gap-3 overflow-auto pr-1">
+                    {arch.filter((d) => d.recs.length > 0).map((d) => {
+                      const dr = d.recs.slice().sort((x, y) => x.buy.t - y.buy.t);
+                      const tpN = dr.filter((r) => r.tp).length;
+                      const pk = dr.filter((r) => r.peak).map((r) => r.peak!.pct);
+                      const avgPk = pk.length ? pk.reduce((x, y) => x + y, 0) / pk.length : null;
+                      const [yy, mm, dd] = d.date.split("-");
+                      return (
+                        <div key={d.date} className="flex flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-[13px] font-semibold text-slate-200">{dd}.{mm}.{yy}{d.date === today && <span className="ml-1.5 font-normal text-slate-500">(bugün)</span>}</span>
+                            <span className="flex flex-wrap gap-1.5 text-[12.5px]">
+                              <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">{dr.length} işlem</span>
+                              <span className="whitespace-nowrap rounded border border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 font-semibold text-emerald-300">kâr al {tpN}/{dr.length}</span>
+                              {avgPk != null && <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-emerald-200">ort. zirve {pct(avgPk)}</span>}
+                            </span>
+                          </div>
+                          <div className="overflow-x-auto rounded-md border border-[#1c2635]">
+                            <table className="w-full min-w-[800px] border-collapse text-[12.5px]">
+                              {optHead}
+                              <tbody className="font-mono">
+                                {dr.slice().reverse().map((r) => rowOf(r, false))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </>
               )
