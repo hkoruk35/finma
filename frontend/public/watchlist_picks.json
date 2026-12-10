@@ -1,36 +1,6 @@
 {
-  "generated_at": "2026-12-10T14:05:07.202114-05:00",
+  "generated_at": "2026-12-10T17:03:57.754455-05:00",
   "picks": [
-    {
-      "ticker": "SONO",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 38.0
-    },
-    {
-      "ticker": "NAVN",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 37.0
-    },
-    {
-      "ticker": "ARGX",
-      "sector": "Healthcare",
-      "date_added": "2026-12-10",
-      "score": 35.5
-    },
-    {
-      "ticker": "PAYS",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 34.5
-    },
-    {
-      "ticker": "FIGS",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-10",
-      "score": 34.5
-    },
     {
       "ticker": "FTNT",
       "sector": "Technology",
@@ -38,28 +8,64 @@
       "score": 32.5
     },
     {
-      "ticker": "SHOP",
-      "sector": "Technology",
+      "ticker": "MMYT",
+      "sector": "Consumer Cyclical",
       "date_added": "2026-12-10",
-      "score": 31.0
+      "score": 37.8
     },
     {
-      "ticker": "LSCC",
-      "sector": "Technology",
+      "ticker": "META",
+      "sector": "Communication Services",
       "date_added": "2026-12-10",
-      "score": 29.5
+      "score": 37.0
     },
     {
-      "ticker": "SNPS",
-      "sector": "Technology",
+      "ticker": "AM",
+      "sector": "Energy",
       "date_added": "2026-12-10",
-      "score": 28.0
+      "score": 37.0
     },
     {
-      "ticker": "RKT",
-      "sector": "Financial Services",
+      "ticker": "BCO",
+      "sector": "Industrials",
       "date_added": "2026-12-10",
-      "score": 25.5
+      "score": 35.5
+    },
+    {
+      "ticker": "ATEN",
+      "sector": "Technology",
+      "date_added": "2026-12-10",
+      "score": 35.0
+    },
+    {
+      "ticker": "CCI",
+      "sector": "Real Estate",
+      "date_added": "2026-12-10",
+      "score": 35.0
+    },
+    {
+      "ticker": "DUOL",
+      "sector": "Technology",
+      "date_added": "2026-12-10",
+      "score": 34.5
+    },
+    {
+      "ticker": "PLTR",
+      "sector": "Technology",
+      "date_added": "2026-12-10",
+      "score": 34.0
+    },
+    {
+      "ticker": "GEN",
+      "sector": "Technology",
+      "date_added": "2026-12-10",
+      "score": 34.0
+    },
+    {
+      "ticker": "GEO",
+      "sector": "Industrials",
+      "date_added": "2026-12-10",
+      "score": 32.0
     }
   ]
 }
