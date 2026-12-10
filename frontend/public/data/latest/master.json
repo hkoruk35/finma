@@ -1,37 +1,36 @@
 {
-  "date": "2026-12-09",
-  "generated_at": "2026-12-09T17:04:13.208165-05:00",
+  "date": "2026-12-10",
+  "generated_at": "2026-12-10T09:03:40.803350-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 45,
+  "active_scores_count": 28,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "TNET",
-        "SHW",
-        "CMG",
-        "IPAR",
-        "EW",
-        "CXT",
-        "CRL",
-        "BMI",
-        "GATX",
-        "FOX"
+        "DAC",
+        "PRG",
+        "CDW",
+        "WMG",
+        "ARXS",
+        "SONO",
+        "OKE",
+        "LLYVK",
+        "MIRM",
+        "TDG"
       ]
     },
     "breakout": {
-      "count": 9,
+      "count": 8,
       "tickers": [
-        "VRSK",
-        "LNG",
-        "HEI",
-        "MORN",
         "ARXS",
         "SONO",
         "TDG",
+        "COMP",
         "MLM",
-        "ALSN"
+        "ALSN",
+        "IBP",
+        "HON"
       ]
     },
     "value": {
@@ -53,42 +52,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "TNET",
-      "score": 47.0,
+      "ticker": "DAC",
+      "score": 54.5,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "SHW",
-      "score": 53.0,
+      "ticker": "PRG",
+      "score": 49.5,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "CMG",
-      "score": 52.5,
+      "ticker": "CDW",
+      "score": 49.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 711.69,
-      "change_pct": -1.8
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 642.0,
-      "change_pct": -1.79
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 496.21,
-      "change_pct": -2.24
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 23.29,
-      "change_pct": 12.35
-    },
-    "RUSSELL2000": {
-      "value": 266.56,
-      "change_pct": -2.16
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-10T11:30:10.656842-05:00"
+  }
 }

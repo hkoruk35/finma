@@ -1,12 +1,6 @@
 {
-  "generated_at": "2026-12-09T17:04:13.661942-05:00",
+  "generated_at": "2026-12-10T09:03:42.191985-05:00",
   "picks": [
-    {
-      "ticker": "SHOP",
-      "sector": "Technology",
-      "date_added": "2026-12-07",
-      "score": 40.5
-    },
     {
       "ticker": "SUNB",
       "sector": "Industrials",
@@ -29,7 +23,7 @@
       "ticker": "MOH",
       "sector": "Healthcare",
       "date_added": "2026-12-09",
-      "score": 31.5
+      "score": 39.5
     },
     {
       "ticker": "TGLS",
@@ -44,22 +38,34 @@
       "score": 42.0
     },
     {
-      "ticker": "NXST",
-      "sector": "Communication Services",
-      "date_added": "2026-12-09",
+      "ticker": "VMC",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-10",
       "score": 41.0
     },
     {
-      "ticker": "SNDA",
-      "sector": "Healthcare",
-      "date_added": "2026-12-09",
-      "score": 37.0
+      "ticker": "DT",
+      "sector": "Technology",
+      "date_added": "2026-12-10",
+      "score": 41.0
     },
     {
-      "ticker": "GCT",
+      "ticker": "ICLR",
+      "sector": "Healthcare",
+      "date_added": "2026-12-10",
+      "score": 40.0
+    },
+    {
+      "ticker": "META",
+      "sector": "Communication Services",
+      "date_added": "2026-12-10",
+      "score": 39.0
+    },
+    {
+      "ticker": "NET",
       "sector": "Technology",
-      "date_added": "2026-12-09",
-      "score": 31.0
+      "date_added": "2026-12-10",
+      "score": 31.5
     }
   ]
 }
