@@ -1,0 +1,89 @@
+{
+  "ticker": "MATX",
+  "company": "Matson, Inc.",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T19:03:11.676Z",
+  "sector": "Industrials",
+  "industry": "Marine Shipping",
+  "price": {
+    "current": 200.09500122070312,
+    "open": 197.3699951171875,
+    "high": 200.2449951171875,
+    "low": 195.97500610351562,
+    "prev_close": 200.6699981689453,
+    "change_pct": -0.2865385725264691,
+    "change_pct_1w": -2.1061608631756887,
+    "change_pct_1m": 6.30910632397436,
+    "change_pct_1y": 63.24957307571288,
+    "volume": 74156,
+    "avg_volume_30d": 10909656
+  },
+  "scores": {
+    "master_score": 66,
+    "technical_score": 45,
+    "fundamental_score": 79.7,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 44.38896394141463,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 202.34745453968839,
+    "ema_50": 209.72051109960734,
+    "ema_200": 197.77913645944025,
+    "ema_stack_bullish": false,
+    "bb_upper": 210.0997512817383,
+    "bb_middle": 200.09500122070312,
+    "bb_lower": 190.09025115966796,
+    "bb_width": 10,
+    "atr": 6.74,
+    "atr_pct": 3.37,
+    "rvol": 0.7411174101181559,
+    "52w_high": 240.8699951171875,
+    "52w_low": 118.19999694824219
+  },
+  "fundamental": {
+    "pe_ratio": 11.407925,
+    "pb_ratio": 2.025089,
+    "gross_margin": 0.24570999,
+    "operating_margin": 0.16295,
+    "net_margin": 0.14583,
+    "market_cap": 5930070528,
+    "revenue_growth_ttm": 0.265,
+    "fcf_yield": 0.03063412064700489,
+    "institutional_ownership_pct": 0.92697,
+    "dividend_rate": 1.52,
+    "dividend_yield": 0.0076
+  },
+  "scores_detail": {
+    "entry_range_low": 196.05,
+    "entry_range_high": 200.77,
+    "target_range_low": 208.33,
+    "target_range_high": 232.56,
+    "target_1": 208.33,
+    "target_2": 228,
+    "target_3": 232.56,
+    "stop_loss": 190.09,
+    "risk_reward_ratio": 3.56,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $196.05 – $200.77 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $203.99 direnci veya $194.70 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $190.09 olarak belirlenmiştir. Fiyatın EMA200 ($197.78) veya günlük VWAP ($199.54) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($209.72) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($199.54) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 44 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

@@ -1,8 +1,8 @@
 {
   "date": "2026-12-11",
-  "generated_at": "2026-12-11T14:00:15.834170-05:00",
+  "generated_at": "2026-12-11T14:30:14.954281-05:00",
   "market_regime": "Bear",
-  "vix_level": 22.729999542236328,
+  "vix_level": 23.260000228881836,
   "total": 20,
   "signals": [
     {
@@ -11,19 +11,19 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 1291.38,
+      "current_price": 1289.58,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($1274.49–$1308.28). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($1272.68–$1306.47). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 67.2,
-        "adx_1h": 16.4,
-        "volume_ratio": 0.53,
-        "change_1h": 0.16,
-        "change_24h": 2.35,
+        "rsi_1h": 66.6,
+        "adx_1h": 17.6,
+        "volume_ratio": 0.0,
+        "change_1h": -0.02,
+        "change_24h": 2.21,
         "trend_1h": "FLAT",
         "setup": "SQUEEZE",
         "pattern_15m": "Neutral",
@@ -33,13 +33,13 @@
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
-        "hourly_strength_pct": -0.76,
+        "hourly_strength_pct": -0.9,
         "hourly_score": 1,
-        "daily_rvol": 0.99,
+        "daily_rvol": 0.98,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.03,
+        "close_to_high_pct": 98.89,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.47,
+        "late_volume_ratio": 0.66,
         "late_volume_score": 0
       },
       "notes": [
@@ -50,7 +50,55 @@
         "VWAP Extended",
         "⚡ Bollinger Squeeze",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.2x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.2x) ❌"
+      ]
+    },
+    {
+      "ticker": "DG",
+      "company": "Dollar General Corporation",
+      "sector": "Consumer Defensive",
+      "swing_pick_date": "2026-12-11",
+      "days_since_pick": 0,
+      "current_price": 139.97,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($137.63–$142.31). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 65.7,
+        "adx_1h": 27.8,
+        "volume_ratio": 1.44,
+        "change_1h": -0.32,
+        "change_24h": 3.81,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.34,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.46,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.13,
+        "hourly_score": 1,
+        "daily_rvol": 0.73,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.38,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 1.1,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m trend DOWN (-0.5%) 🔻 Falling knife - RED"
       ]
     },
     {
@@ -59,35 +107,35 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 86.42,
+      "current_price": 85.96,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($84.88–$87.95). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($84.43–$87.50). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 74.7,
-        "adx_1h": 41.0,
-        "volume_ratio": 0.94,
-        "change_1h": -0.41,
-        "change_24h": 7.8,
+        "rsi_1h": 70.4,
+        "adx_1h": 41.5,
+        "volume_ratio": 0.0,
+        "change_1h": -0.01,
+        "change_24h": 7.24,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 3.55,
+        "natr": 3.57,
         "pre_gap_total": 4,
         "pre_gap_grade": "C",
         "gap_pct": 0.75,
         "gap_score": 0,
-        "hourly_strength_pct": 0.02,
+        "hourly_strength_pct": -0.5,
         "hourly_score": 1,
-        "daily_rvol": 1.47,
+        "daily_rvol": 1.4,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.23,
+        "close_to_high_pct": 98.71,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.49,
+        "late_volume_ratio": 0.48,
         "late_volume_score": 0
       },
       "notes": [
@@ -97,7 +145,7 @@
         "Slope: Positive",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.9x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
@@ -106,35 +154,35 @@
       "sector": "Financial Services",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 15.7,
+      "current_price": 15.66,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($15.33–$16.07). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($15.30–$16.03). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 68.0,
-        "adx_1h": 24.6,
-        "volume_ratio": 0.78,
-        "change_1h": -0.13,
-        "change_24h": 5.58,
+        "rsi_1h": 66.3,
+        "adx_1h": 25.6,
+        "volume_ratio": 0.0,
+        "change_1h": 0.0,
+        "change_24h": 5.35,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 4.69,
+        "natr": 4.7,
         "pre_gap_total": 4,
         "pre_gap_grade": "C",
         "gap_pct": -0.74,
         "gap_score": 0,
-        "hourly_strength_pct": 0.38,
+        "hourly_strength_pct": 0.16,
         "hourly_score": 1,
-        "daily_rvol": 0.56,
+        "daily_rvol": 0.55,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 98.74,
+        "close_to_high_pct": 98.52,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.37,
+        "late_volume_ratio": 0.63,
         "late_volume_score": 0
       },
       "notes": [
@@ -144,7 +192,7 @@
         "Slope: Positive",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
@@ -153,35 +201,35 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 133.02,
+      "current_price": 132.43,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($130.31–$135.73). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($129.72–$135.14). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 54.1,
-        "adx_1h": 20.7,
-        "volume_ratio": 0.24,
-        "change_1h": -0.59,
-        "change_24h": 2.18,
+        "rsi_1h": 52.0,
+        "adx_1h": 20.4,
+        "volume_ratio": 0.51,
+        "change_1h": -1.04,
+        "change_24h": 1.73,
         "trend_1h": "FLAT",
         "setup": "SQUEEZE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 4.07,
+        "natr": 4.09,
         "pre_gap_total": 4,
         "pre_gap_grade": "C",
         "gap_pct": 0.63,
         "gap_score": 0,
-        "hourly_strength_pct": -1.34,
+        "hourly_strength_pct": -1.77,
         "hourly_score": 1,
-        "daily_rvol": 0.46,
+        "daily_rvol": 0.45,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 98.45,
+        "close_to_high_pct": 98.02,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.85,
+        "late_volume_ratio": 0.83,
         "late_volume_score": 0
       },
       "notes": [
@@ -192,55 +240,7 @@
         "VWAP Extended",
         "⚡ Bollinger Squeeze",
         "⚠️ MTF Conflict: 1H vs 15M Mismatch",
-        "⚠️ Insufficient volume (0.2x < 1.2x) ❌"
-      ]
-    },
-    {
-      "ticker": "DG",
-      "company": "Dollar General Corporation",
-      "sector": "Consumer Defensive",
-      "swing_pick_date": "2026-12-11",
-      "days_since_pick": 0,
-      "current_price": 140.15,
-      "buy_zone": {},
-      "stop_zone": {},
-      "profit_zone": {},
-      "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($137.82–$142.49). Entry suitable.",
-      "alert_level": "HIGH",
-      "intraday": {
-        "rsi_1h": 66.7,
-        "adx_1h": 27.8,
-        "volume_ratio": 0.76,
-        "change_1h": -0.19,
-        "change_24h": 3.95,
-        "trend_1h": "FLAT",
-        "setup": "NONE",
-        "pattern_15m": "Neutral",
-        "rs_score": 3.0,
-        "natr": 3.34,
-        "pre_gap_total": 6,
-        "pre_gap_grade": "C",
-        "gap_pct": 1.46,
-        "gap_score": 1,
-        "hourly_strength_pct": 0.26,
-        "hourly_score": 2,
-        "daily_rvol": 0.73,
-        "daily_rvol_score": 0,
-        "close_to_high_pct": 99.51,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 0.67,
-        "late_volume_score": 0
-      },
-      "notes": [
-        "🛡️ RS: Strong Decoupling",
-        "Phase: EXPANSION",
-        "Vol: Prime Swing",
-        "Slope: Positive",
-        "VWAP Extended",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⛔ Extended (Don't Chase)",
-        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.5x < 1.2x) ❌"
       ]
     },
     {
@@ -249,35 +249,35 @@
       "sector": "Consumer Cyclical",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 78.52,
+      "current_price": 78.35,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($76.74–$80.30). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($76.57–$80.12). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 69.1,
-        "adx_1h": 29.0,
-        "volume_ratio": 0.65,
-        "change_1h": -0.38,
-        "change_24h": 5.72,
+        "rsi_1h": 67.3,
+        "adx_1h": 30.2,
+        "volume_ratio": 0.0,
+        "change_1h": 0.03,
+        "change_24h": 5.49,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 4.53,
-        "pre_gap_total": 5,
+        "natr": 4.54,
+        "pre_gap_total": 4,
         "pre_gap_grade": "C",
         "gap_pct": -0.65,
         "gap_score": 0,
-        "hourly_strength_pct": -0.22,
-        "hourly_score": 2,
-        "daily_rvol": 0.52,
+        "hourly_strength_pct": -0.44,
+        "hourly_score": 1,
+        "daily_rvol": 0.53,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 98.89,
+        "close_to_high_pct": 98.67,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.46,
+        "late_volume_ratio": 0.6,
         "late_volume_score": 0
       },
       "notes": [
@@ -287,7 +287,7 @@
         "Slope: Positive",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
@@ -296,35 +296,35 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 347.54,
+      "current_price": 346.17,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($342.72–$352.36). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($341.35–$350.99). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 66.5,
-        "adx_1h": 24.5,
-        "volume_ratio": 0.79,
-        "change_1h": 0.03,
-        "change_24h": 3.74,
+        "rsi_1h": 62.7,
+        "adx_1h": 24.2,
+        "volume_ratio": 0.0,
+        "change_1h": 0.01,
+        "change_24h": 3.33,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 2.77,
-        "pre_gap_total": 5,
+        "natr": 2.78,
+        "pre_gap_total": 4,
         "pre_gap_grade": "C",
         "gap_pct": -0.85,
         "gap_score": 0,
-        "hourly_strength_pct": -0.26,
-        "hourly_score": 2,
-        "daily_rvol": 0.69,
+        "hourly_strength_pct": -0.65,
+        "hourly_score": 1,
+        "daily_rvol": 0.7,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.54,
+        "close_to_high_pct": 99.15,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.43,
+        "late_volume_ratio": 0.51,
         "late_volume_score": 0
       },
       "notes": [
@@ -334,7 +334,54 @@
         "Slope: Positive",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "UAL",
+      "company": "United Airlines Holdings, Inc.",
+      "sector": "Industrials",
+      "swing_pick_date": "2026-12-11",
+      "days_since_pick": 0,
+      "current_price": 112.6,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($110.10–$115.10). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 74.3,
+        "adx_1h": 35.7,
+        "volume_ratio": 1.39,
+        "change_1h": -0.33,
+        "change_24h": 10.23,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.44,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.34,
+        "gap_score": 1,
+        "hourly_strength_pct": -0.79,
+        "hourly_score": 1,
+        "daily_rvol": 1.31,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.96,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.79,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m trend DOWN (-0.4%) 🔻 Falling knife - RED"
       ]
     },
     {
@@ -343,35 +390,81 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 13.01,
+      "current_price": 12.98,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($12.72–$13.30). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($12.69–$13.26). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 80.4,
-        "adx_1h": 41.2,
-        "volume_ratio": 0.88,
-        "change_1h": 0.12,
-        "change_24h": 10.07,
+        "rsi_1h": 78.8,
+        "adx_1h": 43.4,
+        "volume_ratio": 0.0,
+        "change_1h": 0.0,
+        "change_24h": 9.77,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 4.43,
-        "pre_gap_total": 6,
+        "natr": 4.44,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.59,
         "gap_score": 0,
-        "hourly_strength_pct": 0.15,
-        "hourly_score": 3,
+        "hourly_strength_pct": -0.12,
+        "hourly_score": 2,
+        "daily_rvol": 1.38,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.27,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.44,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "ALK",
+      "company": "Alaska Air Group, Inc.",
+      "sector": "Industrials",
+      "swing_pick_date": "2026-12-11",
+      "days_since_pick": 0,
+      "current_price": 39.03,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($38.03–$40.03). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 72.6,
+        "adx_1h": 37.5,
+        "volume_ratio": 0.86,
+        "change_1h": -0.28,
+        "change_24h": 11.32,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 5.1,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.31,
+        "gap_score": 1,
+        "hourly_strength_pct": -2.57,
+        "hourly_score": 0,
         "daily_rvol": 1.42,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.54,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 0.36,
+        "close_to_high_pct": 97.17,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.68,
         "late_volume_score": 0
       },
       "notes": [
@@ -384,132 +477,40 @@
       ]
     },
     {
-      "ticker": "ALK",
-      "company": "Alaska Air Group, Inc.",
-      "sector": "Industrials",
+      "ticker": "AS",
+      "company": "Amer Sports, Inc.",
+      "sector": "Consumer Cyclical",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 39.12,
+      "current_price": 30.77,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($38.12–$40.12). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($30.23–$31.31). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 73.8,
-        "adx_1h": 37.6,
-        "volume_ratio": 0.52,
-        "change_1h": -0.05,
-        "change_24h": 11.58,
+        "rsi_1h": 59.4,
+        "adx_1h": 26.2,
+        "volume_ratio": 0.0,
+        "change_1h": 0.0,
+        "change_24h": 4.23,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 5.09,
+        "natr": 3.49,
         "pre_gap_total": 4,
         "pre_gap_grade": "C",
-        "gap_pct": 2.31,
-        "gap_score": 1,
-        "hourly_strength_pct": -2.35,
-        "hourly_score": 0,
-        "daily_rvol": 1.53,
-        "daily_rvol_score": 1,
-        "close_to_high_pct": 97.4,
-        "close_to_high_score": 2,
-        "late_volume_ratio": 0.7,
-        "late_volume_score": 0
-      },
-      "notes": [
-        "🛡️ RS: Strong Decoupling",
-        "Phase: EXPANSION",
-        "Vol: Prime Swing",
-        "VWAP Extended",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
-      ]
-    },
-    {
-      "ticker": "FTAI",
-      "company": "FTAI Aviation Ltd.",
-      "sector": "Industrials",
-      "swing_pick_date": "2026-12-11",
-      "days_since_pick": 0,
-      "current_price": 183.49,
-      "buy_zone": {},
-      "stop_zone": {},
-      "profit_zone": {},
-      "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($178.01–$188.96). Entry suitable.",
-      "alert_level": "HIGH",
-      "intraday": {
-        "rsi_1h": 54.1,
-        "adx_1h": 18.2,
-        "volume_ratio": 0.3,
-        "change_1h": -0.05,
-        "change_24h": 3.34,
-        "trend_1h": "FLAT",
-        "setup": "NONE",
-        "pattern_15m": "Neutral",
-        "rs_score": 3.0,
-        "natr": 5.96,
-        "pre_gap_total": 5,
-        "pre_gap_grade": "C",
-        "gap_pct": 2.28,
-        "gap_score": 1,
-        "hourly_strength_pct": -1.47,
-        "hourly_score": 0,
-        "daily_rvol": 0.32,
-        "daily_rvol_score": 0,
-        "close_to_high_pct": 98.09,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 1.47,
-        "late_volume_score": 1
-      },
-      "notes": [
-        "🛡️ RS: Strong Decoupling",
-        "Phase: ACCUMULATION",
-        "Vol: Prime Swing",
-        "VWAP/EMA50 Acceptable Zone",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.3x < 1.0x) ❌"
-      ]
-    },
-    {
-      "ticker": "UAL",
-      "company": "United Airlines Holdings, Inc.",
-      "sector": "Industrials",
-      "swing_pick_date": "2026-12-11",
-      "days_since_pick": 0,
-      "current_price": 112.68,
-      "buy_zone": {},
-      "stop_zone": {},
-      "profit_zone": {},
-      "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($110.18–$115.18). Entry suitable.",
-      "alert_level": "HIGH",
-      "intraday": {
-        "rsi_1h": 75.5,
-        "adx_1h": 38.1,
-        "volume_ratio": 0.0,
-        "change_1h": -0.13,
-        "change_24h": 10.31,
-        "trend_1h": "FLAT",
-        "setup": "NONE",
-        "pattern_15m": "Neutral",
-        "rs_score": 3.0,
-        "natr": 4.43,
-        "pre_gap_total": 5,
-        "pre_gap_grade": "C",
-        "gap_pct": 1.34,
-        "gap_score": 1,
-        "hourly_strength_pct": -0.72,
+        "gap_pct": 0.98,
+        "gap_score": 0,
+        "hourly_strength_pct": -0.9,
         "hourly_score": 1,
-        "daily_rvol": 1.39,
+        "daily_rvol": 0.56,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.03,
+        "close_to_high_pct": 98.97,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.63,
+        "late_volume_ratio": 0.53,
         "late_volume_score": 0
       },
       "notes": [
@@ -522,86 +523,40 @@
       ]
     },
     {
-      "ticker": "AS",
-      "company": "Amer Sports, Inc.",
-      "sector": "Consumer Cyclical",
-      "swing_pick_date": "2026-12-11",
-      "days_since_pick": 0,
-      "current_price": 30.89,
-      "buy_zone": {},
-      "stop_zone": {},
-      "profit_zone": {},
-      "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($30.35–$31.42). Entry suitable.",
-      "alert_level": "HIGH",
-      "intraday": {
-        "rsi_1h": 61.6,
-        "adx_1h": 26.0,
-        "volume_ratio": 0.45,
-        "change_1h": -0.16,
-        "change_24h": 4.62,
-        "trend_1h": "FLAT",
-        "setup": "NONE",
-        "pattern_15m": "Neutral",
-        "rs_score": 3.0,
-        "natr": 3.48,
-        "pre_gap_total": 4,
-        "pre_gap_grade": "C",
-        "gap_pct": 0.98,
-        "gap_score": 0,
-        "hourly_strength_pct": -0.53,
-        "hourly_score": 1,
-        "daily_rvol": 0.57,
-        "daily_rvol_score": 0,
-        "close_to_high_pct": 99.34,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 0.86,
-        "late_volume_score": 0
-      },
-      "notes": [
-        "🛡️ RS: Strong Decoupling",
-        "Phase: ACCUMULATION",
-        "Vol: Prime Swing",
-        "VWAP Extended",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
-      ]
-    },
-    {
       "ticker": "HWM",
       "company": "Howmet Aerospace Inc.",
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 235.68,
+      "current_price": 234.73,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($231.76–$239.59). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($230.82–$238.64). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 68.3,
-        "adx_1h": 29.3,
-        "volume_ratio": 0.81,
-        "change_1h": 0.17,
-        "change_24h": 6.16,
+        "rsi_1h": 65.7,
+        "adx_1h": 30.0,
+        "volume_ratio": 0.0,
+        "change_1h": -0.01,
+        "change_24h": 5.73,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 3.32,
-        "pre_gap_total": 6,
+        "natr": 3.33,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
-        "hourly_strength_pct": 1.17,
-        "hourly_score": 3,
+        "hourly_strength_pct": 0.76,
+        "hourly_score": 2,
         "daily_rvol": 0.55,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.73,
+        "close_to_high_pct": 99.33,
         "close_to_high_score": 3,
-        "late_volume_ratio": 0.38,
+        "late_volume_ratio": 0.52,
         "late_volume_score": 0
       },
       "notes": [
@@ -610,8 +565,53 @@
         "Vol: Prime Swing",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⛔ Extended (Don't Chase)",
-        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "FTAI",
+      "company": "FTAI Aviation Ltd.",
+      "sector": "Industrials",
+      "swing_pick_date": "2026-12-11",
+      "days_since_pick": 0,
+      "current_price": 182.04,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($176.57–$187.51). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 51.4,
+        "adx_1h": 17.9,
+        "volume_ratio": 0.45,
+        "change_1h": -0.84,
+        "change_24h": 2.52,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 6.01,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.28,
+        "gap_score": 1,
+        "hourly_strength_pct": -2.25,
+        "hourly_score": 0,
+        "daily_rvol": 0.31,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 97.32,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.84,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Acceptable",
+        "VWAP/EMA50 Defense Zone",
+        "⚠️ MTF Conflict: 1H vs 15M Mismatch",
+        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
       ]
     },
     {
@@ -620,44 +620,44 @@
       "sector": "Basic Materials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 185.6,
+      "current_price": 184.49,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($182.66–$188.53). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($181.55–$187.43). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 56.4,
-        "adx_1h": 22.7,
-        "volume_ratio": 0.49,
-        "change_1h": -0.07,
-        "change_24h": 3.25,
+        "rsi_1h": 52.8,
+        "adx_1h": 22.2,
+        "volume_ratio": 1.05,
+        "change_1h": -0.66,
+        "change_24h": 2.63,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 1.0,
-        "natr": 3.17,
-        "pre_gap_total": 3,
+        "natr": 3.19,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.16,
         "gap_score": 0,
-        "hourly_strength_pct": -1.45,
+        "hourly_strength_pct": -2.03,
         "hourly_score": 0,
-        "daily_rvol": 0.62,
+        "daily_rvol": 0.64,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 98.37,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 1.04,
+        "close_to_high_pct": 97.78,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 1.1,
         "late_volume_score": 0
       },
       "notes": [
         "🧱 RS: Resilient",
         "Phase: ACCUMULATION",
         "Vol: Prime Swing",
-        "VWAP/EMA50 Acceptable Zone",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
+        "VWAP/EMA50 Defense Zone",
+        "⚠️ MTF Conflict: 1H vs 15M Mismatch",
+        "⚠️ 15m trend DOWN (-0.6%) 🔻 Falling knife - RED"
       ]
     },
     {
@@ -666,35 +666,35 @@
       "sector": "Industrials",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 12.13,
+      "current_price": 12.09,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($11.77–$12.49). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($11.73–$12.44). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 57.3,
-        "adx_1h": 23.3,
-        "volume_ratio": 0.58,
-        "change_1h": -1.14,
-        "change_24h": 4.57,
+        "rsi_1h": 55.6,
+        "adx_1h": 22.9,
+        "volume_ratio": 0.0,
+        "change_1h": -0.08,
+        "change_24h": 4.18,
         "trend_1h": "DOWN",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 1.0,
-        "natr": 5.86,
+        "natr": 5.88,
         "pre_gap_total": 3,
         "pre_gap_grade": "C",
         "gap_pct": -2.5,
         "gap_score": 0,
-        "hourly_strength_pct": -2.1,
+        "hourly_strength_pct": -2.46,
         "hourly_score": 1,
-        "daily_rvol": 0.55,
+        "daily_rvol": 0.54,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 97.16,
+        "close_to_high_pct": 96.8,
         "close_to_high_score": 2,
-        "late_volume_ratio": 0.46,
+        "late_volume_ratio": 0.74,
         "late_volume_score": 0
       },
       "notes": [
@@ -703,7 +703,7 @@
         "Vol: Prime Swing",
         "VWAP/EMA50 Acceptable Zone",
         "⚠️ MTF Conflict: 1H vs 15M Mismatch",
-        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
@@ -712,35 +712,35 @@
       "sector": "Healthcare",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 73.54,
+      "current_price": 73.35,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($71.50–$75.58). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($71.30–$75.39). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 52.0,
-        "adx_1h": 36.7,
-        "volume_ratio": 0.43,
-        "change_1h": -0.78,
-        "change_24h": 6.5,
+        "rsi_1h": 51.5,
+        "adx_1h": 36.4,
+        "volume_ratio": 0.95,
+        "change_1h": -1.04,
+        "change_24h": 6.22,
         "trend_1h": "DOWN",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 1.0,
-        "natr": 5.56,
+        "natr": 5.57,
         "pre_gap_total": 0,
         "pre_gap_grade": "C",
         "gap_pct": -0.75,
         "gap_score": 0,
-        "hourly_strength_pct": -2.52,
+        "hourly_strength_pct": -2.78,
         "hourly_score": 0,
-        "daily_rvol": 1.35,
+        "daily_rvol": 1.28,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 77.41,
+        "close_to_high_pct": 77.21,
         "close_to_high_score": 0,
-        "late_volume_ratio": 0.68,
+        "late_volume_ratio": 0.98,
         "late_volume_score": 0
       },
       "notes": [
@@ -748,7 +748,7 @@
         "Price below EMA50 & Slope Negative",
         "VWAP/EMA50 Defense Zone",
         "⚠️ MTF Conflict: 1H vs 15M Mismatch",
-        "⚠️ Insufficient volume (0.4x < 1.0x) ❌"
+        "⚠️ Insufficient volume (1.0x < 1.0x) ❌"
       ]
     },
     {
@@ -757,35 +757,35 @@
       "sector": "Healthcare",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 100.11,
+      "current_price": 100.0,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($96.25–$103.97). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($96.14–$103.85). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 61.7,
+        "rsi_1h": 61.6,
         "adx_1h": 32.1,
-        "volume_ratio": 0.46,
-        "change_1h": 1.54,
-        "change_24h": 5.99,
+        "volume_ratio": 1.15,
+        "change_1h": 1.42,
+        "change_24h": 5.87,
         "trend_1h": "UP",
         "setup": "SQUEEZE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 7.71,
-        "pre_gap_total": 6,
+        "natr": 7.72,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.56,
         "gap_score": 0,
-        "hourly_strength_pct": -0.95,
-        "hourly_score": 2,
-        "daily_rvol": 1.9,
+        "hourly_strength_pct": -1.06,
+        "hourly_score": 1,
+        "daily_rvol": 1.86,
         "daily_rvol_score": 1,
-        "close_to_high_pct": 96.25,
+        "close_to_high_pct": 96.14,
         "close_to_high_score": 2,
-        "late_volume_ratio": 1.2,
+        "late_volume_ratio": 1.39,
         "late_volume_score": 1
       },
       "notes": [
@@ -794,7 +794,52 @@
         "VWAP Extended",
         "⚡ Bollinger Squeeze",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.2x) ❌"
+        "⚠️ Insufficient volume (1.2x < 1.2x) ❌"
+      ]
+    },
+    {
+      "ticker": "MU",
+      "company": "Micron Technology, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-11",
+      "days_since_pick": 0,
+      "current_price": 756.9,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($724.12–$789.68). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 65.0,
+        "adx_1h": 19.7,
+        "volume_ratio": 0.0,
+        "change_1h": -0.03,
+        "change_24h": 6.64,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 8.66,
+        "pre_gap_total": 5,
+        "pre_gap_grade": "C",
+        "gap_pct": -1.17,
+        "gap_score": 0,
+        "hourly_strength_pct": 1.04,
+        "hourly_score": 2,
+        "daily_rvol": 1.16,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.02,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.55,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
@@ -803,78 +848,33 @@
       "sector": "Technology",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 147.78,
+      "current_price": 147.32,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($141.65–$153.91). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($141.19–$153.45). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 64.7,
-        "adx_1h": 20.8,
-        "volume_ratio": 0.85,
-        "change_1h": 0.08,
-        "change_24h": 8.07,
-        "trend_1h": "DOWN",
-        "setup": "NONE",
-        "pattern_15m": "Neutral",
-        "rs_score": 3.0,
-        "natr": 8.3,
-        "pre_gap_total": 4,
-        "pre_gap_grade": "C",
-        "gap_pct": 0.17,
-        "gap_score": 0,
-        "hourly_strength_pct": 2.5,
-        "hourly_score": 2,
-        "daily_rvol": 1.16,
-        "daily_rvol_score": 0,
-        "close_to_high_pct": 97.44,
-        "close_to_high_score": 2,
-        "late_volume_ratio": 0.35,
-        "late_volume_score": 0
-      },
-      "notes": [
-        "🛡️ RS: Strong Decoupling",
-        "NATR > 7.5% (Gamble)",
-        "VWAP Extended",
-        "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
-      ]
-    },
-    {
-      "ticker": "COHR",
-      "company": "Coherent Corp.",
-      "sector": "Technology",
-      "swing_pick_date": "2026-12-11",
-      "days_since_pick": 0,
-      "current_price": 252.83,
-      "buy_zone": {},
-      "stop_zone": {},
-      "profit_zone": {},
-      "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($240.76–$264.90). Entry suitable.",
-      "alert_level": "HIGH",
-      "intraday": {
-        "rsi_1h": 62.2,
-        "adx_1h": 20.7,
-        "volume_ratio": 0.54,
-        "change_1h": -0.08,
-        "change_24h": 5.7,
+        "rsi_1h": 63.6,
+        "adx_1h": 21.6,
+        "volume_ratio": 0.0,
+        "change_1h": 0.0,
+        "change_24h": 7.73,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 9.55,
-        "pre_gap_total": 4,
+        "natr": 8.32,
+        "pre_gap_total": 3,
         "pre_gap_grade": "C",
-        "gap_pct": -3.84,
+        "gap_pct": 0.17,
         "gap_score": 0,
-        "hourly_strength_pct": 0.73,
-        "hourly_score": 2,
-        "daily_rvol": 0.76,
+        "hourly_strength_pct": 2.18,
+        "hourly_score": 1,
+        "daily_rvol": 1.11,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 97.4,
+        "close_to_high_pct": 97.14,
         "close_to_high_score": 2,
         "late_volume_ratio": 0.37,
         "late_volume_score": 0
@@ -884,44 +884,44 @@
         "NATR > 7.5% (Gamble)",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     },
     {
-      "ticker": "MU",
-      "company": "Micron Technology, Inc.",
+      "ticker": "COHR",
+      "company": "Coherent Corp.",
       "sector": "Technology",
       "swing_pick_date": "2026-12-11",
       "days_since_pick": 0,
-      "current_price": 759.53,
+      "current_price": 251.7,
       "buy_zone": {},
       "stop_zone": {},
       "profit_zone": {},
       "status": "ENTRY_NOW",
-      "status_detail": "BUY ✅ Buy zone active ($726.76–$792.31). Entry suitable.",
+      "status_detail": "BUY ✅ Buy zone active ($239.62–$263.77). Entry suitable.",
       "alert_level": "HIGH",
       "intraday": {
-        "rsi_1h": 66.6,
-        "adx_1h": 19.5,
-        "volume_ratio": 0.46,
-        "change_1h": 0.11,
-        "change_24h": 7.01,
+        "rsi_1h": 60.5,
+        "adx_1h": 21.2,
+        "volume_ratio": 0.0,
+        "change_1h": -0.06,
+        "change_24h": 5.23,
         "trend_1h": "FLAT",
         "setup": "NONE",
         "pattern_15m": "Neutral",
         "rs_score": 3.0,
-        "natr": 8.63,
-        "pre_gap_total": 6,
+        "natr": 9.59,
+        "pre_gap_total": 3,
         "pre_gap_grade": "C",
-        "gap_pct": -1.17,
+        "gap_pct": -3.84,
         "gap_score": 0,
-        "hourly_strength_pct": 1.39,
-        "hourly_score": 3,
-        "daily_rvol": 1.23,
+        "hourly_strength_pct": 0.28,
+        "hourly_score": 1,
+        "daily_rvol": 0.71,
         "daily_rvol_score": 0,
-        "close_to_high_pct": 99.36,
-        "close_to_high_score": 3,
-        "late_volume_ratio": 0.45,
+        "close_to_high_pct": 96.96,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.51,
         "late_volume_score": 0
       },
       "notes": [
@@ -929,13 +929,13 @@
         "NATR > 7.5% (Gamble)",
         "VWAP Extended",
         "✅ MTF Aligned: 1H & 15M Bullish",
-        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
       ]
     }
   ],
   "summary": {
     "date": "2026-12-11",
-    "last_updated": "2026-12-11T14:00:15.834170-05:00",
+    "last_updated": "2026-12-11T14:30:14.954281-05:00",
     "tickers": {
       "TDG": {
         "status_history": [
@@ -969,6 +969,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1009,6 +1013,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1047,6 +1055,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1087,6 +1099,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1125,6 +1141,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1165,6 +1185,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1203,6 +1227,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1243,6 +1271,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1281,6 +1313,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1321,6 +1357,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1359,6 +1399,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1399,6 +1443,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1437,6 +1485,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1477,6 +1529,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1515,6 +1571,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1555,6 +1615,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1593,6 +1657,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1633,6 +1701,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1672,6 +1744,10 @@
           {
             "hour": "14:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1710,6 +1786,10 @@
           },
           {
             "hour": "14:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "14:30",
             "status": "ENTRY_NOW"
           }
         ],
