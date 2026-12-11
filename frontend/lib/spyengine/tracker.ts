@@ -140,6 +140,9 @@
  *     30 dk itki +1/+2, hacim+formasyon, yeni gün tepe/dip, 30m ve 1h aynı yön, kârdaki taşınan pozisyon +1 → 1–10 kontrat; testerede yarı.
  *     Eski sabit-risk hesabı (risk ÷ stop × Δ × 100) 42 kontrata çıkıyordu. Önceki günler ve arşiv değişmez (sizeScaleFrom tarih kapısı,
  *     TRACK_LOG_VERSION 3.30). Giriş/çıkış kuralları aynı: 45 seansta işlem listesi birebir aynı.
+ *  v3.32 (2026-12-11, kullanıcı talebi): 12:00 SONRASI ZAYIF GİRİŞ YOK (pmWeakMode) — 1s trend işlem yönünde değil ya da fiyat açılıştan
+ *     yönde < 3 ATR5 ilerlemiş. Yalnız 7 endeks/ETF motorunda, 2026-12-14'ten itibaren; ölçüm ve gerekçe engines.ts PM_WEAK.
+ *     Geçmiş günler değişmez (tarih kapısı, ayar kayıt sürümüne girmez, TRACK_LOG_VERSION 3.30).
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -150,14 +153,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.31";
+export const TRACK_VERSION = "3.32";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-09";
+export const TRACK_VERSION_DATE = "2026-12-11";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -376,6 +379,13 @@ export const TRACK_CFG = {
   /** 12:00 sonrası, net trend günü değilse tetik/giriş mumunda RVOL ≥ pmRvolMin · net trend günü = bugünkü 5m kapanışların ≥ trendDayShare'i işlem yönünde VWAP'ın doğru tarafında */
   pmRvolMin: 1.5,
   trendDayShare: 0.8,
+  /** 12:00 SONRASI ZAYIF GİRİŞ (v3.32, ölçüm aşaması): 1 saatlik trend işlem yönünde değil VEYA fiyat bugünkü açılıştan işlem yönünde
+   *  pmWeakOpenAtr5 × ATR5'ten az ilerlemiş → "half" = kontrat yarıya (en az 1) · "block" = giriş yok · "off" = kapalı.
+   *  pmWeakFrom: bu tarihten (dahil) itibaren uygulanır (arşivi değiştirmez) · pmWeakTrendExempt: net trend gününde uygulanmaz */
+  pmWeakMode: "off" as "off" | "half" | "block",
+  pmWeakOpenAtr5: 3,
+  pmWeakFrom: "",
+  pmWeakTrendExempt: false,
   brkBodyPct: 60,
   brkRangeAtr5: 1.0,
   brkRvolMin: 1.5,
@@ -1667,9 +1677,15 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const featNow = featOf({ side: s, tag: confirmed ? confirmed.tag : tag, entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
       const lessonHitNow = lessonHit(inp.lessons, featNow, b.time);
       const lessonNow = learnBlock ? lessonHitNow : null;
+      // v3.32: 12:00 sonrası zayıf giriş (1s trend yönünde değil / açılıştan yönde az ilerleme)
+      const pmOpenMove = atr5 && today.length ? d * (c - today[0].open) / atr5 : null;
+      const pmWeakWhy = C.pmWeakMode !== "off" && m > 12 * 60 && (!C.pmWeakFrom || date >= C.pmWeakFrom) && !(C.pmWeakTrendExempt && trendDay(d))
+        ? [h1.d !== d && `1s trend ${h1.d ? "ters" : "yatay"}`, pmOpenMove != null && pmOpenMove < C.pmWeakOpenAtr5 && `açılıştan yönde ${pmOpenMove.toFixed(1).replace(".", ",")} ATR5 (< ${C.pmWeakOpenAtr5})`].filter(Boolean).join(" · ")
+        : "";
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
         gapWhy,
+        C.pmWeakMode === "block" && pmWeakWhy && `12:00 sonrası zayıf giriş (${pmWeakWhy})`,
         lessonNow && `öğrenilmiş ders: ${lessonNow.text} (${lessonNow.stats.n} işlem · %${lessonNow.stats.winPct} kazanç · ort. ${String(lessonNow.stats.avgR).replace(".", ",")}R)`,
         C.refAlign15 !== "off" && inp.refSide15 && !(C.refAlign15 === "same" ? refD === d : refD !== -d) && `referans 15m yönü ${refD > 0 ? "▲" : refD < 0 ? "▼" : "belirsiz"}`,
         C.maxStopAtr5 > 0 && atr5 && Math.abs(c - stop) > C.maxStopAtr5 * atr5 && `stop ${f2(Math.abs(c - stop))} > ${C.maxStopAtr5} ATR5`,
@@ -1746,6 +1762,11 @@ export function trackerRead(inp: TrackInput): TrackRead {
           if (lowVol) momWhy.splice(0, momWhy.length, `düşük hacim (RVOL ${(rvol5 as number).toFixed(2)} < ${C.sizeLowRvol}) → 1 kontrat`);
         }
         if (chop) momWhy.push(`VWAP testeresi → hedef ${h1Mult}R${C.chopExit === "full" ? ", hedefte tamamı kapanır" : ""}`);
+        if (C.pmWeakMode === "half" && pmWeakWhy) {
+          const before = contracts;
+          contracts = Math.max(1, Math.floor(contracts / 2));
+          momWhy.push(`12:00 sonrası zayıf giriş (${pmWeakWhy}) → kontrat ${before} → ${contracts}`);
+        }
         if (premInfo) momWhy.push(premInfo);
         const why = brkHit && brkOk
           ? `${brkOk.clock} sert hacimli kırılım + destek hacimli 5m kapanış + 15m ${arrow(d)} teyidi · VWAP · EMA20`

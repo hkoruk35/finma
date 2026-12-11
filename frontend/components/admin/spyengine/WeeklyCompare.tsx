@@ -60,6 +60,7 @@ export default function WeeklyCompare({ symbol }: { symbol: EngineSymbol }) {
     <div className="flex flex-col gap-3 text-slate-200">
       <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
         <span className="text-slate-500">Motor:</span>
+        <Link href="/admin/merkez/haftalik" className="rounded border border-amber-500/50 bg-amber-500/10 px-2.5 py-0.5 font-bold text-amber-200 hover:bg-amber-500/20">7 endeks kıyas</Link>
         {INDEX_ENGINES.map((s) => (
           <Link key={s} href={`/admin/merkez/haftalik?symbol=${s}`}
             className={`rounded border px-2.5 py-0.5 font-bold ${s === symbol ? ENGINES[s].cls : "border-[#30363d] text-slate-400 hover:text-slate-200"}`}>{s}</Link>
