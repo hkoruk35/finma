@@ -1,38 +1,35 @@
 /**
- * v3.27 (2026-12-09) — GECE GÖZLEMİ sunucu deposu (yalnız sunucu). Saf mantık: overnight.ts.
+ * 2026-12-11 — 3DTE ADAYLARI sunucu deposu (yalnız sunucu). Saf mantık: overnight.ts.
  *
- * shared_store anahtarları:
- *  · `overnight_obs:{YYYY-MM-DD}`            → { v, date, snaps: OnSnap[], updatedAt }  (o günün 14:00/15:00/15:30/15:50 kayıtları)
- *  · `overnight_path:{SYM}:{vade}`           → { v, sym, expiry, legs: Record<"CALL|600", PathPt[]>, updatedAt }  (5 dk bid/ask yolu, seans içi)
- *  · `overnight_evals`                       → { v, evals: Record<snapId, OnEvalRow>, updatedAt }  (vadesi dolan kayıtların kesin değerlendirmesi)
- * Fiyat yalnız Yahoo zincirinden (gerçek bid/ask). Zincir gelmezse kayıt "veri yok" (err) olarak yazılır, doldurulmaz.
+ * shared_store anahtarları (v3.27 Gece Gözlemi'nin `overnight_*` anahtarlarına dokunulmaz — eski kayıt olarak kalır):
+ *  · `dte3_cands:{YYYY-MM-DD}`      → { v, date, cands: OnCand[], updatedAt }   (o günün 14:00–15:55 motor tetiklerinden adaylar)
+ *  · `dte3_path:{SYM}:{vade}`       → { v, sym, expiry, legs: Record<"CALL|600", PathPt[]>, updatedAt }  (5 dk bid/ask yolu, seans içi)
+ *  · `dte3_archive`                 → { v, rows: Record<id, { cand, ev }>, updatedAt }  (biten kayıtlar — donar)
+ * Fiyat yalnız Yahoo zincirinden (gerçek bid/ask). Zincir gelmezse aday "veri yok" (err) olarak yazılır, doldurulmaz.
  */
 
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { isRthBar, nyDateTimeToEpoch, nyParts, type Bar } from "./core";
-import { fetchChart } from "./market";
+import { dropBadPrints, normalizeBars, nyParts, snapToInterval, type Bar } from "./core";
+import { chart } from "./openForecastFetch";
 import { fetchExpiryChain, type ExpiryChain } from "./optionFetch";
-import { bs, yearsToExpiry } from "./optionPick";
-import { techRead } from "./techAnalysis";
-import { readTf, periodPivots } from "./htfTa";
-import { sessionAggregate } from "./setup15";
-import { macroEvents, megaEarnings } from "./dayPlanFetch";
+import { bs, targetDelta, yearsToExpiry } from "./optionPick";
+import { rvolBaseline } from "./ladder";
+import { trackerRead, refSide15Of, TAG_TEXT, type TrackTrade } from "./tracker";
+import { ENGINES } from "./engines";
+import { refSymbolOf } from "./trackerStore";
 import {
-  ON_DTE, ON_SYMS, evalSnap, type Dir, type OnEval, type OnEvents, type OnFeat, type OnLeg, type OnQuote, type OnSide, type OnSnap,
-  type OnSym, type PathPt,
+  ON_DTE, ON_FROM, ON_MAX_LAG, ON_SYMS, ON_TO, evalCand, hmOf, type OnCand, type OnContract, type OnEval, type OnSide, type OnSym, type PathPt,
 } from "./overnight";
 
-const OBS = (d: string) => `overnight_obs:${d}`;
-const PATH = (sym: string, exp: string) => `overnight_path:${sym}:${exp}`;
-const EVALS = "overnight_evals";
-const TTL = 60 * 1000;
+const CANDS = (d: string) => `dte3_cands:${d}`;
+const PATH = (sym: string, exp: string) => `dte3_path:${sym}:${exp}`;
+const ARCHIVE = "dte3_archive";
 
-interface ObsDoc { v: 1; date: string; snaps: OnSnap[]; updatedAt: number }
+interface CandDoc { v: 1; date: string; cands: OnCand[]; updatedAt: number }
 interface PathDoc { v: 1; sym: string; expiry: string; legs: Record<string, PathPt[]>; updatedAt: number }
-/** kesinleşen kayıt: kayıt + değerlendirme (yol olmadan) */
-export interface OnEvalRow { snap: OnSnap; ev: OnEval }
-interface EvalDoc { v: 1; evals: Record<string, OnEvalRow>; updatedAt: number }
+export interface OnRow { cand: OnCand; ev: OnEval }
+interface ArchiveDoc { v: 1; rows: Record<string, OnRow>; updatedAt: number }
 
 async function get<T>(key: string): Promise<T | null> {
   const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", key).maybeSingle();
@@ -46,124 +43,87 @@ async function put(key: string, value: unknown): Promise<void> {
 
 const r2 = (v: number | null) => (v == null ? null : Math.round(v * 100) / 100);
 const r4 = (v: number | null) => (v == null ? null : Math.round(v * 10000) / 10000);
-const legKey = (sym: string, side: OnSide, strike: number, exp: string) => `${sym}|${side}|${strike}|${exp}`;
 const sideKey = (side: OnSide, strike: number) => `${side}|${strike}`;
-/** sonraki hafta içi günü (tatil takvimi yok) */
-export function nextWeekday(d: string): string {
-  const x = new Date(`${d}T12:00:00Z`);
-  do x.setUTCDate(x.getUTCDate() + 1); while (x.getUTCDay() === 0 || x.getUTCDay() === 6);
-  return x.toISOString().slice(0, 10);
-}
+const m5Of = async (sym: string, range: string): Promise<Bar[]> => dropBadPrints(snapToInterval(normalizeBars(await chart(sym, range)), 300)).bars;
 
-// ── özellikler (TA görüşü + dayanak ölçüleri) ──
+// ── tespit: motor tetikleri ──
 
-async function features(sym: OnSym, now: number): Promise<{ feat: OnFeat; spot: number | null }> {
-  const [m5r, h1r, d1r, vx, v9, vxd, v9d] = await Promise.all([
-    fetchChart(sym, "5m", "60d", false, TTL), fetchChart(sym, "60m", "730d", false, 5 * TTL), fetchChart(sym, "1d", "3y", false, 5 * TTL),
-    fetchChart("^VIX", "5m", "1d", false, TTL), fetchChart("^VIX9D", "5m", "1d", false, TTL),
-    fetchChart("^VIX", "1d", "1mo", false, 5 * TTL), fetchChart("^VIX9D", "1d", "1mo", false, 5 * TTL),
-  ]);
+/** Sembolün bugünkü motor işlemleri; son giriş yalnız bu kayıt için 15:55'e uzatılır (motorun kendi işlemleri değişmez). */
+async function engineTrades(sym: OnSym, now: number): Promise<TrackTrade[]> {
   const D = nyParts(now).ymd;
-  const m5 = m5r.bars.filter((b) => isRthBar(b) && b.time + 300 <= now);
-  const h1 = h1r.bars.filter((b) => isRthBar(b) && b.time < now);
-  const dPrev = d1r.bars.filter((b) => nyParts(b.time).ymd < D);
-  const today = m5.filter((b) => nyParts(b.time).ymd === D);
-  const spot = today.length ? today[today.length - 1].close : null;
-  const ext = periodPivots(dPrev);
-  const ta5 = m5.length ? techRead(m5.slice(-400), "5m", ext)?.verdict.dir ?? null : null;
-  const ta15 = m5.length ? techRead(sessionAggregate(m5, 15).slice(-300), "15m", ext)?.verdict.dir ?? null : null;
-  const ta4h = h1.length ? readTf(sessionAggregate(h1, 240).slice(-400), "4h", ext, true)?.verdict.dir ?? null : null;
-  let taD: Dir | null = null, rng: number | null = null, aft: number | null = null, last30: number | null = null, dayRet: number | null = null;
-  if (today.length && spot != null) {
-    const hi = Math.max(...today.map((b) => b.high)), lo = Math.min(...today.map((b) => b.low));
-    const form: Bar = { time: nyDateTimeToEpoch(D, 0), open: today[0].open, high: hi, low: lo, close: spot, volume: today.reduce((a, b) => a + b.volume, 0) };
-    taD = readTf([...dPrev.slice(-400), form], "1d", ext, true)?.verdict.dir ?? null;
-    rng = hi > lo ? (spot - lo) / (hi - lo) : null;
-    const at = (m: number) => today.find((b) => nyParts(b.time).minutes === m)?.open ?? null;
-    const a14 = at(14 * 60);
-    aft = a14 != null && nyParts(now).minutes > 14 * 60 ? (spot - a14) / a14 : null;
-    const m = nyParts(now).minutes - 30;
-    const b30 = today.find((b) => nyParts(b.time).minutes >= m - (m % 5));
-    last30 = b30 ? (spot - b30.open) / b30.open : null;
-    const pc = dPrev.length ? dPrev[dPrev.length - 1].close : null;
-    dayRet = pc ? (spot - pc) / pc : null;
-  }
-  const lastBefore = (bars: Bar[]) => { const xs = bars.filter((b) => b.time < now && nyParts(b.time).ymd === D); return xs.length ? xs[xs.length - 1].close : null; };
-  const prevDay = (bars: Bar[]) => { const xs = bars.filter((b) => nyParts(b.time).ymd < D); return xs.length ? xs[xs.length - 1].close : null; };
-  const vix = lastBefore(vx.bars), vixP = prevDay(vxd.bars), vix9d = lastBefore(v9.bars), v9P = prevDay(v9d.bars);
-  const votes = [ta5, ta15, ta4h, taD];
-  const taSum = votes.every((v) => v == null) ? null : votes.reduce<number>((a, v) => a + (v ?? 0), 0);
-  return {
-    spot: r2(spot),
-    feat: {
-      ta5, ta15, ta4h, taD, taSum, aft: r4(aft), last30: r4(last30), rng: r4(rng), dayRet: r4(dayRet),
-      vix: r2(vix), vixChg: vix != null && vixP ? r4((vix - vixP) / vixP) : null,
-      vix9d: r2(vix9d), vix9dChg: vix9d != null && v9P ? r4((vix9d - v9P) / v9P) : null,
-    },
-  };
+  const m5 = await m5Of(sym, "1mo");
+  if (!m5.length) return [];
+  const refSym = refSymbolOf(sym);
+  const refSide15 = refSym ? refSide15Of(await m5Of(refSym, "1mo"), D, now) : null;
+  const base = ENGINES[sym].cfg;
+  const cfg = { ...base, lastEntry: Math.max(base.lastEntry, ON_TO), trackEnd: Math.max(base.trackEnd, ON_TO) };
+  const r = trackerRead({ date: D, m5, nowSec: now, rvol: rvolBaseline(m5, D), cfg, refSide15 });
+  return r?.trades ?? [];
 }
 
-async function events(D: string): Promise<OnEvents> {
-  const N = nextWeekday(D);
-  const weekend = new Date(`${D}T12:00:00Z`).getUTCDay() === 5;
-  const [mac, earn] = await Promise.all([macroEvents().catch(() => null), megaEarnings().catch(() => null)]);
-  // ForexFactory dosyası yalnız bu haftayı kapsar → Cuma kaydında Pazartesi sabahı "veri yok"
-  const nextMorning = !mac || weekend ? null : mac.filter((e) => e.date === N && e.time != null && e.time < "09:30").map((e) => `${e.time} ${e.name}`);
-  const fomc = !mac ? null : mac.some((e) => (e.date === D || (!weekend && e.date === N)) && /FOMC|Federal Funds Rate/i.test(e.name));
-  const earnings = !earn ? null : earn.filter((e) => e.date === D && (e.time == null || e.time >= "16:00")).map((e) => `${e.name}${e.time ? ` ${e.time}` : " (saat veri yok)"}`);
-  return { nextMorning, fomc, earnings, preHoliday: null, weekend };
-}
-
-// ── kayıt ──
-
-function quoteOf(q: ExpiryChain["calls"][number] | undefined, side: OnSide, spot: number, expiry: string, now: number): OnQuote {
-  if (!q) return { bid: null, ask: null, mid: null, last: null, iv: null, delta: null, volume: null, oi: null };
-  const bid = q.bid != null && q.bid > 0 ? q.bid : null, ask = q.ask != null && q.ask > 0 ? q.ask : null;
-  const iv = q.iv != null && q.iv > 0.03 && q.iv < 5 ? q.iv : null;
-  return {
-    bid, ask, mid: bid != null && ask != null && ask >= bid ? r2((bid + ask) / 2) : null, last: q.last, iv: r4(iv),
-    delta: iv != null ? r4(bs(side, spot, q.strike, yearsToExpiry(expiry, now), iv).delta) : null,
-    volume: q.volume, oi: q.openInterest,
-  };
-}
-
-/** Bir sembolün o anki kaydı: aynı vade (ilk ≥ 3 gün), dayanağa en yakın strike — CALL ve PUT aynı strike. */
-export async function takeSnap(sym: OnSym, slot: number, now = Math.floor(Date.now() / 1000)): Promise<OnSnap> {
-  const D = nyParts(now).ymd;
-  const id = `${D}|${slot}|${sym}`;
-  const [{ feat, spot }, ev, ch] = await Promise.all([features(sym, now), events(D), fetchExpiryChain(sym, { minDte: ON_DTE }).catch(() => null)]);
-  const base: OnSnap = { id, sym, date: D, slot, t: now, spot, feat, events: ev, call: null, put: null };
-  if (!ch) return { ...base, err: "opsiyon zinciri alınamadı (veri yok)" };
+/** Kontrat: tetik yönünde, ilk ≥ 3 gün vadesi, Yahoo IV deltası hedefe en yakın ve alış/satışı olan strike. */
+function pickContract(ch: ExpiryChain, side: OnSide, now: number): OnContract | null {
   const S = ch.spot;
-  const strikes = ch.calls.map((c) => c.strike).filter((k) => ch.puts.some((p) => p.strike === k));
-  if (!strikes.length) return { ...base, spot: base.spot ?? r2(S), err: "zincirde ortak strike yok (veri yok)" };
-  const K = strikes.reduce((a, k) => (Math.abs(k - S) < Math.abs(a - S) ? k : a), strikes[0]);
-  const leg = (side: OnSide): OnLeg => {
-    const q = (side === "CALL" ? ch.calls : ch.puts).find((x) => x.strike === K);
-    const entry = quoteOf(q, side, S, ch.expiry, now);
-    return { side, key: legKey(sym, side, K, ch.expiry), strike: K, expiry: ch.expiry, dte: ch.dte, entry, valid: entry.ask != null && entry.bid != null };
-  };
-  return { ...base, spot: base.spot ?? r2(S), call: leg("CALL"), put: leg("PUT") };
+  const T = yearsToExpiry(ch.expiry, now);
+  const want = targetDelta(ch.dte);
+  let best: { c: OnContract; gap: number } | null = null;
+  for (const q of side === "CALL" ? ch.calls : ch.puts) {
+    const bid = q.bid != null && q.bid > 0 ? q.bid : null, ask = q.ask != null && q.ask > 0 ? q.ask : null;
+    if (bid == null || ask == null || ask < bid) continue;
+    if (Math.abs(q.strike - S) / S > 0.05) continue;
+    const iv = q.iv != null && q.iv > 0.03 && q.iv < 5 ? q.iv : null;
+    const delta = iv != null ? bs(side, S, q.strike, T, iv).delta : null;
+    // IV yoksa ATM'ye uzaklıkla sıralanır (delta bilinmiyor)
+    const gap = delta != null ? Math.abs(Math.abs(delta) - want) : 1 + Math.abs(q.strike - S) / S;
+    if (!best || gap < best.gap) {
+      best = { gap, c: { strike: q.strike, expiry: ch.expiry, dte: ch.dte, bid, ask, iv: r4(iv), delta: r4(delta), volume: q.volume, oi: q.openInterest } };
+    }
+  }
+  return best?.c ?? null;
 }
 
-/** Saat dilimi kaydı: 3 sembol sırayla, günün dokümanına eklenir (aynı id varsa yazılmaz). */
-export async function recordSlot(slot: number, now = Math.floor(Date.now() / 1000)): Promise<number> {
+/** 14:00–16:00 arası her 5 dk: yeni motor tetiklerini aday olarak yazar (aynı işlem iki kez yazılmaz). */
+export async function scanCandidates(now = Math.floor(Date.now() / 1000)): Promise<number> {
   const D = nyParts(now).ymd;
-  const doc = (await get<ObsDoc>(OBS(D))) ?? { v: 1, date: D, snaps: [], updatedAt: 0 };
+  const doc = (await get<CandDoc>(CANDS(D))) ?? { v: 1, date: D, cands: [], updatedAt: 0 };
+  const have = new Set(doc.cands.map((c) => c.id));
   let n = 0;
   for (const sym of ON_SYMS) {
-    const id = `${D}|${slot}|${sym}`;
-    if (doc.snaps.some((s) => s.id === id)) continue;
-    const s = await takeSnap(sym, slot, now);
-    doc.snaps.push(s);
-    n++;
-    // giriş anı yolun ilk noktası
-    for (const l of [s.call, s.put]) if (l) await appendPath(sym, l.expiry, [[sideKey(l.side, l.strike), [s.t, l.entry.bid, l.entry.ask]]]);
+    let trades: TrackTrade[];
+    try { trades = await engineTrades(sym, now); } catch (e) { console.error(`[dte3] ${sym} motor: ${e instanceof Error ? e.message : e}`); continue; }
+    for (const t of trades) {
+      const sigT = t.entryTime + 300;
+      const m = nyParts(sigT).minutes;
+      if (nyParts(sigT).ymd !== D || m < ON_FROM || m > ON_TO) continue;
+      const id = `${D}|${sym}|${t.id}`;
+      if (have.has(id)) continue;
+      const side = t.side as OnSide;
+      const cand: OnCand = {
+        id, sym, date: D, tradeId: t.id, tag: TAG_TEXT[t.tag] ?? t.tag, side, sigT, sigClock: hmOf(m), under: t.entry,
+        why: t.why ?? null, t: now, spot: null, contract: null,
+      };
+      if (now - sigT > ON_MAX_LAG) cand.err = `tetik ${Math.round((now - sigT) / 60)} dk geç fark edildi — o anın fiyatı yok, kontrat yazılmadı`;
+      else {
+        const ch = await fetchExpiryChain(sym, { minDte: ON_DTE }).catch(() => null);
+        if (!ch) cand.err = "opsiyon zinciri alınamadı (veri yok)";
+        else {
+          cand.t = ch.fetchedAt;
+          cand.spot = r2(ch.spot);
+          cand.contract = pickContract(ch, side, ch.fetchedAt);
+          if (!cand.contract) cand.err = "zincirde alış/satışı olan uygun strike yok (veri yok)";
+          else await appendPath(sym, ch.expiry, [[sideKey(side, cand.contract.strike), [ch.fetchedAt, cand.contract.bid, cand.contract.ask]]]);
+        }
+      }
+      doc.cands.push(cand);
+      have.add(id);
+      n++;
+    }
   }
-  doc.updatedAt = now;
-  await put(OBS(D), doc);
+  if (n) { doc.updatedAt = now; await put(CANDS(D), doc); }
   return n;
 }
+
+// ── takip ──
 
 async function appendPath(sym: string, expiry: string, pts: [string, PathPt][]): Promise<void> {
   const k = PATH(sym, expiry);
@@ -177,32 +137,39 @@ async function appendPath(sym: string, expiry: string, pts: [string, PathPt][]):
   await put(k, doc);
 }
 
-/** son `days` takvim gününün kayıtları */
-async function recentObs(days: number, now: number): Promise<ObsDoc[]> {
+/** son `days` takvim gününün aday dokümanları */
+async function recentDocs(days: number, now: number): Promise<CandDoc[]> {
   const from = nyParts(now - days * 86400).ymd;
-  const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", "overnight_obs:%").gte("key", OBS(from));
+  const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", "dte3_cands:%").gte("key", CANDS(from));
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => r.value as ObsDoc).filter((d) => d?.snaps).sort((a, b) => a.date.localeCompare(b.date));
+  return (data ?? []).map((r) => r.value as CandDoc).filter((d) => d?.cands).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Seans içi 5 dk: vadesi dolmamış her kontratın bid/ask noktası (sembol × vade başına tek zincir çağrısı). */
+/** Arşive geçmemiş (açık) adaylar */
+async function openCands(now: number): Promise<{ open: OnCand[]; archive: ArchiveDoc }> {
+  const [docs, archive] = await Promise.all([recentDocs(10, now), get<ArchiveDoc>(ARCHIVE)]);
+  const arc = archive ?? { v: 1, rows: {}, updatedAt: 0 };
+  return { open: docs.flatMap((d) => d.cands).filter((c) => !arc.rows[c.id]), archive: arc };
+}
+
+/** Seans içi 5 dk: açık adayların kontratlarının bid/ask noktası (sembol × vade başına tek zincir çağrısı). */
 export async function trackPaths(now = Math.floor(Date.now() / 1000)): Promise<number> {
   const today = nyParts(now).ymd;
-  const docs = await recentObs(8, now);
-  const want = new Map<string, { sym: OnSym; expiry: string; strikes: Set<string> }>();
-  for (const d of docs) for (const s of d.snaps) for (const l of [s.call, s.put]) {
-    if (!l || l.expiry < today) continue;
-    const k = `${s.sym}:${l.expiry}`;
-    const w = want.get(k) ?? { sym: s.sym, expiry: l.expiry, strikes: new Set<string>() };
-    w.strikes.add(sideKey(l.side, l.strike));
-    want.set(k, w);
+  const { open } = await openCands(now);
+  const want = new Map<string, { sym: OnSym; expiry: string; keys: Set<string> }>();
+  for (const c of open) {
+    const k = c.contract;
+    if (!k || k.expiry < today) continue;
+    const w = want.get(`${c.sym}:${k.expiry}`) ?? { sym: c.sym, expiry: k.expiry, keys: new Set<string>() };
+    w.keys.add(sideKey(c.side, k.strike));
+    want.set(`${c.sym}:${k.expiry}`, w);
   }
   let n = 0;
   for (const w of want.values()) {
     const ch = await fetchExpiryChain(w.sym, w.expiry).catch(() => null);
     if (!ch) continue;
     const pts: [string, PathPt][] = [];
-    for (const sk of w.strikes) {
+    for (const sk of w.keys) {
       const [side, ks] = sk.split("|");
       const q = (side === "CALL" ? ch.calls : ch.puts).find((x) => x.strike === Number(ks));
       const bid = q?.bid != null && q.bid > 0 ? q.bid : null, ask = q?.ask != null && q.ask > 0 ? q.ask : null;
@@ -214,56 +181,42 @@ export async function trackPaths(now = Math.floor(Date.now() / 1000)): Promise<n
   return n;
 }
 
-async function pathsFor(snaps: OnSnap[]): Promise<Record<string, PathPt[]>> {
+async function pathsFor(cands: OnCand[]): Promise<Record<string, PathPt[]>> {
   const need = new Set<string>();
-  for (const s of snaps) for (const l of [s.call, s.put]) if (l) need.add(`${s.sym}:${l.expiry}`);
+  for (const c of cands) if (c.contract) need.add(PATH(c.sym, c.contract.expiry));
   const out: Record<string, PathPt[]> = {};
   if (!need.size) return out;
-  const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").in("key", [...need].map((x) => `overnight_path:${x}`));
+  const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").in("key", [...need]);
   if (error) throw new Error(error.message);
   for (const r of data ?? []) {
     const d = r.value as PathDoc;
-    for (const [sk, pts] of Object.entries(d.legs ?? {})) {
-      const [side, ks] = sk.split("|");
-      out[legKey(d.sym, side as OnSide, Number(ks), d.expiry)] = pts;
-    }
+    for (const [sk, pts] of Object.entries(d.legs ?? {})) out[`${d.sym}|${d.expiry}|${sk}`] = pts;
   }
   return out;
 }
+const pathOf = (paths: Record<string, PathPt[]>, c: OnCand) => (c.contract ? paths[`${c.sym}|${c.contract.expiry}|${sideKey(c.side, c.contract.strike)}`] ?? [] : []);
 
-/** Vadesi dolan kayıtların değerlendirmesini kalıcı indekse yazar. */
-export async function finalizeEvals(now = Math.floor(Date.now() / 1000)): Promise<number> {
-  const docs = await recentObs(14, now);
-  const idx = (await get<EvalDoc>(EVALS)) ?? { v: 1, evals: {}, updatedAt: 0 };
-  const pend = docs.flatMap((d) => d.snaps).filter((s) => !idx.evals[s.id]);
-  if (!pend.length) return 0;
-  const paths = await pathsFor(pend);
+/** Biten adayları (TP ALINDI / VADE SONU / ölçülmez) arşive yazar — arşivdeki kayıt bir daha değişmez. */
+export async function archiveDone(now = Math.floor(Date.now() / 1000)): Promise<number> {
+  const { open, archive } = await openCands(now);
+  if (!open.length) return 0;
+  const paths = await pathsFor(open);
   let n = 0;
-  for (const s of pend) {
-    const ev = evalSnap(s, paths, now);
-    if (!ev.done && s.call) continue;
-    idx.evals[s.id] = { snap: s, ev };
+  for (const c of open) {
+    const ev = evalCand(c, pathOf(paths, c), now);
+    if (!ev.done) continue;
+    archive.rows[c.id] = { cand: c, ev };
     n++;
   }
-  if (n) { idx.updatedAt = now; await put(EVALS, idx); }
+  if (n) { archive.updatedAt = now; await put(ARCHIVE, archive); }
   return n;
 }
 
-export interface OvernightView {
-  /** açık (değerlendirmesi sürüyor) kayıtlar — canlı yoldan */
-  open: OnEvalRow[];
-  /** kesinleşen kayıtlar */
-  done: OnEvalRow[];
-}
+export interface DteView { open: OnRow[]; done: OnRow[] }
 
-/** Panel verisi: kesin indeks + son 8 günün açık kayıtları (canlı değerlendirme). */
-export async function overnightView(now = Math.floor(Date.now() / 1000)): Promise<OvernightView> {
-  const [idx, docs] = await Promise.all([get<EvalDoc>(EVALS), recentObs(8, now)]);
-  const done = Object.values(idx?.evals ?? {});
-  const doneIds = new Set(done.map((r) => r.snap.id));
-  const pend = docs.flatMap((d) => d.snaps).filter((s) => !doneIds.has(s.id));
-  const paths = await pathsFor(pend);
-  const open = pend.map((s) => ({ snap: s, ev: evalSnap(s, paths, now) }));
-  return { open, done };
+/** Panel verisi: arşiv + son 10 günün açık adayları (canlı değerlendirme). */
+export async function dteView(now = Math.floor(Date.now() / 1000)): Promise<DteView> {
+  const { open, archive } = await openCands(now);
+  const paths = await pathsFor(open);
+  return { open: open.map((c) => ({ cand: c, ev: evalCand(c, pathOf(paths, c), now) })), done: Object.values(archive.rows) };
 }
-
