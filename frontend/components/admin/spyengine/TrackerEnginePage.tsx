@@ -33,9 +33,10 @@ import type { LearnView } from "@/lib/spyengine/learnStore";
 import GexCard from "@/components/admin/spyengine/GexCard";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
-import TradeLogPanel, { type TradeRow } from "@/components/admin/spyengine/TradeLogPanel";
-import { OPT_TP_PCT, type OptRec } from "@/lib/spyengine/optionTrack";
-import { fmtR, trackerRead, trackPrewarnLive, FC_RULES, type D, type TrackRead, type TrackAlert, type TrackStep, type TrackTrade } from "@/lib/spyengine/tracker";
+import TradeLogPanel from "@/components/admin/spyengine/TradeLogPanel";
+import type { OptRec } from "@/lib/spyengine/optionTrack";
+import { optIndexOf, tradeRow } from "@/lib/spyengine/tradeStats";
+import { fmtR, trackerRead, trackPrewarnLive, FC_RULES, type D, type TrackRead, type TrackAlert, type TrackStep } from "@/lib/spyengine/tracker";
 import { ENGINES, type EngineSymbol } from "@/lib/spyengine/engines";
 import type { TrackerSummary } from "@/lib/spyengine/trackerStore";
 import { mergeHourly } from "@/lib/spyengine/setup15";
@@ -747,39 +748,7 @@ function PriceStrip({ symbol, price, change, changePct, badge, hour, day, vwap, 
 
 // ── Kayıt yardımcıları ─────────────────────────────────────────────
 
-/** İşlemin opsiyon takip kaydı (Kontrat paneliyle aynı kayıt): önce işlem kimliği, yoksa aynı gün + yön + alış zamanı (±15 dk; sunucu
- *  oynatması saatleri kaydırabilir) */
-type OptIndex = Map<string, OptRec[]>;
-const optIndexOf = (recs: OptRec[]): OptIndex => {
-  const m: OptIndex = new Map();
-  for (const r of recs) (m.get(r.date) ?? m.set(r.date, []).get(r.date)!).push(r);
-  return m;
-};
-function optOfTrade(idx: OptIndex, date: string, a: TrackTrade): OptRec | null {
-  const day = idx.get(date);
-  if (!day?.length) return null;
-  return day.find((r) => r.tradeId === a.id)
-    ?? day.filter((r) => r.side === a.side && Math.abs(r.buy.t - (a.entryTime + 300)) <= 900).sort((x, y) => Math.abs(x.buy.t - a.entryTime) - Math.abs(y.buy.t - a.entryTime))[0]
-    ?? null;
-}
-
-/** Takip işlemi → Önerilen İşlemler satırı (R kontrat başına; kontrat önerisi kurulum metninde) · v3.26: başarı = opsiyon TP +%20 */
-function tradeRow(date: string, a: TrackTrade, idx?: OptIndex): TradeRow {
-  const o = idx ? optOfTrade(idx, date, a) : null;
-  return {
-    date, clock: a.entryClock, side: a.side, mode: a.tag, contracts: a.contracts ?? 2,
-    setup: `${a.contracts ?? 2} kontrat · ${a.why ?? ""}${a.momWhy?.length ? ` · ${a.contracts === 1 ? "" : "momentum: "}${a.momWhy.join(", ")}` : ""}`,
-    entry: a.entry, stop: a.stop0, target: a.h1,
-    exitClock: a.exitClock, exit: a.exit, exitWhy: a.exitReason, r: a.resultR,
-    opt: o ? {
-      contract: `${o.dte === 0 ? "0DTE" : `${o.dte}DTE`} ${o.strike}${o.side === "CALL" ? "C" : "P"}`, buy: o.buy.prem,
-      tpClock: o.tp?.clock ?? null, tpPct: OPT_TP_PCT,
-      res: o.tp ? OPT_TP_PCT : o.end ? o.end.pct : null,
-      peak: o.peak?.pct ?? null, peakClock: o.peak?.clock ?? null,
-      carry: o.end ? o.end.pct : null, endClock: o.end?.clock ?? null, open: !o.end,
-    } : null,
-  };
-}
+/* İşlem satırı + opsiyon kaydı eşlemesi: lib/spyengine/tradeStats.ts (tradeRow · optIndexOf) — haftalık sayfa ile ortak */
 
 const LEVEL_CLS: Record<string, string> = {
   TETİK: "text-[#4ade80]", ÇIKIŞ: "text-amber-300", YÖNET: "text-sky-300", HAZIRLAN: "text-[#facc15]", İPTAL: "text-slate-500", KADEME: "text-slate-400",
@@ -1096,7 +1065,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   useEffect(() => {
     if (!tradesVisible) return;
     let cancelled = false;
-    const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?days=60`, { credentials: "include", cache: "no-store" })
+    const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?days=250`, { credentials: "include", cache: "no-store" })
       .then((r) => r.json()).then((j) => {
         if (cancelled || !j.ok) return;
         setPastOpt((j.days as { recs: OptRec[] }[]).flatMap((d) => d.recs));
@@ -1681,7 +1650,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       );
       case "log": return (
         <Fragment key={k}>
-          <TradeLogPanel today={(track?.trades ?? []).filter((a) => !deletedIds.has(`${date}|${a.id}`)).map((a) => tradeRow(date ?? "", a, optIdx))} past={(trackHist?.allTrades ?? []).filter((a) => !deletedIds.has(`${a.date}|${a.id}`)).map((a) => tradeRow(a.date, a, optIdx))} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
+          <TradeLogPanel today={(track?.trades ?? []).filter((a) => !deletedIds.has(`${date}|${a.id}`)).map((a) => tradeRow(date ?? "", a, optIdx))} past={(trackHist?.allTrades ?? []).filter((a) => !deletedIds.has(`${a.date}|${a.id}`)).map((a) => tradeRow(a.date, a, optIdx))} todayLabel={replayDate ? "seçilen gün" : "bugün"} date={date} symbol={symbol} />
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Fragment>
       );
@@ -1946,6 +1915,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             today={(track?.trades ?? []).filter((a) => !deletedIds.has(`${date}|${a.id}`)).map((a) => tradeRow(date ?? "", a, optIdx))}
             past={(trackHist?.allTrades ?? []).filter((a) => !deletedIds.has(`${a.date}|${a.id}`)).map((a) => tradeRow(a.date, a, optIdx))}
             todayLabel={replayDate ? "seçilen gün" : "bugün"}
+            date={date}
+            symbol={symbol}
           />
         </Hideable>
         <Hideable title="Uyarı Kaydı" open={showAlerts} onToggle={() => setShowAlerts((v) => !v)}>

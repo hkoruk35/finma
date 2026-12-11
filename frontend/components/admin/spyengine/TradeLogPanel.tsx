@@ -10,26 +10,21 @@
  * 2026-12-09 (kullanıcı talebi): SERMAYE İSTATİSTİKLERİ — motorun önerdiği kontrat adedi × alış primi × 100 ile:
  * yatırılan sermaye, +%20'de kâr alma sonucu ($), taşısaydık sonucu ($), zirvede satsaydık sonucu ($, teorik üst sınır),
  * gün bazında en iyi / en kötü gün. Yalnız opsiyon kaydı olan ve sonuçlanmış işlemler; komisyon ve kayma yok.
+ *
+ * 2026-12-10 (kullanıcı talebi): DÖNEM SEÇİMİ — bugün · dün · tarih · son 7 / 30 / 60 gün (takvim) · ay + yıl. Son 7 ve 30 günde
+ * gün grafiği (+%20 sonucu, taşısaydık, kümülatif). Haftalık karşılaştırma ayrı sayfada (/admin/merkez/haftalik). Satır modeli ve
+ * hesaplar lib/spyengine/tradeStats.ts.
  */
 
+import Link from "next/link";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
+import { addDays, dailyStats, dm, monthLabel, type TradeRow } from "@/lib/spyengine/tradeStats";
+import PnlBars from "@/components/admin/spyengine/PnlBars";
 
-export interface TradeRow {
-  date: string; clock: string; side: string; mode: string; setup: string;
-  /** motorun önerdiği kontrat adedi (sermaye istatistikleri) */
-  contracts: number;
-  entry: number; stop: number; target: number;
-  exitClock: string | null; exit: number | null; exitWhy: string | null; r: number | null;
-  /** opsiyon takip kaydı (yoksa null: arşivde bu işlemin kaydı yok) */
-  opt?: {
-    contract: string; buy: number; tpClock: string | null; tpPct: number;
-    /** başarı sonucu: TP'ye değdiyse +%20, değmediyse takip sonu; açık ve TP'siz ise null */
-    res: number | null;
-    peak: number | null; peakClock: string | null;
-    /** taşısaydık: takip sonundaki prim (alışa göre) */
-    carry: number | null; endClock: string | null; open: boolean;
-  } | null;
-}
+export type { TradeRow };
+
+type Period = "today" | "yday" | "date" | "d7" | "d30" | "d60" | "month";
+const PERIODS: [Period, string][] = [["today", "bugün"], ["yday", "dün"], ["date", "tarih"], ["d7", "son 7 gün"], ["d30", "son 30 gün"], ["d60", "son 60 gün"], ["month", "ay"]];
 
 const f2 = (x: number | null | undefined) => (x == null ? "—" : x.toFixed(2));
 const sgn = (x: number) => `${x >= 0 ? "+" : "−"}${Math.abs(x).toFixed(2)}`;
@@ -38,13 +33,35 @@ const usd = (v: number) => `$${Math.round(Math.abs(v)).toLocaleString("tr-TR")}`
 const usdS = (v: number) => `${v >= 0 ? "+" : "−"}${usd(v)}`;
 const pnlCls = (v: number) => (v >= 0 ? "text-[#4ade80]" : "text-[#f87171]");
 
-export default function TradeLogPanel({ today, past, todayLabel = "bugün" }: { today: TradeRow[]; past: TradeRow[]; todayLabel?: string }) {
-  const [days, setDays] = usePersistedState("spyengine_ui_tradelog_days", 10);
-  const todayDate = today[0]?.date;
+export default function TradeLogPanel({ today, past, todayLabel = "bugün", date, symbol }: { today: TradeRow[]; past: TradeRow[]; todayLabel?: string; date?: string | null; symbol?: string }) {
+  const [period, setPeriod] = usePersistedState<Period>("spyengine_ui_tradelog_period", "d7");
+  const [pickDate, setPickDate] = usePersistedState("spyengine_ui_tradelog_date", "");
+  const [pickMonth, setPickMonth] = usePersistedState("spyengine_ui_tradelog_month", "");
+  const todayDate = date || today[0]?.date || "";
   const archive = past.filter((t) => t.date !== todayDate);
-  const dates = Array.from(new Set(archive.map((t) => t.date))).sort().reverse();
-  const shown = dates.slice(0, days);
-  const rows = [...today, ...archive.filter((t) => shown.includes(t.date))].sort((a, b) => (a.date === b.date ? b.clock.localeCompare(a.clock) : b.date.localeCompare(a.date)));
+  const all = [...today, ...archive];
+  /** işlem olan günler, yeniden eskiye */
+  const dates = Array.from(new Set(all.map((t) => t.date))).sort().reverse();
+  const months = Array.from(new Set(dates.map((d) => d.slice(0, 7))));
+  const yday = dates.find((d) => d < todayDate) ?? null;
+  const selDate = pickDate && dates.includes(pickDate) ? pickDate : dates[0] ?? "";
+  const selMonth = pickMonth && months.includes(pickMonth) ? pickMonth : months[0] ?? "";
+  const inPeriod = (d: string): boolean => {
+    switch (period) {
+      case "today": return d === todayDate;
+      case "yday": return d === yday;
+      case "date": return d === selDate;
+      case "d7": return !todayDate || d >= addDays(todayDate, -6);
+      case "d30": return !todayDate || d >= addDays(todayDate, -29);
+      case "d60": return !todayDate || d >= addDays(todayDate, -59);
+      case "month": return d.slice(0, 7) === selMonth;
+    }
+  };
+  const periodTxt = period === "today" ? todayLabel : period === "yday" ? (yday ? `dün (${dm(yday)})` : "dün")
+    : period === "date" ? (selDate ? dm(selDate) : "tarih") : period === "month" ? (selMonth ? monthLabel(selMonth) : "ay")
+    : PERIODS.find((p) => p[0] === period)![1];
+  const rows = all.filter((t) => inPeriod(t.date)).sort((a, b) => (a.date === b.date ? b.clock.localeCompare(a.clock) : b.date.localeCompare(a.date)));
+  const chartDays = period === "d7" || period === "d30" ? dailyStats(rows) : null;
   const done = rows.filter((t) => t.r != null);
   const sumR = done.reduce((a, t) => a + (t.r ?? 0), 0);
   // başarı: TP +%20 — sonuçlanmış opsiyon kaydı olan işlemler (TP alındı ya da takip bitti)
@@ -87,11 +104,42 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün" }: { 
           </span>
           {avgPeak != null && <span className="text-emerald-200">ort. zirve {pc(avgPeak)}</span>}
           <span className="text-slate-500" title="Dayanak R sonucu — bilgi (motorun stop/1R yönetimi)">· R bilgi: <span className={sumR >= 0 ? "text-[#4ade80]/80" : "text-[#f87171]/80"}>{sgn(sumR)}R</span> ({done.length} kapanan)</span>
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded border border-[#1c2635] bg-[#0a0e17] px-1 py-0.5 text-[11px] text-slate-300">
-            {[5, 10, 20, 60].map((n) => <option key={n} value={n}>{todayLabel} + son {n} gün</option>)}
-          </select>
         </span>
       </div>
+      {/* ── dönem seçimi ── */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#1c2635] px-3 py-1.5 text-[11.5px]">
+        <span className="text-slate-500">Dönem:</span>
+        {PERIODS.map(([k, label]) => (
+          <button key={k} type="button" onClick={() => setPeriod(k)}
+            className={`rounded border px-2 py-0.5 ${period === k ? "border-sky-500/70 bg-sky-500/15 font-semibold text-sky-200" : "border-[#1c2635] text-slate-400 hover:text-slate-200"}`}>
+            {k === "today" ? todayLabel : label}
+          </button>
+        ))}
+        {period === "date" && (
+          <select value={selDate} onChange={(e) => setPickDate(e.target.value)} className="rounded border border-[#1c2635] bg-[#0a0e17] px-1 py-0.5 font-mono text-[11.5px] text-slate-300">
+            {dates.map((d) => <option key={d} value={d}>{d === todayDate ? `${todayLabel} (${dm(d)})` : `${dm(d)}.${d.slice(0, 4)}`}</option>)}
+          </select>
+        )}
+        {period === "month" && (
+          <select value={selMonth} onChange={(e) => setPickMonth(e.target.value)} className="rounded border border-[#1c2635] bg-[#0a0e17] px-1 py-0.5 text-[11.5px] text-slate-300">
+            {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+          </select>
+        )}
+        <span className="text-slate-500">· {periodTxt}: {new Set(rows.map((t) => t.date)).size} seans, {rows.length} işlem</span>
+        {symbol && <Link href={`/admin/merkez/haftalik?symbol=${symbol}`} className="ml-auto rounded border border-amber-500/50 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-200 hover:bg-amber-500/20">📊 Haftalık karşılaştırma →</Link>}
+      </div>
+      {chartDays && (
+        <div className="border-b border-[#1c2635] px-3 py-2">
+          <div className="mb-1 text-[12px] font-semibold text-slate-300">Gün grafiği — {periodTxt} <span className="font-normal text-slate-500">(önerilen kontratla, $)</span></div>
+          <PnlBars
+            items={chartDays.filter((d) => d.done > 0).map((d) => ({
+              key: d.date, label: d.date === todayDate ? todayLabel : dm(d.date), a: d.pnlTp, b: d.pnlCarry,
+              title: `${d.date === todayDate ? todayLabel : d.date} · ${d.n} işlem · TP ${d.tp}/${d.done}\nsermaye ${usd(d.cap)}\n+%20'de kâr al: ${usdS(d.pnlTp)} (${d.cap ? pc(d.pnlTp / d.cap) : "—"})\ntaşısaydık: ${usdS(d.pnlCarry)}\nzirvede (teorik): ${usdS(d.pnlPeak)}`,
+            }))}
+            aLabel="+%20'de kâr al ($)" bLabel="taşısaydık ($)" cumulative
+          />
+        </div>
+      )}
       {capRows.length > 0 && (
         <div className="grid grid-cols-2 gap-px border-b border-[#1c2635] bg-[#1c2635] font-mono text-[11px] sm:grid-cols-3 lg:grid-cols-6">
           <div className="bg-[#0f141d] px-3 py-1.5" title="Motorun önerdiği kontrat adedi × alış primi × 100, sonuçlanmış işlemler toplamı">
