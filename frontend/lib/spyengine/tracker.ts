@@ -143,6 +143,12 @@
  *  v3.32 (2026-12-11, kullanıcı talebi): 12:00 SONRASI ZAYIF GİRİŞ YOK (pmWeakMode) — 1s trend işlem yönünde değil ya da fiyat açılıştan
  *     yönde < 3 ATR5 ilerlemiş. Yalnız 7 endeks/ETF motorunda, 2026-12-14'ten itibaren; ölçüm ve gerekçe engines.ts PM_WEAK.
  *     Geçmiş günler değişmez (tarih kapısı, ayar kayıt sürümüne girmez, TRACK_LOG_VERSION 3.30).
+ *  v3.33 (2026-12-11, kullanıcı talebi — 11 Ara SPY: 10:15 PUT stopundan sonraki CALL hareketi kaçtı, 12:10 CALL tepeden alındı,
+ *     piyasa sıkışıkken erken uyarı çaldı): (1) YALNIZ SPY/SPX, 14 Ara'dan: 30m ters yön süzgeci ters yöndeki son işlem STOP olunca
+ *     kalkar (m30Release) · 12:00 sonrası giriş için 30m VE 1s yönü işlem yönünde (pmAlign) — ölçüm engines.ts V333.
+ *     (2) TÜM motorlar, hemen: giriş bir kurala takılıyken kurulum HAZIR sayılmaz (emir paneli "emri hazırla" demez) ·
+ *     EMA8/EMA20 × VWAP sesli erken uyarısı o yönde giriş kapalıyken ya da piyasa SIKIŞIK iken (son 6 mum ≤ 1,8 ATR5) verilmez.
+ *     İşlem listesi (2) ile değişmez; yalnız uyarı/gösterim.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -153,7 +159,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.32";
+export const TRACK_VERSION = "3.33";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -333,6 +339,13 @@ export const TRACK_CFG = {
    *  ort. sonuç %8,5 → %9,5, toplam %2016 → %2105, R 13,6 → 20,3 (maxDD −11,1 → −9,2) */
   freshFlipRvolMin: 0,
   block30Against: true,
+  /** v3.33 (ölçüm aşaması): 30m ters yön süzgecinin kalktığı durumlar · "oppStop" = bugün ters yöndeki son işlem STOP oldu (piyasa 30m yönünü
+   *  çürüttü) · "trendDay" = bu yönde canlı trend günü · "both" = ikisinden biri · "off" = süzgeç hep geçerli */
+  m30Release: "off" as "off" | "oppStop" | "trendDay" | "both",
+  /** v3.33 (ölçüm aşaması): 12:00 sonrası yeni giriş için 30m VE 1s yönü işlem yönünde olmalı (yatay da yetmez) · pmWeakFrom tarihinden */
+  pmAlign: false,
+  /** m30Release ve pmAlign bu tarihten (dahil) itibaren uygulanır — bugünü ve arşivi geriye dönük değiştirmez · "" = her gün */
+  v333From: "",
   flipHoldBars: 0,
   /** 12:00 sonrası: gün içi VWAP kesişimi bu sayıya ulaştıysa giriş yok (öğleden sonra testere) · 0 = kapalı. 45 seans: +29,3R → +37,7R, yarılar +24,1/+13,6 */
   pmMaxCrosses: 3,
@@ -464,6 +477,8 @@ export const TRACK_CFG = {
   /** erken uyarı: EMA8 / EMA20 ile VWAP farkı ≤ bu × ATR5 ve daralıyorsa "kesişim yakın" */
   x8WarnAtr5: 0.15,
   x20WarnAtr5: 0.2,
+  /** v3.33: EMA8/EMA20 × VWAP sesli erken uyarısı piyasa SIKIŞIK iken verilmez — son 6 mum aralığı ≤ bu × ATR5 (marketState SIKIŞIK eşiği 1,8) · 0 = kapalı */
+  tightRangeAtr5: 1.8,
 };
 export type TrackCfg = typeof TRACK_CFG;
 
@@ -1682,6 +1697,13 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const pmWeakWhy = C.pmWeakMode !== "off" && m > 12 * 60 && (!C.pmWeakFrom || date >= C.pmWeakFrom) && !(C.pmWeakTrendExempt && trendDay(d))
         ? [h1.d !== d && `1s trend ${h1.d ? "ters" : "yatay"}`, pmOpenMove != null && pmOpenMove < C.pmWeakOpenAtr5 && `açılıştan yönde ${pmOpenMove.toFixed(1).replace(".", ",")} ATR5 (< ${C.pmWeakOpenAtr5})`].filter(Boolean).join(" · ")
         : "";
+      // v3.33: 30m ters yön süzgeci — ters yöndeki son işlem stop olduysa ya da bu yönde trend günü varsa kalkar (m30Release)
+      const m30Released = (dd: D): boolean => {
+        if (C.m30Release === "off" || (C.v333From && date < C.v333From)) return false;
+        const last = trades.length ? trades[trades.length - 1] : null;
+        const opp = !!last && last.exitReason === "STOP" && dOfSide(last.side) === -dd;
+        return C.m30Release === "oppStop" ? opp : C.m30Release === "trendDay" ? trendDay(dd) : opp || trendDay(dd);
+      };
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
         gapWhy,
@@ -1691,7 +1713,9 @@ export function trackerRead(inp: TrackInput): TrackRead {
         C.maxStopAtr5 > 0 && atr5 && Math.abs(c - stop) > C.maxStopAtr5 * atr5 && `stop ${f2(Math.abs(c - stop))} > ${C.maxStopAtr5} ATR5`,
         C.maxEntryDevAtr5 > 0 && vwap != null && atr5 && d * (c - vwap) > C.maxEntryDevAtr5 * atr5 && `kovalama: kapanış VWAP'tan ${(d * (c - vwap) / atr5).toFixed(2)} ATR5 uzakta (> ${C.maxEntryDevAtr5})`,
         C.freshFlipRvolMin > 0 && side15Since === i && (rvol5 ?? 0) < C.freshFlipRvolMin && `taze 15m dönüşü hacimsiz (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.freshFlipRvolMin})`,
-        C.block30Against && m30.d === -d && `30m yönü ters (${arrow(-d as D)})`,
+        C.block30Against && m30.d === -d && !m30Released(d) && `30m yönü ters (${arrow(-d as D)})`,
+        C.pmAlign && m > 12 * 60 && (!C.v333From || date >= C.v333From) && (m30.d !== d || h1.d !== d)
+          && `12:00 sonrası 30m/1s yönü ${d > 0 ? "yukarı" : "aşağı"} değil (30m ${arrow(m30.d)} · 1s ${arrow(h1.d)})`,
         C.flipHoldBars > 0 && i - side15Since < C.flipHoldBars && `15m dönüşü yeni (${i - side15Since + 1}. mum) — tutması bekleniyor`,
         C.minEntryRvol > 0 && (rvol5 ?? 0) < C.minEntryRvol && `hacim zayıf (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.minEntryRvol})`,
         C.pmRvolMin > 0 && m > 12 * 60 && (rvol5 ?? 0) < C.pmRvolMin && !trendDay(d) && (() => {
@@ -1796,15 +1820,17 @@ export function trackerRead(inp: TrackInput): TrackRead {
       } else if (pendingWeak) {
         const pw: PendingWeak = pendingWeak;
         checklist = [...checklist, { key: "confirm5", ok: false, price: true, text: `${pw.what === "teyit kuralı" ? "5m kapanış teyidi bekleniyor" : `15m teyit zayıf (${pw.what})`} — aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars}: sonraki kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} olmalı` }];
-        setup = { tag: pw.tag, side: s, status: "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — zayıf 15m teyidinin ${C.confirmBars - pw.left + 1}/${C.confirmBars}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars} (${pw.what})`] };
-        armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
+        // v3.33: giriş bir kurala takılıysa (blockNote) HAZIR gösterilmez — emir paneli/ön uyarı "emri hazırla" demesin
+        setup = { tag: pw.tag, side: s, status: blockNote ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — zayıf 15m teyidinin ${C.confirmBars - pw.left + 1}/${C.confirmBars}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars} (${pw.what})`] };
+        if (!blockNote) armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
       } else {
         const missing = checklist.filter((x) => !x.ok && x.key !== "fresh" && x.key !== "tiebreak" && x.key !== "fakevol" && x.key !== "wick" && x.key !== "x8" && !(confirmVC && (x.key === "volume" || x.key === "candle")) && !(x.key === "volume" && candleD === d) && !(x.key === "candle" && volD === d));
         const missingText = missing.filter((x) => mixed || x.key !== "candle").map((x) => (!mixed && x.key === "volume" ? "hacim ya da mum formasyonu" : x.text));
         if (blockNote) missingText.unshift(`giriş kapalı: ${blockWhy.join(" · ")}`);
         const line = d > 0 ? Math.max(vwap ?? -Infinity, ema5 ?? -Infinity) : Math.min(vwap ?? Infinity, ema5 ?? Infinity);
         // gap kapısı bütün gün geçerli: o yönde HAZIR/ön uyarı gösterilmez
-        const armed = !gapWhy && m + 5 <= C.lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
+        // v3.33: giriş kapalıyken (30m ters, 12:00 sonrası zayıf giriş vb.) HAZIR yok — 11 Ara 12:36 "GİRİŞ KAPALI" iken "HAZIR CALL — emri hazırla" çıkıyordu
+        const armed = !gapWhy && !blockNote && m + 5 <= C.lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
         setup = {
           tag: "T5_TREND", side: s, status: armed ? "ARMED" : "WATCH", trigger: Number.isFinite(line) ? r2(line) : null,
           triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + hacim çubuğu ya da formasyon`,
@@ -1828,6 +1854,10 @@ export function trackerRead(inp: TrackInput): TrackRead {
 
     // ── v3.17 ERKEN UYARI: EMA8 / EMA20 × VWAP — yaklaşma notu; 15m yönünde kesişimde HAZIRLAN (sesli) ──
     let earlyX: string | null = null;
+    // v3.33: SIKIŞIK = son 6 kapanmış 5m mumun toplam aralığı ≤ tightRangeAtr5 × ATR5 (Piyasa Durumu'ndaki SIKIŞIK ile aynı ölçü)
+    const last6 = today.slice(Math.max(0, i - 5), i + 1);
+    const tight6 = atr5 && last6.length === 6 ? (Math.max(...last6.map((x) => x.high)) - Math.min(...last6.map((x) => x.low))) / atr5 : Infinity;
+    const tightNow = C.tightRangeAtr5 > 0 && tight6 <= C.tightRangeAtr5;
     if (vwap != null && atr5 && i > 0 && phaseBase === "TAKİP" && m >= C.firstEntry && m + 5 <= C.lastEntry) {
       const tgt: D = side15 || lead15;
       const vPrev = vwaps[i - 1];
@@ -1848,7 +1878,11 @@ export function trackerRead(inp: TrackInput): TrackRead {
           const txt = `${nm} × VWAP ${arrow(crossD)} kesişti (${nm} ${f2(e1)} · VWAP ${f2(vwap)})`;
           ev.push(txt);
           const inSame = (P0 && dOfSide(P0.side) === crossD) || (E0 && dOfSide(E0.side) === crossD);
-          if (tgt === crossD && !gw && !inSame) {
+          // v3.33 (kullanıcı: "piyasa sıkışıkken erken uyarı çalıştı"): o yönde giriş kapalıysa ya da piyasa SIKIŞIK ise sesli uyarı yok, yalnız not
+          const closedWhy = blockNote && (blockNote as { side: Side }).side === sk ? `giriş kapalı: ${(blockNote as { why: string }).why}` : "";
+          const quietWhy = closedWhy || (tightNow ? `piyasa sıkışık (son 6 mum ${tight6.toFixed(1).replace(".", ",")} ATR5 ≤ ${C.tightRangeAtr5}) — uyarı yok` : "");
+          if (tgt === crossD && !gw && !inSame && quietWhy) notes.push(`${txt} — ${quietWhy}`);
+          else if (tgt === crossD && !gw && !inSame) {
             const how = nm === "EMA8"
               ? `${sk}: 5m kapanış VWAP + EMA8 ${crossD > 0 ? "üstünde" : "altında"} + hacim (RVOL ≥ ${C.x8RvolMin}) + kapanış ${crossD > 0 ? "tepeye" : "dibe"} yakın → giriş`
               : `${sk} rejimi (ölçüm: kesişme sonrası rejim ort. 30 mum, %74'ü ≥ 1 saat) — 5m VWAP+EMA20 ${crossD > 0 ? "üstü" : "altı"} kapanış + hacim/formasyon tetiği`;

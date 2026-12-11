@@ -46,7 +46,7 @@ export interface EngineDef {
 
 /** kayıt sürümü = motor sürümü + sembol + TRACK_CFG'den farkların kısa parmak izi (ayar değişince geriye dönük kayıtlar yenilenir) */
 /** yalnız ileri tarihten (…From) itibaren çalışan ayarlar geçmiş günleri değiştirmez → kayıt sürümüne girmez (arşiv yeniden üretilmez) */
-const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt"]);
+const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From"]);
 
 function versionOf(sym: string, cfg: TrackCfg): string {
   const diff = JSON.stringify(Object.keys(cfg).filter((k) => !FUTURE_ONLY_KEYS.has(k)).filter((k) => JSON.stringify(cfg[k as keyof TrackCfg]) !== JSON.stringify(TRACK_CFG[k as keyof TrackCfg])).sort().map((k) => [k, cfg[k as keyof TrackCfg]]));
@@ -87,6 +87,14 @@ export const SPY_ONLY_OFF = NON_SPY_RULES;
  * Yumuşak seçenek (kontrat yarıya, işlem kalır) aynı ölçümde +6,2k $; zararlı/TP'siz sayısı değişmez.
  */
 const PM_WEAK: Partial<TrackCfg> = { pmWeakMode: "block", pmWeakOpenAtr5: 3, pmWeakFrom: "2026-12-14" };
+/** v3.33 (2026-12-11, kullanıcı: "12:10'da açılmamalıydı · 10:15'te CALL takibe alınmalıydı") — YALNIZ SPY/SPX, 2026-12-14'ten itibaren:
+ *  (1) 30m ters yön süzgeci, bugün ters yöndeki son işlem STOP olduysa kalkar (11 Ara: 10:00 PUT 10:15'te stop, ardından 703→711 CALL
+ *      hareketinin bütün tetikleri "30m ters"e takıldı; süzgeç ancak fiyat 30m EMA20'ye ~710'da değince kalktı, giriş tepeden 12:10'da alındı)
+ *  (2) 12:00 sonrası yeni giriş için 30m VE 1s yönü işlem yönünde olmalı (yatay yetmez).
+ *  44 seans ölçümü (9 Eki–10 Ara, opsiyon +%20 ölçüsü, model prim): mevcut 212 işlem TP %92 toplam %2517 R 28,6 →
+ *  (1) 213 işlem %2537 R 29,0 · (2) 211 işlem %2615 R 29,6 · ikisi 212 işlem TP %93 toplam %2635 R 30,0 (12:00 sonrası 66 → 65 işlem, %398 → %496).
+ *  Reddedilen: 30m süzgecini tamamen kaldırmak 223 işlem %2423 R 22,3 · trend gününde kaldırmak R 25,5. */
+const V333: Partial<TrackCfg> = { m30Release: "oppStop", pmAlign: true, v333From: "2026-12-14" };
 export const IWM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, net15Atr: 0.3, live15: true, live15Exit: true, ...PM_WEAK };
 /** NVDA — sert ve hızlı: çok geniş stoplu (> 2 ATR5) girişler yok, zayıf 15m teyidinde ek 5m onayı beklenmez (geç kalıyordu),
  *  aşırı testere günde (VWAP 8+ kez kesildi) yeni giriş yok. 139 işlem +0,2R (−5,7 / −2,0 / +7,9) → 128 işlem %52 +13,0R (−0,3 / −0,7 / +14,0).
@@ -116,7 +124,7 @@ export const GENERIC_STOCK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...W
  */
 const NEW_SCALE = { sizeScaleFrom: "2000-01-01" };
 /** SPX = S&P 500 endeksinin kendisi (SPY × ~10): SPY'a özel kurallar dahil SPY ayarının tamamı · Yahoo ^SPX (core.yahooSym) */
-export const SPX_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...NEW_SCALE, ...PM_WEAK, pxScale: 10, stopPad: 0.3, minStopPts: 3, strikeStep: 5 };
+export const SPX_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...NEW_SCALE, ...PM_WEAK, ...V333, pxScale: 10, stopPad: 0.3, minStopPts: 3, strikeStep: 5 };
 /** GLD (~350 $) · IBIT (~28 $) · DRAM (~42 $): SPY'a özel kurallar kapalı (IWM gibi) */
 export const GLD_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...NEW_SCALE, ...PM_WEAK, pxScale: 0.5, stopPad: 0.015, minStopPts: 0.15, strikeStep: 1 };
 export const IBIT_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, ...NEW_SCALE, ...PM_WEAK, pxScale: 0.04, stopPad: 0.01, minStopPts: 0.012, strikeStep: 0.5 };
@@ -153,7 +161,7 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
     stream: "/api/admin/spyengine/v2", optlevels: "/api/admin/spyengine/v2/optlevels",
     openForecast: "/api/admin/spyengine/v2/openforecast", closeForecast: "/api/admin/spyengine/v2/forecast",
     riskKey: "spyengine_risk_usd", cls: "border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/30",
-    cfg: { ...TRACK_CFG, ...PM_WEAK }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
+    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333 }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
   },
   QQQ: {
     symbol: "QQQ", name: "Nasdaq 100 ETF", page: "/admin/qqqengine/v1",
