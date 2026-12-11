@@ -93,12 +93,12 @@
       "ticker": "FWONK",
       "company": "FWONK",
       "sector": "Communication Services",
-      "master_score": 61.0,
+      "master_score": 43.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 111.69999694824219,
-      "change_pct": -0.83,
+      "price": 112.41000366210938,
+      "change_pct": 0.64,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 61.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 43.5 | System: BREAKOUT"
     },
     {
       "ticker": "ATRO",
@@ -352,6 +352,105 @@
       "change_pct": 3.76,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 31.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "PTGX",
+      "company": "PTGX",
+      "sector": "Healthcare",
+      "master_score": 56.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 146.02000427246094,
+      "change_pct": 2.94,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 56.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "CALY",
+      "company": "CALY",
+      "sector": "Consumer Cyclical",
+      "master_score": 50.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 17.920000076293945,
+      "change_pct": 3.82,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "CAE",
+      "company": "CAE",
+      "sector": "Industrials",
+      "master_score": 49.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 29.290000915527344,
+      "change_pct": 0.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "JLL",
+      "company": "JLL",
+      "sector": "Real Estate",
+      "master_score": 48.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 361.32000732421875,
+      "change_pct": 0.98,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "TVTX",
+      "company": "TVTX",
+      "sector": "Healthcare",
+      "master_score": 46.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 55.470001220703125,
+      "change_pct": 1.37,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 46.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "KOD",
+      "company": "KOD",
+      "sector": "Healthcare",
+      "master_score": 45.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 118.6500015258789,
+      "change_pct": 1.57,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "VNO",
+      "company": "VNO",
+      "sector": "Real Estate",
+      "master_score": 45.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 36.56999969482422,
+      "change_pct": 2.24,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "RPM",
+      "company": "RPM",
+      "sector": "Basic Materials",
+      "master_score": 44.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 105.94000244140625,
+      "change_pct": 2.59,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "CSCO",
+      "company": "CSCO",
+      "sector": "Technology",
+      "master_score": 44.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 117.58000183105469,
+      "change_pct": 1.29,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: BREAKOUT"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "date": "2026-12-11",
-  "generated_at": "2026-12-11T14:03:54.384077-05:00",
+  "generated_at": "2026-12-11T17:02:43.058761-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 32,
+  "active_scores_count": 41,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,16 +21,26 @@
       ]
     },
     "breakout": {
-      "count": 8,
+      "count": 18,
       "tickers": [
         "IBP",
         "HON",
         "VRSK",
+        "FWONK",
         "GKOS",
         "VSNT",
         "BTSG",
         "CCL",
-        "FER"
+        "FER",
+        "PTGX",
+        "CALY",
+        "CAE",
+        "JLL",
+        "TVTX",
+        "KOD",
+        "VNO",
+        "RPM",
+        "CSCO"
       ]
     },
     "value": {
