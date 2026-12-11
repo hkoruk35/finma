@@ -1,0 +1,89 @@
+{
+  "ticker": "EXTR",
+  "company": "Extreme Networks, Inc.",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T18:44:20.528Z",
+  "sector": "Technology",
+  "industry": "Communication Equipment",
+  "price": {
+    "current": 28.940000534057617,
+    "open": 28.489999771118164,
+    "high": 29.40999984741211,
+    "low": 27.889999389648438,
+    "prev_close": 28.670000076293945,
+    "change_pct": 0.9417525533490466,
+    "change_pct_1w": 0.8362361140703444,
+    "change_pct_1m": 9.538230319782663,
+    "change_pct_1y": 66.99365644237545,
+    "volume": 293753,
+    "avg_volume_30d": 53262153
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 100,
+    "fundamental_score": 68.15,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 59.972774792161296,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 27.245816592017455,
+    "ema_50": 25.656407871909877,
+    "ema_200": 23.54832349148424,
+    "ema_stack_bullish": true,
+    "bb_upper": 30.387000560760498,
+    "bb_middle": 28.940000534057617,
+    "bb_lower": 27.493000507354736,
+    "bb_width": 10,
+    "atr": 1.58,
+    "atr_pct": 5.46,
+    "rvol": 1.045220947039073,
+    "52w_high": 33.72999954223633,
+    "52w_low": 13.479999542236328
+  },
+  "fundamental": {
+    "pe_ratio": 74.20513,
+    "pb_ratio": 43.453453,
+    "gross_margin": 0.61855,
+    "operating_margin": 0.06295,
+    "net_margin": 0.03993,
+    "market_cap": 3796664576,
+    "revenue_growth_ttm": 0.099,
+    "fcf_yield": 0.03818805825421434,
+    "institutional_ownership_pct": 0.96699,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 27.99,
+    "entry_range_high": 29.1,
+    "target_range_low": 32.41,
+    "target_range_high": 34.4,
+    "target_1": 32.41,
+    "target_2": 33.73,
+    "target_3": 34.4,
+    "stop_loss": 26.88,
+    "risk_reward_ratio": 3.12,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $27.99 – $29.10 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $31.24 direnci veya $27.67 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $26.88 olarak belirlenmiştir. Fiyatın EMA20 ($27.25) veya günlük VWAP ($28.70) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($28.70) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 60 seviyesinde pozitif momentumu destekliyor."
+  }
+}

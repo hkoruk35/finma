@@ -1,0 +1,89 @@
+{
+  "ticker": "PPLI",
+  "company": "People Incorporated",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T18:41:09.268Z",
+  "sector": "Communication Services",
+  "industry": "Internet Content & Information",
+  "price": {
+    "current": 43.095001220703125,
+    "open": 41.34000015258789,
+    "high": 43.2599983215332,
+    "low": 41.0099983215332,
+    "prev_close": 41.47999954223633,
+    "change_pct": 3.893446712366397,
+    "change_pct_1w": -0.5423507971862978,
+    "change_pct_1m": -2.522049054194933,
+    "change_pct_1y": 12.961990817929056,
+    "volume": 396476,
+    "avg_volume_30d": 35832276
+  },
+  "scores": {
+    "master_score": 69,
+    "technical_score": 100,
+    "fundamental_score": 43.4,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 53.43622649371281,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 42.73153291760038,
+    "ema_50": 41.721923919597884,
+    "ema_200": 40.82322705909932,
+    "ema_stack_bullish": true,
+    "bb_upper": 45.249751281738284,
+    "bb_middle": 43.095001220703125,
+    "bb_lower": 40.940251159667966,
+    "bb_width": 10,
+    "atr": 1.48,
+    "atr_pct": 3.43,
+    "rvol": 0.6796123137698538,
+    "52w_high": 48.31999969482422,
+    "52w_low": 33.209999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 0.73567325,
+    "gross_margin": 0.66797996,
+    "operating_margin": 0.03128,
+    "net_margin": -0.13926,
+    "market_cap": 3234028544,
+    "revenue_growth_ttm": -0.036,
+    "fcf_yield": 0.027399728479329092,
+    "institutional_ownership_pct": 1.1753601,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 42.21,
+    "entry_range_high": 43.24,
+    "target_range_low": 44.86,
+    "target_range_high": 49.13,
+    "target_1": 44.86,
+    "target_2": 47,
+    "target_3": 49.13,
+    "stop_loss": 40.94,
+    "risk_reward_ratio": 2.39,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $42.21 – $43.24 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $43.92 direnci veya $41.91 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $40.94 olarak belirlenmiştir. Fiyatın EMA200 ($40.82) veya günlük VWAP ($42.09) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($42.09) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 53 ile dengeli/nötr bir görünümde."
+  }
+}
