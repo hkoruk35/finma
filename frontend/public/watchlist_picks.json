@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T09:04:10.781120-05:00",
+  "generated_at": "2026-12-11T14:03:54.914659-05:00",
   "picks": [
     {
       "ticker": "FTNT",
@@ -20,38 +20,14 @@
       "score": 35.0
     },
     {
-      "ticker": "WDS",
-      "sector": "Energy",
-      "date_added": "2026-12-11",
-      "score": 40.0
-    },
-    {
-      "ticker": "MAN",
-      "sector": "Industrials",
-      "date_added": "2026-12-11",
-      "score": 38.0
-    },
-    {
-      "ticker": "SHOP",
-      "sector": "Technology",
-      "date_added": "2026-12-11",
-      "score": 35.0
-    },
-    {
-      "ticker": "PAYS",
-      "sector": "Technology",
-      "date_added": "2026-12-11",
-      "score": 34.5
-    },
-    {
-      "ticker": "FIGS",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-11",
-      "score": 34.5
-    },
-    {
       "ticker": "UNFI",
       "sector": "Consumer Defensive",
+      "date_added": "2026-12-11",
+      "score": 24.2
+    },
+    {
+      "ticker": "DAL",
+      "sector": "Industrials",
       "date_added": "2026-12-11",
       "score": 24.2
     }
