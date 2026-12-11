@@ -1,34 +1,28 @@
 {
-  "date": "2026-12-10",
-  "generated_at": "2026-12-10T17:03:57.268367-05:00",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T09:04:10.258273-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 44,
+  "active_scores_count": 22,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "DAC",
-        "PRG",
-        "CDW",
-        "WMG",
-        "ARXS",
-        "SONO",
-        "OKE",
-        "LLYVK",
-        "MIRM",
-        "TDG"
+        "IBP",
+        "LNG",
+        "HON",
+        "MATX",
+        "VRSK",
+        "EXTR",
+        "ATAT",
+        "HALO",
+        "FWONK",
+        "ATRO"
       ]
     },
     "breakout": {
-      "count": 11,
+      "count": 5,
       "tickers": [
-        "ARXS",
-        "SONO",
-        "TDG",
-        "COMP",
-        "MLM",
-        "ALSN",
         "IBP",
         "HON",
         "VRSK",
@@ -55,42 +49,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "DAC",
-      "score": 54.5,
+      "ticker": "IBP",
+      "score": 50.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "PRG",
-      "score": 49.5,
+      "ticker": "LNG",
+      "score": 38.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "CDW",
-      "score": 49.5,
+      "ticker": "HON",
+      "score": 43.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 705.6901,
-      "change_pct": 0.31
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 637.46,
-      "change_pct": 0.77
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 493.02,
-      "change_pct": 0.29
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 25.39,
-      "change_pct": -3.2
-    },
-    "RUSSELL2000": {
-      "value": 264.61,
-      "change_pct": 0.18
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-11T10:30:12.270600-05:00"
+  }
 }

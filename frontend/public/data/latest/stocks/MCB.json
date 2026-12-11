@@ -1,0 +1,89 @@
+{
+  "ticker": "MCB",
+  "company": "Metropolitan Bank Holding Corp.",
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T15:01:56.947Z",
+  "sector": "Financial Services",
+  "industry": "Banks - Regional",
+  "price": {
+    "current": 80.69999694824219,
+    "open": 82.5,
+    "high": 85.66500091552734,
+    "low": 80.69999694824219,
+    "prev_close": 82.58999633789062,
+    "change_pct": -2.2884120032117545,
+    "change_pct_1w": -6.575596765200209,
+    "change_pct_1m": -13.800475773657825,
+    "change_pct_1y": 0.26090084488271786,
+    "volume": 20936,
+    "avg_volume_30d": 4429236
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 40,
+    "fundamental_score": 79.7,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 20.31514818193544,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 88.69934586445831,
+    "ema_50": 90.84148347790293,
+    "ema_200": 90.1482085834973,
+    "ema_stack_bullish": false,
+    "bb_upper": 84.7349967956543,
+    "bb_middle": 80.69999694824219,
+    "bb_lower": 76.66499710083008,
+    "bb_width": 10,
+    "atr": 2.52,
+    "atr_pct": 3.12,
+    "rvol": 0.931767013543645,
+    "52w_high": 102.04299926757812,
+    "52w_low": 74.05000305175781
+  },
+  "fundamental": {
+    "pe_ratio": 8.371368,
+    "pb_ratio": 1.0172055,
+    "gross_margin": 0,
+    "operating_margin": 0.46965,
+    "net_margin": 0.31847,
+    "market_cap": 985031488,
+    "revenue_growth_ttm": 0.706,
+    "fcf_yield": 0.04,
+    "institutional_ownership_pct": 0.92963,
+    "dividend_rate": 1.6,
+    "dividend_yield": 0.0194
+  },
+  "scores_detail": {
+    "entry_range_low": 79.19,
+    "entry_range_high": 80.95,
+    "target_range_low": 92.99,
+    "target_range_high": 96.75,
+    "target_1": 92.99,
+    "target_2": 94.85,
+    "target_3": 96.75,
+    "stop_loss": 76.66,
+    "risk_reward_ratio": 4.34,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $79.19 – $80.95 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $83.70 direnci veya $78.68 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $76.66 olarak belirlenmiştir. Fiyatın EMA20 ($88.70) veya günlük VWAP ($83.09) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($90.84) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($83.09) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 20 ile aşırı satım bölgesinde — tepki yükselişi olasılığı barındırabilir."
+  }
+}

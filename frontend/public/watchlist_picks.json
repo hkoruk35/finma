@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T17:03:57.754455-05:00",
+  "generated_at": "2026-12-11T09:04:10.781120-05:00",
   "picks": [
     {
       "ticker": "FTNT",
@@ -8,28 +8,10 @@
       "score": 32.5
     },
     {
-      "ticker": "MMYT",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-10",
-      "score": 37.8
-    },
-    {
       "ticker": "META",
       "sector": "Communication Services",
       "date_added": "2026-12-10",
       "score": 37.0
-    },
-    {
-      "ticker": "AM",
-      "sector": "Energy",
-      "date_added": "2026-12-10",
-      "score": 37.0
-    },
-    {
-      "ticker": "BCO",
-      "sector": "Industrials",
-      "date_added": "2026-12-10",
-      "score": 35.5
     },
     {
       "ticker": "ATEN",
@@ -38,34 +20,40 @@
       "score": 35.0
     },
     {
-      "ticker": "CCI",
-      "sector": "Real Estate",
-      "date_added": "2026-12-10",
+      "ticker": "WDS",
+      "sector": "Energy",
+      "date_added": "2026-12-11",
+      "score": 40.0
+    },
+    {
+      "ticker": "MAN",
+      "sector": "Industrials",
+      "date_added": "2026-12-11",
+      "score": 38.0
+    },
+    {
+      "ticker": "SHOP",
+      "sector": "Technology",
+      "date_added": "2026-12-11",
       "score": 35.0
     },
     {
-      "ticker": "DUOL",
+      "ticker": "PAYS",
       "sector": "Technology",
-      "date_added": "2026-12-10",
+      "date_added": "2026-12-11",
       "score": 34.5
     },
     {
-      "ticker": "PLTR",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 34.0
+      "ticker": "FIGS",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-11",
+      "score": 34.5
     },
     {
-      "ticker": "GEN",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 34.0
-    },
-    {
-      "ticker": "GEO",
-      "sector": "Industrials",
-      "date_added": "2026-12-10",
-      "score": 32.0
+      "ticker": "UNFI",
+      "sector": "Consumer Defensive",
+      "date_added": "2026-12-11",
+      "score": 24.2
     }
   ]
 }
