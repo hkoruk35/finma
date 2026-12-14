@@ -110,6 +110,116 @@
       "change_pct": 2.52,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 43.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "LYV",
+      "company": "LYV",
+      "sector": "Communication Services",
+      "master_score": 50.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 194.27000427246094,
+      "change_pct": -0.85,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "SNPS",
+      "company": "SNPS",
+      "sector": "Technology",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 454.1050109863281,
+      "change_pct": 4.39,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: EMA_CROSS"
+    },
+    {
+      "ticker": "RDWR",
+      "company": "RDWR",
+      "sector": "Technology",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 40.810001373291016,
+      "change_pct": -0.07,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SLG",
+      "company": "SLG",
+      "sector": "Real Estate",
+      "master_score": 36.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 49.34000015258789,
+      "change_pct": -1.71,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SLDE",
+      "company": "SLDE",
+      "sector": "Financial Services",
+      "master_score": 36.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 24.889999389648438,
+      "change_pct": 2.77,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SHOP",
+      "company": "SHOP",
+      "sector": "Technology",
+      "master_score": 35.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 166.03500366210938,
+      "change_pct": 2.95,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "WWD",
+      "company": "WWD",
+      "sector": "Industrials",
+      "master_score": 34.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 364.7699890136719,
+      "change_pct": -0.56,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SIG",
+      "company": "SIG",
+      "sector": "Consumer Cyclical",
+      "master_score": 34.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 105.13999938964844,
+      "change_pct": 2.18,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "FFIV",
+      "company": "FFIV",
+      "sector": "Technology",
+      "master_score": 30.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 400.1099853515625,
+      "change_pct": 0.29,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 30.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "APP",
+      "company": "APP",
+      "sector": "Communication Services",
+      "master_score": 27.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 437.0,
+      "change_pct": -2.57,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 27.5 | System: DEFAULT"
     }
   ]
 }
