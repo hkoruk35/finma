@@ -46,7 +46,7 @@ export interface EngineDef {
 
 /** kayıt sürümü = motor sürümü + sembol + TRACK_CFG'den farkların kısa parmak izi (ayar değişince geriye dönük kayıtlar yenilenir) */
 /** yalnız ileri tarihten (…From) itibaren çalışan ayarlar geçmiş günleri değiştirmez → kayıt sürümüne girmez (arşiv yeniden üretilmez) */
-const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From"]);
+const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From", "indecMode", "indecFlatBars", "indecFlatAtr5", "indecFrom"]);
 
 function versionOf(sym: string, cfg: TrackCfg): string {
   const diff = JSON.stringify(Object.keys(cfg).filter((k) => !FUTURE_ONLY_KEYS.has(k)).filter((k) => JSON.stringify(cfg[k as keyof TrackCfg]) !== JSON.stringify(TRACK_CFG[k as keyof TrackCfg])).sort().map((k) => [k, cfg[k as keyof TrackCfg]]));
@@ -95,7 +95,22 @@ const PM_WEAK: Partial<TrackCfg> = { pmWeakMode: "block", pmWeakOpenAtr5: 3, pmW
  *  (1) 213 işlem %2537 R 29,0 · (2) 211 işlem %2615 R 29,6 · ikisi 212 işlem TP %93 toplam %2635 R 30,0 (12:00 sonrası 66 → 65 işlem, %398 → %496).
  *  Reddedilen: 30m süzgecini tamamen kaldırmak 223 işlem %2423 R 22,3 · trend gününde kaldırmak R 25,5. */
 const V333: Partial<TrackCfg> = { m30Release: "oppStop", pmAlign: true, v333From: "2026-12-14" };
-export const IWM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, net15Atr: 0.3, live15: true, live15Exit: true, ...PM_WEAK };
+/** v3.34 KARARSIZ TETİK (2026-12-14, kullanıcı kuralı — 14 Ara SPY 10:05 CALL, 3 kontrat, TP'siz −%73: "5m'de EMA8, EMA20 ve VWAP
+ *  yatayken, mum formasyonu işlem göstermiyorken ve mum VWAP üstüne kapanıp yön belirsizken işlem açma"). Neden çalışmadı: giriş mumunda
+ *  hacim desteği (RVOL 0,85) ve isimli formasyon yoktu; giriş yalnız genel "güçlü alış mumu" sayımıyla (gövde %51, kapanış %72) geçti.
+ *  Bu durumu yakalayacak kurallar kapalıydı (chopBlock ve namedVC v3.1'den beri) ya da yalnız sesli uyarıyı susturuyordu (SIKIŞIK,
+ *  tightRangeAtr5 — son 6 mum 2,33 ATR5 > 1,8 eşiği, açılış yükselişi aralığı şişirdi). Kural: hacim ve isimli formasyon desteği yokken
+ *  VE (önceki 5m kapanış VWAP+EMA20 hizasında değil YA DA EMA8/EMA20/VWAP son 3 mumda ≤ 0,3 ATR5 oynadı) → tetik alınmaz (RED).
+ *  Bugün: 10:05 CALL ve yerine gelecek 10:20 CALL (RVOL 0,93, çizgiler yatay) elenir; 10:55/11:35/11:50 PUT'ları aynı. 15 Ara'dan itibaren.
+ *  Ölçüm 45 seans (12 Eki–14 Ara; v3.32/v3.33 kuralları tüm günlere uygulanmış temel; opsiyon +%20, model prim, günün sabit IV'si):
+ *   SPY 211 → 188 işlem · TP 195 → 178 (%92 → %95) · zararlı 16 → 10 · toplam %2523 → %2655 · $21,2k → $23,3k (yarılar 13,3/7,9 → 13,5/9,8) · R 31,5 → 39,6
+ *   QQQ 161 → 157 · zararlı 16 → 14 · %1537 → %1669 · $13,1k → $14,3k · R 25,1 → 24,8
+ *   IWM 207 → 198 · zararlı 24 → 20 · %1534 → %1798 · $13,0k → $15,2k · R 33,3 → 35,8
+ *   KAPALI (yalnız "hiza yeni" ile ölçüldü, kötüleşti): SPX $143,7k → $125,5k · GLD $4,5k → $4,3k (R 6,8 → 1,1) · DRAM $8,3k → $7,5k · IBIT ≈ aynı.
+ *  Reddedilen: koşulsuz (genel güçlü mumla giriş yok) SPY $17,8k · yalnız "hiza yeni" $21,7k · yatay eşiği 0,4 / 0,5 ATR5 $22,0k / $21,1k ·
+ *  6 mumluk yataylık $21,5k · taze 15m $20,1k. */
+const INDEC: Partial<TrackCfg> = { indecMode: "crossOrFlat", indecFlatBars: 3, indecFlatAtr5: 0.3, indecFrom: "2026-12-15" };
+export const IWM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, net15Atr: 0.3, live15: true, live15Exit: true, ...PM_WEAK, ...INDEC };
 /** NVDA — sert ve hızlı: çok geniş stoplu (> 2 ATR5) girişler yok, zayıf 15m teyidinde ek 5m onayı beklenmez (geç kalıyordu),
  *  aşırı testere günde (VWAP 8+ kez kesildi) yeni giriş yok. 139 işlem +0,2R (−5,7 / −2,0 / +7,9) → 128 işlem %52 +13,0R (−0,3 / −0,7 / +14,0).
  *  Kesişme sınırı 6'ya inince +3,8R — yalnız aşırı testere süzülür. */
@@ -161,14 +176,14 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
     stream: "/api/admin/spyengine/v2", optlevels: "/api/admin/spyengine/v2/optlevels",
     openForecast: "/api/admin/spyengine/v2/openforecast", closeForecast: "/api/admin/spyengine/v2/forecast",
     riskKey: "spyengine_risk_usd", cls: "border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/30",
-    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333 }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
+    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333, ...INDEC }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası trend günü değilse RVOL ≥ 1,5 · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
   },
   QQQ: {
     symbol: "QQQ", name: "Nasdaq 100 ETF", page: "/admin/qqqengine/v1",
     stream: "/api/admin/qqqengine/v2", optlevels: "/api/admin/qqqengine/v2/optlevels",
     openForecast: null, closeForecast: null,
     riskKey: "qqqengine_risk_usd", cls: "border-sky-500/60 bg-sky-500/15 text-sky-300 hover:bg-sky-500/30",
-    cfg: { ...QQQ_TRACK_CFG, ...PM_WEAK }, version: QQQ_TRACK_LOG_VERSION, versionLabel: `v${QQQ_TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "QQQ'nun kendi 5m süzgeçleri: SPY v3.2 kuralları (sıçrama kırılımı, erken çıkış, 12:00 sonrası RVOL şartı) + RVOL ≥ 0,85 · testere günde giriş yok · QQQ oynaklığı için gevşek stop (tampon 0,2 ATR15, asgari 0,65 ATR5).",
+    cfg: { ...QQQ_TRACK_CFG, ...PM_WEAK, ...INDEC }, version: QQQ_TRACK_LOG_VERSION, versionLabel: `v${QQQ_TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "QQQ'nun kendi 5m süzgeçleri: SPY v3.2 kuralları (sıçrama kırılımı, erken çıkış, 12:00 sonrası RVOL şartı) + RVOL ≥ 0,85 · testere günde giriş yok · QQQ oynaklığı için gevşek stop (tampon 0,2 ATR15, asgari 0,65 ATR5).",
   },
   IWM: { symbol: "IWM", name: "Russell 2000 ETF", ...stock("IWM"), cls: "border-violet-500/60 bg-violet-500/15 text-violet-300 hover:bg-violet-500/30", cfg: IWM_TRACK_CFG, version: versionOf("IWM", IWM_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "IWM v3.13: 15m teyidi oluşan 15m mumdan (gecikmesiz) · 15m yön teyidi VWAP'tan en az 0,3 ATR15 uzakta kapanmalı (VWAP etrafında salınım süzgeci)." },
   NVDA: { symbol: "NVDA", name: "NVIDIA", ...stock("NVDA"), cls: "border-lime-500/60 bg-lime-500/15 text-lime-300 hover:bg-lime-500/30", cfg: NVDA_TRACK_CFG, version: versionOf("NVDA", NVDA_TRACK_CFG), versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "haftalık", note: "NVDA: stop > 2 ATR5 ise giriş yok · zayıf 15m'de ek onay beklenmez · aşırı testere günde (VWAP 8+ kesişme) giriş yok · en yakın haftalık vade." },

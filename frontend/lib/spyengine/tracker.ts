@@ -149,6 +149,9 @@
  *     (2) TÜM motorlar, hemen: giriş bir kurala takılıyken kurulum HAZIR sayılmaz (emir paneli "emri hazırla" demez) ·
  *     EMA8/EMA20 × VWAP sesli erken uyarısı o yönde giriş kapalıyken ya da piyasa SIKIŞIK iken (son 6 mum ≤ 1,8 ATR5) verilmez.
  *     İşlem listesi (2) ile değişmez; yalnız uyarı/gösterim.
+ *  v3.34 (2026-12-14, kullanıcı kuralı — 10:05 CALL: "EMA8/EMA20/VWAP yatay, formasyon yok, mum VWAP üstüne kapanmış, yön belirsizken
+ *     işlem açma"): KARARSIZ TETİK (indecMode "crossOrFlat") — giriş mumunda hacim ve isimli formasyon desteği yok (yalnız genel güçlü mum)
+ *     VE (önceki 5m kapanış VWAP+EMA20 hizasında değil YA DA EMA8/EMA20/VWAP son 3 mumda ≤ 0,3 ATR5 oynadı) → tetik alınmaz (RED). SPY/QQQ/IWM, 2026-12-15'ten; ölçüm engines.ts INDEC.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -159,14 +162,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.33";
+export const TRACK_VERSION = "3.34";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-11";
+export const TRACK_VERSION_DATE = "2026-12-14";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -458,6 +461,17 @@ export const TRACK_CFG = {
   /** red mumu: giriş mumunda yöne ters fitil aralığın ≥ bu %'si ise tetik alınmaz · 0 = kapalı.
    *  45 seans: SPY 15,9 → 18,3R (üç dönem de iyileşti) · QQQ 13,1 → 12,6 · IWM / NVDA değişmedi. */
   rejectWickPct: 45,
+  /** KARARSIZ TETİK (v3.34, 2026-12-14 kullanıcı kuralı: "5m'de EMA8, EMA20 ve VWAP yatayken, mum formasyonu işlem göstermiyorken ve mum
+   *  VWAP üstüne kapanıp yön belirsizken işlem açma"): giriş mumunu destekleyen ne hacim (RVOL ≥ volRvolMin yönde) ne isimli formasyon
+   *  var — yalnız genel "güçlü mum" sayımı — VE seçilen belirsizlik koşulu varsa tetik alınmaz (RED). Bekleyen 2×5m teyitli tetik ve
+   *  sert kırılım (T5_BRK) muaf. indecMode: "off" · "generic" = koşulsuz · "flat" = EMA8/EMA20/VWAP son indecFlatBars mumda
+   *  ≤ indecFlatAtr5 × ATR5 oynadı (yatay) · "fresh15" = 15m yönü bu mumda belirlendi · "cross" = önceki 5m kapanış VWAP+EMA20
+   *  hizasında değildi · "crossFlat" = cross VE flat · "crossOrFlat" = cross YA DA flat · "any" = flat/fresh15/cross'tan biri.
+   *  indecFrom: bu tarihten (dahil) itibaren */
+  indecMode: "off" as "off" | "generic" | "flat" | "fresh15" | "cross" | "crossFlat" | "crossOrFlat" | "any",
+  indecFlatBars: 3,
+  indecFlatAtr5: 0.5,
+  indecFrom: "",
   /** 15m EMA20 eğimi yöne tersse 15m teyidi zayıf sayılır (confirmBars adet 5m kapanış teyidi beklenir) · 45 seansta işlem listesini değiştirmedi */
   weak15Slope: true,
   /** EMA8 × VWAP: x8 = erken uyarı (yaklaşma notu + 15m yönünde kesişimde HAZIRLAN) · x8Entry = kesişim girişi (T5_X8).
@@ -1654,6 +1668,18 @@ export function trackerRead(inp: TrackInput): TrackRead {
           ev.push(`${pw.clock} tetiğinin 5m kapanış teyidi gelmedi — iptal`);
           pushAlert(b.time, "İPTAL", pw.tag, d > 0 ? "CALL" : "PUT", `İPTAL · ${pw.clock} tetiği teyit edilmedi (${C.confirmBars - pw.left + 1}. teyit kapanışı ${f2(c)} onaylamadı)`);
         }
+      }
+      // v3.34 KARARSIZ TETİK: hacim ve isimli formasyon desteği yok (yalnız genel güçlü mum) + yatay çizgiler / taze 15m / VWAP'tan yeni çıkış
+      if (C.indecMode !== "off" && (!C.indecFrom || date >= C.indecFrom) && !confirmed && !(brkOk && brkOk.side === d) && volD !== d && namedD !== d && atr5) {
+        const q0 = Math.max(0, i - C.indecFlatBars);
+        const mv = (mp: Map<number, number>) => { const e1 = mp.get(today[i].time), e0 = mp.get(today[q0].time); return e1 != null && e0 != null ? Math.abs(e1 - e0) : Infinity; };
+        const flatMax = i >= C.indecFlatBars ? Math.max(mv(ema8Map), mv(ema5Map), Math.abs((vwaps[i] ?? 0) - (vwaps[q0] ?? Infinity))) / atr5 : Infinity;
+        const isFlat = flatMax <= C.indecFlatAtr5;
+        const isFresh15 = side15Since === i;
+        const isCross = prevSide5 !== d;
+        const hit = C.indecMode === "generic" || (C.indecMode === "flat" && isFlat) || (C.indecMode === "fresh15" && isFresh15) || (C.indecMode === "cross" && isCross) || (C.indecMode === "crossFlat" && isCross && isFlat) || (C.indecMode === "crossOrFlat" && (isCross || isFlat))
+          || (C.indecMode === "any" && (isFlat || isFresh15 || isCross));
+        if (hit) fakeWhy.push(`kararsız tetik: hacim (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"}) ve isimli formasyon desteği yok${[isFlat && `EMA8/EMA20/VWAP yatay (${C.indecFlatBars} mumda ≤ ${flatMax.toFixed(2).replace(".", ",")} ATR5)`, isFresh15 && (C.indecMode === "fresh15" || C.indecMode === "any") && "15m yönü bu mumda belirlendi", isCross && "5m kapanış VWAP+EMA20 hizasına yeni geçti"].filter(Boolean).map((x) => ` · ${x}`).join("")} — yön belirsiz`);
       }
       // stop
       const two = today.slice(Math.max(0, i - C.stopBars + 1), i + 1);
