@@ -1,0 +1,89 @@
+{
+  "ticker": "SUNB",
+  "company": "Sunbelt Rentals Holdings, Inc.",
+  "date": "2026-12-14",
+  "generated_at": "2026-12-14T21:09:05.955Z",
+  "sector": "Industrials",
+  "industry": "Rental & Leasing Services",
+  "price": {
+    "current": 76.41000366210938,
+    "open": 78.36499786376953,
+    "high": 78.83999633789062,
+    "low": 75.80000305175781,
+    "prev_close": 78.4000015258789,
+    "change_pct": -2.538262531937141,
+    "change_pct_1w": -5.245530455797668,
+    "change_pct_1m": -6.896546915756592,
+    "change_pct_1y": 3.5506202928244095,
+    "volume": 1845965,
+    "avg_volume_30d": 97099565
+  },
+  "scores": {
+    "master_score": 63,
+    "technical_score": 60,
+    "fundamental_score": 86.3,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 43.65504003643191,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 79.94901808496408,
+    "ema_50": 79.00450790777067,
+    "ema_200": 76.35698534878799,
+    "ema_stack_bullish": true,
+    "bb_upper": 80.23050384521484,
+    "bb_middle": 76.41000366210938,
+    "bb_lower": 72.58950347900391,
+    "bb_width": 10,
+    "atr": 3.31,
+    "atr_pct": 4.33,
+    "rvol": 1.1161449590428134,
+    "52w_high": 86.68000030517578,
+    "52w_low": 61.029998779296875
+  },
+  "fundamental": {
+    "pe_ratio": 21.645893,
+    "pb_ratio": 3.9952943,
+    "gross_margin": 0.39369,
+    "operating_margin": 0.21533,
+    "net_margin": 0.122980006,
+    "market_cap": 31310137344,
+    "revenue_growth_ttm": 0.128,
+    "fcf_yield": 0.038999348057283306,
+    "institutional_ownership_pct": 0.90907997,
+    "dividend_rate": 1.05,
+    "dividend_yield": 0.0134000005
+  },
+  "scores_detail": {
+    "entry_range_low": 74.42,
+    "entry_range_high": 76.74,
+    "target_range_low": 79.36,
+    "target_range_high": 86.92,
+    "target_1": 79.36,
+    "target_2": 83.14,
+    "target_3": 86.92,
+    "stop_loss": 72.11,
+    "risk_reward_ratio": 2.18,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $74.42 – $76.74 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $78.84 direnci veya $73.76 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $72.11 olarak belirlenmiştir. Fiyatın EMA200 ($76.36) veya günlük VWAP ($76.91) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($79.00) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($76.91) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 44 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
