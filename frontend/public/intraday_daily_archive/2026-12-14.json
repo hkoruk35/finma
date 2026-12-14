@@ -1,0 +1,1167 @@
+{
+  "date": "2026-12-14",
+  "generated_at": "2026-12-14T13:03:48.239585-05:00",
+  "market_regime": "Bear",
+  "vix_level": 24.0,
+  "total": 20,
+  "signals": [
+    {
+      "ticker": "XRN",
+      "company": "Chiron Real Estate Inc.",
+      "sector": "Real Estate",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 37.19,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($36.21–$38.17). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 75.2,
+        "adx_1h": 23.1,
+        "volume_ratio": 2.11,
+        "change_1h": 0.19,
+        "change_24h": 5.98,
+        "trend_1h": "UP",
+        "setup": "ABSORPTION",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 5.25,
+        "pre_gap_total": 7,
+        "pre_gap_grade": "B",
+        "gap_pct": -0.26,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.78,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.23,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 2.12,
+        "late_volume_score": 3
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "🔥 Institutional Absorption",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)"
+      ]
+    },
+    {
+      "ticker": "BTSG",
+      "company": "BrightSpring Health Services, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 68.66,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($67.33–$69.99). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 53.3,
+        "adx_1h": 17.3,
+        "volume_ratio": 0.35,
+        "change_1h": 0.2,
+        "change_24h": 3.75,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.87,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.22,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.62,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.82,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.35,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP/EMA50 Defense Zone",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.4x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "LQDA",
+      "company": "Liquidia Corporation",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 63.94,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($62.30–$65.57). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 54.9,
+        "adx_1h": 19.1,
+        "volume_ratio": 0.79,
+        "change_1h": 0.79,
+        "change_24h": 4.85,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 5.11,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.26,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.57,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.53,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.63,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP/EMA50 Acceptable Zone",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "ORKA",
+      "company": "Oruka Therapeutics, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 111.32,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($107.92–$114.72). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 68.5,
+        "adx_1h": 38.6,
+        "volume_ratio": 0.79,
+        "change_1h": 0.13,
+        "change_24h": 18.34,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 6.11,
+        "pre_gap_total": 6,
+        "pre_gap_grade": "C",
+        "gap_pct": 3.11,
+        "gap_score": 2,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 5.69,
+        "daily_rvol_score": 3,
+        "close_to_high_pct": 93.83,
+        "close_to_high_score": 1,
+        "late_volume_ratio": 0.31,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Acceptable",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "INCY",
+      "company": "Incyte Corporation",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 123.27,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($121.26–$125.28). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 69.9,
+        "adx_1h": 27.3,
+        "volume_ratio": 0.35,
+        "change_1h": 0.14,
+        "change_24h": 5.74,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.26,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 1.48,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.14,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.29,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.7,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.3x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "BEP",
+      "company": "Brookfield Renewable Partners L.P.",
+      "sector": "Utilities",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 34.78,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($34.29–$35.26). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 68.6,
+        "adx_1h": 23.2,
+        "volume_ratio": 0.34,
+        "change_1h": 0.48,
+        "change_24h": 3.71,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 2.81,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": -0.09,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.9,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.96,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.37,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: EXPANSION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.3x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "SNPS",
+      "company": "Synopsys, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 454.6,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($444.49–$464.71). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 60.8,
+        "adx_1h": 25.2,
+        "volume_ratio": 0.64,
+        "change_1h": 0.5,
+        "change_24h": 4.51,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.45,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.46,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.29,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.54,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.24,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "TVTX",
+      "company": "Travere Therapeutics, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 57.62,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($56.44–$58.79). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 62.0,
+        "adx_1h": 21.2,
+        "volume_ratio": 0.0,
+        "change_1h": -0.01,
+        "change_24h": 3.87,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.07,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.29,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.57,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 98.24,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.15,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.0x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "SYRE",
+      "company": "Spyre Therapeutics, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 104.01,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($101.47–$106.56). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 60.3,
+        "adx_1h": 25.2,
+        "volume_ratio": 0.47,
+        "change_1h": 0.06,
+        "change_24h": 3.89,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.9,
+        "pre_gap_total": 2,
+        "pre_gap_grade": "C",
+        "gap_pct": -0.07,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.89,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 97.22,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.55,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "NRG",
+      "company": "NRG Energy, Inc.",
+      "sector": "Utilities",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 100.94,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($98.65–$103.23). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 60.7,
+        "adx_1h": 18.0,
+        "volume_ratio": 1.6,
+        "change_1h": 0.85,
+        "change_24h": 4.31,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.53,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.38,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.65,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.02,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.94,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "VWAP Extended",
+        "ADX + Volume Confirmation",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ 15m: Price UP but volume DOWN (-46%) ⚠️ Fake Rally Trap - RED"
+      ]
+    },
+    {
+      "ticker": "UTHR",
+      "company": "United Therapeutics Corporation",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 571.44,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($560.25–$582.63). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 71.3,
+        "adx_1h": 15.1,
+        "volume_ratio": 1.34,
+        "change_1h": 0.79,
+        "change_24h": 5.83,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.92,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.93,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.66,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.75,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 1.15,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ 1h: Fiyat UP ama hacim DOWN (-25%) ⚠️ Divergence - RED"
+      ]
+    },
+    {
+      "ticker": "TIGO",
+      "company": "Millicom International Cellular S.A.",
+      "sector": "Communication Services",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 86.69,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($85.10–$88.28). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 79.0,
+        "adx_1h": 32.8,
+        "volume_ratio": 0.53,
+        "change_1h": 0.05,
+        "change_24h": 6.11,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.67,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.81,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.3,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.53,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.84,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "Slope: Positive",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.5x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "KODK",
+      "company": "Eastman Kodak Company",
+      "sector": "Industrials",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 8.87,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($8.67–$9.07). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 57.8,
+        "adx_1h": 29.5,
+        "volume_ratio": 0.62,
+        "change_1h": 0.34,
+        "change_24h": 7.78,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.52,
+        "pre_gap_total": 7,
+        "pre_gap_grade": "B",
+        "gap_pct": 5.35,
+        "gap_score": 3,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 10.87,
+        "daily_rvol_score": 3,
+        "close_to_high_pct": 92.4,
+        "close_to_high_score": 1,
+        "late_volume_ratio": 0.2,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "VWAP/EMA50 Acceptable Zone",
+        "⚠️ MTF Conflict: 1H vs 15M Mismatch",
+        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "UTI",
+      "company": "Universal Technical Institute, Inc.",
+      "sector": "Consumer Defensive",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 23.71,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($23.10–$24.32). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 76.1,
+        "adx_1h": 29.0,
+        "volume_ratio": 0.74,
+        "change_1h": 2.18,
+        "change_24h": 8.07,
+        "trend_1h": "UP",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 5.18,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.73,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.89,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.18,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 1.06,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Phase: ACCUMULATION",
+        "Vol: Prime Swing",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⛔ Extended (Don't Chase)",
+        "⚠️ Insufficient volume (0.7x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "DDOG",
+      "company": "Datadog, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 177.79,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($171.62–$183.96). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 57.8,
+        "adx_1h": 30.0,
+        "volume_ratio": 0.4,
+        "change_1h": 0.39,
+        "change_24h": 7.52,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 6.94,
+        "pre_gap_total": 2,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.18,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.08,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 96.41,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.38,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Price below EMA50 & Slope Negative",
+        "VWAP/EMA50 Defense Zone",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.4x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "DOCN",
+      "company": "DigitalOcean Holdings, Inc.",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 77.92,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($75.07–$80.77). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 55.8,
+        "adx_1h": 15.6,
+        "volume_ratio": 0.45,
+        "change_1h": 1.45,
+        "change_24h": 5.28,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 7.33,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 2.69,
+        "gap_score": 1,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.38,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 96.43,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.36,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Price below EMA50 & Slope Negative",
+        "VWAP/EMA50 Defense Zone",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.4x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "ACAD",
+      "company": "Acadia Pharmaceuticals Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 18.72,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($18.35–$19.09). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 61.1,
+        "adx_1h": 19.6,
+        "volume_ratio": 0.62,
+        "change_1h": -0.43,
+        "change_24h": 4.46,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 3.93,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": -0.39,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 1.87,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 99.0,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.29,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Price below EMA50 & Slope Negative",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.6x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "VCYT",
+      "company": "Veracyte, Inc.",
+      "sector": "Healthcare",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 31.14,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($30.39–$31.89). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 64.1,
+        "adx_1h": 24.4,
+        "volume_ratio": 0.81,
+        "change_1h": 0.35,
+        "change_24h": 4.5,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 4.81,
+        "pre_gap_total": 3,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.23,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.43,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 99.36,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.5,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "Price below EMA50 & Slope Negative",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "LSCC",
+      "company": "Lattice Semiconductor Corporation",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 160.78,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($154.75–$166.81). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 69.6,
+        "adx_1h": 39.6,
+        "volume_ratio": 0.94,
+        "change_1h": 0.03,
+        "change_24h": 7.88,
+        "trend_1h": "FLAT",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 7.5,
+        "pre_gap_total": 4,
+        "pre_gap_grade": "C",
+        "gap_pct": 0.36,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 2.14,
+        "daily_rvol_score": 1,
+        "close_to_high_pct": 98.52,
+        "close_to_high_score": 3,
+        "late_volume_ratio": 0.42,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.9x < 1.0x) ❌"
+      ]
+    },
+    {
+      "ticker": "SMTC",
+      "company": "Semtech Corporation",
+      "sector": "Technology",
+      "swing_pick_date": "2026-12-14",
+      "days_since_pick": 0,
+      "current_price": 109.78,
+      "buy_zone": {},
+      "stop_zone": {},
+      "profit_zone": {},
+      "status": "ENTRY_NOW",
+      "status_detail": "BUY ✅ Buy zone active ($105.35–$114.20). Entry suitable.",
+      "alert_level": "HIGH",
+      "intraday": {
+        "rsi_1h": 63.6,
+        "adx_1h": 19.8,
+        "volume_ratio": 0.76,
+        "change_1h": 0.66,
+        "change_24h": 5.35,
+        "trend_1h": "DOWN",
+        "setup": "NONE",
+        "pattern_15m": "Neutral",
+        "rs_score": 3.0,
+        "natr": 8.06,
+        "pre_gap_total": 2,
+        "pre_gap_grade": "C",
+        "gap_pct": -0.67,
+        "gap_score": 0,
+        "hourly_strength_pct": 0.0,
+        "hourly_score": 0,
+        "daily_rvol": 0.41,
+        "daily_rvol_score": 0,
+        "close_to_high_pct": 97.27,
+        "close_to_high_score": 2,
+        "late_volume_ratio": 0.46,
+        "late_volume_score": 0
+      },
+      "notes": [
+        "🛡️ RS: Strong Decoupling",
+        "NATR > 7.5% (Gamble)",
+        "VWAP Extended",
+        "✅ MTF Aligned: 1H & 15M Bullish",
+        "⚠️ Insufficient volume (0.8x < 1.0x) ❌"
+      ]
+    }
+  ],
+  "summary": {
+    "date": "2026-12-14",
+    "last_updated": "2026-12-14T13:03:48.239585-05:00",
+    "tickers": {
+      "XRN": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 37.19
+      },
+      "BTSG": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 68.66
+      },
+      "LQDA": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 63.94
+      },
+      "ORKA": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 111.32
+      },
+      "INCY": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 123.27
+      },
+      "BEP": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 34.78
+      },
+      "SNPS": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 454.6
+      },
+      "TVTX": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 57.62
+      },
+      "SYRE": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 104.01
+      },
+      "NRG": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 100.94
+      },
+      "UTHR": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 571.44
+      },
+      "TIGO": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 86.69
+      },
+      "KODK": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 8.87
+      },
+      "UTI": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 23.71
+      },
+      "DDOG": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 177.79
+      },
+      "DOCN": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 77.92
+      },
+      "ACAD": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 18.72
+      },
+      "VCYT": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 31.14
+      },
+      "LSCC": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 160.78
+      },
+      "SMTC": {
+        "status_history": [
+          {
+            "hour": "13:03",
+            "status": "ENTRY_NOW"
+          }
+        ],
+        "current_status": "ENTRY_NOW",
+        "entry_triggered_at": "2026-12-14T13:03:48.239585-05:00",
+        "entry_price": 109.78
+      }
+    }
+  }
+}

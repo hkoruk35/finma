@@ -1,46 +1,36 @@
 {
-  "date": "2026-12-11",
-  "generated_at": "2026-12-11T17:02:43.058761-05:00",
+  "date": "2026-12-14",
+  "generated_at": "2026-12-14T09:03:36.558366-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 41,
+  "active_scores_count": 10,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "IBP",
-        "LNG",
-        "HON",
-        "MATX",
-        "VRSK",
+        "PDD",
+        "SPCX",
+        "TME",
         "EXTR",
-        "ATAT",
-        "HALO",
-        "FWONK",
-        "ATRO"
+        "PSMT",
+        "FBIN",
+        "RYTM",
+        "FTNT",
+        "ABG",
+        "VMC"
       ]
     },
     "breakout": {
-      "count": 18,
+      "count": 8,
       "tickers": [
-        "IBP",
-        "HON",
-        "VRSK",
-        "FWONK",
-        "GKOS",
-        "VSNT",
-        "BTSG",
-        "CCL",
-        "FER",
-        "PTGX",
-        "CALY",
-        "CAE",
-        "JLL",
-        "TVTX",
-        "KOD",
-        "VNO",
-        "RPM",
-        "CSCO"
+        "PDD",
+        "TME",
+        "PSMT",
+        "FBIN",
+        "RYTM",
+        "FTNT",
+        "ABG",
+        "VMC"
       ]
     },
     "value": {
@@ -62,18 +52,18 @@
   },
   "top_3_overall": [
     {
-      "ticker": "IBP",
-      "score": 50.0,
+      "ticker": "PDD",
+      "score": 57.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "LNG",
-      "score": 38.0,
+      "ticker": "SPCX",
+      "score": 53.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "HON",
-      "score": 43.5,
+      "ticker": "TME",
+      "score": 52.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
