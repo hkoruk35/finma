@@ -1,59 +1,41 @@
 {
-  "generated_at": "2026-12-11T17:02:43.464223-05:00",
+  "generated_at": "2026-12-14T09:03:36.571359-05:00",
   "picks": [
     {
-      "ticker": "FTNT",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 32.5
+      "ticker": "LION",
+      "sector": "Unknown",
+      "date_added": "2026-12-14",
+      "score": 41.5
     },
     {
-      "ticker": "META",
-      "sector": "Communication Services",
-      "date_added": "2026-12-10",
+      "ticker": "ANF",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-14",
+      "score": 41.0
+    },
+    {
+      "ticker": "VGNT",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-14",
       "score": 37.0
     },
     {
-      "ticker": "ATEN",
-      "sector": "Technology",
-      "date_added": "2026-12-10",
-      "score": 35.0
-    },
-    {
-      "ticker": "UNFI",
-      "sector": "Consumer Defensive",
-      "date_added": "2026-12-11",
-      "score": 24.2
-    },
-    {
-      "ticker": "DAL",
-      "sector": "Industrials",
-      "date_added": "2026-12-11",
-      "score": 24.2
-    },
-    {
-      "ticker": "SYRE",
+      "ticker": "ICUI",
       "sector": "Healthcare",
-      "date_added": "2026-12-11",
-      "score": 36.0
+      "date_added": "2026-12-14",
+      "score": 36.5
     },
     {
-      "ticker": "ITRI",
+      "ticker": "PI",
       "sector": "Technology",
-      "date_added": "2026-12-11",
-      "score": 36.0
+      "date_added": "2026-12-14",
+      "score": 32.0
     },
     {
-      "ticker": "FIGS",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-11",
-      "score": 35.5
-    },
-    {
-      "ticker": "DLTR",
-      "sector": "Consumer Defensive",
-      "date_added": "2026-12-11",
-      "score": 35.5
+      "ticker": "AKAM",
+      "sector": "Technology",
+      "date_added": "2026-12-14",
+      "score": 30.5
     }
   ]
 }
