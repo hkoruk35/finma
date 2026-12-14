@@ -1,23 +1,17 @@
 {
-  "generated_at": "2026-12-14T14:03:44.274241-05:00",
+  "generated_at": "2026-12-14T17:03:36.499263-05:00",
   "picks": [
     {
-      "ticker": "PI",
-      "sector": "Technology",
+      "ticker": "ATAT",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-14",
+      "score": 33.0
+    },
+    {
+      "ticker": "RMD",
+      "sector": "Healthcare",
       "date_added": "2026-12-14",
       "score": 32.0
-    },
-    {
-      "ticker": "AKAM",
-      "sector": "Technology",
-      "date_added": "2026-12-14",
-      "score": 30.5
-    },
-    {
-      "ticker": "ULCC",
-      "sector": "Industrials",
-      "date_added": "2026-12-14",
-      "score": 19.5
     }
   ]
 }
