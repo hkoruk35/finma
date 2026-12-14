@@ -1,0 +1,89 @@
+{
+  "ticker": "NAVN",
+  "company": "Navan, Inc.",
+  "date": "2026-12-13",
+  "generated_at": "2026-12-13T23:07:01.129Z",
+  "sector": "Technology",
+  "industry": "Software - Application",
+  "price": {
+    "current": 32.209999084472656,
+    "open": 31.229999542236328,
+    "high": 32.68000030517578,
+    "low": 30.860000610351562,
+    "prev_close": 31.489999771118164,
+    "change_pct": 2.2864379758264,
+    "change_pct_1w": 8.341740936501136,
+    "change_pct_1m": 11.337707378834905,
+    "change_pct_1y": 131.39367031561275,
+    "volume": 11061400,
+    "avg_volume_30d": 102590900
+  },
+  "scores": {
+    "master_score": 80,
+    "technical_score": 100,
+    "fundamental_score": 53.3,
+    "momentum_score": 81,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.86696790601113,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 28.886235624475827,
+    "ema_50": 26.982368555176393,
+    "ema_200": 22.767885854432414,
+    "ema_stack_bullish": true,
+    "bb_upper": 33.82049903869629,
+    "bb_middle": 32.209999084472656,
+    "bb_lower": 30.599499130249022,
+    "bb_width": 10,
+    "atr": 1.9,
+    "atr_pct": 5.89,
+    "rvol": 2.3391080495443553,
+    "52w_high": 34.93000030517578,
+    "52w_low": 8.104999542236328
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 6.3630977,
+    "gross_margin": 0.74146,
+    "operating_margin": -0.13522,
+    "net_margin": -0.14581999,
+    "market_cap": 8509022208,
+    "revenue_growth_ttm": 0.403,
+    "fcf_yield": 0.006812019358170654,
+    "institutional_ownership_pct": 0.71713996,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 31.24,
+    "entry_range_high": 32.4,
+    "target_range_low": 33.41,
+    "target_range_high": 36.59,
+    "target_1": 33.41,
+    "target_2": 35,
+    "target_3": 36.59,
+    "stop_loss": 29.91,
+    "risk_reward_ratio": 1.67,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $31.24 – $32.40 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $33.94 direnci veya $30.86 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $29.91 olarak belirlenmiştir. Fiyatın EMA20 ($28.89) veya günlük VWAP ($31.99) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($31.99) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 2.3 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
+    "rationale_rsi": "RSI 65 seviyesinde pozitif momentumu destekliyor."
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "ticker": "MIRM",
+  "company": "Mirum Pharmaceuticals, Inc.",
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T00:43:02.731Z",
+  "sector": "Healthcare",
+  "industry": "Biotechnology",
+  "price": {
+    "current": 108.62999725341797,
+    "open": 107.7300033569336,
+    "high": 111.18000030517578,
+    "low": 107.70999908447266,
+    "prev_close": 107.7300033569336,
+    "change_pct": 0.8354161964541057,
+    "change_pct_1w": -0.25709888832629124,
+    "change_pct_1m": 0.5088780653640318,
+    "change_pct_1y": 65.29214125942123,
+    "volume": 1027798,
+    "avg_volume_30d": 20825398
+  },
+  "scores": {
+    "master_score": 70,
+    "technical_score": 90,
+    "fundamental_score": 53.3,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 66.97002621800692,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 103.87230536324005,
+    "ema_50": 98.24735745747472,
+    "ema_200": 94.9744634965821,
+    "ema_stack_bullish": true,
+    "bb_upper": 114.06149711608887,
+    "bb_middle": 108.62999725341797,
+    "bb_lower": 103.19849739074706,
+    "bb_width": 10,
+    "atr": 4.05,
+    "atr_pct": 3.73,
+    "rvol": 1.089716892805602,
+    "52w_high": 130,
+    "52w_low": 63.231998443603516
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 0,
+    "gross_margin": 0.81724,
+    "operating_margin": -0.21628,
+    "net_margin": -1.3475101,
+    "market_cap": 7091588096,
+    "revenue_growth_ttm": 0.396,
+    "fcf_yield": 0.013873690161939152,
+    "institutional_ownership_pct": 1.1211799,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 106.2,
+    "entry_range_high": 109.04,
+    "target_range_low": 113,
+    "target_range_high": 130,
+    "target_1": 113,
+    "target_2": 118.38,
+    "target_3": 130,
+    "stop_loss": 103.2,
+    "risk_reward_ratio": 2.44,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $106.20 – $109.04 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $111.18 direnci veya $105.39 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $103.20 olarak belirlenmiştir. Fiyatın EMA20 ($103.87) veya günlük VWAP ($109.34) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($109.34) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 67 seviyesinde pozitif momentumu destekliyor."
+  }
+}

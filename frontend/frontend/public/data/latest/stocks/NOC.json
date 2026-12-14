@@ -1,22 +1,22 @@
 {
   "ticker": "NOC",
   "company": "Northrop Grumman Corporation",
-  "date": "2026-12-11",
-  "generated_at": "2026-12-11T22:16:27.765Z",
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T11:51:04.422Z",
   "sector": "Industrials",
   "industry": "Aerospace & Defense",
   "price": {
     "current": 568.489990234375,
     "open": 574,
     "high": 576.9500122070312,
-    "low": 565.0701293945312,
+    "low": 565.0700073242188,
     "prev_close": 573.969970703125,
     "change_pct": -0.9547503786717119,
     "change_pct_1w": -3.1203132139555825,
     "change_pct_1m": 1.7723129492012566,
     "change_pct_1y": 1.5088230373829994,
-    "volume": 704003,
-    "avg_volume_30d": 24135203
+    "volume": 704000,
+    "avg_volume_30d": 24135200
   },
   "scores": {
     "master_score": 68,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 12.18,
     "atr_pct": 2.14,
-    "rvol": 0.8143879295318128,
+    "rvol": 0.8143872849613842,
     "52w_high": 774,
     "52w_low": 470.05999755859375
   },
@@ -62,7 +62,7 @@
     "fcf_yield": 0.03891824882702254,
     "institutional_ownership_pct": 0.83934,
     "dividend_rate": 9.88,
-    "dividend_yield": 0.0172
+    "dividend_yield": 0.0174
   },
   "scores_detail": {
     "entry_range_low": 561.18,

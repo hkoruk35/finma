@@ -1,0 +1,89 @@
+{
+  "ticker": "TNET",
+  "company": "TriNet Group, Inc.",
+  "date": "2026-12-12",
+  "generated_at": "2026-12-12T00:43:17.803Z",
+  "sector": "Industrials",
+  "industry": "Staffing & Employment Services",
+  "price": {
+    "current": 60.790000915527344,
+    "open": 62.5,
+    "high": 62.667999267578125,
+    "low": 60.709999084472656,
+    "prev_close": 62.810001373291016,
+    "change_pct": -3.216049058426937,
+    "change_pct_1w": -8.22765266304923,
+    "change_pct_1m": -3.5997469209144795,
+    "change_pct_1y": 4.253128938138382,
+    "volume": 267407,
+    "avg_volume_30d": 8720607
+  },
+  "scores": {
+    "master_score": 49,
+    "technical_score": 45,
+    "fundamental_score": 56.6,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "SELL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 38.11922329530574,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 64.54493420049201,
+    "ema_50": 65.35321003494289,
+    "ema_200": 60.35832401666319,
+    "ema_stack_bullish": false,
+    "bb_upper": 63.829500961303715,
+    "bb_middle": 60.790000915527344,
+    "bb_lower": 57.75050086975097,
+    "bb_width": 10,
+    "atr": 2.59,
+    "atr_pct": 4.26,
+    "rvol": 0.942668555067325,
+    "52w_high": 76.58999633789062,
+    "52w_low": 33.61000061035156
+  },
+  "fundamental": {
+    "pe_ratio": 16.385445,
+    "pb_ratio": 20.940407,
+    "gross_margin": 0.17930001,
+    "operating_margin": 0.04922,
+    "net_margin": 0.03603,
+    "market_cap": 2784798464,
+    "revenue_growth_ttm": -0.044,
+    "fcf_yield": 0.0835787591126738,
+    "institutional_ownership_pct": 0.99887,
+    "dividend_rate": 1.16,
+    "dividend_yield": 0.0185
+  },
+  "scores_detail": {
+    "entry_range_low": 59.24,
+    "entry_range_high": 61.05,
+    "target_range_low": 64.37,
+    "target_range_high": 72,
+    "target_1": 64.37,
+    "target_2": 69.68,
+    "target_3": 72,
+    "stop_loss": 57.42,
+    "risk_reward_ratio": 3.51,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $59.24 – $61.05 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $63.10 direnci veya $58.72 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $57.42 olarak belirlenmiştir. Fiyatın EMA200 ($60.36) veya günlük VWAP ($61.58) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($65.35) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($61.58) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 38 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

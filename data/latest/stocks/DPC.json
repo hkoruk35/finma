@@ -1,0 +1,89 @@
+{
+  "ticker": "DPC",
+  "company": "DPC Holdings PLC",
+  "date": "2026-12-13",
+  "generated_at": "2026-12-13T21:03:15.712Z",
+  "sector": "Industrials",
+  "industry": "Aerospace & Defense",
+  "price": {
+    "current": 34.2599983215332,
+    "open": 32.52000045776367,
+    "high": 34.84000015258789,
+    "low": 32.040000915527344,
+    "prev_close": 32.41999816894531,
+    "change_pct": 5.6755097363034475,
+    "change_pct_1w": -1.6929703828423774,
+    "change_pct_1m": -3.492962474554357,
+    "change_pct_1y": -26.91980046725158,
+    "volume": 1282200,
+    "avg_volume_30d": 50984900
+  },
+  "scores": {
+    "master_score": 53,
+    "technical_score": 55,
+    "fundamental_score": 53.3,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 52.19774308019737,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 33.50051221185856,
+    "ema_50": 34.30214888926167,
+    "ema_200": 40.79117443138947,
+    "ema_stack_bullish": false,
+    "bb_upper": 35.972998237609865,
+    "bb_middle": 34.2599983215332,
+    "bb_lower": 32.54699840545654,
+    "bb_width": 10,
+    "atr": 2.39,
+    "atr_pct": 6.99,
+    "rvol": 0.6431315938640656,
+    "52w_high": 57.25,
+    "52w_low": 25
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 6.2155294,
+    "gross_margin": 0.24538,
+    "operating_margin": -0.06923,
+    "net_margin": -0.16837,
+    "market_cap": 5118204928,
+    "revenue_growth_ttm": 0.392,
+    "fcf_yield": 0.04,
+    "institutional_ownership_pct": 0.99885005,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 32.82,
+    "entry_range_high": 34.5,
+    "target_range_low": 35.34,
+    "target_range_high": 57.25,
+    "target_1": 35.34,
+    "target_2": 44.25,
+    "target_3": 57.25,
+    "stop_loss": 31.15,
+    "risk_reward_ratio": 4.21,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $32.82 – $34.50 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $35.99 direnci veya $32.34 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $31.15 olarak belirlenmiştir. Fiyatın EMA20 ($33.50) veya günlük VWAP ($34.02) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($34.30) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($34.02) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 52 ile dengeli/nötr bir görünümde."
+  }
+}
