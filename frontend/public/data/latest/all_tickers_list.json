@@ -93,12 +93,12 @@
       "ticker": "ABG",
       "company": "ABG",
       "sector": "Consumer Cyclical",
-      "master_score": 43.0,
+      "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 210.5399932861328,
-      "change_pct": 1.71,
+      "price": 206.72000122070312,
+      "change_pct": -1.81,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 43.0 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
       "ticker": "VMC",
@@ -220,6 +220,105 @@
       "change_pct": -2.57,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 27.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "HNGE",
+      "company": "HNGE",
+      "sector": "Healthcare",
+      "master_score": 47.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 117.55999755859375,
+      "change_pct": 2.17,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 47.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "KNSL",
+      "company": "KNSL",
+      "sector": "Financial Services",
+      "master_score": 42.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 398.260009765625,
+      "change_pct": 1.14,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 42.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "LION",
+      "company": "LION",
+      "sector": "Unknown",
+      "master_score": 37.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 13.430000305175781,
+      "change_pct": -3.03,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "PI",
+      "company": "PI",
+      "sector": "Technology",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 190.4499969482422,
+      "change_pct": -0.74,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ANF",
+      "company": "ANF",
+      "sector": "Consumer Cyclical",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 182.39999389648438,
+      "change_pct": 2.09,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "PD",
+      "company": "PD",
+      "sector": "Technology",
+      "master_score": 36.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 16.739999771118164,
+      "change_pct": 2.39,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "MIDD",
+      "company": "MIDD",
+      "sector": "Industrials",
+      "master_score": 35.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 129.6199951171875,
+      "change_pct": -0.63,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "IPAR",
+      "company": "IPAR",
+      "sector": "Consumer Defensive",
+      "master_score": 35.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 137.50999450683594,
+      "change_pct": 0.15,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "MGNI",
+      "company": "MGNI",
+      "sector": "Communication Services",
+      "master_score": 34.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 30.450000762939453,
+      "change_pct": -2.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
     }
   ]
 }
