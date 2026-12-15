@@ -152,6 +152,9 @@
  *  v3.34 (2026-12-14, kullanıcı kuralı — 10:05 CALL: "EMA8/EMA20/VWAP yatay, formasyon yok, mum VWAP üstüne kapanmış, yön belirsizken
  *     işlem açma"): KARARSIZ TETİK (indecMode "crossOrFlat") — giriş mumunda hacim ve isimli formasyon desteği yok (yalnız genel güçlü mum)
  *     VE (önceki 5m kapanış VWAP+EMA20 hizasında değil YA DA EMA8/EMA20/VWAP son 3 mumda ≤ 0,3 ATR5 oynadı) → tetik alınmaz (RED). SPY/QQQ/IWM, 2026-12-15'ten; ölçüm engines.ts INDEC.
+ *  v3.35 (2026-12-15, kullanıcı talebi — "12:00'den sonra açtığı işlemler sonuca gitmekte zorlanıyor, zoraki işlem açmasın"):
+ *     12:00 SONRASI HACİM TEYİDİ HER GÜN (pmRvolStrict) — var olan RVOL ≥ 1,5 şartı net trend gününde uygulanmıyordu; istisna kalktı.
+ *     Yalnız SPY, 2026-12-16'dan; ölçüm engines.ts PM_VOL.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -162,14 +165,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.34";
+export const TRACK_VERSION = "3.35";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-14";
+export const TRACK_VERSION_DATE = "2026-12-15";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -395,6 +398,9 @@ export const TRACK_CFG = {
   /** 12:00 sonrası, net trend günü değilse tetik/giriş mumunda RVOL ≥ pmRvolMin · net trend günü = bugünkü 5m kapanışların ≥ trendDayShare'i işlem yönünde VWAP'ın doğru tarafında */
   pmRvolMin: 1.5,
   trendDayShare: 0.8,
+  /** v3.35: true → pmRvolMin net trend gününde de aranır (istisna yok) · pmRvolStrictFrom: bu tarihten (dahil) itibaren */
+  pmRvolStrict: false,
+  pmRvolStrictFrom: "",
   /** 12:00 SONRASI ZAYIF GİRİŞ (v3.32, ölçüm aşaması): 1 saatlik trend işlem yönünde değil VEYA fiyat bugünkü açılıştan işlem yönünde
    *  pmWeakOpenAtr5 × ATR5'ten az ilerlemiş → "half" = kontrat yarıya (en az 1) · "block" = giriş yok · "off" = kapalı.
    *  pmWeakFrom: bu tarihten (dahil) itibaren uygulanır (arşivi değiştirmez) · pmWeakTrendExempt: net trend gününde uygulanmaz */
@@ -1681,6 +1687,12 @@ export function trackerRead(inp: TrackInput): TrackRead {
           || (C.indecMode === "any" && (isFlat || isFresh15 || isCross));
         if (hit) fakeWhy.push(`kararsız tetik: hacim (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"}) ve isimli formasyon desteği yok${[isFlat && `EMA8/EMA20/VWAP yatay (${C.indecFlatBars} mumda ≤ ${flatMax.toFixed(2).replace(".", ",")} ATR5)`, isFresh15 && (C.indecMode === "fresh15" || C.indecMode === "any") && "15m yönü bu mumda belirlendi", isCross && "5m kapanış VWAP+EMA20 hizasına yeni geçti"].filter(Boolean).map((x) => ` · ${x}`).join("")} — yön belirsiz`);
       }
+      // v3.35 12:00 SONRASI HACİM TEYİDİ: net trend günü istisnası yok (trend günü değilse eski kapı aşağıda aynen çalışır). fakeWhy'a yazılır,
+      // "giriş kapalı" sayılmaz: hacim mumdan muma değişir, trend gününde HAZIR / ön uyarı sürer; giriş yalnız hacimli kapanışta açılır.
+      const pmVolNeed = C.pmRvolStrict && C.pmRvolMin > 0 && m > 12 * 60 && (!C.pmRvolStrictFrom || date >= C.pmRvolStrictFrom);
+      const pmVolWhy = pmVolNeed && (rvol5 ?? 0) < C.pmRvolMin
+        ? `12:00 sonrası hacim teyidi yok (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.pmRvolMin})` : "";
+      if (pmVolNeed) checklist.push({ key: "pmvol", ok: !pmVolWhy, text: `12:00 sonrası hacim teyidi: 5m RVOL ≥ ${C.pmRvolMin} (şu an ${rvol5 != null ? rvol5.toFixed(2) : "—"})` });
       // stop
       const two = today.slice(Math.max(0, i - C.stopBars + 1), i + 1);
       let stop = C.stopMode === "bar"
@@ -1711,6 +1723,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         ev.push(`${s} tetiği oluştu${weak15 ? ` ama 15m teyit zayıf (${weakWhat})` : ""} — ${C.confirmBars} adet aynı yönde 5m kapanış bekleniyor (her biri öncekinin ${d > 0 ? "üstünde" : "altında"} ve VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}); ilki ${hm(m + 5)} kapanışı ${f2(c)} ${d > 0 ? "üstünde" : "altında"}`);
         pushAlert(b.time, "KADEME", tag, s, `${s} tetiği${weak15 ? " · 15m teyit zayıf" : ""} — ${C.confirmBars} aynı yönde 5m kapanış (ilk 3 dk yönde) gelirse giriş (ilki ${hm(m + 5)}: ${f2(c)} ${d > 0 ? "üstünde" : "altında"})${fridayNote}`);
       }
+      if (pmVolWhy) fakeWhy.push(pmVolWhy); // zayıf 15m'de 2×5m teyit beklemesi başlayabilir; hacim, girişin açılacağı mumda aranır
       const brkHit = !!brkOk && brkOk.side === d;
       const closeOk = !!confirmed || x8Only || C.entryClosePos <= 0 || (C.closePosBrkBypass && brkHit) || (C.closePosBypassRvol > 0 && volD === d && (rvol5 ?? 0) >= C.closePosBypassRvol) || (d > 0 ? cd.closePos >= C.entryClosePos : cd.closePos <= 100 - C.entryClosePos);
       const refD = inp.refSide15?.get(b.time) ?? 0;
@@ -1850,7 +1863,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         setup = { tag: pw.tag, side: s, status: blockNote ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — zayıf 15m teyidinin ${C.confirmBars - pw.left + 1}/${C.confirmBars}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars} (${pw.what})`] };
         if (!blockNote) armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
       } else {
-        const missing = checklist.filter((x) => !x.ok && x.key !== "fresh" && x.key !== "tiebreak" && x.key !== "fakevol" && x.key !== "wick" && x.key !== "x8" && !(confirmVC && (x.key === "volume" || x.key === "candle")) && !(x.key === "volume" && candleD === d) && !(x.key === "candle" && volD === d));
+        const missing = checklist.filter((x) => !x.ok && x.key !== "fresh" && x.key !== "tiebreak" && x.key !== "fakevol" && x.key !== "wick" && x.key !== "x8" && x.key !== "pmvol" && !(confirmVC && (x.key === "volume" || x.key === "candle")) && !(x.key === "volume" && candleD === d) && !(x.key === "candle" && volD === d));
         const missingText = missing.filter((x) => mixed || x.key !== "candle").map((x) => (!mixed && x.key === "volume" ? "hacim ya da mum formasyonu" : x.text));
         if (blockNote) missingText.unshift(`giriş kapalı: ${blockWhy.join(" · ")}`);
         const line = d > 0 ? Math.max(vwap ?? -Infinity, ema5 ?? -Infinity) : Math.min(vwap ?? Infinity, ema5 ?? Infinity);
@@ -1859,7 +1872,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const armed = !gapWhy && !blockNote && m + 5 <= C.lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
         setup = {
           tag: "T5_TREND", side: s, status: armed ? "ARMED" : "WATCH", trigger: Number.isFinite(line) ? r2(line) : null,
-          triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + hacim çubuğu ya da formasyon`,
+          triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + ${pmVolNeed ? `hacim (12:00 sonrası RVOL ≥ ${C.pmRvolMin})` : "hacim çubuğu ya da formasyon"}`,
           stop, missing: missingText,
         };
         if (armed) armedNext = { tag: "T5_TREND", side: s, trigger: r2(line), stop };
