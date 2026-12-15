@@ -1,0 +1,89 @@
+{
+  "ticker": "ALGT",
+  "company": "Allegiant Travel Company",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T02:19:43.351Z",
+  "sector": "Industrials",
+  "industry": "Airlines",
+  "price": {
+    "current": 95.33999633789062,
+    "open": 90.98999786376953,
+    "high": 98.13999938964844,
+    "low": 90.43000030517578,
+    "prev_close": 86.22000122070312,
+    "change_pct": 10.577586393025484,
+    "change_pct_1w": 2.9811994515538403,
+    "change_pct_1m": -0.3241036937196564,
+    "change_pct_1y": 11.041224854587437,
+    "volume": 663300,
+    "avg_volume_30d": 17183300
+  },
+  "scores": {
+    "master_score": 71,
+    "technical_score": 100,
+    "fundamental_score": 46.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 56.11735901795924,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 90.76469579839065,
+    "ema_50": 87.06433166246785,
+    "ema_200": 86.50804028437986,
+    "ema_stack_bullish": true,
+    "bb_upper": 100.10699615478516,
+    "bb_middle": 95.33999633789062,
+    "bb_lower": 90.57299652099609,
+    "bb_width": 10,
+    "atr": 5.48,
+    "atr_pct": 5.75,
+    "rvol": 1.0192454301560236,
+    "52w_high": 123.62999725341797,
+    "52w_low": 65.12000274658203
+  },
+  "fundamental": {
+    "pe_ratio": 32.88,
+    "pb_ratio": 1.390542,
+    "gross_margin": 0.23299,
+    "operating_margin": 0.08284,
+    "net_margin": 0.01651,
+    "market_cap": 2469140224,
+    "revenue_growth_ttm": 0.711,
+    "fcf_yield": -0.0869853878335263,
+    "institutional_ownership_pct": 1.05655,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 92.05,
+    "entry_range_high": 95.89,
+    "target_range_low": 98.67,
+    "target_range_high": 108.61,
+    "target_1": 98.67,
+    "target_2": 103.37,
+    "target_3": 108.61,
+    "stop_loss": 88.21,
+    "risk_reward_ratio": 1.63,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $92.05 – $95.89 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $98.14 direnci veya $90.95 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $88.21 olarak belirlenmiştir. Fiyatın EMA50 ($87.06) veya günlük VWAP ($91.82) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($91.82) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 56 seviyesinde pozitif momentumu destekliyor."
+  }
+}

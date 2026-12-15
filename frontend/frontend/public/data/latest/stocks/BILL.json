@@ -1,8 +1,8 @@
 {
   "ticker": "BILL",
   "company": "BILL Holdings, Inc.",
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T21:37:44.078Z",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T05:03:00.905Z",
   "sector": "Technology",
   "industry": "Software - Application",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 0.11365431831595392,
     "change_pct_1m": -0.7085324275689714,
     "change_pct_1y": 13.033915141691004,
-    "volume": 1633171,
-    "avg_volume_30d": 128669170.99999999
+    "volume": 1633200,
+    "avg_volume_30d": 128669199.99999999
   },
   "scores": {
     "master_score": 70,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 0.32,
     "atr_pct": 0.53,
-    "rvol": 0.46199276437399295,
+    "rvol": 0.4619940125531207,
     "52w_high": 66.58000183105469,
     "52w_low": 31.40999984741211
   },

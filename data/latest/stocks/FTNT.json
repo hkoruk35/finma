@@ -1,8 +1,8 @@
 {
   "ticker": "FTNT",
   "company": "Fortinet, Inc.",
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T01:52:24.473Z",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T02:27:17.433Z",
   "sector": "Technology",
   "industry": "Software - Infrastructure",
   "price": {
@@ -14,32 +14,32 @@
     "change_pct": 1.0035598499494534,
     "change_pct_1w": -2.8835901204198806,
     "change_pct_1m": 19.865671517211993,
-    "change_pct_1y": 109.90663034802324,
+    "change_pct_1y": 110.54487720776413,
     "volume": 6738900,
     "avg_volume_30d": 188365500
   },
   "scores": {
-    "master_score": 35,
+    "master_score": 77,
     "technical_score": 100,
     "fundamental_score": 79.7,
     "momentum_score": 38,
     "sentiment_score": 70,
-    "signal_type": "STRONG_SELL",
-    "score_type": "UNDERPERFORM",
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
     "micro_15m": {
-      "is_valid": false,
-      "score_bonus": -10,
-      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
     }
   },
   "technical": {
-    "rsi_14": 61.67461101258421,
+    "rsi_14": 61.67461100912196,
     "macd": 0.1,
     "macd_signal": 0.1,
     "macd_histogram": 0,
-    "ema_20": 156.38968851708432,
-    "ema_50": 154.1809695645527,
-    "ema_200": 139.7936118234638,
+    "ema_20": 156.38968851708125,
+    "ema_50": 154.18095867420132,
+    "ema_200": 139.7732951886207,
     "ema_stack_bullish": true,
     "bb_upper": 181.76550064086913,
     "bb_middle": 173.11000061035156,
@@ -52,14 +52,14 @@
     "52w_low": 73.55000305175781
   },
   "fundamental": {
-    "pe_ratio": 59.487972,
-    "pb_ratio": 56.59039,
+    "pe_ratio": 55.022877,
+    "pb_ratio": 55.040863,
     "gross_margin": 0.7975,
     "operating_margin": 0.32911,
     "net_margin": 0.28959998,
-    "market_cap": 127185608704,
+    "market_cap": 123703074816,
     "revenue_growth_ttm": 0.205,
-    "fcf_yield": 0.019560488276546325,
+    "fcf_yield": 0.020111162246374666,
     "institutional_ownership_pct": 0.71972,
     "dividend_rate": 0,
     "dividend_yield": 0
@@ -80,9 +80,9 @@
       "confidence": 0
     },
     "entry_condition": "Hesaplanan giriş aralığı $166.75 – $174.17 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $180.88 direnci veya $164.63 desteği üzerindeki seyri takip edilebilir.",
-    "stop_rationale": "Hesaplanan stop-loss seviyesi $159.33 olarak belirlenmiştir. Fiyatın EMA20 ($156.39) veya günlük VWAP ($177.75) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $159.33 olarak belirlenmiştir. Fiyatın EMA20 ($156.39) veya günlük VWAP ($170.91) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
-    "rationale_vwap": "Fiyat gün içi VWAP'ın ($177.75) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($170.91) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
     "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
     "rationale_rsi": "RSI 62 seviyesinde pozitif momentumu destekliyor."
   }

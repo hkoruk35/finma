@@ -1,13 +1,13 @@
 {
   "ticker": "ADBE",
   "company": "Adobe Inc.",
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T21:34:57.943Z",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T07:13:26.792Z",
   "sector": "Technology",
   "industry": "Software - Application",
   "price": {
     "current": 204.92999267578125,
-    "open": 209.6300048828125,
+    "open": 209.22000122070312,
     "high": 213.07000732421875,
     "low": 204.10000610351562,
     "prev_close": 207.88999938964844,
@@ -15,8 +15,8 @@
     "change_pct_1w": -4.643809416158739,
     "change_pct_1m": -8.160798944015752,
     "change_pct_1y": -42.50484053338594,
-    "volume": 5146920,
-    "avg_volume_30d": 144179420
+    "volume": 5184200,
+    "avg_volume_30d": 144216700
   },
   "scores": {
     "master_score": 51,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 8.92,
     "atr_pct": 4.35,
-    "rvol": 1.937311996400041,
+    "rvol": 1.938362200771478,
     "52w_high": 362.7099914550781,
     "52w_low": 190.1199951171875
   },
