@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "tickers": [
     {
       "ticker": "PDD",
@@ -7,9 +7,9 @@
       "sector": "Consumer Cyclical",
       "master_score": 57.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 87.79,
-      "change_pct": 1.99,
-      "volume": 4188978,
+      "price": 91.5199966430664,
+      "change_pct": 4.64,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 57.0 | System: BREAKOUT"
     },
     {
@@ -18,9 +18,9 @@
       "sector": "Industrials",
       "master_score": 53.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 148.43,
-      "change_pct": 1.01,
-      "volume": 70517607,
+      "price": 144.75999450683594,
+      "change_pct": 3.98,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 53.0 | System: EMA_CROSS"
     },
     {
@@ -29,9 +29,9 @@
       "sector": "Communication Services",
       "master_score": 52.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 10.765,
-      "change_pct": 2.52,
-      "volume": 9000619,
+      "price": 10.59000015258789,
+      "change_pct": 2.62,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 52.0 | System: BREAKOUT"
     },
     {
@@ -40,9 +40,9 @@
       "sector": "Technology",
       "master_score": 47.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 28.69,
-      "change_pct": 2.68,
-      "volume": 621829,
+      "price": 28.559999465942383,
+      "change_pct": -0.38,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 47.0 | System: DEFAULT"
     },
     {
@@ -51,9 +51,9 @@
       "sector": "Consumer Defensive",
       "master_score": 47.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 174.005,
-      "change_pct": -4.31,
-      "volume": 131503,
+      "price": 180.80999755859375,
+      "change_pct": 4.74,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 47.0 | System: BREAKOUT"
     },
     {
@@ -62,21 +62,21 @@
       "sector": "Industrials",
       "master_score": 45.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 45.1751,
-      "change_pct": -3.08,
-      "volume": 967041,
+      "price": 47.790000915527344,
+      "change_pct": 2.62,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 45.5 | System: BREAKOUT"
     },
     {
       "ticker": "RYTM",
       "company": "RYTM",
       "sector": "Healthcare",
-      "master_score": 43.5,
+      "master_score": 59.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 127.555,
-      "change_pct": -0.15,
-      "volume": 19689403,
-      "ai_short_summary": "BOGA AI Score: 43.5 | System: BREAKOUT"
+      "price": 127.48999786376953,
+      "change_pct": -0.2,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
     },
     {
       "ticker": "FTNT",
@@ -84,9 +84,9 @@
       "sector": "Technology",
       "master_score": 43.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 173.1158,
-      "change_pct": 2.82,
-      "volume": 2149974,
+      "price": 173.11000061035156,
+      "change_pct": 1.0,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 43.5 | System: BREAKOUT"
     },
     {
@@ -95,9 +95,9 @@
       "sector": "Consumer Cyclical",
       "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 199.02,
-      "change_pct": -3.72,
-      "volume": 79980,
+      "price": 206.72000122070312,
+      "change_pct": -1.81,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
@@ -106,32 +106,32 @@
       "sector": "Basic Materials",
       "master_score": 43.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 277.625,
-      "change_pct": -1.76,
-      "volume": 587745,
+      "price": 288.1099853515625,
+      "change_pct": 2.52,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 43.0 | System: BREAKOUT"
     },
     {
       "ticker": "LYV",
       "company": "LYV",
       "sector": "Communication Services",
-      "master_score": 50.5,
+      "master_score": 43.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 194.27,
-      "change_pct": 0.34,
-      "volume": 1145707,
-      "ai_short_summary": "BOGA AI Score: 50.5 | System: TREND_CONT"
+      "price": 193.6199951171875,
+      "change_pct": -1.18,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 43.5 | System: DEFAULT"
     },
     {
       "ticker": "SNPS",
       "company": "SNPS",
       "sector": "Technology",
-      "master_score": 41.0,
+      "master_score": 45.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 449.185,
-      "change_pct": -0.96,
-      "volume": 1033300,
-      "ai_short_summary": "BOGA AI Score: 41.0 | System: EMA_CROSS"
+      "price": 453.54998779296875,
+      "change_pct": 4.26,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.0 | System: EMA_CROSS"
     },
     {
       "ticker": "RDWR",
@@ -139,9 +139,9 @@
       "sector": "Technology",
       "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 43.525,
-      "change_pct": 7.71,
-      "volume": 296502,
+      "price": 40.40999984741211,
+      "change_pct": -1.05,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
@@ -150,21 +150,21 @@
       "sector": "Real Estate",
       "master_score": 36.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 49.125,
-      "change_pct": 1.27,
-      "volume": 394139,
+      "price": 49.34000015258789,
+      "change_pct": -1.71,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
     },
     {
       "ticker": "SLDE",
       "company": "SLDE",
       "sector": "Financial Services",
-      "master_score": 36.0,
+      "master_score": 40.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 25.89,
-      "change_pct": 3.19,
-      "volume": 586960,
-      "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
+      "price": 25.09000015258789,
+      "change_pct": 3.59,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: BREAKOUT"
     },
     {
       "ticker": "SHOP",
@@ -172,9 +172,9 @@
       "sector": "Technology",
       "master_score": 35.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 170.14,
-      "change_pct": 3.6,
-      "volume": 8763969,
+      "price": 164.22999572753906,
+      "change_pct": 1.83,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.0 | System: DEFAULT"
     },
     {
@@ -183,21 +183,21 @@
       "sector": "Industrials",
       "master_score": 34.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 358.48,
-      "change_pct": -0.82,
-      "volume": 259657,
+      "price": 361.42999267578125,
+      "change_pct": -1.47,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
     },
     {
       "ticker": "SIG",
       "company": "SIG",
       "sector": "Consumer Cyclical",
-      "master_score": 34.0,
+      "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 100.59,
-      "change_pct": -4.2,
-      "volume": 348063,
-      "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
+      "price": 105.0,
+      "change_pct": 2.04,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
       "ticker": "FFIV",
@@ -205,21 +205,21 @@
       "sector": "Technology",
       "master_score": 30.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 408.38,
-      "change_pct": 3.59,
-      "volume": 680123,
+      "price": 400.1099853515625,
+      "change_pct": 0.29,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 30.0 | System: DEFAULT"
     },
     {
       "ticker": "APP",
       "company": "APP",
       "sector": "Communication Services",
-      "master_score": 27.5,
+      "master_score": 33.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 434.16,
-      "change_pct": 0.52,
-      "volume": 2763656,
-      "ai_short_summary": "BOGA AI Score: 27.5 | System: DEFAULT"
+      "price": 431.92999267578125,
+      "change_pct": -3.7,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 33.0 | System: DEFAULT"
     },
     {
       "ticker": "HNGE",
@@ -227,9 +227,9 @@
       "sector": "Healthcare",
       "master_score": 47.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 118.76,
-      "change_pct": 1.02,
-      "volume": 533215,
+      "price": 117.55999755859375,
+      "change_pct": 2.17,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 47.0 | System: BREAKOUT"
     },
     {
@@ -238,9 +238,9 @@
       "sector": "Financial Services",
       "master_score": 42.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 396.71,
-      "change_pct": -0.39,
-      "volume": 64439,
+      "price": 398.260009765625,
+      "change_pct": 1.14,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 42.5 | System: BREAKOUT"
     },
     {
@@ -249,9 +249,9 @@
       "sector": "Unknown",
       "master_score": 37.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 12.705,
-      "change_pct": -5.4,
-      "volume": 1906476,
+      "price": 13.430000305175781,
+      "change_pct": -3.03,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 37.5 | System: DEFAULT"
     },
     {
@@ -260,9 +260,9 @@
       "sector": "Technology",
       "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 193.0,
-      "change_pct": 1.34,
-      "volume": 175330,
+      "price": 190.4499969482422,
+      "change_pct": -0.74,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 37.0 | System: TREND_CONT"
     },
     {
@@ -271,9 +271,9 @@
       "sector": "Consumer Cyclical",
       "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 174.23,
-      "change_pct": -4.48,
-      "volume": 399434,
+      "price": 182.39999389648438,
+      "change_pct": 2.09,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
@@ -282,9 +282,9 @@
       "sector": "Technology",
       "master_score": 36.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 16.48,
-      "change_pct": -1.55,
-      "volume": 500322,
+      "price": 16.739999771118164,
+      "change_pct": 2.39,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 36.5 | System: DEFAULT"
     },
     {
@@ -293,9 +293,9 @@
       "sector": "Industrials",
       "master_score": 35.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 126.0,
-      "change_pct": -2.79,
-      "volume": 197114,
+      "price": 129.6199951171875,
+      "change_pct": -0.63,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
     },
     {
@@ -304,9 +304,9 @@
       "sector": "Consumer Defensive",
       "master_score": 35.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 132.3,
-      "change_pct": -3.79,
-      "volume": 102924,
+      "price": 137.50999450683594,
+      "change_pct": 0.15,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
     },
     {
@@ -315,11 +315,131 @@
       "sector": "Communication Services",
       "master_score": 34.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 30.48,
-      "change_pct": 0.1,
-      "volume": 1414937,
+      "price": 30.450000762939453,
+      "change_pct": -2.25,
+      "volume": 0,
       "ai_short_summary": "BOGA AI Score: 34.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "GKOS",
+      "company": "GKOS",
+      "sector": "Healthcare",
+      "master_score": 31.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 261.4599914550781,
+      "change_pct": 2.19,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 31.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "GM",
+      "company": "GM",
+      "sector": "Consumer Cyclical",
+      "master_score": 29.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 83.19999694824219,
+      "change_pct": -1.11,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 29.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "ATI",
+      "company": "ATI",
+      "sector": "Industrials",
+      "master_score": 42.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 204.90249633789062,
+      "change_pct": -0.01,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 42.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "RPD",
+      "company": "RPD",
+      "sector": "Technology",
+      "master_score": 40.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 18.790000915527344,
+      "change_pct": 0.91,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "ZIM",
+      "company": "ZIM",
+      "sector": "Industrials",
+      "master_score": 38.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 32.220001220703125,
+      "change_pct": 0.85,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 38.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "ILMN",
+      "company": "ILMN",
+      "sector": "Healthcare",
+      "master_score": 38.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 210.14990234375,
+      "change_pct": 4.64,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 38.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "AKAM",
+      "company": "AKAM",
+      "sector": "Technology",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 110.86499786376953,
+      "change_pct": 1.97,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "CMG",
+      "company": "CMG",
+      "sector": "Consumer Cyclical",
+      "master_score": 32.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 37.084999084472656,
+      "change_pct": -1.61,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 32.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "DIN",
+      "company": "DIN",
+      "sector": "Consumer Cyclical",
+      "master_score": 32.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 35.599998474121094,
+      "change_pct": -4.84,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 32.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "NTAP",
+      "company": "NTAP",
+      "sector": "Technology",
+      "master_score": 30.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 170.7899932861328,
+      "change_pct": 3.57,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 30.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "COMP",
+      "company": "COMP",
+      "sector": "Real Estate",
+      "master_score": 22.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.510000228881836,
+      "change_pct": 1.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 22.5 | System: DEFAULT"
     }
-  ],
-  "price_updated_at": "2026-12-15T14:30:08.854916-05:00"
+  ]
 }

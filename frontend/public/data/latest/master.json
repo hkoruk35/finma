@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T17:03:36.194129-05:00",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T14:04:37.762875-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 29,
+  "active_scores_count": 40,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,17 +21,19 @@
       ]
     },
     "breakout": {
-      "count": 9,
+      "count": 11,
       "tickers": [
         "PDD",
         "TME",
         "PSMT",
         "FBIN",
-        "RYTM",
         "FTNT",
         "VMC",
+        "SLDE",
         "HNGE",
-        "KNSL"
+        "KNSL",
+        "GKOS",
+        "RPD"
       ]
     },
     "value": {
@@ -70,25 +72,20 @@
   ],
   "market_indices": {
     "SP500": {
-      "value": 693.61,
-      "change_pct": -0.55
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 632.64,
-      "change_pct": 0.13
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 479.74,
-      "change_pct": -1.15
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 24.71,
-      "change_pct": 0.41
-    },
-    "RUSSELL2000": {
-      "value": 258.64,
-      "change_pct": -0.87
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-15T14:30:08.855616-05:00"
+  }
 }
