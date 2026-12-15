@@ -126,23 +126,23 @@
       "ticker": "SNPS",
       "company": "SNPS",
       "sector": "Technology",
-      "master_score": 45.0,
+      "master_score": 29.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 453.54998779296875,
-      "change_pct": 4.26,
+      "price": 447.2200012207031,
+      "change_pct": -1.4,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 45.0 | System: EMA_CROSS"
+      "ai_short_summary": "BOGA AI Score: 29.0 | System: DEFAULT"
     },
     {
       "ticker": "RDWR",
       "company": "RDWR",
       "sector": "Technology",
-      "master_score": 37.0,
+      "master_score": 50.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 40.40999984741211,
-      "change_pct": -1.05,
+      "price": 42.79999923706055,
+      "change_pct": 5.91,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 50.0 | System: BREAKOUT"
     },
     {
       "ticker": "SLG",
@@ -159,12 +159,12 @@
       "ticker": "SLDE",
       "company": "SLDE",
       "sector": "Financial Services",
-      "master_score": 40.0,
+      "master_score": 37.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 25.09000015258789,
-      "change_pct": 3.59,
+      "price": 25.549999237060547,
+      "change_pct": 1.83,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 40.0 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
     },
     {
       "ticker": "SHOP",
@@ -205,8 +205,8 @@
       "sector": "Technology",
       "master_score": 30.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 400.1099853515625,
-      "change_pct": 0.29,
+      "price": 410.67999267578125,
+      "change_pct": 4.18,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 30.0 | System: DEFAULT"
     },
@@ -214,12 +214,12 @@
       "ticker": "APP",
       "company": "APP",
       "sector": "Communication Services",
-      "master_score": 33.0,
+      "master_score": 25.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 431.92999267578125,
-      "change_pct": -3.7,
+      "price": 432.5400085449219,
+      "change_pct": 0.14,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 33.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 25.5 | System: DEFAULT"
     },
     {
       "ticker": "HNGE",
@@ -324,12 +324,12 @@
       "ticker": "GKOS",
       "company": "GKOS",
       "sector": "Healthcare",
-      "master_score": 31.0,
+      "master_score": 39.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 261.4599914550781,
-      "change_pct": 2.19,
+      "price": 261.3900146484375,
+      "change_pct": -0.03,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 31.0 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 39.0 | System: TREND_CONT"
     },
     {
       "ticker": "GM",
@@ -440,6 +440,39 @@
       "change_pct": 1.25,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 22.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "PAYS",
+      "company": "PAYS",
+      "sector": "Technology",
+      "master_score": 34.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 13.050000190734863,
+      "change_pct": -0.15,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 34.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "RBLX",
+      "company": "RBLX",
+      "sector": "Communication Services",
+      "master_score": 26.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 71.6500015258789,
+      "change_pct": 1.63,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 26.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "ULCC",
+      "company": "ULCC",
+      "sector": "Industrials",
+      "master_score": 19.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 8.470000267028809,
+      "change_pct": -2.08,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 19.5 | System: DEFAULT"
     }
   ]
 }

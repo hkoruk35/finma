@@ -1,8 +1,8 @@
 {
   "date": "2026-12-15",
-  "generated_at": "2026-12-15T14:04:37.762875-05:00",
+  "generated_at": "2026-12-15T17:03:23.717374-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 40,
+  "active_scores_count": 43,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -29,11 +29,11 @@
         "FBIN",
         "FTNT",
         "VMC",
-        "SLDE",
+        "RDWR",
         "HNGE",
         "KNSL",
-        "GKOS",
-        "RPD"
+        "RPD",
+        "RBLX"
       ]
     },
     "value": {
