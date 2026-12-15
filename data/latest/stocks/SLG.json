@@ -1,0 +1,89 @@
+{
+  "ticker": "SLG",
+  "company": "SL Green Realty Corp.",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T19:40:30.281Z",
+  "sector": "Real Estate",
+  "industry": "REIT - Office",
+  "price": {
+    "current": 49.11000061035156,
+    "open": 48.58000183105469,
+    "high": 49.529998779296875,
+    "low": 48.06999969482422,
+    "prev_close": 48.5099983215332,
+    "change_pct": 1.2368631407517965,
+    "change_pct_1w": 0.8833202598194365,
+    "change_pct_1m": 2.440554896033582,
+    "change_pct_1y": 7.720992423738479,
+    "volume": 405996,
+    "avg_volume_30d": 26116096
+  },
+  "scores": {
+    "master_score": 62,
+    "technical_score": 70,
+    "fundamental_score": 53.3,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.14152466779866,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 48.781432360007415,
+    "ema_50": 49.21778314494459,
+    "ema_200": 48.6836254801831,
+    "ema_stack_bullish": false,
+    "bb_upper": 51.565500640869146,
+    "bb_middle": 49.11000061035156,
+    "bb_lower": 46.65450057983398,
+    "bb_width": 10,
+    "atr": 1.85,
+    "atr_pct": 3.77,
+    "rvol": 1.1525067146329988,
+    "52w_high": 60.09000015258789,
+    "52w_low": 34.77000045776367
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 1.0628719,
+    "gross_margin": 0.46839002,
+    "operating_margin": 0.12708001,
+    "net_margin": -0.112440005,
+    "market_cap": 3772553728,
+    "revenue_growth_ttm": 0.273,
+    "fcf_yield": 0.026109687787592987,
+    "institutional_ownership_pct": 1.06335,
+    "dividend_rate": 2.47,
+    "dividend_yield": 0.0509
+  },
+  "scores_detail": {
+    "entry_range_low": 48,
+    "entry_range_high": 49.3,
+    "target_range_low": 51.08,
+    "target_range_high": 55.94,
+    "target_1": 51.08,
+    "target_2": 53.51,
+    "target_3": 55.94,
+    "stop_loss": 46.65,
+    "risk_reward_ratio": 2.44,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $48.00 – $49.30 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $50.08 direnci veya $47.63 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $46.65 olarak belirlenmiştir. Fiyatın EMA200 ($48.68) veya günlük VWAP ($48.87) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($49.22) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($48.87) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}
