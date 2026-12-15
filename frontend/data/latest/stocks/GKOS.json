@@ -1,0 +1,89 @@
+{
+  "ticker": "GKOS",
+  "company": "Glaukos Corporation",
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T20:12:01.656Z",
+  "sector": "Healthcare",
+  "industry": "Medical Devices",
+  "price": {
+    "current": 265.5249938964844,
+    "open": 268.6300048828125,
+    "high": 269.17999267578125,
+    "low": 263.9150085449219,
+    "prev_close": 261.4599914550781,
+    "change_pct": 1.5547321097899847,
+    "change_pct_1w": 0.09613031755332005,
+    "change_pct_1m": 0.04332550875565069,
+    "change_pct_1y": 137.64878360223085,
+    "volume": 334735,
+    "avg_volume_30d": 47085035
+  },
+  "scores": {
+    "master_score": 75,
+    "technical_score": 100,
+    "fundamental_score": 53.3,
+    "momentum_score": 81,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 63.068362051208844,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 254.26076332839392,
+    "ema_50": 230.5919341706613,
+    "ema_200": 176.25380375958238,
+    "ema_stack_bullish": true,
+    "bb_upper": 278.8012435913086,
+    "bb_middle": 265.5249938964844,
+    "bb_lower": 252.24874420166014,
+    "bb_width": 10,
+    "atr": 11.15,
+    "atr_pct": 4.2,
+    "rvol": 1.7089041135893814,
+    "52w_high": 276.3299865722656,
+    "52w_low": 93.95999908447266
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 21.90258,
+    "gross_margin": 0.81126,
+    "operating_margin": -0.08952,
+    "net_margin": -0.24597,
+    "market_cap": 15718249472,
+    "revenue_growth_ttm": 0.58,
+    "fcf_yield": 0.003346357117801063,
+    "institutional_ownership_pct": 1.0369,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 258.83,
+    "entry_range_high": 266.64,
+    "target_range_low": 276.33,
+    "target_range_high": 302.15,
+    "target_1": 276.33,
+    "target_2": 289.01,
+    "target_3": 302.15,
+    "stop_loss": 251.03,
+    "risk_reward_ratio": 2.24,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $258.83 – $266.64 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $276.33 direnci veya $256.60 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $251.03 olarak belirlenmiştir. Fiyatın EMA20 ($254.26) veya günlük VWAP ($266.61) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($266.61) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 1.7 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
+    "rationale_rsi": "RSI 63 seviyesinde pozitif momentumu destekliyor."
+  }
+}
