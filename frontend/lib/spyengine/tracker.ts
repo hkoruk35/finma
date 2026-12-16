@@ -160,6 +160,11 @@
  *  v3.37 (2026-12-16, kullanıcı talebi — "gap ana bariyer olmasın; trend tersine döndüyse ve güçlüyse seviye zaten süpürülmüştür"):
  *     GAP SÜPÜRME (gapSweepRelease) — gün içi fitil dünkü kapanışa değdiyse VE dönüş o an güçlüyse gap'e ters giriş serbest.
  *     Yalnız SPY, 2026-12-17'den; diğer bütün süzgeçler aynen geçerli. Ölçüm engines.ts GAP_SWEEP.
+ *
+ * v3.40 (2026-12-16, KULLANICI İSTEĞİ) — 5m TETİK KURALI DEĞİŞMEDİ; değişen yalnız kontratın alımı ve kaydı (optionTrack.ts):
+ *     1m ALIM — 0DTE SPY/QQQ/IWM, 2026-12-17'den: tetik priminin %12 altına limit, 3 dk'da dolmazsa piyasadan.
+ *     GERÇEK PRİM — SPY opsiyon takibi 2026-12-16'dan itibaren Tradier 1m işlemleriyle (optPremStore.ts); prim arşivi sayfası.
+ *     +%30/+%40/+%50 değme anları kayda eklendi (bilgi; başarı ölçüsü TP +%20 kalır).
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -170,7 +175,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.39";
+export const TRACK_VERSION = "3.40";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

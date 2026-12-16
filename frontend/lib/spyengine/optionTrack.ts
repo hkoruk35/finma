@@ -11,6 +11,15 @@
  * → Alım TETİK mumunun kapanışında, o anki primle (limit = tetik primi). En düşük ulaşılabilir prim budur: erken uyarıda emir hazır
  *   tutulur, tetikte gönderilir. Prim limitin %10'undan fazla üstündeyse KOVALAMA uyarısı (OPT_CHASE_PCT).
  *
+ * v3.40 (2026-12-16, kullanıcı talebi: "son tetik 1m'de daha hassas") — 1m ALIM: 5m TETİK yönü verir, emir tetik priminin %12
+ *   altına LİMİT konur; 3 dakikada dolmazsa 3. dakikanın kapanışında piyasadan alınır (işlem KAÇIRILMAZ — yukarıdaki eski ölçümde
+ *   zarar, dolmayan işlemlerin atlanmasından geliyordu). ÖLÇÜM (18 seans 1m, gerçek prime ayarlı IV, 194 işlem SPY+QQQ+IWM, +%20 TP):
+ *   toplam −%1454 → −%182, TP isabeti %70 → %77; üç sembolde, dönemin iki yarısında ve 12:00 öncesi/sonrasında iyileşti; %8–15 ve
+ *   2–4 dk komşu ayarların hepsi tetikte alıştan iyi. "1m yeşil mum dönüşünü bekle" daha zayıf/tutarsız kaldı → kullanılmadı.
+ *   Yalnız ölçülen motorlarda (OPT_LIMIT_SYMS) ve 0DTE'de, OPT_LIMIT_FROM gününden itibaren; önceki kayıtlar değişmez.
+ * v3.40 — GERÇEK PRİM: SPY kayıtları Tradier'ın 1m opsiyon işlem fiyatlarıyla yeniden hesaplanır (applyReal, src "tradier"); model primi
+ *   gerçeğin belirgin altındaydı (16 Ara 11:50 693C: model 0,93 · gerçek 1,60). Diğer semboller ve eski günler model kalır.
+ *
  * Prim modeli (v3.22, 2026-12-07 — "her baktığımda değişmesin"): Black-Scholes (optionPick.bs), offset yok, IV = GÜNÜN SABİT IV'Sİ
  * (dayIvOf: seans açılışından ÖNCEKİ son 390 RTH 5m mumunun gerçekleşen oynaklığı × 1,1 — sunucuda bir kez hesaplanıp arşivde
  * saklanır, sayfa sunucudan okur). Kontrat modelPick ile işlemden türetilir (zincir/yerel kayıt yok) → aynı işlem her yerde, her
@@ -26,7 +35,7 @@
  */
 
 import { isRthBar, nyClock, nyDateTimeToEpoch, nyParts, type Bar } from "./core";
-import { bs, pickContract, realizedVol, yearsToExpiry, type OptSide } from "./optionPick";
+import { bs, impliedVol, pickContract, realizedVol, yearsToExpiry, type OptSide } from "./optionPick";
 import type { LadderExpiry } from "./optionFetch";
 import type { TrackCfg, TrackStep, TrackTrade } from "./tracker";
 
@@ -34,6 +43,17 @@ import type { TrackCfg, TrackStep, TrackTrade } from "./tracker";
 export const OPT_TP_PCT = 0.2;
 /** kovalama sınırı: canlı prim alış limitinin bu kadar üstündeyse alma, limite dönmesini bekle */
 export const OPT_CHASE_PCT = 0.1;
+/** bilgi amaçlı ek kâr seviyeleri — kaydedilir, başarı ölçütü +%20 kalır */
+export const OPT_TP_MORE = [0.3, 0.4, 0.5] as const;
+/** 1m alım: tetik priminin bu kadar altına limit · bu kadar dakika · dolmazsa piyasadan */
+export const OPT_LIMIT_PCT = 0.12;
+export const OPT_LIMIT_MIN = 3;
+export const OPT_LIMIT_FROM = "2026-12-17";
+export const OPT_LIMIT_SYMS: ReadonlySet<string> = new Set(["SPY", "QQQ", "IWM"]);
+export const usesLimit = (sym: string, date: string, dte: number) => dte === 0 && OPT_LIMIT_SYMS.has(sym) && date >= OPT_LIMIT_FROM;
+/** gerçek (Tradier) prim kaynağı olan motorlar — KULLANICI KURALI 2026-12-16: yalnız SPY (tradier.ts ile aynı) */
+export const usesRealPrem = (sym: string) => sym === "SPY";
+export const limitOf = (prem: number) => Math.max(0.01, Math.round(prem * (1 - OPT_LIMIT_PCT) * 100) / 100);
 /** takip sonu (dk, NY) */
 const TRACK_END_MIN = 15 * 60 + 55;
 
@@ -70,9 +90,18 @@ export interface OptRec {
   label: string;
   iv: number;
   offset: number;
-  src: "zincir" | "model";
-  /** alım önerisi: TETİK mumunun kapanışı (limit = bu prim) */
+  /** "tradier" = gerçek 1m opsiyon fiyatı */
+  src: "zincir" | "model" | "tradier";
+  /** alış: limit dolumu / 3. dakikada piyasa (v3.40) ya da tetik mumunun kapanışı (önceki kayıtlar) */
   buy: OptEvent;
+  /** v3.40: tetik anındaki prim · konan limit · alış biçimi */
+  trig?: OptEvent;
+  limit?: number;
+  fill?: "limit" | "piyasa";
+  /** emir bekliyor (limit dolmadı, 3 dk geçmedi) — arşive yazılmaz */
+  pending?: boolean;
+  /** +%30 / +%40 / +%50'ye ilk değiş (v3.40; eski kayıtlarda yok → zirveden okunur: tpHit) */
+  tps?: Record<"30" | "40" | "50", OptEvent | null>;
   /** kovalama sınırı (limit × 1,10) */
   chaseMax: number;
   tpPrem: number;
@@ -137,6 +166,56 @@ export function modelPick(t: TrackTrade, cfg: TrackCfg, date: string, iv: number
   };
 }
 
+/** prim yolunun bir parçası (1m; 1m yoksa 5m): lehte/aleyhte uç ve kapanış primi + dayanak */
+interface PremSub { t: number; len: number; fav: number; adv: number; close: number; ufav: number; uadv: number; uclose: number }
+type RecBase = Omit<OptRec, "buy" | "trig" | "limit" | "fill" | "pending" | "chaseMax" | "tpPrem" | "tp" | "tps" | "peak" | "low" | "end" | "status" | "resultPct" | "stopPrem" | "stop">;
+
+/** Alışı (limit kuralı ya da tetik) ve kâr/zirve/dip olaylarını prim yolundan çıkarır — model ve gerçek prim için tek hesap. */
+function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t: number; reason: string; prem: number; under: number } | null; stopPrem: number; useLimit: boolean }): OptRec {
+  const { trig, subs } = p;
+  let buy = trig, from = 0, fill: OptRec["fill"], limit: number | undefined, pending = false;
+  // limit yalnız 1m yol varken uygulanabilir (5m mumda sıra bilinmez)
+  if (p.useLimit && (!subs.length || subs[0].len === 60)) {
+    limit = limitOf(trig.prem);
+    const until = trig.t + OPT_LIMIT_MIN * 60;
+    pending = true;
+    for (let i = 0; i < subs.length; i++) {
+      const x = subs[i];
+      if (x.adv <= limit && x.t < until) { buy = ev(x.t + x.len / 2, limit, x.uadv); fill = "limit"; }
+      else if (x.t + x.len >= until) { buy = ev(x.t + x.len, x.close, x.uclose); fill = "piyasa"; }
+      else continue;
+      pending = false;
+      from = i + 1; // dolduğu dakikanın devamı sayılmaz (sıra bilinmiyor)
+      break;
+    }
+  }
+  const pct = (v: number) => v / buy.prem - 1;
+  const tpPrem = r2(buy.prem * (1 + OPT_TP_PCT));
+  let tp: OptEvent | null = null, peak: OptRec["peak"] = null, low: OptRec["low"] = null;
+  const tps: NonNullable<OptRec["tps"]> = { "30": null, "40": null, "50": null };
+  if (!pending) for (const x of subs.slice(from)) {
+    const tm = x.t + x.len / 2;
+    if (!tp && x.fav >= tpPrem) tp = ev(tm, tpPrem, x.ufav);
+    for (const q of OPT_TP_MORE) {
+      const k = String(Math.round(q * 100)) as keyof typeof tps, v = r2(buy.prem * (1 + q));
+      if (!tps[k] && x.fav >= v) tps[k] = ev(tm, v, x.ufav);
+    }
+    if (!peak || x.fav > peak.prem) peak = { ...ev(tm, x.fav, x.ufav), pct: pct(x.fav) };
+    if (!low || x.adv < low.prem) low = { ...ev(tm, x.adv, x.uadv), pct: pct(x.adv) };
+  }
+  const rp = (v: number) => Math.round(v * 1000) / 1000;
+  const end = p.end && !pending ? { ...ev(p.end.t, p.end.prem, p.end.under), reason: p.end.reason, pct: rp(pct(p.end.prem)) } : null;
+  let status: OptStatus = "AÇIK";
+  let resultPct: number | null = null;
+  if (tp) { status = "TP ALINDI"; resultPct = OPT_TP_PCT; }
+  else if (end) { status = "KAPANDI"; resultPct = end.pct; }
+  return {
+    ...base, buy, chaseMax: r2(buy.prem * (1 + OPT_CHASE_PCT)), tpPrem, tp, stopPrem: p.stopPrem, stop: null,
+    peak: peak ? { ...peak, pct: rp(peak.pct) } : null, low: low ? { ...low, pct: rp(low.pct) } : null,
+    end, status, resultPct, trig, tps, ...(limit != null ? { limit } : {}), ...(fill ? { fill } : {}), ...(pending ? { pending } : {}),
+  };
+}
+
 export function trackOption(p: {
   date: string;
   sym: string;
@@ -154,14 +233,7 @@ export function trackOption(p: {
   const d = side === "CALL" ? 1 : -1;
   const pr = (S: number, t: number) => premAt(side, pick, S, t);
   const buyT = trade.entryTime + 300;
-  const buy = ev(buyT, pr(trade.entry, buyT), trade.entry);
-  const stopUnder = trade.stop0;
-  const tpPrem = r2(buy.prem * (1 + OPT_TP_PCT));
-  const stopPrem = r2(pr(stopUnder, buyT));
-
-  let tp: OptEvent | null = null;
-  const stop: OptEvent | null = null;
-  let peak: OptRec["peak"] = null, low: OptRec["low"] = null, end: OptRec["end"] = null;
+  const useLimit = usesLimit(p.sym, p.date, pick.dte);
 
   const fineBy = new Map<number, Bar[]>();
   for (const f of p.fine ?? []) {
@@ -169,40 +241,73 @@ export function trackOption(p: {
     const k = f.time - (f.time % 300);
     (fineBy.get(k) ?? fineBy.set(k, []).get(k)!).push(f);
   }
-  const pct = (v: number) => v / buy.prem - 1;
+  const mk = (t: number, len: number, h: number, l: number, c: number): PremSub => {
+    const tm = t + len / 2, fav = d > 0 ? h : l, adv = d > 0 ? l : h;
+    return { t, len, fav: pr(fav, tm), adv: pr(adv, tm), close: pr(c, t + len), ufav: fav, uadv: adv, uclose: c };
+  };
+  const fineSubs = (k: number) => (fineBy.get(k) ?? []).sort((a, c) => a.time - c.time).map((f) => mk(f.time, 60, f.high, f.low, f.close));
+  const subs: PremSub[] = [];
+  let end: { t: number; reason: string; prem: number; under: number } | null = null;
   const bars = p.steps.filter((s) => !s.pre && s.t >= buyT && s.t + 300 <= p.nowSec);
   for (const b of bars) {
     const tc = b.t + 300;
-    const pClose = pr(b.price, tc);
-    const fs = fineBy.get(b.t);
-    const subs = fs && fs.length >= 3
-      ? fs.sort((a, c) => a.time - c.time).map((f) => ({ t: f.time, len: 60, high: f.high, low: f.low }))
-      : [{ t: b.t, len: 300, high: b.high, low: b.low }];
-    for (const x of subs) {
-      const tm = x.t + x.len / 2;
-      const fav = d > 0 ? x.high : x.low, adv = d > 0 ? x.low : x.high;
-      const pFav = pr(fav, tm), pAdv = pr(adv, tm);
-      if (!tp && pFav >= tpPrem) tp = ev(tm, tpPrem, fav);
-      if (!peak || pFav > peak.prem) peak = { ...ev(tm, pFav, fav), pct: pct(pFav) };
-      if (!low || pAdv < low.prem) low = { ...ev(tm, pAdv, adv), pct: pct(pAdv) };
-    }
-    if (b.side15 === -d) { end = { ...ev(tc, pClose, b.price), reason: `15m yön ${d > 0 ? "aşağı" : "yukarı"} döndü`, pct: pct(pClose) }; break; }
-    if (b.min + 5 >= TRACK_END_MIN || (pick.dte === 0 && nyParts(tc).minutes >= 16 * 60)) { end = { ...ev(tc, pClose, b.price), reason: "seans sonu", pct: pct(pClose) }; break; }
+    const fs = fineSubs(b.t);
+    subs.push(...(fs.length >= 3 ? fs : [mk(b.t, 300, b.high, b.low, b.price)]));
+    if (b.side15 === -d) { end = { t: tc, reason: `15m yön ${d > 0 ? "aşağı" : "yukarı"} döndü`, prem: pr(b.price, tc), under: b.price }; break; }
+    if (b.min + 5 >= TRACK_END_MIN || (pick.dte === 0 && nyParts(tc).minutes >= 16 * 60)) { end = { t: tc, reason: "seans sonu", prem: pr(b.price, tc), under: b.price }; break; }
   }
+  // limit beklenirken ilk 5m mumun kapanması beklenmez: kapanmış 1m'ler hemen sayılır
+  if (useLimit && !bars.length) subs.push(...fineSubs(buyT));
 
-  let status: OptStatus = "AÇIK";
-  let resultPct: number | null = null;
-  if (tp) { status = "TP ALINDI"; resultPct = OPT_TP_PCT; }
-  else if (end) { status = "KAPANDI"; resultPct = end.pct; }
-  const rp = (v: number) => Math.round(v * 1000) / 1000;
-
-  return {
+  const base: RecBase = {
     v: 4, id: `${p.date}|${trade.id}`, date: p.date, sym: p.sym, tradeId: trade.id, tag: trade.tag, side, dte: pick.dte,
     strike: pick.strike, expiry: pick.expiry, label: pick.label, iv: Math.round(pick.iv * 1000) / 1000, offset: pick.offset, src: pick.src,
-    buy, chaseMax: r2(buy.prem * (1 + OPT_CHASE_PCT)), tpPrem, tp, stopUnder: r2(stopUnder), stopPrem, stop,
-    peak: peak ? { ...peak, pct: rp(peak.pct) } : null, low: low ? { ...low, pct: rp(low.pct) } : null,
-    end: end ? { ...end, pct: rp(end.pct) } : null, status, resultPct: resultPct != null ? rp(resultPct) : null, by: p.by ?? "page", updatedAt: p.nowSec,
+    stopUnder: r2(trade.stop0), by: p.by ?? "page", updatedAt: p.nowSec,
   };
+  return buildRec(base, { trig: ev(buyT, pr(trade.entry, buyT), trade.entry), subs, end, stopPrem: r2(pr(trade.stop0, buyT)), useLimit });
+}
+
+/** gerçek 1m opsiyon mumu: [t, o, h, l, c, hacim] (unix sn, mum başlangıcı) */
+export type PremBar = [number, number, number, number, number, number];
+
+/**
+ * Model kaydını gerçek 1m opsiyon fiyatlarıyla yeniden hesaplar (yön, kontrat, tetik anı ve takip sonu motordan aynen kalır).
+ * Tetik primi = tetikten önceki son 1m kapanış. Tetik ya da takip sonu civarında gerçek fiyat yoksa null → model kaydı kalır.
+ */
+export function applyReal(rec: OptRec, bars: PremBar[], nowSec: number, under?: Map<number, Bar>): OptRec | null {
+  const t0 = (rec.trig ?? rec.buy).t, S0 = (rec.trig ?? rec.buy).under;
+  const prev = bars.filter((b) => b[0] < t0).at(-1);
+  if (!prev || t0 - prev[0] > 300) return null;
+  const endT = rec.end?.t ?? Infinity;
+  const up = rec.side === "CALL";
+  const subs: PremSub[] = [];
+  for (const [t, , h, l, c] of bars) {
+    if (t < t0 || t >= endT || t + 60 > nowSec) continue;
+    const u = under?.get(t);
+    subs.push({ t, len: 60, fav: h, adv: l, close: c, ufav: u ? (up ? u.high : u.low) : S0, uadv: u ? (up ? u.low : u.high) : S0, uclose: u?.close ?? S0 });
+  }
+  const last = subs.at(-1);
+  if (rec.end && (!last || endT - last.t > 600)) return null;
+  const T0 = yearsToExpiry(rec.expiry, t0);
+  const iv = impliedVol(rec.side, prev[4], S0, rec.strike, T0) ?? rec.iv;
+  // eski olay alanları taşınmaz
+  const { v, id, date, sym, tradeId, tag, side, dte, strike, expiry, label, stopUnder, by } = rec;
+  return buildRec(
+    { v, id, date, sym, tradeId, tag, side, dte, strike, expiry, label, iv: rec.iv, offset: 0, src: "tradier", stopUnder, by, updatedAt: nowSec },
+    {
+      trig: ev(t0, prev[4], S0), subs,
+      end: rec.end ? { t: rec.end.t, reason: rec.end.reason, prem: last!.close, under: rec.end.under } : null,
+      stopPrem: r2(bs(side, stopUnder, strike, T0, iv).price), useLimit: usesLimit(sym, date, dte),
+    },
+  );
+}
+
+/** kayıt bu kâr seviyesine (0,2 · 0,3 · 0,4 · 0,5) değdi mi; eski kayıtlarda saat bilinmez (zirveden) */
+export function tpHit(r: OptRec, q: number): { clock: string | null } | null {
+  if (q === OPT_TP_PCT) return r.tp ? { clock: r.tp.clock } : null;
+  const e = r.tps?.[String(Math.round(q * 100)) as "30" | "40" | "50"];
+  if (r.tps) return e ? { clock: e.clock } : null;
+  return r.peak && r.peak.pct >= q ? { clock: null } : null;
 }
 
 export interface TpEstimate { key: string; label: string; under: number; prem: number; pct: number; note?: string }
@@ -229,13 +334,14 @@ export function tpEstimates(p: {
     const v = pr(S, t);
     out.push({ key, label, under: r2(S), prem: r2(v), pct: v / p.buyPrem - 1, note });
   };
-  // +%20 için gereken dayanak (ikiye bölme, 15 dk sonra)
-  const goal = p.buyPrem * (1 + OPT_TP_PCT);
+  // +%20 / 30 / 40 / 50 için gereken dayanak (ikiye bölme, 15 dk sonra)
   const t15 = t0 + 900;
-  let lo = p.spot, hi = p.spot * (1 + d * 0.1);
-  if (pr(hi, t15) >= goal) {
+  for (const q of [OPT_TP_PCT, ...OPT_TP_MORE]) {
+    const goal = p.buyPrem * (1 + q), n = Math.round(q * 100);
+    let lo = p.spot, hi = p.spot * (1 + d * 0.1);
+    if (pr(hi, t15) < goal) continue;
     for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (pr(m, t15) >= goal) hi = m; else lo = m; }
-    out.push({ key: "tp20", label: `+%${Math.round(OPT_TP_PCT * 100)} TP`, under: r2(hi), prem: r2(goal), pct: OPT_TP_PCT, note: "15 dk içinde" });
+    out.push({ key: `tp${n}`, label: `+%${n} TP`, under: r2(hi), prem: r2(goal), pct: q, note: "15 dk içinde" });
   }
   mk("h1", "+1R hedefi", p.h1, t0 + 1800, "30 dk içinde");
   if (p.h2 != null) mk("h2", "H2 (+2R) hedefi", p.h2, t0 + 2700, "45 dk içinde");

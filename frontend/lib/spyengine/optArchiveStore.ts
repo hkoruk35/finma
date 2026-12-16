@@ -20,7 +20,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
-import { dayIvOf, modelPick, OPT_REC_V, trackOption, type OptRec } from "./optionTrack";
+import { applyReal, dayIvOf, modelPick, OPT_REC_V, trackOption, type OptRec, type PremBar } from "./optionTrack";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
 
@@ -69,7 +69,8 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (r.v !== OPT_REC_V || typeof r.id !== "string" || r.id.length > 80 || !DATE_RE.test(r.date) || r.sym !== sym) return null;
   if (r.side !== "CALL" && r.side !== "PUT") return null;
   if (!STATUSES.has(r.status) || !num(r.strike) || !num(r.tpPrem) || !num(r.stopPrem) || !r.buy || !okEv(r.buy)) return null;
-  if (![r.tp, r.stop, r.peak, r.low, r.end].every(okEv)) return null;
+  if (r.pending || !["model", "zincir", "tradier"].includes(r.src)) return null;
+  if (![r.tp, r.stop, r.peak, r.low, r.end, r.trig, ...Object.values(r.tps ?? {})].every(okEv)) return null;
   const s = JSON.stringify(r);
   if (s.length > 3000) return null;
   const c = JSON.parse(s) as OptRec;
@@ -93,7 +94,9 @@ export async function upsertOptRecs(sym: string, recs: OptRec[]): Promise<number
     const day = (store.days[r.date] ??= []);
     const i = day.findIndex((x) => x.id === r.id);
     if (i >= 0) {
-      if (isFinal(day[i]) || JSON.stringify(day[i]) === JSON.stringify(r)) continue;
+      if (day[i].src === "tradier" && r.src !== "tradier") continue; // gerçek prim model primiyle ezilmez
+      // biten kayıt donar; tek istisna: model kaydının yerine aynı işlemin gerçek primli kaydı
+      if ((isFinal(day[i]) && !(r.src === "tradier" && day[i].src !== "tradier")) || JSON.stringify(day[i]) === JSON.stringify(r)) continue;
       day[i] = r;
     } else if (day.length < MAX_PER_DAY) day.push(r);
     else continue;
@@ -179,6 +182,25 @@ export async function readOptArchive(sym: string, days = 60): Promise<{ date: st
   const store = await readStore(sym);
   return Object.keys(store.days).sort().reverse().slice(0, days)
     .map((d) => ({ date: d, recs: visible(store, d), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
+}
+
+/** Günün model primli kayıtlarını gerçek 1m primle değiştirir (sayfa kapalıyken oluşanlar dahil). barsOf: kontratın mumları. */
+export async function realizeDay(sym: string, date: string, barsOf: (r: OptRec) => PremBar[] | undefined, under: Map<number, Bar>): Promise<number> {
+  const store = await readStore(sym);
+  const day = store.days[date];
+  if (!day?.length) return 0;
+  const nowSec = Math.floor(Date.now() / 1000);
+  let n = 0;
+  store.days[date] = day.map((r) => {
+    if (r.v !== OPT_REC_V || r.src === "tradier" || isDeleted(store, date, r.id)) return r;
+    const bars = barsOf(r);
+    const real = bars ? applyReal(r, bars, nowSec, under) : null;
+    if (!real || real.pending) return r;
+    n++;
+    return real;
+  });
+  if (n) await writeStore(sym, store);
+  return n;
 }
 
 /** kullanıcının sildiği işlemler (`tarih|tradeId`) — Önerilen İşlemler ve Takip günlüğü özetleri de bunları dışarıda bırakır */

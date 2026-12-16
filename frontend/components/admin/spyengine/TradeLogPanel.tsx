@@ -218,7 +218,7 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün", date
         </table>
       </div>
       <div className="border-t border-[#1c2635] px-3 py-1 text-[10.5px] leading-snug text-slate-500">
-        Başarı kriteri TP +%20: opsiyon primi alıştan (tetik kapanışı) sonra +%20&apos;ye değdi mi — Kontrat panelindeki opsiyon takibiyle aynı kayıt. Sermaye: motorun önerdiği kontrat adedi × alış primi × 100 (komisyon ve kayma yok; primler model fiyat). Zirvede satış teorik üst sınırdır. Zirve: alımdan sonra primin en yüksek değeri. R ve +1R hedefi dayanak bilgisidir. Bugünkü satırlar motorun canlı hesabından; geçmiş günler her seans kapanışında karar günlüğüne (Supabase) dondurulan kayıtlardan gelir. Önceki günler o günkü motor sürümüyle üretildiği için bugünkü kurallardan farklı olabilir.
+        Başarı kriteri TP +%20: opsiyon primi alıştan (tetik kapanışı) sonra +%20&apos;ye değdi mi — Kontrat panelindeki opsiyon takibiyle aynı kayıt. Sermaye: motorun önerdiği kontrat adedi × alış primi × 100 (komisyon ve kayma yok; primler model fiyat, SPY&apos;de 16 Aralık 2026&apos;dan itibaren gerçek 1 dk prim). Zirvede satış teorik üst sınırdır. Zirve: alımdan sonra primin en yüksek değeri. R ve +1R hedefi dayanak bilgisidir. Bugünkü satırlar motorun canlı hesabından; geçmiş günler her seans kapanışında karar günlüğüne (Supabase) dondurulan kayıtlardan gelir. Önceki günler o günkü motor sürümüyle üretildiği için bugünkü kurallardan farklı olabilir.
       </div>
     </div>
   );

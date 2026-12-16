@@ -11,6 +11,7 @@
 
 import { impliedVol, yearsToExpiry, type OptSide } from "./optionPick";
 import type { LadderQuote } from "./optionFetch";
+import type { PremBar } from "./optionTrack";
 
 const HOST = "https://api.tradier.com";
 
@@ -18,7 +19,12 @@ const TRADIER_SYMBOLS = new Set(["SPY"]);
 export const usesTradier = (symbol: string) => TRADIER_SYMBOLS.has(symbol);
 
 let pausedUntil = 0;
-const pause = (ms: number) => { pausedUntil = Date.now() + ms; };
+/** art arda ağ hatası: tek hata yalnız o okumayı düşürür, ikincisi kısa duraklatma */
+let netFails = 0;
+const pause = (ms: number, why: string) => {
+  if (Date.now() >= pausedUntil) console.warn(`[tradier] ${Math.round(ms / 1000)} sn duraklatıldı: ${why}`);
+  pausedUntil = Date.now() + ms;
+};
 
 async function get(path: string, params: Record<string, string>): Promise<unknown> {
   const token = process.env.TRADIER_TOKEN?.trim();
@@ -31,15 +37,18 @@ async function get(path: string, params: Record<string, string>): Promise<unknow
     });
     // dakikalık kota bitmek üzereyse kalanını harcamadan Yahoo'ya geç
     const left = res.headers.get("x-ratelimit-available");
-    if (left != null && Number(left) <= 3) pause(15_000);
+    if (left != null && Number(left) <= 3) pause(15_000, `dakikalık kota doldu (kalan ${left})`);
     if (!res.ok) {
-      if (res.status === 401) { console.error("[tradier] anahtar reddedildi (401)"); pause(5 * 60_000); }
-      else pause(20_000);
+      if (res.status === 400) return null; // geçersiz/vadesi geçmiş sembol: bağlantı sorunu değil
+      if (res.status === 401) pause(5 * 60_000, "anahtar reddedildi (401)");
+      else pause(20_000, `HTTP ${res.status} ${path}`);
       return null;
     }
-    return await res.json();
-  } catch {
-    pause(10_000);
+    const body: unknown = await res.json();
+    netFails = 0;
+    return body;
+  } catch (e) {
+    if (++netFails >= 2) pause(10_000, `${e instanceof Error ? e.name : "hata"} ${path}`);
     return null;
   }
 }
@@ -73,6 +82,50 @@ async function spotOf(symbol: string): Promise<number | null> {
   const value = num(q?.last);
   if (value == null || value <= 0) return null;
   spotCache.set(symbol, { at: Date.now(), value });
+  return value;
+}
+
+/** OCC sembolü: SPY261216C00693000 */
+export const occSymbol = (symbol: string, expiry: string, side: OptSide, strike: number) =>
+  `${symbol}${expiry.slice(2).replace(/-/g, "")}${side === "CALL" ? "C" : "P"}${String(Math.round(strike * 1000)).padStart(8, "0")}`;
+
+const barCache = new Map<string, { at: number; value: PremBar[] }>();
+
+/** Günün 1m işlem mumları (hisse ya da OCC sembolü; seans içi). Vadesi geçen kontratı Tradier vermez → null. */
+export async function tradierBars(underlying: string, sym: string, date: string, ttlMs = 10_000): Promise<PremBar[] | null> {
+  if (!usesTradier(underlying)) return null;
+  const key = `${sym}|${date}`;
+  const c = barCache.get(key);
+  if (c && Date.now() - c.at < ttlMs) return c.value;
+  const j = (await get("/v1/markets/timesales", { symbol: sym, interval: "1min", start: `${date} 09:30`, end: `${date} 16:15`, session_filter: "all" })) as
+    { series?: { data?: unknown } | null } | null;
+  const value: PremBar[] = [];
+  for (const x of list(j?.series?.data) as Record<string, unknown>[]) {
+    const v = [x.timestamp, x.open, x.high, x.low, x.close, x.volume].map(Number);
+    if (v.every(Number.isFinite) && v[4] > 0) value.push(v as PremBar);
+  }
+  if (!value.length) return c?.value ?? null;
+  if (barCache.size > 60) barCache.clear();
+  barCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+export interface PremQuote { bid: number | null; ask: number | null; last: number | null; t: number }
+const quoteCache = new Map<string, { at: number; value: Record<string, PremQuote> }>();
+
+/** Canlı alış/satış — tek istekte birden çok kontrat. 4 sn önbellek. */
+export async function tradierOptionQuotes(occ: string[]): Promise<Record<string, PremQuote>> {
+  if (!occ.length) return {};
+  const key = [...occ].sort().join(",");
+  const c = quoteCache.get(key);
+  if (c && Date.now() - c.at < 4000) return c.value;
+  const j = (await get("/v1/markets/quotes", { symbols: key })) as { quotes?: { quote?: unknown } } | null;
+  const value: Record<string, PremQuote> = {};
+  for (const q of list(j?.quotes?.quote) as Record<string, unknown>[]) {
+    value[String(q.symbol)] = { bid: num(q.bid), ask: num(q.ask), last: num(q.last), t: Math.max(num(q.bid_date) ?? 0, num(q.ask_date) ?? 0) / 1000 };
+  }
+  if (quoteCache.size > 60) quoteCache.clear();
+  quoteCache.set(key, { at: Date.now(), value });
   return value;
 }
 
