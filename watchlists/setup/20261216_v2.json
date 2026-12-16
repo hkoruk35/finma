@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "ORKA",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 120.91,
+        "entry_zone": "117.13 - 124.69",
+        "SL": 105.77,
+        "TP": 151.18
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "GKOS",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 268.44,
+        "entry_zone": "263.05 - 273.83",
+        "SL": 246.87,
+        "TP": 300.8
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "ALKS",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 65.84,
+        "entry_zone": "64.47 - 67.21",
+        "SL": 60.35,
+        "TP": 76.82
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "ANF",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 182.32,
+        "entry_zone": "178.11 - 186.54",
+        "SL": 165.48,
+        "TP": 216.02
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "UTI",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 24.91,
+        "entry_zone": "24.22 - 25.60",
+        "SL": 22.15,
+        "TP": 30.43
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "XENE",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 52.41,
+        "entry_zone": "51.34 - 53.48",
+        "SL": 48.14,
+        "TP": 60.95
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "KOD",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 129.51,
+        "entry_zone": "126.14 - 132.88",
+        "SL": 116.04,
+        "TP": 156.46
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "THC",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 289.89,
+        "entry_zone": "285.62 - 294.16",
+        "SL": 272.79,
+        "TP": 324.08
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "ATEN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 39.4,
+        "entry_zone": "38.22 - 40.58",
+        "SL": 34.66,
+        "TP": 48.87
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "JBL",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 270.72,
+        "entry_zone": "264.26 - 277.18",
+        "SL": 244.87,
+        "TP": 322.41
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "SYRE",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 107.22,
+        "entry_zone": "104.90 - 109.54",
+        "SL": 97.93,
+        "TP": 125.79
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "GH",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 175.7,
+        "entry_zone": "171.92 - 179.48",
+        "SL": 160.57,
+        "TP": 205.96
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "DFTX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 34.16,
+        "entry_zone": "33.09 - 35.23",
+        "SL": 29.88,
+        "TP": 42.72
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "TXG",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 68.27,
+        "entry_zone": "66.02 - 70.52",
+        "SL": 59.27,
+        "TP": 86.26
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "LUMN",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 4.72,
+        "entry_zone": "4.55 - 4.88",
+        "SL": 4.07,
+        "TP": 6.01
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "AXGN",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 65.2,
+        "entry_zone": "64.11 - 66.29",
+        "SL": 60.83,
+        "TP": 73.93
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "NTRA",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 318.43,
+        "entry_zone": "311.41 - 325.46",
+        "SL": 290.32,
+        "TP": 374.67
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "GEV",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 757.2,
+        "entry_zone": "737.23 - 777.17",
+        "SL": 677.32,
+        "TP": 916.95
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "CLS",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 220.04,
+        "entry_zone": "212.23 - 227.86",
+        "SL": 188.79,
+        "TP": 282.56
+    },
+    {
+        "date": "2026-12-16 17:00",
+        "symbol": "STX",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 546.1,
+        "entry_zone": "526.18 - 566.02",
+        "SL": 466.43,
+        "TP": 705.45
+    }
+]
