@@ -1,0 +1,32 @@
+{
+  "version": "v243",
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T04:00:35.781569-05:00",
+  "vix": 24.360000610351562,
+  "dte_range": "21-45",
+  "atm_strikes": 5,
+  "earnings_hard_block_days": 14,
+  "active_sectors": [
+    "SMH",
+    "XLK",
+    "XLC",
+    "XLV",
+    "XLE",
+    "XLF",
+    "ARKK"
+  ],
+  "regime": {
+    "regime": "bear",
+    "score": 32,
+    "qqq_5d": NaN,
+    "qqq_20d": NaN,
+    "qqq_above_ema20": false,
+    "spy_gap_pct": NaN,
+    "spy_gap_up": false,
+    "spy_gap_down": false
+  },
+  "universe_size": 68,
+  "scan_duration_sec": 32.47977352142334,
+  "total_candidates": 0,
+  "picks": []
+}
