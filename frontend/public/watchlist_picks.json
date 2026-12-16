@@ -1,4 +1,35 @@
 {
-  "generated_at": "2026-12-16T09:03:35.021192-05:00",
-  "picks": []
+  "generated_at": "2026-12-16T14:03:52.717909-05:00",
+  "picks": [
+    {
+      "ticker": "SLG",
+      "sector": "Real Estate",
+      "date_added": "2026-12-16",
+      "score": 37.0
+    },
+    {
+      "ticker": "AMZN",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-16",
+      "score": 34.0
+    },
+    {
+      "ticker": "S",
+      "sector": "Technology",
+      "date_added": "2026-12-16",
+      "score": 34.0
+    },
+    {
+      "ticker": "QMCO",
+      "sector": "Technology",
+      "date_added": "2026-12-16",
+      "score": 33.0
+    },
+    {
+      "ticker": "SHOP",
+      "sector": "Technology",
+      "date_added": "2026-12-16",
+      "score": 25.0
+    }
+  ]
 }
