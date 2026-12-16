@@ -71,12 +71,12 @@
       "ticker": "AKAM",
       "company": "AKAM",
       "sector": "Technology",
-      "master_score": 37.0,
+      "master_score": 46.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 110.86499786376953,
-      "change_pct": 1.97,
+      "price": 111.11499786376953,
+      "change_pct": 2.01,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 37.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 46.0 | System: TREND_CONT"
     },
     {
       "ticker": "CMG",
@@ -176,6 +176,105 @@
       "change_pct": 1.75,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 38.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "IRDM",
+      "company": "IRDM",
+      "sector": "Communication Services",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 48.209999084472656,
+      "change_pct": 0.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "TFX",
+      "company": "TFX",
+      "sector": "Healthcare",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 166.52999877929688,
+      "change_pct": 1.7,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: SPRING"
+    },
+    {
+      "ticker": "UHS",
+      "company": "UHS",
+      "sector": "Healthcare",
+      "master_score": 46.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 183.63499450683594,
+      "change_pct": 1.46,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 46.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "RSKD",
+      "company": "RSKD",
+      "sector": "Technology",
+      "master_score": 43.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.260000228881836,
+      "change_pct": 0.79,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 43.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "LYV",
+      "company": "LYV",
+      "sector": "Communication Services",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 192.97000122070312,
+      "change_pct": -0.15,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "MSA",
+      "company": "MSA",
+      "sector": "Industrials",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 184.36000061035156,
+      "change_pct": 1.61,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "A",
+      "company": "A",
+      "sector": "Healthcare",
+      "master_score": 40.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 182.8000030517578,
+      "change_pct": 4.11,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 40.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "VRSK",
+      "company": "VRSK",
+      "sector": "Industrials",
+      "master_score": 38.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 208.27999877929688,
+      "change_pct": 0.47,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 38.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "BR",
+      "company": "BR",
+      "sector": "Technology",
+      "master_score": 38.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 191.25,
+      "change_pct": 0.53,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 38.0 | System: DEFAULT"
     }
   ]
 }
