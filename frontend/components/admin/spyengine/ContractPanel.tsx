@@ -19,7 +19,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import type { Bar } from "@/lib/spyengine/core";
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
-import { pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
+import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
 import { BuyTicket, DeskPositions, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
@@ -485,6 +485,18 @@ export default function ContractPanel({
   const desk = useOrderDesk(symbol, real && open);
   const planC = plan ? { side: plan.key.split("|")[0] as OptSide, strike: Number(plan.key.split("|")[1]), expiry: plan.key.split("|")[2] } : null;
 
+  /** alış düğmesi neden kapalı (null = açık); sunucu aynı saat kuralını ayrıca denetler */
+  const deskHours = nowMin >= 570 && nowMin < 955 ? null : "Alış emri 09:30–15:55 ET arasında gönderilir.";
+  /** öneri yokken form örnek kontratla görünür (fiyata en yakın strike, sıradaki vade), alış düğmesi kapalıdır */
+  const sample = (() => {
+    const px = ladder?.spot ?? spot;
+    const x = ladder?.expiries.find((e) => e.expiry > today || (e.expiry === today && nowMin < 960));
+    if (!x || px == null) return null;
+    const side: OptSide = ctx?.side ?? "CALL";
+    const q = (side === "CALL" ? x.calls : x.puts).filter((c) => (midOf(c) ?? c.last ?? 0) > 0).sort((a, b) => Math.abs(a.strike - px) - Math.abs(b.strike - px))[0];
+    return q ? { side, strike: q.strike, expiry: x.expiry, limit: limitOf((midOf(q) ?? q.last) as number), qty: 2, ask: q.ask != null && q.ask > 0 ? q.ask : null, src: null } : null;
+  })();
+
   const sumAll = useMemo(() => (arch ? summarizeOpt(arch.flatMap((d) => d.recs)) : null), [arch]);
   /** son giriş saatinden sonra (açık pozisyon yoksa) emir hazırlığı gösterilmez — 15:55'te $0,02'lik öneri anlamsızdı */
   const lateNoEntry = !!nowSec && !cur?.pos && nowMin > cfg.trackEnd && nowMin < 20 * 60;
@@ -662,7 +674,7 @@ export default function ContractPanel({
                           )}
                           <div className="min-w-[200px] flex-1 text-[13px] font-semibold leading-snug">{order.text}</div>
                         </div>
-                        {planC && <BuyTicket desk={desk} seed={{ ...planC, limit: Math.max(0.01, plan.buy), qty: (plan.rec && ctrOf.get(plan.rec.tradeId)) || cur?.pos?.contracts || 2, ask: planAsk, src: plan.rec?.tradeId ?? null }} />}
+                        {planC && <BuyTicket desk={desk} seed={{ ...planC, limit: Math.max(0.01, plan.buy), qty: (plan.rec && ctrOf.get(plan.rec.tradeId)) || cur?.pos?.contracts || 2, ask: planAsk, src: plan.rec?.tradeId ?? null }} block={deskHours} />}
                         <PremChart bars={planBars} levels={planLevels} quote={planQuote} trigT={plan.trigT} until={plan.until} buy={plan.rec && !waiting ? { t: plan.rec.buy.t, prem: plan.buy } : null} cutAt={plan.rec && !waiting && !plan.rec.tp ? plan.rec.cutAt : null} cut={plan.rec?.src === "tradier" ? plan.rec.cut : null} title={`${plan.name} primi, 1 dakikalık`} />
                         <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
                           {TP_ALL.map((q, i) => {
@@ -691,6 +703,7 @@ export default function ContractPanel({
                 )}
               </div>
             )}
+            {(lateNoEntry || !ctx || (!plan && !focus)) && sample && <BuyTicket desk={desk} seed={sample} sample block={deskHours ?? "Motor kontrat önerince alış düğmesi açılır."} />}
           </section>
 
           {/* ── 2. BUGÜNKÜ OPSİYON TAKİBİ ── */}

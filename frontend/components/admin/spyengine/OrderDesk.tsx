@@ -116,8 +116,9 @@ const Badge = ({ d }: { d: DeskState }) => <span className="rounded border borde
 interface Row { qty: number; tp: Target }
 export interface TicketSeed { side: OptSide; strike: number; expiry: string; limit: number; qty: number; ask: number | null; src: string | null }
 
-/** Alış formu: elle değiştirilmeyen alanlar öneriyi izler. Önerilen kontrat değişince adet ve hedefler kalır, limit ve onay sıfırlanır. */
-export function BuyTicket({ desk, seed }: { desk: Desk; seed: TicketSeed }) {
+/** Alış formu: elle değiştirilmeyen alanlar öneriyi izler. Önerilen kontrat değişince adet ve hedefler kalır, limit ve onay sıfırlanır.
+ *  `sample`: öneri yok, örnek kontrat. `block`: alış düğmesinin kapalı olma nedeni. */
+export function BuyTicket({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; sample?: boolean; block?: string | null }) {
   const [qtyU, setQty] = useState<number | null>(null);
   const [limSet, setLimSet] = useState<{ key: string; v: number } | null>(null);
   const [market, setMarket] = useState(false);
@@ -132,6 +133,7 @@ export function BuyTicket({ desk, seed }: { desk: Desk; seed: TicketSeed }) {
   const qty = qtyU ?? Math.min(DESK_MAX_QTY, Math.max(1, seed.qty)), limit = limU ?? seed.limit;
   const rows = fitRows(rowsU, qty);
   const entry = market ? seed.ask ?? limit : limit, cost = entry * qty * 100;
+  const why = !s.configured ? "Tradier sandbox anahtarı sunucuda tanımlı değil, emir gönderilemez." : block ?? null;
   const setRow = (i: number, p: Partial<Row>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...p } : r)));
   /** satır adedi: artan komşudan alınır, azalan komşuya geçer (toplam = kontrat sayısı) */
   const bump = (i: number, d: 1 | -1) => {
@@ -158,65 +160,61 @@ export function BuyTicket({ desk, seed }: { desk: Desk; seed: TicketSeed }) {
         <b className="text-[13px]">Alış emri</b>
         <span className={`font-mono text-[14px] font-extrabold ${seed.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(seed)}</span>
         <Badge d={s} />
+        {sample && <span className="text-[12.5px] text-slate-400">örnek kontrat, öneri gelince değişir</span>}
       </div>
-      {!s.configured ? (
-        <div className="text-[12.5px] text-amber-200">Tradier sandbox anahtarı sunucuda tanımlı değil, emir gönderilemez.</div>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-            <div>
-              <div className="mb-1 text-[12.5px] text-slate-400">Kontrat <span className="text-slate-500">(öneri {seed.qty})</span></div>
-              <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />
-            </div>
-            <div>
-              <div className="mb-1 flex items-center gap-1.5 text-[12.5px]">
-                {([["Limit", false], ["Piyasa", true]] as const).map(([t, m]) => <button key={t} type="button" onClick={() => setMarket(m)} className={`rounded px-2 py-0.5 font-semibold ${market === m ? "bg-sky-500/25 text-sky-100" : "text-slate-500 hover:text-slate-300"}`}>{t}</button>)}
-              </div>
-              {market ? <div className="py-1 font-mono text-[16px] font-bold text-slate-300">≈ ${f2(entry)}</div>
-                : <Num label="Limit fiyatı" value={limit} onChange={setLim} step={0.01} min={0.01} max={1000} digits={2} w="w-[74px]" />}
-            </div>
-            {!market && (
-              <div className="flex gap-1.5">
-                <button type="button" onClick={() => setLim(null)} className={`${BTN} ${limU == null ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`}>Öneri ${f2(seed.limit)}</button>
-                {seed.ask != null && <button type="button" onClick={() => setLim(seed.ask)} className={`${BTN} ${PLAIN}`}>Satış ${f2(seed.ask)}</button>}
-              </div>
-            )}
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+        <div>
+          <div className="mb-1 text-[12.5px] text-slate-400">Kontrat <span className="text-slate-500">(öneri {seed.qty})</span></div>
+          <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />
+        </div>
+        <div>
+          <div className="mb-1 flex items-center gap-1.5 text-[12.5px]">
+            {([["Limit", false], ["Piyasa", true]] as const).map(([t, m]) => <button key={t} type="button" onClick={() => setMarket(m)} className={`rounded px-2 py-0.5 font-semibold ${market === m ? "bg-sky-500/25 text-sky-100" : "text-slate-500 hover:text-slate-300"}`}>{t}</button>)}
           </div>
-          <div className="flex flex-col gap-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-400">
-              Kâr al dağılımı
-              <button type="button" onClick={() => setRows([{ qty, tp: { k: "pct", v: 0.2 } }])} className={`${BTN} ${PLAIN}`}>Hepsi +%20</button>
-              {qty > 1 && <button type="button" onClick={() => setRows(ladderRows(qty))} className={`${BTN} ${PLAIN}`}>Kademeli 10 / 20 / 50 / 2x</button>}
-            </div>
-            {rows.map((r, i) => {
-              const p = tpPrice(r.tp, entry);
-              return (
-                <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#1c2635] px-2 py-1.5">
-                  <span className="inline-flex items-center gap-1 font-mono text-[13px] font-bold">
-                    {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini azalt" onClick={() => bump(i, -1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">−</button>}
-                    <span className="min-w-[68px] text-center">{r.qty} kontrat</span>
-                    {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini artır" onClick={() => bump(i, 1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">+</button>}
-                  </span>
-                  <TargetPick tp={r.tp} entry={entry} onChange={(tp) => setRow(i, { tp })} />
-                  <span className="font-mono text-[12.5px] text-slate-400">{p != null ? <>${f2(p)} <b className={tone(p - entry)}>{usdS((p - entry) * r.qty * 100)}</b></> : "elle satılır"}</span>
-                </div>
-              );
-            })}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {rows.length < qty && <button type="button" onClick={addRow} className={`${BTN} ${PLAIN}`}>+ Hedef ekle</button>}
-              {rows.length > 1 && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={autoBe} onChange={(e) => setAutoBe(e.target.checked)} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
-            </div>
+          {market ? <div className="py-1 font-mono text-[16px] font-bold text-slate-300">≈ ${f2(entry)}</div>
+            : <Num label="Limit fiyatı" value={limit} onChange={setLim} step={0.01} min={0.01} max={1000} digits={2} w="w-[74px]" />}
+        </div>
+        {!market && (
+          <div className="flex gap-1.5">
+            <button type="button" onClick={() => setLim(null)} className={`${BTN} ${limU == null ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`}>Öneri ${f2(seed.limit)}</button>
+            {seed.ask != null && <button type="button" onClick={() => setLim(seed.ask)} className={`${BTN} ${PLAIN}`}>Satış ${f2(seed.ask)}</button>}
           </div>
-          <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
-            <Sure key={`${cKey}|${qty}|${market ? "m" : limit}|${JSON.stringify(rows)}`} disabled={desk.busy || cost > DESK_MAX_COST} onGo={() => void go()} ask={`ONAYLA: ${qty} kontrat ${market ? "piyasadan" : `$${f2(limit)} limit`} al`} cls="border-violet-300 bg-violet-500/30 text-white hover:bg-violet-500/45">
-              {desk.busy ? "Gönderiliyor…" : "SANDBOX'TA AL"}
-            </Sure>
-            <span className="text-[12.5px] text-slate-400">Toplam <b className="font-mono text-slate-100">${Math.round(cost).toLocaleString("en-US")}</b>{cost > DESK_MAX_COST && <b className="text-rose-300"> · sınır ${DESK_MAX_COST.toLocaleString("en-US")}</b>}</span>
-            {desk.msg ? <span className="text-[12.5px] font-semibold text-rose-300">{desk.msg}</span> : sent && <span className="text-[12.5px] text-emerald-300">{sent}</span>}
-          </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Sandbox fiyatları 15 dakika gecikmeli; emir bu gecikmeli fiyata göre dolar. Panelin gösterdiği canlı fiyatla aynı anda dolmayabilir.</div>
-        </>
-      )}
+        )}
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-400">
+          Kâr al dağılımı
+          <button type="button" onClick={() => setRows([{ qty, tp: { k: "pct", v: 0.2 } }])} className={`${BTN} ${PLAIN}`}>Hepsi +%20</button>
+          {qty > 1 && <button type="button" onClick={() => setRows(ladderRows(qty))} className={`${BTN} ${PLAIN}`}>Kademeli 10 / 20 / 50 / 2x</button>}
+        </div>
+        {rows.map((r, i) => {
+          const p = tpPrice(r.tp, entry);
+          return (
+            <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#1c2635] px-2 py-1.5">
+              <span className="inline-flex items-center gap-1 font-mono text-[13px] font-bold">
+                {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini azalt" onClick={() => bump(i, -1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">−</button>}
+                <span className="min-w-[68px] text-center">{r.qty} kontrat</span>
+                {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini artır" onClick={() => bump(i, 1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">+</button>}
+              </span>
+              <TargetPick tp={r.tp} entry={entry} onChange={(tp) => setRow(i, { tp })} />
+              <span className="font-mono text-[12.5px] text-slate-400">{p != null ? <>${f2(p)} <b className={tone(p - entry)}>{usdS((p - entry) * r.qty * 100)}</b></> : "elle satılır"}</span>
+            </div>
+          );
+        })}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          {rows.length < qty && <button type="button" onClick={addRow} className={`${BTN} ${PLAIN}`}>+ Hedef ekle</button>}
+          {rows.length > 1 && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={autoBe} onChange={(e) => setAutoBe(e.target.checked)} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
+        <Sure key={`${cKey}|${qty}|${market ? "m" : limit}|${JSON.stringify(rows)}`} disabled={!!why || desk.busy || cost > DESK_MAX_COST} onGo={() => void go()} ask={`ONAYLA: ${qty} kontrat ${market ? "piyasadan" : `$${f2(limit)} limit`} al`} cls="border-violet-300 bg-violet-500/30 text-white hover:bg-violet-500/45">
+          {desk.busy ? "Gönderiliyor…" : "SANDBOX'TA AL"}
+        </Sure>
+        <span className="text-[12.5px] text-slate-400">Toplam <b className="font-mono text-slate-100">${Math.round(cost).toLocaleString("en-US")}</b>{cost > DESK_MAX_COST && <b className="text-rose-300"> · sınır ${DESK_MAX_COST.toLocaleString("en-US")}</b>}</span>
+        {why && <span className="text-[12.5px] font-semibold text-amber-200">{why}</span>}
+        {desk.msg ? <span className="text-[12.5px] font-semibold text-rose-300">{desk.msg}</span> : sent && <span className="text-[12.5px] text-emerald-300">{sent}</span>}
+      </div>
+      <div className="text-[11.5px] leading-snug text-slate-500">Sandbox fiyatları 15 dakika gecikmeli; emir bu gecikmeli fiyata göre dolar. Panelin gösterdiği canlı fiyatla aynı anda dolmayabilir.</div>
     </div>
   );
 }
