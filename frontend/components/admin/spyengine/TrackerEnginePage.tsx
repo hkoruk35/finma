@@ -31,6 +31,7 @@ import OvernightPanel from "@/components/admin/spyengine/OvernightPanel";
 import LearnPanel from "@/components/admin/spyengine/LearnPanel";
 import type { LearnView } from "@/lib/spyengine/learnStore";
 import GexCard from "@/components/admin/spyengine/GexCard";
+import SessionGuard from "@/components/admin/spyengine/SessionGuard";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
 import TradeLogPanel from "@/components/admin/spyengine/TradeLogPanel";
@@ -1662,6 +1663,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   // ── Render ──────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#0a0e17] p-2 text-slate-300">
+      <SessionGuard />
       {isFriday && (
         <div className="mb-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-center text-[13px] font-semibold text-emerald-300">
           🕌 Bugün mübarek Cuma günü… Gerekmedikçe işlem açma.
