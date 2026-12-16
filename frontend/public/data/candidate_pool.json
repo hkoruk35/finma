@@ -7,7 +7,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GKOS",
@@ -153,7 +153,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GM",
@@ -297,7 +297,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ATI",
@@ -441,7 +441,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RPD",
@@ -585,7 +585,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ZIM",
@@ -729,7 +729,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ILMN",
@@ -873,7 +873,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "AKAM",
@@ -1019,7 +1019,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CMG",
@@ -1163,7 +1163,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DIN",
@@ -1307,7 +1307,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "NTAP",
@@ -1451,7 +1451,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "COMP",
@@ -1595,7 +1595,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "PAYS",
@@ -1739,7 +1739,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RBLX",
@@ -1884,7 +1884,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ULCC",
@@ -2028,7 +2028,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RYTM",
@@ -2174,7 +2174,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 13:00",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "UPBD",
@@ -2319,7 +2319,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "IRDM",
@@ -2465,7 +2465,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TFX",
@@ -2610,7 +2610,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "UHS",
@@ -2755,7 +2755,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RSKD",
@@ -2901,7 +2901,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "LYV",
@@ -3045,7 +3045,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MSA",
@@ -3189,7 +3189,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "A",
@@ -3334,7 +3334,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "VRSK",
@@ -3478,7 +3478,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-16 15:00",
       "last_pick": {
         "rank": 1,
         "ticker": "BR",
