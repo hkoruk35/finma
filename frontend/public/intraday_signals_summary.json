@@ -1,386 +1,226 @@
 {
-  "date": "2026-12-15",
-  "last_updated": "2026-12-15T15:30:15.366464-05:00",
+  "date": "2026-12-16",
+  "last_updated": "2026-12-16T11:33:40.220081-05:00",
   "tickers": {
-    "RYTM": {
+    "GKOS": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 127.56
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 267.34
+    },
+    "THC": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 289.26
+    },
+    "ANF": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 182.08
+    },
+    "UTI": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 24.68
     },
     "KOD": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 127.93
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 128.53
     },
-    "RBLX": {
+    "ALKS": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 72.59
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 64.57
     },
-    "LSCC": {
+    "XENE": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 159.52
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 52.21
     },
-    "LQDA": {
+    "ATEN": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 68.8
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 39.07
     },
-    "RDWR": {
+    "JBL": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 43.31
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 269.11
     },
-    "BB": {
+    "ORKA": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 11.32
-    },
-    "SHOP": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 170.02
-    },
-    "PVLA": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 176.79
-    },
-    "RLAY": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 22.72
-    },
-    "PRAX": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 392.65
-    },
-    "SLDE": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 25.91
-    },
-    "TVTX": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 59.19
-    },
-    "YOU": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 54.85
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 121.5
     },
     "SYRE": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 105.18
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 108.14
     },
-    "AMLX": {
+    "GH": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 34.08
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 173.62
     },
-    "CEG": {
+    "TXG": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 246.72
-    },
-    "ORCL": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 109.17
-    },
-    "CMPS": {
-      "status_history": [
-        {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
-          "status": "ENTRY_NOW"
-        }
-      ],
-      "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 9.64
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 66.15
     },
     "DFTX": {
       "status_history": [
         {
-          "hour": "14:33",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:00",
-          "status": "ENTRY_NOW"
-        },
-        {
-          "hour": "15:30",
+          "hour": "11:33",
           "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
-      "entry_triggered_at": "2026-12-15T14:33:32.532887-05:00",
-      "entry_price": 33.33
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 34.2
+    },
+    "LUMN": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 4.68
+    },
+    "AXGN": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 65.25
+    },
+    "CLS": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 217.51
+    },
+    "STX": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 542.27
+    },
+    "GEV": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 755.64
+    },
+    "NTRA": {
+      "status_history": [
+        {
+          "hour": "11:33",
+          "status": "ENTRY_NOW"
+        }
+      ],
+      "current_status": "ENTRY_NOW",
+      "entry_triggered_at": "2026-12-16T11:33:40.220081-05:00",
+      "entry_price": 315.3
     }
   }
 }
