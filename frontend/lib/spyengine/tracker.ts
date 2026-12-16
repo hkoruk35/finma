@@ -157,6 +157,9 @@
  *     Yalnız SPY, 2026-12-16'dan; ölçüm engines.ts PM_VOL.
  *  v3.36 (2026-12-16, kullanıcı talebi): SPY OPSİYON VERİSİ Tradier'dan (yedek Yahoo; diğer semboller Yahoo) — zincir, vade merdiveni, duvarlar, Call/Put akışı,
  *     3DTE adayları. IV canlı alış/satış ortasından hesaplanır. Kontrat paneli 10 sn'de bir yenilenir. Giriş/çıkış kuralları değişmez (TRACK_LOG_VERSION aynı).
+ *  v3.37 (2026-12-16, kullanıcı talebi — "gap ana bariyer olmasın; trend tersine döndüyse ve güçlüyse seviye zaten süpürülmüştür"):
+ *     GAP SÜPÜRME (gapSweepRelease) — gün içi fitil dünkü kapanışa değdiyse VE dönüş o an güçlüyse gap'e ters giriş serbest.
+ *     Yalnız SPY, 2026-12-17'den; diğer bütün süzgeçler aynen geçerli. Ölçüm engines.ts GAP_SWEEP.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -167,7 +170,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.36";
+export const TRACK_VERSION = "3.37";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -447,6 +450,12 @@ export const TRACK_CFG = {
   trendDayGates: "chop" as "all" | "gap" | "chop",
   /** kapı yalnız |gap| ≥ bu × günlük ATR iken (gap tipi gösterimi 0,25'te kalır) */
   gapGateAtr: 0.25,
+  /** GAP SÜPÜRME (v3.37): fiyat gün içinde dünkü kapanışa değmişse (fitil yeter, 5m kapanış şartı yok) VE gap'e ters dönüş o mumda güçlüyse
+   *  kapı o mumda kalkar. Güçlü dönüş: 15m ve 5m yönü gap'e ters · fiyat gün açılışının ötesinde · VWAP son gapSweepSlopeBars mumda o yöne ilerlemiş.
+   *  gapSweepFrom: bu tarihten (dahil) itibaren (arşivi değiştirmez) */
+  gapSweepRelease: false,
+  gapSweepSlopeBars: 6,
+  gapSweepFrom: "",
   /** SIÇRAMA KIRILIMI EĞİLİM ŞARTI (v3.6): T5_BRK 15m beklemediği için seans öncesi eğilime (k0) ters yönde alınmaz (NÖTR serbest).
    *  Yalnız bu: +38,6R (22,3/16,3), maxDD −3,10 → −2,63. İkisi birlikte (canlı): 146 işlem +39,7R (22,0/17,7), maxDD −3,13, en kötü −2,00; 10 Kas −0,5R → +0,5R. */
   brkBiasAlign: true,
@@ -1060,14 +1069,18 @@ export function trackerRead(inp: TrackInput): TrackRead {
   const gapType: "UP" | "DOWN" | "FLAT" = gapPts == null || atrDaily == null ? "FLAT" : Math.abs(gapPts) < 0.25 * atrDaily ? "FLAT" : gapPts > 0 ? "UP" : "DOWN";
   /** gap yönü kapısı (cfg.gapCounterBlock): gap yönüne ters giriş engeli — engelliyse gerekçe metni */
   let gapFilled = false;
+  /** v3.37: dünkü kapanış gün içinde süpürüldü mü · bu mumda kapı süpürme + güçlü dönüşle açık mı */
+  const sweepOn = C.gapSweepRelease && (!C.gapSweepFrom || date >= C.gapSweepFrom);
+  let gapSwept = false;
+  let gapSweepOpen = false;
   let curMin = 0;
   /** bu mumda canlı trend günü yönü (v3.16 · döngüde güncellenir) — trend yönündeki giriş gap kapısına takılmaz */
   let trendDir: D = 0;
   const gapGateWhy = (d: D): string | false =>
     C.gapCounterBlock && d !== 0 && gapType !== "FLAT" && (gapType === "UP" ? d < 0 : d > 0) && !(C.trendDayRelax && C.trendDayGates !== "chop" && trendDir === d)
-      && !(C.gapFillRelease && gapFilled) && !(C.gapReleaseMin && curMin >= C.gapReleaseMin)
+      && !gapSweepOpen && !(C.gapFillRelease && gapFilled) && !(C.gapReleaseMin && curMin >= C.gapReleaseMin)
       && (gapPts == null || atrDaily == null || Math.abs(gapPts) >= C.gapGateAtr * atrDaily)
-      ? `gap yönüne ters (${gapType === "UP" ? "yukarı" : "aşağı"} gap ${gapPts != null ? (gapPts > 0 ? "+" : "") + gapPts.toFixed(2) : ""}${gapFilled && prevClose != null ? ` · gap doldu (5m kapanış ${gapType === "DOWN" ? "≥" : "≤"} dünkü kapanış ${prevClose.toFixed(2)}) ama kapı gün boyu geçerli` : ""})`
+      ? `gap yönüne ters (${gapType === "UP" ? "yukarı" : "aşağı"} gap ${gapPts != null ? (gapPts > 0 ? "+" : "") + gapPts.toFixed(2) : ""}${gapFilled && prevClose != null ? ` · gap doldu (5m kapanış ${gapType === "DOWN" ? "≥" : "≤"} dünkü kapanış ${prevClose.toFixed(2)}) ama kapı gün boyu geçerli` : ""})${sweepOn && prevClose != null ? (gapSwept ? " · seviye süpürüldü, güçlü dönüş bekleniyor" : ` · ${prevClose.toFixed(2)} süpürülür ve dönüş güçlenirse açılır`) : ""}`
       : false;
 
   // ── RTH ──
@@ -1213,6 +1226,16 @@ export function trackerRead(inp: TrackInput): TrackRead {
         : ema15 != null ? (b15.close > ema15 ? 1 : b15.close < ema15 ? -1 : 0) : 0;
     const side5: D = sideOf(c, vwap, ema5);
     const vSide: D = vwap == null ? 0 : c > vwap ? 1 : c < vwap ? -1 : 0;
+    // v3.37 gap süpürme: fitille dünkü kapanışa değildi + dönüş bu mumda güçlü → gap'e ters yönde kapı açık
+    if (sweepOn && gapType !== "FLAT" && prevClose != null) {
+      const gd: D = gapType === "UP" ? -1 : 1;
+      if (gd < 0 ? b.low <= prevClose : b.high >= prevClose) gapSwept = true;
+      const vBack = i >= C.gapSweepSlopeBars ? vwaps[i - C.gapSweepSlopeBars] : null;
+      const strongTurn = side15 === gd && side5 === gd && gd * (c - today[0].open) > 0 && vwap != null && vBack != null && gd * (vwap - vBack) > 0;
+      const open = gapSwept && strongTurn;
+      if (open && !gapSweepOpen && !gapFilled) ev.push(`gap kapısı ${gd < 0 ? "PUT" : "CALL"} yönünde açık — dünkü kapanış ${f2(prevClose)} süpürüldü ve dönüş güçlü (15m + 5m ${arrow(gd)} · VWAP ${arrow(gd)})`);
+      gapSweepOpen = open;
+    }
     const eSide: D = ema5 == null ? 0 : c > ema5 ? 1 : c < ema5 ? -1 : 0;
     // hacim çubuğu: ortalamanın üstünde hacimli yön mumu
     const k0i = rth5.findIndex((x) => x.time === b.time);
