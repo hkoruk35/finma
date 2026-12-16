@@ -38,12 +38,12 @@
       "ticker": "RPD",
       "company": "RPD",
       "sector": "Technology",
-      "master_score": 40.0,
+      "master_score": 44.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 18.790000915527344,
-      "change_pct": 0.91,
+      "price": 18.469999313354492,
+      "change_pct": -0.59,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 40.0 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: TREND_CONT"
     },
     {
       "ticker": "ZIM",
@@ -159,12 +159,12 @@
       "ticker": "RYTM",
       "company": "RYTM",
       "sector": "Healthcare",
-      "master_score": 59.0,
+      "master_score": 62.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 127.58000183105469,
-      "change_pct": -0.13,
+      "price": 128.00999450683594,
+      "change_pct": 0.34,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 62.0 | System: TREND_CONT"
     },
     {
       "ticker": "UPBD",
@@ -275,6 +275,94 @@
       "change_pct": 0.53,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 38.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "CPRT",
+      "company": "CPRT",
+      "sector": "Industrials",
+      "master_score": 55.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 32.84000015258789,
+      "change_pct": 0.34,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 55.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "RHLD",
+      "company": "RHLD",
+      "sector": "Industrials",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 166.5500030517578,
+      "change_pct": 1.22,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "NTCT",
+      "company": "NTCT",
+      "sector": "Technology",
+      "master_score": 49.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 36.45000076293945,
+      "change_pct": 4.11,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "FWRG",
+      "company": "FWRG",
+      "sector": "Consumer Cyclical",
+      "master_score": 49.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 14.270000457763672,
+      "change_pct": 3.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "LFTO",
+      "company": "LFTO",
+      "sector": "Communication Services",
+      "master_score": 44.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 28.979999542236328,
+      "change_pct": 1.08,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CRCT",
+      "company": "CRCT",
+      "sector": "Technology",
+      "master_score": 43.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.079999923706055,
+      "change_pct": 2.96,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 43.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "HALO",
+      "company": "HALO",
+      "sector": "Healthcare",
+      "master_score": 43.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 100.41999816894531,
+      "change_pct": 0.45,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 43.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "HUM",
+      "company": "HUM",
+      "sector": "Healthcare",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 425.8900146484375,
+      "change_pct": 2.12,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: BREAKOUT"
     }
   ]
 }
