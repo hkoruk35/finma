@@ -53,6 +53,12 @@ function TradeCard({ r, bars, under }: { r: OptRec; bars: PremBar[]; under: Map<
         <h2 className={`font-mono text-[16px] font-extrabold ${r.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{trig.clock} {r.side} · {nameOf(r)}</h2>
         <span className="text-[12.5px] text-slate-400">{r.src === "tradier" ? <span className="text-emerald-400">gerçek prim</span> : "kayıt model primli"}{r.end ? ` · takip sonu ${r.end.clock}, ${r.end.reason}` : " · takip sürüyor"}</span>
       </div>
+      {r.cut && (
+        <div className="rounded-md border border-amber-400/60 bg-amber-400/10 px-2.5 py-1.5 text-[12.5px] text-amber-100">
+          <b>+%20 gelmedi, {r.cut.clock}&apos;de {r.cut.why === "sıkışma" ? "fiyat sıkıştığı" : "süre dolduğu"} için ${f2(r.cut.prem)} ile kapatıldı ({pct(r.cut.pct)}).</b>{" "}
+          {r.late ? `Taşısaydık +%20 ${r.late.clock}'de gelecekti.` : r.end ? `Taşısaydık +%20 gelmeyecek, sonuç ${pct(r.end.pct)} olacaktı.` : "Sonrası bilgi için izleniyor."}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
         <Box k="Tetik primi" v={`$${f2(trig.prem)}`} s={trig.clock} />
         <Box k="Alış" v={`$${f2(r.buy.prem)}`} s={`${r.buy.clock} · ${r.fill === "limit" ? "limitten" : r.fill === "piyasa" ? "piyasadan" : "tetikte"}`} cls="border-sky-500/50 text-sky-200" />
@@ -63,7 +69,7 @@ function TradeCard({ r, bars, under }: { r: OptRec; bars: PremBar[]; under: Map<
         <Box k="Zirve" v={r.peak ? `$${f2(r.peak.prem)}` : "—"} s={r.peak ? `${r.peak.clock} · ${pct(r.peak.pct)}` : ""} cls="border-[#1c2635] text-emerald-200" />
         <Box k="Dip" v={r.low ? `$${f2(r.low.prem)}` : "—"} s={r.low ? `${r.low.clock} · ${pct(r.low.pct)}` : ""} cls="border-[#1c2635] text-rose-200" />
       </div>
-      {view.length ? <PremChart bars={view} levels={levels} trigT={trig.t} until={r.limit != null ? trig.t + 180 : null} buy={r.buy} title={`${nameOf(r)} primi, 1 dakikalık`} /> : <div className="rounded-md border border-[#1c2635] px-3 py-4 text-[12.5px] text-slate-500">Bu kontratın 1 dakikalık primi kaydedilmemiş.</div>}
+      {view.length ? <PremChart bars={view} levels={levels} trigT={trig.t} until={r.limit != null ? trig.t + 180 : null} buy={r.buy} cut={r.cut} title={`${nameOf(r)} primi, 1 dakikalık`} /> : <div className="rounded-md border border-[#1c2635] px-3 py-4 text-[12.5px] text-slate-500">Bu kontratın 1 dakikalık primi kaydedilmemiş.</div>}
       {bars.length > 0 && (
         <div className="flex flex-wrap gap-3 text-[12.5px] font-semibold">
           <button type="button" onClick={() => setRows((v) => !v)} className="text-slate-300 hover:text-white">{rows ? "▾" : "▸"} Dakika dakika primler ({bars.length})</button>

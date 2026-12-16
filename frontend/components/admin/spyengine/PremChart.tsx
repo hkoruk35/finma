@@ -8,7 +8,7 @@ import type { PremBar } from "@/lib/spyengine/optionTrack";
 
 export interface PremLevel { v: number; label: string; color: string; strong?: boolean; dash?: boolean }
 
-export default function PremChart({ bars, levels, quote, trigT, until, buy, height = 260, title }: {
+export default function PremChart({ bars, levels, quote, trigT, until, buy, cutAt, cut, height = 260, title }: {
   bars: PremBar[];
   levels: PremLevel[];
   quote?: { bid: number | null; ask: number | null } | null;
@@ -16,6 +16,9 @@ export default function PremChart({ bars, levels, quote, trigT, until, buy, heig
   trigT?: number | null;
   until?: number | null;
   buy?: { t: number; prem: number } | null;
+  /** süre sınırı: kapatma anı (dikey çizgi) · gerçekleşen kapanış */
+  cutAt?: number | null;
+  cut?: { t: number; prem: number } | null;
   height?: number;
   title?: string;
 }) {
@@ -33,7 +36,7 @@ export default function PremChart({ bars, levels, quote, trigT, until, buy, heig
 
   const narrow = w < 560;
   const R = narrow ? 112 : 150, L = 6, T = 12, B = 20;
-  const t0 = bars[0][0], t1 = Math.max(bars[bars.length - 1][0] + 60, until ?? 0);
+  const t0 = bars[0][0], t1 = Math.max(bars[bars.length - 1][0] + 60, until ?? 0, cutAt ?? 0);
   const ask = quote?.ask != null && quote.ask > 0 ? quote.ask : null;
   const vals = [...bars.flatMap((b) => [b[2], b[3]]), ...levels.map((l) => l.v), ...(ask != null ? [ask] : [])];
   const hi0 = Math.max(...vals), lo0 = Math.min(...vals), pad = Math.max((hi0 - lo0) * 0.06, 0.02);
@@ -75,6 +78,13 @@ export default function PremChart({ bars, levels, quote, trigT, until, buy, heig
         })}
         {trigT != null && <line x1={x(trigT)} x2={x(trigT)} y1={T} y2={height - B} stroke="#fbbf24" strokeDasharray="3 3" />}
         {ask != null && <line x1={L} x2={w - R} y1={y(ask)} y2={y(ask)} stroke="#f8fafc" strokeDasharray="2 3" />}
+        {(cutAt ?? cut?.t) != null && (
+          <g>
+            <line x1={x((cutAt ?? cut?.t)!)} x2={x((cutAt ?? cut?.t)!)} y1={T} y2={height - B} stroke="#f59e0b" strokeWidth={2} />
+            <text x={x((cutAt ?? cut?.t)!) - 5} y={T + 11} fontSize={12} fontWeight={700} fill="#fbbf24" textAnchor="end">{cut ? "ÇIKIŞ" : "KARAR"} {nyClock((cutAt ?? cut?.t)!)}</text>
+          </g>
+        )}
+        {cut && <circle cx={x(cut.t)} cy={y(cut.prem)} r={6} fill="#f59e0b" stroke="#f8fafc" strokeWidth={2} />}
         {buy && (
           <g>
             <circle cx={x(buy.t)} cy={y(buy.prem)} r={6} fill="#38bdf8" stroke="#f8fafc" strokeWidth={2} />

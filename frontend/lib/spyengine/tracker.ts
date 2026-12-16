@@ -165,6 +165,9 @@
  *     1m ALIM — 0DTE SPY/QQQ/IWM, 2026-12-17'den: tetik priminin %12 altına limit, 3 dk'da dolmazsa piyasadan.
  *     GERÇEK PRİM — SPY opsiyon takibi 2026-12-16'dan itibaren Tradier 1m işlemleriyle (optPremStore.ts); prim arşivi sayfası.
  *     +%30/+%40/+%50 değme anları kayda eklendi (bilgi; başarı ölçüsü TP +%20 kalır).
+ * v3.41 (2026-12-16, KULLANICI KARARI) — CANLI POZİSYON TAKİBİ + ÇIKIŞ: 0DTE SPY/QQQ/IWM'de 2026-12-17'den. SPY: alıştan sonra 20 dakikada
+ *     opsiyon +%20'ye değmediyse kapat. QQQ/IWM: sıkışmada ya da 20. dakikada 5m kapanış yönü desteklemiyorsa kapat, lehteyse en çok
+ *     40. dakikaya uzat. Panel 5m/15m canlı ve kapanış durumunu gösterir (optionTrack.ts OPT_CUT_*, holdRead). Motorun dayanak tetik/stop/çıkış kuralları değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -175,7 +178,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.40";
+export const TRACK_VERSION = "3.41";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
