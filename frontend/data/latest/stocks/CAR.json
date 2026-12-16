@@ -1,8 +1,8 @@
 {
   "ticker": "CAR",
   "company": "Avis Budget Group, Inc.",
-  "date": "2026-12-14",
-  "generated_at": "2026-12-14T22:34:24.076Z",
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T01:51:44.193Z",
   "sector": "Industrials",
   "industry": "Rental & Leasing Services",
   "price": {
@@ -14,32 +14,32 @@
     "change_pct": -0.4430889943086833,
     "change_pct_1w": -0.9109381860221909,
     "change_pct_1m": -3.9792684012768467,
-    "change_pct_1y": 4.60199865334169,
-    "volume": 229010,
-    "avg_volume_30d": 13110710
+    "change_pct_1y": 6.57024874281982,
+    "volume": 229000,
+    "avg_volume_30d": 13110700
   },
   "scores": {
-    "master_score": 61,
+    "master_score": 35,
     "technical_score": 70,
     "fundamental_score": 43.4,
     "momentum_score": 50,
     "sentiment_score": 70,
-    "signal_type": "BUY",
-    "score_type": "POSITIVE_BIAS",
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
     "micro_15m": {
-      "is_valid": true,
-      "score_bonus": 1,
-      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
     }
   },
   "technical": {
-    "rsi_14": 56.817256161149345,
+    "rsi_14": 56.81725624014393,
     "macd": 0.1,
     "macd_signal": 0.1,
     "macd_histogram": 0,
-    "ema_20": 134.79652887802376,
-    "ema_50": 128.21599343447875,
-    "ema_200": 139.1427882547779,
+    "ema_20": 134.796528877994,
+    "ema_50": 128.2158880159565,
+    "ema_200": 138.9461233782997,
     "ema_stack_bullish": false,
     "bb_upper": 143.91299743652345,
     "bb_middle": 137.05999755859375,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 7.92,
     "atr_pct": 5.78,
-    "rvol": 0.5852360398483377,
+    "rvol": 0.5852319098141213,
     "52w_high": 847.7000122070312,
     "52w_low": 85.95999908447266
   },
@@ -57,10 +57,10 @@
     "gross_margin": 0.26951998,
     "operating_margin": 0.11541,
     "net_margin": -0.06983,
-    "market_cap": 4843402240,
+    "market_cap": 4740569088,
     "revenue_growth_ttm": -0.024,
-    "fcf_yield": 0.28809809857956376,
-    "institutional_ownership_pct": 1.2090499,
+    "fcf_yield": 0.2943475667366964,
+    "institutional_ownership_pct": 1.20906,
     "dividend_rate": 0,
     "dividend_yield": 0
   },
@@ -80,9 +80,9 @@
       "confidence": 0
     },
     "entry_condition": "Hesaplanan giriş aralığı $132.30 – $137.85 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $142.09 direnci veya $130.72 desteği üzerindeki seyri takip edilebilir.",
-    "stop_rationale": "Hesaplanan stop-loss seviyesi $126.76 olarak belirlenmiştir. Fiyatın EMA50 ($128.22) veya günlük VWAP ($137.10) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $126.76 olarak belirlenmiştir. Fiyatın EMA50 ($128.22) veya günlük VWAP ($135.98) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat 50 günlük EMA'nın ($128.22) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
-    "rationale_vwap": "Fiyat gün içi VWAP'ın ($137.10) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($135.98) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
     "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
     "rationale_rsi": "RSI 57 seviyesinde pozitif momentumu destekliyor."
   }

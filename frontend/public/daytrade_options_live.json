@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-15T08:00:14.253414",
+  "generated_at": "2026-12-16T08:00:13.234063",
   "options": {
     "TSLA": {
       "dte_30": {
         "strike": 365.0,
-        "lastPrice": 20.8,
+        "lastPrice": 21.5,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 1130,
-        "openInterest": 2005,
-        "impliedVolatility": 0.007822421875,
+        "volume": 485,
+        "openInterest": 2034,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-15",
         "type": "CALL"
       },
       "dte_45": {
         "strike": 365.0,
-        "lastPrice": 27.57,
+        "lastPrice": 28.1,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 90,
-        "openInterest": 9,
-        "impliedVolatility": 0.0039162109375,
+        "volume": 76,
+        "openInterest": 46,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_60": {
         "strike": 365.0,
-        "lastPrice": 32.55,
+        "lastPrice": 33.0,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 165,
-        "openInterest": 773,
-        "impliedVolatility": 0.0039162109375,
+        "volume": 302,
+        "openInterest": 792,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
@@ -39,34 +39,34 @@
     "VKTX": {
       "dte_30": {
         "strike": 40.0,
-        "lastPrice": 5.22,
+        "lastPrice": 4.85,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 673,
+        "volume": 608,
         "openInterest": 8292,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-15",
         "type": "CALL"
       },
       "dte_45": {
         "strike": 40.0,
-        "lastPrice": 5.65,
+        "lastPrice": 6.0,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 0,
+        "volume": 67,
         "openInterest": 0,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_60": {
         "strike": 40.0,
-        "lastPrice": 6.5,
+        "lastPrice": 6.6,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 106,
+        "volume": 174,
         "openInterest": 3525,
-        "impliedVolatility": 0.007822421875,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
