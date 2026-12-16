@@ -31,7 +31,7 @@ async function liveOptionInputs(symbol: string): Promise<{ walls: Walls | null; 
     if (symbol === "SPY") {
       const g = await fetchGex();
       const sc = g?.d0 ?? g?.d7 ?? null;
-      if (g && sc && (sc.flip != null || sc.callWall != null || sc.putWall != null)) walls = { flip: sc.flip, callWall: sc.callWall, putWall: sc.putWall, source: `Cboe gecikmeli zincir (${g.source})` };
+      if (g && sc && (sc.flip != null || sc.callWall != null || sc.putWall != null)) walls = { flip: sc.flip, callWall: sc.callWall, putWall: sc.putWall, source: g.source };
     }
   } catch { /* gamma yok */ }
   try {

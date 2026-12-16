@@ -76,7 +76,7 @@ async function spotOf(symbol: string): Promise<number | null> {
   return value;
 }
 
-export interface TradierChain { spot: number; calls: LadderQuote[]; puts: LadderQuote[] }
+export interface TradierChain { spot: number; /** zincirdeki en yeni kotasyonun anı (unix sn) */ quotedSec: number; calls: LadderQuote[]; puts: LadderQuote[] }
 
 const chainCache = new Map<string, { at: number; value: TradierChain }>();
 
@@ -96,6 +96,7 @@ export async function tradierChain(symbol: string, expiry: string): Promise<Trad
   // Endekste (SPX) aynı gün iki kök olabilir (SPX sabah, SPXW öğleden sonra uzlaşır) → W kökü yeğlenir
   const weekly = raw.some((o) => o.root_symbol === `${symbol}W`);
   const calls: LadderQuote[] = [], puts: LadderQuote[] = [];
+  let newest = 0;
   for (const o of raw) {
     if (weekly && o.root_symbol !== `${symbol}W`) continue;
     const side: OptSide = o.option_type === "put" ? "PUT" : "CALL";
@@ -103,6 +104,7 @@ export async function tradierChain(symbol: string, expiry: string): Promise<Trad
     if (strike == null) continue;
     const bid = num(o.bid), ask = num(o.ask);
     const quotedMs = Math.max(num(o.bid_date) ?? 0, num(o.ask_date) ?? 0);
+    newest = Math.max(newest, quotedMs / 1000);
     const quotedSec = quotedMs > 0 ? quotedMs / 1000 : Date.now() / 1000;
     const iv = bid != null && ask != null && bid > 0 && ask >= bid
       ? impliedVol(side, (bid + ask) / 2, spot, strike, yearsToExpiry(expiry, quotedSec))
@@ -112,7 +114,7 @@ export async function tradierChain(symbol: string, expiry: string): Promise<Trad
     });
   }
   const byStrike = (a: LadderQuote, b: LadderQuote) => a.strike - b.strike;
-  const value: TradierChain = { spot, calls: calls.sort(byStrike), puts: puts.sort(byStrike) };
+  const value: TradierChain = { spot, quotedSec: newest || Date.now() / 1000, calls: calls.sort(byStrike), puts: puts.sort(byStrike) };
   chainCache.set(key, { at: Date.now(), value });
   return value;
 }

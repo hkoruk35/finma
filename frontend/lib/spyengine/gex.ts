@@ -1,19 +1,23 @@
 /**
- * SPY gamma kaydı: Cboe gecikmeli opsiyon zincirinden model tabanlı GEX özeti (saf, DOM/ağ yok).
+ * SPY gamma kaydı: canlı opsiyon zincirinden (Tradier; 2026-12-16 öncesi kayıtlar Cboe) model tabanlı GEX özeti (saf, DOM/ağ yok).
  *
  * YALNIZ GÖZLEM: tracker.ts kararlarına girmez. Sayılar dealer'ların call'da uzun, put'ta kısa olduğu varsayımına
  * dayanır; zincir gerçek işlem tarafını vermez. Açık pozisyon önceki güne aittir, gün içi 0DTE akışını göstermez.
- * Aynı veride vade kapsamı ve gamma kaynağı net GEX işaretini değiştirebildiği için her kapsam ayrı ve iki hesapla saklanır:
- *   cboeM = Cboe'nin yuvarlanmış gamma alanı · ownM = kontratın IV'si ile Black-Scholes gamma'sı.
+ * Aynı veride vade kapsamı net GEX işaretini değiştirebildiği için her kapsam ayrı saklanır.
+ *   ownM = IV ile Black-Scholes gamma'sı · cboeM = yalnız eski Cboe kayıtlarında (Cboe'nin kendi gamma alanı).
+ * KAYNAK DEĞİŞİMİ: Cboe döneminde IV Cboe'nindi ve ATM IV 45 günden uzun vadeleri de içeriyordu; iki dönem karşılaştırılırken dikkat.
  * Birim: fiyatta %1 hareket başına milyon dolar gamma; call +, put −.
  */
 
 import { nyDateTimeToEpoch, r2 } from "./core";
+import type { LadderQuote } from "./optionFetch";
+import { impliedVol, midOf, yearsToExpiry } from "./optionPick";
 
 export interface GexScope {
   /** hesaba giren kontrat */
   n: number;
-  cboeM: number;
+  /** yalnız 2026-12-16 öncesi Cboe kayıtlarında */
+  cboeM?: number;
   ownM: number;
   /** kendi gamma'mızla spot ±%5 içinde net GEX'in işaret değiştirdiği, spota en yakın fiyat */
   flip: number | null;
@@ -27,7 +31,7 @@ export interface GexScope {
 export interface GexRead {
   /** okuma anı (unix sn) */
   at: number;
-  /** Cboe veri zamanı (kaynak metni) */
+  /** kaynak ve veri zamanı ("Tradier canlı 13:05 ET"; eski kayıtlarda yalnız Cboe zaman damgası) */
   source: string;
   spot: number;
   atmIv: number | null;
@@ -41,7 +45,7 @@ export interface GexRead {
   d45: GexScope | null;
 }
 
-interface Row { k: number; oi: number; vol: number; iv: number; g: number; cp: 1 | -1; t: number; exp: string }
+interface Row { k: number; oi: number; vol: number; iv: number; cp: 1 | -1; t: number; exp: string }
 
 const YEAR_SEC = 365 * 86400;
 const RATE = 0.04;
@@ -78,10 +82,9 @@ function scopeOf(rows: Row[], spot: number): GexScope | null {
   const byStrike = new Map<number, number>();
   const callBy = new Map<number, number>();
   const putBy = new Map<number, number>();
-  let cboe = 0, own = 0;
+  let own = 0;
   for (const r of rows) {
     const v = dollars(r, bsGamma(spot, r.k, r.t, r.iv), spot);
-    cboe += dollars(r, r.g, spot);
     own += v;
     byStrike.set(r.k, (byStrike.get(r.k) ?? 0) + v);
     const side = r.cp > 0 ? callBy : putBy;
@@ -91,7 +94,6 @@ function scopeOf(rows: Row[], spot: number): GexScope | null {
     [...m.entries()].filter(([k]) => ok(k)).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
   return {
     n: rows.length,
-    cboeM: millions(cboe),
     ownM: millions(own),
     flip: flipOf(rows, spot),
     callWall: best(callBy, (k) => k >= spot),
@@ -100,31 +102,47 @@ function scopeOf(rows: Row[], spot: number): GexScope | null {
   };
 }
 
-/** Cboe `delayed_quotes/options/SPY.json` yanıtı → özet. Zincir geçersizse null. */
-export function computeGex(raw: unknown, nowSec: number): GexRead | null {
-  const j = raw as { timestamp?: unknown; data?: { current_price?: unknown; close?: unknown; options?: unknown } } | null;
-  const spot = Number(j?.data?.current_price ?? j?.data?.close);
-  const options = j?.data?.options;
-  if (!Number.isFinite(spot) || spot <= 0 || !Array.isArray(options)) return null;
+export interface GexExpiry { expiry: string; /** zincirdeki en yeni kotasyonun anı */ quotedSec: number; calls: LadderQuote[]; puts: LadderQuote[] }
+export interface GexChain { spot: number; source: string; expiries: GexExpiry[] }
+
+/**
+ * Vadenin strike → IV eşlemesi, canlı alış/satış ortasından.
+ * Dayanak fiyatı spot yerine call−put paritesinden alınır (ATM'ye en yakın 5 strike'ın medyanı): kotasyonlarla aynı ana
+ * aittir ve temettüyü içerir. Her strike'ta para dışı tarafın IV'si kullanılır (para içi primde IV gürültülüdür).
+ */
+function ivByStrike(e: GexExpiry, spot: number): Map<number, number> {
+  const t = yearsToExpiry(e.expiry, e.quotedSec);
+  const calls = new Map(e.calls.map((q) => [q.strike, midOf(q)]));
+  const puts = new Map(e.puts.map((q) => [q.strike, midOf(q)]));
+  const parity = [...calls.entries()]
+    .flatMap(([k, c]) => { const p = puts.get(k); return c != null && p != null ? [{ k, s: k + c - p }] : []; })
+    .sort((a, b) => Math.abs(a.k - spot) - Math.abs(b.k - spot)).slice(0, 5).map((x) => x.s).sort((a, b) => a - b);
+  const out = new Map<number, number>();
+  if (!parity.length) return out;
+  const s = parity[Math.floor(parity.length / 2)];
+  for (const k of new Set([...calls.keys(), ...puts.keys()])) {
+    const side = k >= s ? "CALL" : "PUT";
+    const mid = (side === "CALL" ? calls : puts).get(k);
+    const iv = mid != null ? impliedVol(side, mid, s, k, t) : null;
+    if (iv != null) out.set(k, iv);
+  }
+  return out;
+}
+
+/** Zincir → özet. Zincir geçersizse ya da ilk vadede/genelde yeterli canlı kotasyon yoksa null (kayıt yazılmaz, yeniden denenir). */
+export function computeGex(chain: GexChain, nowSec: number): GexRead | null {
+  const { spot } = chain;
+  if (!Number.isFinite(spot) || spot <= 0) return null;
 
   const rows: Row[] = [];
-  for (const item of options) {
-    const o = item as Record<string, unknown>;
-    const m = String(o.option).match(/^SPY(\d{2})(\d{2})(\d{2})([CP])(\d{8})$/);
-    if (!m) continue;
-    const exp = `20${m[1]}-${m[2]}-${m[3]}`;
-    const expiry = nyDateTimeToEpoch(exp, 16 * 60);
+  for (const e of chain.expiries) {
+    const expiry = nyDateTimeToEpoch(e.expiry, 16 * 60);
     if (expiry <= nowSec) continue;
-    rows.push({
-      k: Number(m[5]) / 1000,
-      oi: Number(o.open_interest) || 0,
-      vol: Number(o.volume) || 0,
-      iv: Number(o.iv) || 0,
-      g: Number(o.gamma) || 0,
-      cp: m[4] === "C" ? 1 : -1,
-      t: Math.max((expiry - nowSec) / YEAR_SEC, MIN_T),
-      exp,
-    });
+    const ivs = ivByStrike(e, spot);
+    const t = Math.max((expiry - nowSec) / YEAR_SEC, MIN_T);
+    for (const [quotes, cp] of [[e.calls, 1], [e.puts, -1]] as const) {
+      for (const q of quotes) rows.push({ k: q.strike, oi: q.openInterest, vol: q.volume, iv: ivs.get(q.strike) ?? 0, cp, t, exp: e.expiry });
+    }
   }
   const near = rows.filter((r) => Math.abs(r.k / spot - 1) < 0.1);
   if (!near.length) return null;
@@ -133,11 +151,13 @@ export function computeGex(raw: unknown, nowSec: number): GexRead | null {
   const first = near.filter((r) => r.exp === firstExpiry);
   const atm = near.filter((r) => Math.abs(r.k - spot) < 3 && IV_OK(r.iv) && r.t * 365 > 5);
   const valid = near.filter((r) => r.oi > 0 && IV_OK(r.iv));
+  // açılış öncesi/sonrası kotasyon boşsa eksik zincirle kayıt yazma
+  if (valid.length < near.filter((r) => r.oi > 0).length * 0.4 || !valid.some((r) => r.exp === firstExpiry)) return null;
   const within = (days: number) => valid.filter((r) => r.t * 365 <= days);
 
   return {
     at: nowSec,
-    source: String(j?.timestamp ?? ""),
+    source: chain.source,
     spot: r2(spot),
     atmIv: atm.length ? Math.round((atm.reduce((a, r) => a + r.iv, 0) / atm.length) * 1000) / 1000 : null,
     quality: { contracts: near.length, oiPos: near.filter((r) => r.oi > 0).length, ivOk: near.filter((r) => IV_OK(r.iv)).length },

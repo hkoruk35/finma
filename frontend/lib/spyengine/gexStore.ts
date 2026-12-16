@@ -1,16 +1,19 @@
 /**
- * SPY gamma kaydı (sunucu): Cboe gecikmeli zinciri + Supabase `shared_store` anahtarı `spyengine_gex_log`.
+ * SPY gamma kaydı (sunucu): Tradier canlı zinciri + Supabase `shared_store` anahtarı `spyengine_gex_log`.
  * Zamanlı yazıcı üretim sunucusu içindeki gexScheduler'dır; sayfa yalnız okur. Kayıt yalnız ölçüm içindir,
  * Takip Sistemi kararlarına girmez.
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyParts } from "./core";
-import { computeGex, type GexRead } from "./gex";
+import { nyDateTimeToEpoch, nyParts } from "./core";
+import { computeGex, type GexExpiry, type GexRead } from "./gex";
+import { tradierChain, tradierExpirations } from "./tradier";
 
-const URL = "https://cdn.cboe.com/api/global/delayed_quotes/options/SPY.json";
 const STORE_KEY = "spyengine_gex_log";
 const CACHE_MS = 5 * 60 * 1000;
+const STALE_MS = 30 * 60 * 1000;
+/** en uzun kapsam 45 gün; daha uzak vadeler istenmez */
+const MAX_DAYS = 45;
 const MAX_SESSIONS = 90;
 const BUCKET_MIN = 30;
 const FIRST_MIN = 9 * 60;
@@ -20,19 +23,38 @@ export interface GexSnapshot extends GexRead { bucket: number }
 interface Store { sessions: Record<string, { date: string; snapshots: GexSnapshot[] }>; updatedAt: string }
 
 let cache: { at: number; value: GexRead } | null = null;
+let inflight: Promise<GexRead | null> | null = null;
+
+/** 45 güne kadar vadelerin tamamı. Bir vade bile eksikse null: eksik zincir net GEX'i sessizce bozar. */
+async function loadGex(): Promise<GexRead | null> {
+  const now = Math.floor(Date.now() / 1000);
+  const expirations = (await tradierExpirations("SPY"))?.filter((d) => {
+    const end = nyDateTimeToEpoch(d, 16 * 60);
+    return end > now && end - now <= MAX_DAYS * 86400;
+  });
+  if (!expirations?.length) return null;
+  const expiries: GexExpiry[] = [];
+  let spot = 0, quotedSec = 0;
+  // sırayla: kontrat paneliyle aynı kotayı paylaşır
+  for (const expiry of expirations) {
+    const c = await tradierChain("SPY", expiry);
+    if (!c) return null;
+    spot = c.spot;
+    quotedSec = Math.max(quotedSec, c.quotedSec);
+    expiries.push({ expiry, quotedSec: c.quotedSec, calls: c.calls, puts: c.puts });
+  }
+  const m = nyParts(Math.floor(quotedSec)).minutes;
+  const clock = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  return computeGex({ spot, source: `Tradier canlı ${clock} ET`, expiries }, now);
+}
 
 export async function fetchGex(): Promise<GexRead | null> {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
-  try {
-    const res = await fetch(URL, { headers: { "User-Agent": "Mozilla/5.0" }, cache: "no-store", signal: AbortSignal.timeout(20000) });
-    if (!res.ok) return cache?.value ?? null;
-    const value = computeGex(await res.json(), Math.floor(Date.now() / 1000));
-    if (!value) return cache?.value ?? null;
-    cache = { at: Date.now(), value };
-    return value;
-  } catch {
-    return cache?.value ?? null;
-  }
+  inflight ??= loadGex().catch(() => null).finally(() => { inflight = null; });
+  const value = await inflight;
+  if (value) cache = { at: Date.now(), value };
+  // kısa kesintide kart ve Günlük Plan son okumayı kullanır; kayıt yazıcısı `at` ile tazeliği ayrıca denetler
+  return value ?? (cache && Date.now() - cache.at < STALE_MS ? cache.value : null);
 }
 
 async function readStore(): Promise<Store> {
@@ -68,7 +90,7 @@ export async function recordGexSnapshot(): Promise<{ saved: boolean; reason: str
     return { saved: false, reason: "bu dilim zaten kayıtlı", date, bucket, count: day.snapshots.length };
   }
   const read = await fetchGex();
-  if (!read) throw new Error("Cboe zinciri alınamadı");
+  if (!read || Date.now() / 1000 - read.at > 2 * CACHE_MS / 1000) throw new Error("Tradier zinciri alınamadı");
 
   day.snapshots = [...day.snapshots, { ...read, bucket }].sort((a, b) => a.bucket - b.bucket);
   store.sessions[date] = day;

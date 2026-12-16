@@ -12,11 +12,10 @@ const px = (v: number | null) => (v == null ? "—" : v.toFixed(2));
 const cls = (v: number) => (v >= 0 ? "text-[#4ade80]" : "text-[#f87171]");
 
 function Row({ label, s }: { label: string; s: GexScope | null }) {
-  if (!s) return <tr className="border-t border-[#151c28] text-slate-500"><td className="py-1 pr-3">{label}</td><td colSpan={5}>veri yok</td></tr>;
+  if (!s) return <tr className="border-t border-[#151c28] text-slate-500"><td className="py-1 pr-3">{label}</td><td colSpan={4}>veri yok</td></tr>;
   return (
     <tr className="border-t border-[#151c28] text-slate-300">
       <td className="py-1 pr-3 font-sans">{label}</td>
-      <td className={`pr-3 text-right ${cls(s.cboeM)}`}>{money(s.cboeM)}</td>
       <td className={`pr-3 text-right ${cls(s.ownM)}`}>{money(s.ownM)}</td>
       <td className="pr-3 text-right">{px(s.flip)}</td>
       <td className="pr-3 text-right">{px(s.callWall)}</td>
@@ -66,7 +65,7 @@ export default function GexCard() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] font-mono text-[11.5px]">
                   <thead className="text-[10.5px] text-slate-500">
-                    <tr><th className="pb-1 text-left font-normal">kapsam</th><th className="text-right font-normal">Cboe gamma</th><th className="text-right font-normal">model gamma</th><th className="text-right font-normal">flip</th><th className="text-right font-normal">call duvarı</th><th className="text-right font-normal">put duvarı</th></tr>
+                    <tr><th className="pb-1 text-left font-normal">kapsam</th><th className="text-right font-normal">model gamma</th><th className="text-right font-normal">flip</th><th className="text-right font-normal">call duvarı</th><th className="text-right font-normal">put duvarı</th></tr>
                   </thead>
                   <tbody>
                     <Row label={`ilk vade ${read.firstExpiry?.slice(5) ?? ""}`} s={read.d0} />
@@ -76,7 +75,7 @@ export default function GexCard() {
                 </table>
               </div>
               <div className="mt-1 text-[10.5px] leading-snug text-slate-500">
-                Cboe gecikmeli veri {read.source || "—"} · ATM IV {read.atmIv != null ? `%${(read.atmIv * 100).toFixed(1)}` : "—"} · OI&apos;li kontrat {read.quality.oiPos}/{read.quality.contracts}.
+                {read.source || "—"} · ATM IV {read.atmIv != null ? `%${(read.atmIv * 100).toFixed(1)}` : "—"} · OI&apos;li kontrat {read.quality.oiPos}/{read.quality.contracts}.
                 Model tahminidir: dealer yönü varsayımdır, OI önceki güne aittir ve kapsam değişince işaret değişebilir. Yön ya da giriş sinyali olarak kullanma.
               </div>
             </>
