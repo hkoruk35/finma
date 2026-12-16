@@ -54,7 +54,7 @@ function ContractCell({ c }: { c: OnCand }) {
   const k = c.contract;
   if (!k) return <span className="font-sans text-slate-500">{c.err ?? "veri yok"}</span>;
   return (
-    <span title={`IV %${k.iv != null ? Math.round(k.iv * 100) : "—"} · hacim ${k.volume ?? "—"} · OI ${k.oi ?? "—"} (delta Yahoo IV'sinden hesaplandı)`}>
+    <span title={`IV %${k.iv != null ? Math.round(k.iv * 100) : "—"} · hacim ${k.volume ?? "—"} · OI ${k.oi ?? "—"} (delta zincir IV'sinden hesaplandı)`}>
       {k.strike} <span className="text-slate-400">{dmy(k.expiry)} · {k.dte}g</span>
       {k.delta != null && <span className="ml-1 text-[11.5px] text-slate-500">Δ{Math.abs(k.delta).toFixed(2)}</span>}
     </span>
@@ -208,7 +208,7 @@ export default function OvernightPanel({ symbol }: { symbol: string }) {
 
           <ul className="list-disc space-y-0.5 border-t border-[#1c2635] pl-5 pt-2 text-[11.5px] leading-snug text-slate-500">
             <li>Aday = Takip Sisteminin kendi tetiği (aynı motor kuralları). Motorun 15:00 son giriş kuralı yalnız bu kayıt için 15:55&apos;e uzatılır; motorun kendi işlemleri değişmez.</li>
-            <li>Kontrat: zincirdeki ilk ≥ 3 takvim günü vadesi, delta ≈ 0,55&apos;e en yakın ve alış/satışı olan strike. Fiyatlar yalnız Yahoo zincirinden (gecikmeli olabilir); veri yoksa &quot;veri yok&quot; yazılır, model fiyat üretilmez.</li>
+            <li>Kontrat: zincirdeki ilk ≥ 3 takvim günü vadesi, delta ≈ 0,55&apos;e en yakın ve alış/satışı olan strike. Fiyatlar yalnız gerçek zincirden (SPY: Tradier, diğerleri Yahoo — gecikmeli olabilir); veri yoksa &quot;veri yok&quot; yazılır, model fiyat üretilmez.</li>
             <li>Sunucu her 5 dk kontrol eder; tetik 15 dk&apos;dan geç fark edilirse (sunucu kapalıydı) o anın fiyatı olmadığı için kontrat yazılmaz.</li>
           </ul>
         </div>

@@ -1,5 +1,8 @@
 /**
- * SPY Engine — Yahoo opsiyon zinciri çekimi (sunucu tarafı).
+ * SPY Engine — opsiyon zinciri çekimi (sunucu tarafı).
+ *
+ * KAYNAK: SPY önce Tradier (lib/spyengine/tradier.ts, TRADIER_TOKEN varsa), olmazsa Yahoo; diğer semboller Yahoo. Her sonuç `source` taşır.
+ * Emir defteri (dayanak Level 1) yalnız Yahoo'dan gelir.
  *
  * Yahoo v7/finance/options crumb + cookie ister ("Invalid Crumb" döner);
  * aynı akış lib/earnings/yahooCalendar.ts'te de var — burada bilinçli küçük
@@ -11,7 +14,8 @@
  */
 
 import { nyParts, yahooSym } from "./core";
-import { computeOptionLevels, type OptionLevels, type OptionRow } from "./optionLevels";
+import { computeOptionLevels, type OptionLevels } from "./optionLevels";
+import { tradierChain, tradierExpirations, usesTradier } from "./tradier";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -19,7 +23,7 @@ const HOSTS = ["query2.finance.yahoo.com", "query1.finance.yahoo.com"];
 const CACHE_MS = 5 * 60 * 1000;
 
 let auth: { crumb: string; cookie: string; ts: number } | null = null;
-const cacheBySymbol = new Map<string, { at: number; value: OptionLevels }>();
+const cacheBySymbol = new Map<string, { at: number; value: OptionLevels & { source: OptSource } }>();
 
 async function getAuth(force = false): Promise<{ crumb: string; cookie: string } | null> {
   if (!force && auth && Date.now() - auth.ts < 50 * 60 * 1000) return auth;
@@ -62,57 +66,65 @@ async function getJson(path: string, a: { crumb: string; cookie: string }): Prom
 }
 
 const n = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-const rowsOf = (raw: unknown): OptionRow[] =>
-  (Array.isArray(raw) ? raw : []).map((r) => {
-    const x = r as Record<string, unknown>;
-    return { strike: n(x.strike), openInterest: n(x.openInterest), volume: n(x.volume), bid: n(x.bid), ask: n(x.ask), iv: n(x.impliedVolatility) };
-  });
+const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
 
-/** 0DTE (yoksa en yakın) vadenin duvar / max pain seviyeleri. Zincir gelmezse null — uydurma yok. */
-export async function fetchOptionLevels(symbol = "SPY"): Promise<OptionLevels | null> {
-  const cache = cacheBySymbol.get(symbol) ?? null;
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
+export type OptSource = "tradier" | "yahoo";
+interface Chain { spot: number; calls: LadderQuote[]; puts: LadderQuote[]; source: OptSource }
 
-  let a = await getAuth();
-  if (!a) return cache?.value ?? null;
+/** Vade tarihleri (YYYY-MM-DD, artan). Gelmezse boş. */
+async function loadExpiries(symbol: string): Promise<string[]> {
+  const t = await tradierExpirations(symbol);
+  if (t?.length) return t;
+  const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
+  const dates = (list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0]?.expirationDates ?? [];
+  return dates.map(Number).filter(Number.isFinite).sort((x, y) => x - y).map((e) => new Date(e * 1000).toISOString().slice(0, 10));
+}
 
-  const call = async (path: string) => {
-    let r = await getJson(path, a as { crumb: string; cookie: string });
-    if (r.status === 401) {
-      a = await getAuth(true);
-      if (!a) return r;
-      r = await getJson(path, a);
-    }
-    return r;
-  };
-
-  const list = await call(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
-  const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0];
-  const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite);
-  if (!dates.length) return cache?.value ?? null;
-
-  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
-  const withYmd = dates.map((e) => ({ e, ymd: new Date(e * 1000).toISOString().slice(0, 10) })).sort((x, y) => x.e - y.e);
-  const pick = withYmd.find((x) => x.ymd >= todayNy);
-  if (!pick) return cache?.value ?? null;
-
-  const chain = await call(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${pick.e}`);
+/** Tek vadenin zinciri: Tradier → Yahoo. Gelmezse null. */
+async function loadChain(symbol: string, expiry: string): Promise<Chain | null> {
+  const t = await tradierChain(symbol, expiry);
+  if (t) return { ...t, source: "tradier" };
+  const epoch = Date.parse(`${expiry}T00:00:00Z`) / 1000;
+  const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${epoch}`);
   const r = (chain.json as {
-    optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown; puts?: unknown }[] }[] };
+    optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
   } | null)?.optionChain?.result?.[0];
   const opt = r?.options?.[0];
   const spot = Number(r?.quote?.regularMarketPrice);
-  if (!opt || !Number.isFinite(spot)) return cache?.value ?? null;
+  if (!opt || !Number.isFinite(spot) || spot <= 0) return null;
+  const q = (raw: unknown): LadderQuote[] => (Array.isArray(raw) ? raw : []).map((x) => {
+    const o = x as Record<string, unknown>;
+    return { strike: n(o.strike), bid: num(o.bid), ask: num(o.ask), last: num(o.lastPrice), iv: num(o.impliedVolatility), volume: n(o.volume), openInterest: n(o.openInterest) };
+  });
+  return { spot, calls: q(opt.calls), puts: q(opt.puts), source: "yahoo" };
+}
 
-  const value = computeOptionLevels({
-    calls: rowsOf(opt.calls),
-    puts: rowsOf(opt.puts),
-    spot,
-    expiry: pick.ymd,
-    isZeroDte: pick.ymd === todayNy,
+const todayNyYmd = () => nyParts(Math.floor(Date.now() / 1000)).ymd;
+
+/** 0DTE (yoksa en yakın) vadenin duvar / max pain seviyeleri. Zincir gelmezse null — uydurma yok. */
+export async function fetchOptionLevels(symbol = "SPY"): Promise<(OptionLevels & { source: OptSource }) | null> {
+  const cache = cacheBySymbol.get(symbol) ?? null;
+  if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
+
+  const todayNy = todayNyYmd();
+  const expiry = (await loadExpiries(symbol)).find((x) => x >= todayNy);
+  if (!expiry) return cache?.value ?? null;
+  const ch = await loadChain(symbol, expiry);
+  if (!ch) return cache?.value ?? null;
+
+  const rows = (xs: LadderQuote[]) => xs.map((x) => ({
+    strike: x.strike, openInterest: x.openInterest, volume: x.volume, bid: n(x.bid), ask: n(x.ask), iv: n(x.iv),
+  }));
+  const levels = computeOptionLevels({
+    calls: rows(ch.calls),
+    puts: rows(ch.puts),
+    spot: ch.spot,
+    expiry,
+    isZeroDte: expiry === todayNy,
     fetchedAt: Math.floor(Date.now() / 1000),
   });
-  if (!value) return cache?.value ?? null;
+  if (!levels) return cache?.value ?? null;
+  const value = { ...levels, source: ch.source };
   cacheBySymbol.set(symbol, { at: Date.now(), value });
   return value;
 }
@@ -187,6 +199,7 @@ export interface OptionFlow {
   calls: OptionSideFlow;
   puts: OptionSideFlow;
   fetchedAt: number;
+  source: OptSource;
 }
 
 const flowCache = new Map<string, { at: number; value: OptionFlow }>();
@@ -195,25 +208,17 @@ const flowCache = new Map<string, { at: number; value: OptionFlow }>();
 export async function fetchOptionFlow(symbol = "SPY"): Promise<OptionFlow | null> {
   const c = flowCache.get(symbol);
   if (c && Date.now() - c.at < 60_000) return c.value;
-  const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
-  const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0];
-  const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
-  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
-  const pick = dates.map((e) => ({ e, ymd: new Date(e * 1000).toISOString().slice(0, 10) })).find((x) => x.ymd >= todayNy);
-  if (!pick) return c?.value ?? null;
-  const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${pick.e}`);
-  const r = (chain.json as {
-    optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
-  } | null)?.optionChain?.result?.[0];
-  const opt = r?.options?.[0];
-  const spot = Number(r?.quote?.regularMarketPrice);
-  if (!opt || !Number.isFinite(spot)) return c?.value ?? null;
-  const side = (raw: unknown[] | undefined, isCall: boolean): OptionSideFlow => {
-    const rows = (raw ?? []).map((x) => {
-      const o = x as Record<string, unknown>;
-      const bid = n(o.bid), ask = n(o.ask), last = n(o.lastPrice);
+  const todayNy = todayNyYmd();
+  const expiry = (await loadExpiries(symbol)).find((x) => x >= todayNy);
+  if (!expiry) return c?.value ?? null;
+  const ch = await loadChain(symbol, expiry);
+  if (!ch) return c?.value ?? null;
+  const spot = ch.spot;
+  const side = (raw: LadderQuote[], isCall: boolean): OptionSideFlow => {
+    const rows = raw.map((o) => {
+      const bid = n(o.bid), ask = n(o.ask), last = n(o.last);
       const mid = bid > 0 && ask > 0 ? (bid + ask) / 2 : last;
-      return { strike: n(o.strike), volume: n(o.volume), mid };
+      return { strike: o.strike, volume: o.volume, mid };
     });
     return {
       volume: rows.reduce((a, x) => a + x.volume, 0),
@@ -224,9 +229,9 @@ export async function fetchOptionFlow(symbol = "SPY"): Promise<OptionFlow | null
     };
   };
   const value: OptionFlow = {
-    expiry: pick.ymd, isZeroDte: pick.ymd === todayNy, spot,
-    calls: side(opt.calls, true), puts: side(opt.puts, false),
-    fetchedAt: Math.floor(Date.now() / 1000),
+    expiry, isZeroDte: expiry === todayNy, spot,
+    calls: side(ch.calls, true), puts: side(ch.puts, false),
+    fetchedAt: Math.floor(Date.now() / 1000), source: ch.source,
   };
   flowCache.set(symbol, { at: Date.now(), value });
   return value;
@@ -239,7 +244,7 @@ export interface LadderQuote {
   bid: number | null;
   ask: number | null;
   last: number | null;
-  /** Yahoo implied volatility (yıllık, ondalık) — açılış öncesi bozuk gelebilir (~1e-5) */
+  /** implied volatility (yıllık, ondalık). Tradier: canlı ortadan hesaplanır · Yahoo: kaynağın değeri (açılış öncesi bozuk gelebilir) */
   iv: number | null;
   volume: number;
   openInterest: number;
@@ -253,90 +258,66 @@ export interface LadderExpiry {
   calls: LadderQuote[];
   puts: LadderQuote[];
 }
-export interface OptionLadder { symbol: string; spot: number; fetchedAt: number; expiries: LadderExpiry[] }
+/** source: vadelerden biri bile Yahoo'dan geldiyse "yahoo" */
+export interface OptionLadder { symbol: string; spot: number; fetchedAt: number; expiries: LadderExpiry[]; source: OptSource }
 
 const ladderCache = new Map<string, { at: number; value: OptionLadder }>();
 const LADDER_MS = 60_000;
+/** Tradier sembolünde panel 10 sn'de bir sorar → önbellek ondan kısa */
+const LADDER_LIVE_MS = 8_000;
 
-/** Her hedef vade için takvim günü ≥ hedef olan en yakın vade (0 → bugün vadeli yoksa en yakın). Fiyata ±%6 strike'lar. 60 sn önbellek. */
+/** Her hedef vade için takvim günü ≥ hedef olan en yakın vade (0 → bugün vadeli yoksa en yakın). Fiyata ±%6 strike'lar. Önbellek: SPY 8 sn, diğerleri 60 sn. */
 export async function fetchOptionLadder(symbol = "SPY", targets: number[] = [0, 3, 7, 14, 21, 30]): Promise<OptionLadder | null> {
   const key = `${symbol}|${targets.join(",")}`;
   const c = ladderCache.get(key);
-  if (c && Date.now() - c.at < LADDER_MS) return c.value;
-  const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
-  const res0 = (list.json as { optionChain?: { result?: { expirationDates?: number[]; quote?: { regularMarketPrice?: number } }[] } } | null)?.optionChain?.result?.[0];
-  const dates = (res0?.expirationDates ?? []).map(Number).filter(Number.isFinite).sort((x, y) => x - y);
-  if (!dates.length) return c?.value ?? null;
-  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
+  if (c && Date.now() - c.at < (usesTradier(symbol) ? LADDER_LIVE_MS : LADDER_MS)) return c.value;
+  const todayNy = todayNyYmd();
   const dayMs = 86_400_000;
-  const all = dates.map((e) => {
-    const ymd = new Date(e * 1000).toISOString().slice(0, 10);
-    return { e, ymd, dte: Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / dayMs) };
-  }).filter((x) => x.dte >= 0);
-  const picks: { target: number; e: number; ymd: string; dte: number }[] = [];
+  const all = (await loadExpiries(symbol))
+    .map((ymd) => ({ ymd, dte: Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / dayMs) }))
+    .filter((x) => x.dte >= 0);
+  if (!all.length) return c?.value ?? null;
+  const picks: { target: number; ymd: string; dte: number }[] = [];
   for (const t of targets) {
     const p = all.find((x) => x.dte >= t);
-    if (p && !picks.some((q) => q.e === p.e)) picks.push({ target: t, ...p });
+    if (p && !picks.some((q) => q.ymd === p.ymd)) picks.push({ target: t, ...p });
   }
-  const q = (raw: unknown): LadderQuote[] => (Array.isArray(raw) ? raw : []).map((x) => {
-    const o = x as Record<string, unknown>;
-    const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
-    return {
-      strike: n(o.strike), bid: num(o.bid), ask: num(o.ask), last: num(o.lastPrice), iv: num(o.impliedVolatility),
-      volume: n(o.volume), openInterest: n(o.openInterest),
-    };
-  });
-  let spot = Number(res0?.quote?.regularMarketPrice);
+  let spot = NaN;
+  let source: OptSource = "tradier";
   const expiries: LadderExpiry[] = [];
   for (const p of picks) {
-    const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${p.e}`);
-    const r = (chain.json as {
-      optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
-    } | null)?.optionChain?.result?.[0];
-    const opt = r?.options?.[0];
-    const sp = Number(r?.quote?.regularMarketPrice);
-    if (Number.isFinite(sp) && sp > 0) spot = sp;
-    if (!opt || !Number.isFinite(spot)) continue;
+    const ch = await loadChain(symbol, p.ymd);
+    if (!ch) continue;
+    spot = ch.spot;
+    if (ch.source === "yahoo") source = "yahoo";
     const win = (x: LadderQuote) => Math.abs(x.strike - spot) / spot <= 0.06;
-    expiries.push({ target: p.target, expiry: p.ymd, dte: p.dte, calls: q(opt.calls).filter(win), puts: q(opt.puts).filter(win) });
+    expiries.push({ target: p.target, expiry: p.ymd, dte: p.dte, calls: ch.calls.filter(win), puts: ch.puts.filter(win) });
   }
   if (!expiries.length || !Number.isFinite(spot)) return c?.value ?? null;
-  const value: OptionLadder = { symbol, spot, fetchedAt: Math.floor(Date.now() / 1000), expiries };
+  const value: OptionLadder = { symbol, spot, fetchedAt: Math.floor(Date.now() / 1000), expiries, source };
   ladderCache.set(key, { at: Date.now(), value });
   return value;
 }
 
 // ── v3.27 gece gözlemi: tek vadenin tam zinciri (gerçek bid/ask; model yok) ──
 
-export interface ExpiryChain { symbol: string; spot: number; fetchedAt: number; expiry: string; dte: number; calls: LadderQuote[]; puts: LadderQuote[] }
-const expListCache = new Map<string, { at: number; list: { e: number; ymd: string }[] }>();
+export interface ExpiryChain { symbol: string; spot: number; fetchedAt: number; expiry: string; dte: number; calls: LadderQuote[]; puts: LadderQuote[]; source: OptSource }
+const expListCache = new Map<string, { at: number; list: string[] }>();
 
 /** `pick`: vade tarihi (YYYY-MM-DD) ya da { minDte } → zincirdeki ilk ≥ minDte takvim günü vadesi. Önbelleksiz (her çağrı canlı). Gelmezse null. */
 export async function fetchExpiryChain(symbol: string, pick: string | { minDte: number }): Promise<ExpiryChain | null> {
   let L = expListCache.get(symbol);
   if (!L || Date.now() - L.at > 10 * 60 * 1000) {
-    const list = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}`);
-    const dates = ((list.json as { optionChain?: { result?: { expirationDates?: number[] }[] } } | null)?.optionChain?.result?.[0]?.expirationDates ?? [])
-      .map(Number).filter(Number.isFinite).sort((x, y) => x - y);
+    const dates = await loadExpiries(symbol);
     if (!dates.length) return null;
-    L = { at: Date.now(), list: dates.map((e) => ({ e, ymd: new Date(e * 1000).toISOString().slice(0, 10) })) };
+    L = { at: Date.now(), list: dates };
     expListCache.set(symbol, L);
   }
-  const todayNy = nyParts(Math.floor(Date.now() / 1000)).ymd;
+  const todayNy = todayNyYmd();
   const dteOf = (ymd: string) => Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayNy}T00:00:00Z`)) / 86_400_000);
-  const hit = typeof pick === "string" ? L.list.find((x) => x.ymd === pick) : L.list.find((x) => dteOf(x.ymd) >= pick.minDte);
+  const hit = typeof pick === "string" ? L.list.find((x) => x === pick) : L.list.find((x) => dteOf(x) >= pick.minDte);
   if (!hit) return null;
-  const chain = await callAuthed(`/v7/finance/options/${encodeURIComponent(yahooSym(symbol))}?date=${hit.e}`);
-  const r = (chain.json as {
-    optionChain?: { result?: { quote?: { regularMarketPrice?: number }; options?: { calls?: unknown[]; puts?: unknown[] }[] }[] };
-  } | null)?.optionChain?.result?.[0];
-  const opt = r?.options?.[0];
-  const spot = Number(r?.quote?.regularMarketPrice);
-  if (!opt || !Number.isFinite(spot) || spot <= 0) return null;
-  const q = (raw: unknown): LadderQuote[] => (Array.isArray(raw) ? raw : []).map((x) => {
-    const o = x as Record<string, unknown>;
-    const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
-    return { strike: n(o.strike), bid: num(o.bid), ask: num(o.ask), last: num(o.lastPrice), iv: num(o.impliedVolatility), volume: n(o.volume), openInterest: n(o.openInterest) };
-  });
-  return { symbol, spot, fetchedAt: Math.floor(Date.now() / 1000), expiry: hit.ymd, dte: dteOf(hit.ymd), calls: q(opt.calls), puts: q(opt.puts) };
+  const ch = await loadChain(symbol, hit);
+  if (!ch) return null;
+  return { symbol, spot: ch.spot, fetchedAt: Math.floor(Date.now() / 1000), expiry: hit, dte: dteOf(hit), calls: ch.calls, puts: ch.puts, source: ch.source };
 }

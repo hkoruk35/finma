@@ -165,7 +165,7 @@ export function BookOptionsCard({ b, o }: { b: BookRead | null; o: OptionFlowRea
           </Row>
         </>
       ) : <div className="mt-1 text-[11.5px] text-slate-500">Opsiyon zinciri alınamadı.</div>}
-      <div className="mt-0.5 text-[10px] text-slate-600">Defter: en iyi alış/satış kademesi (Level 1, birkaç sn&apos;de bir) · opsiyon: Yahoo zinciri, ~1 dk</div>
+      <div className="mt-0.5 text-[10px] text-slate-600">Defter: en iyi alış/satış kademesi (Level 1, birkaç sn&apos;de bir) · opsiyon: {f ? (f.source === "tradier" ? "Tradier " : "Yahoo ") : ""}zinciri, ~1 dk</div>
     </Card>
   );
 }

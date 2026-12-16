@@ -1,0 +1,118 @@
+/**
+ * SPY Engine — Tradier opsiyon verisi (sunucu tarafı, yalnız okuma; emir ucu YOK).
+ * KULLANICI KURALI (2026-12-16): yalnız SPY Tradier'dan; diğer semboller Yahoo'dan.
+ *
+ * Anahtar `TRADIER_TOKEN` ortam değişkeninden okunur; yoksa bu modül her çağrıda null döner ve optionFetch.ts
+ * Yahoo'ya düşer. Hata / kota durumunda kısa süre devre dışı kalır (yine Yahoo).
+ *
+ * Greeks/IV: Tradier'ınki ORATS'tan SAATLİK gelir (0DTE'de kullanılamaz) — istenmez; IV burada canlı alış/satış
+ * ortasından hesaplanır (optionPick.impliedVol).
+ */
+
+import { impliedVol, yearsToExpiry, type OptSide } from "./optionPick";
+import type { LadderQuote } from "./optionFetch";
+
+const HOST = "https://api.tradier.com";
+
+const TRADIER_SYMBOLS = new Set(["SPY"]);
+export const usesTradier = (symbol: string) => TRADIER_SYMBOLS.has(symbol);
+
+let pausedUntil = 0;
+const pause = (ms: number) => { pausedUntil = Date.now() + ms; };
+
+async function get(path: string, params: Record<string, string>): Promise<unknown> {
+  const token = process.env.TRADIER_TOKEN?.trim();
+  if (!token || Date.now() < pausedUntil) return null;
+  try {
+    const res = await fetch(`${HOST}${path}?${new URLSearchParams(params)}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
+    // dakikalık kota bitmek üzereyse kalanını harcamadan Yahoo'ya geç
+    const left = res.headers.get("x-ratelimit-available");
+    if (left != null && Number(left) <= 3) pause(15_000);
+    if (!res.ok) {
+      if (res.status === 401) { console.error("[tradier] anahtar reddedildi (401)"); pause(5 * 60_000); }
+      else pause(20_000);
+      return null;
+    }
+    return await res.json();
+  } catch {
+    pause(10_000);
+    return null;
+  }
+}
+
+/** Tradier tek elemanlı listeyi dizi yerine nesne döndürür */
+const list = <T>(v: T | T[] | null | undefined): T[] => (Array.isArray(v) ? v : v ? [v] : []);
+const num = (v: unknown) => (v != null && Number.isFinite(Number(v)) ? Number(v) : null);
+
+const expCache = new Map<string, { at: number; value: string[] }>();
+
+/** Vade tarihleri (YYYY-MM-DD, artan). 10 dk önbellek. */
+export async function tradierExpirations(symbol: string): Promise<string[] | null> {
+  if (!usesTradier(symbol)) return null;
+  const c = expCache.get(symbol);
+  if (c && Date.now() - c.at < 10 * 60_000) return c.value;
+  const j = (await get("/v1/markets/options/expirations", { symbol, includeAllRoots: "true" })) as
+    { expirations?: { date?: string | string[] } } | null;
+  const value = list(j?.expirations?.date).sort();
+  if (!value.length) return null;
+  expCache.set(symbol, { at: Date.now(), value });
+  return value;
+}
+
+const spotCache = new Map<string, { at: number; value: number }>();
+
+async function spotOf(symbol: string): Promise<number | null> {
+  const c = spotCache.get(symbol);
+  if (c && Date.now() - c.at < 2000) return c.value;
+  const j = (await get("/v1/markets/quotes", { symbols: symbol })) as { quotes?: { quote?: unknown } } | null;
+  const q = list(j?.quotes?.quote)[0] as Record<string, unknown> | undefined;
+  const value = num(q?.last);
+  if (value == null || value <= 0) return null;
+  spotCache.set(symbol, { at: Date.now(), value });
+  return value;
+}
+
+export interface TradierChain { spot: number; calls: LadderQuote[]; puts: LadderQuote[] }
+
+const chainCache = new Map<string, { at: number; value: TradierChain }>();
+
+/** Tek vadenin tam zinciri. 5 sn önbellek (aynı anda birden çok panel aynı zinciri istemesin). */
+export async function tradierChain(symbol: string, expiry: string): Promise<TradierChain | null> {
+  if (!usesTradier(symbol)) return null;
+  const key = `${symbol}|${expiry}`;
+  const c = chainCache.get(key);
+  if (c && Date.now() - c.at < 5000) return c.value;
+  const [spot, j] = await Promise.all([
+    spotOf(symbol),
+    get("/v1/markets/options/chains", { symbol, expiration: expiry, greeks: "false" }),
+  ]);
+  const raw = list((j as { options?: { option?: unknown } } | null)?.options?.option) as Record<string, unknown>[];
+  if (spot == null || !raw.length) return null;
+
+  // Endekste (SPX) aynı gün iki kök olabilir (SPX sabah, SPXW öğleden sonra uzlaşır) → W kökü yeğlenir
+  const weekly = raw.some((o) => o.root_symbol === `${symbol}W`);
+  const calls: LadderQuote[] = [], puts: LadderQuote[] = [];
+  for (const o of raw) {
+    if (weekly && o.root_symbol !== `${symbol}W`) continue;
+    const side: OptSide = o.option_type === "put" ? "PUT" : "CALL";
+    const strike = num(o.strike);
+    if (strike == null) continue;
+    const bid = num(o.bid), ask = num(o.ask);
+    const quotedMs = Math.max(num(o.bid_date) ?? 0, num(o.ask_date) ?? 0);
+    const quotedSec = quotedMs > 0 ? quotedMs / 1000 : Date.now() / 1000;
+    const iv = bid != null && ask != null && bid > 0 && ask >= bid
+      ? impliedVol(side, (bid + ask) / 2, spot, strike, yearsToExpiry(expiry, quotedSec))
+      : null;
+    (side === "CALL" ? calls : puts).push({
+      strike, bid, ask, last: num(o.last), iv, volume: num(o.volume) ?? 0, openInterest: num(o.open_interest) ?? 0,
+    });
+  }
+  const byStrike = (a: LadderQuote, b: LadderQuote) => a.strike - b.strike;
+  const value: TradierChain = { spot, calls: calls.sort(byStrike), puts: puts.sort(byStrike) };
+  chainCache.set(key, { at: Date.now(), value });
+  return value;
+}

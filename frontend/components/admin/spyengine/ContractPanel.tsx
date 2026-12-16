@@ -9,7 +9,7 @@
  * v3.17 (2026-12-02) — KONTRAT PANELİ: vade merdiveni (0 · 3 · 7 · 14 · 21 · 30 DTE) + OTM5 → ITM2 strike seçimi (Greeks) +
  * pahalı kontrat uyarısı + strike bazlı kontrat takibi. Yön/giriş vermez: bağlam Takip Sistemi'nin pozisyonu, HAZIR kurulumu ya da
  * 15m yönüdür (tracker.ts). 0DTE satırı 12:00'ye kadar 0DTE işlemi olmadıysa kapalı görünür (motor kuralı).
- * Zincir: /api/admin/engine/{SEMBOL}/optladder (Yahoo, 60 sn önbellek; gecikmeli olabilir). Zincir yoksa model (gerçekleşen oynaklık).
+ * Zincir: /api/admin/engine/{SEMBOL}/optladder (10 sn'de bir sorulur; SPY Tradier 8 sn önbellek, diğerleri Yahoo 60 sn). Zincir yoksa model (gerçekleşen oynaklık).
  */
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -159,7 +159,7 @@ export default function ContractPanel({
       }
     };
     void load();
-    const id = setInterval(load, 60_000);
+    const id = setInterval(load, 10_000);
     return () => { alive = false; clearInterval(id); };
   }, [symbol, replay, open]);
 
@@ -315,7 +315,7 @@ export default function ContractPanel({
   const todayPeak = recs.filter((r) => r.peak).map((r) => r.peak!.pct);
   const avgTodayPeak = todayPeak.length ? todayPeak.reduce((x, y) => x + y, 0) / todayPeak.length : null;
   const chainTxt = ladder
-    ? `zincir ${new Date(ladder.fetchedAt * 1000).toLocaleTimeString("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" })} ET`
+    ? `zincir ${new Date(ladder.fetchedAt * 1000).toLocaleTimeString("tr-TR", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" })} ET · ${ladder.source === "tradier" ? "Tradier" : symbol === "SPY" ? "Yahoo (yedek)" : "Yahoo"}`
     : replay ? "geçmiş gün · model fiyat" : err ? "zincir yok · model fiyat" : "zincir bekleniyor";
   const TH = "whitespace-nowrap px-2 py-1.5 text-[11.5px] font-semibold text-slate-500";
   const optHead = (
