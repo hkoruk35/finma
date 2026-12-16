@@ -31,7 +31,7 @@ const MAX_PER_DAY = 80;
  *  pratikte Yahoo 60 günlük 5m'nin ısınma (15 gün) sonrası tüm seansları */
 const BACKFILL_SESSIONS = 60;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const STATUSES = new Set(["AÇIK", "TP ALINDI", "STOP", "KAPANDI", "ERKEN ÇIKIŞ"]);
+const STATUSES = new Set(["AÇIK", "TP ALINDI", "STOP", "KAPANDI"]);
 const BUILT_TAG = `v${OPT_REC_V}`;
 
 interface Store { days: Record<string, OptRec[]>; iv: Record<string, number>; built: Record<string, string>; deleted: Record<string, string[]>; updatedAt: string }
@@ -70,7 +70,7 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (r.side !== "CALL" && r.side !== "PUT") return null;
   if (!STATUSES.has(r.status) || !num(r.strike) || !num(r.tpPrem) || !num(r.stopPrem) || !r.buy || !okEv(r.buy)) return null;
   if (r.pending || !["model", "zincir", "tradier"].includes(r.src)) return null;
-  if (![r.tp, r.stop, r.peak, r.low, r.end, r.trig, r.cut, r.late, ...Object.values(r.tps ?? {})].every(okEv)) return null;
+  if (![r.tp, r.stop, r.peak, r.low, r.end, r.trig, r.cut, ...Object.values(r.tps ?? {})].every(okEv)) return null;
   if (r.cutAt != null && !num(r.cutAt)) return null;
   if (r.cut && (!["sıkışma", "süre"].includes(r.cut.why) || !num(r.cut.pct))) return null;
   if (r.m5x != null && !(Array.isArray(r.m5x) && r.m5x.length <= 14 && r.m5x.every((b) => Array.isArray(b) && b.length === 4 && b.every(num)))) return null;

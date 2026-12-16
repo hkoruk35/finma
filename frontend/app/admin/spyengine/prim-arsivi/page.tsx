@@ -55,8 +55,8 @@ function TradeCard({ r, bars, under }: { r: OptRec; bars: PremBar[]; under: Map<
       </div>
       {r.cut && (
         <div className="rounded-md border border-amber-400/60 bg-amber-400/10 px-2.5 py-1.5 text-[12.5px] text-amber-100">
-          <b>+%20 gelmedi, {r.cut.clock}&apos;de {r.cut.why === "sıkışma" ? "fiyat sıkıştığı" : "süre dolduğu"} için ${f2(r.cut.prem)} ile kapatıldı ({pct(r.cut.pct)}).</b>{" "}
-          {r.late ? `Taşısaydık +%20 ${r.late.clock}'de gelecekti.` : r.end ? `Taşısaydık +%20 gelmeyecek, sonuç ${pct(r.end.pct)} olacaktı.` : "Sonrası bilgi için izleniyor."}
+          {r.cut.clock}&apos;de çıkış önerisi verildi ({r.cut.why === "sıkışma" ? "fiyat sıkıştı" : "süre doldu"}): prim ${f2(r.cut.prem)}, {pct(r.cut.pct)}.{" "}
+          {r.tp ? `+%20 sonra, ${r.tp.clock}'de geldi.` : r.end ? `Takip sonu ${pct(r.end.pct)}.` : ""}
         </div>
       )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">

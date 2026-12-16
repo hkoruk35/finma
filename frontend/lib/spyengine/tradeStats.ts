@@ -19,10 +19,7 @@ export interface TradeRow {
   /** opsiyon takip kaydı (yoksa null: arşivde bu işlemin kaydı yok) */
   opt?: {
     contract: string; buy: number; tpClock: string | null; tpPct: number;
-    /** v3.41: 20 dk süre sınırında kapandıysa saati */
-    cutClock: string | null;
-    cutWhy: string | null;
-    /** başarı sonucu: TP'ye değdiyse +%20, süre dolduysa o anki prim, değmediyse takip sonu; açık ve TP'siz ise null */
+    /** başarı sonucu: TP'ye değdiyse +%20, değmediyse takip sonu; açık ve TP'siz ise null */
     res: number | null;
     peak: number | null; peakClock: string | null;
     /** taşısaydık: takip sonundaki prim (alışa göre) */
@@ -55,16 +52,16 @@ export function tradeRow(date: string, a: TrackTrade, idx?: OptIndex): TradeRow 
     exitClock: a.exitClock, exit: a.exit, exitWhy: a.exitReason, r: a.resultR,
     opt: o ? {
       contract: `${o.dte === 0 ? "0DTE" : `${o.dte}DTE`} ${o.strike}${o.side === "CALL" ? "C" : "P"}`, buy: o.buy.prem,
-      tpClock: o.tp?.clock ?? null, tpPct: OPT_TP_PCT, cutClock: o.cut?.clock ?? null, cutWhy: o.cut?.why ?? null,
-      res: o.tp ? OPT_TP_PCT : o.cut ? o.cut.pct : o.end ? o.end.pct : null,
+      tpClock: o.tp?.clock ?? null, tpPct: OPT_TP_PCT,
+      res: o.tp ? OPT_TP_PCT : o.end ? o.end.pct : null,
       peak: o.peak?.pct ?? null, peakClock: o.peak?.clock ?? null,
       carry: o.end ? o.end.pct : null, endClock: o.end?.clock ?? null, open: !o.end,
     } : null,
   };
 }
 
-/** sonuçlanmış opsiyon kaydı (TP alındı, süre doldu ya da takip bitti) */
-export const optDoneOf = (t: TradeRow) => !!t.opt && (t.opt.tpClock != null || t.opt.cutClock != null || !t.opt.open);
+/** sonuçlanmış opsiyon kaydı (TP alındı ya da takip bitti) */
+export const optDoneOf = (t: TradeRow) => !!t.opt && (t.opt.tpClock != null || !t.opt.open);
 
 export interface DayStat {
   date: string;

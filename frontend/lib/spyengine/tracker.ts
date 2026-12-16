@@ -168,6 +168,8 @@
  * v3.41 (2026-12-16, KULLANICI KARARI) — CANLI POZİSYON TAKİBİ + ÇIKIŞ: 0DTE SPY/QQQ/IWM'de 2026-12-17'den. SPY: alıştan sonra 20 dakikada
  *     opsiyon +%20'ye değmediyse kapat. QQQ/IWM: sıkışmada ya da 20. dakikada 5m kapanış yönü desteklemiyorsa kapat, lehteyse en çok
  *     40. dakikaya uzat. Panel 5m/15m canlı ve kapanış durumunu gösterir (optionTrack.ts OPT_CUT_*, holdRead). Motorun dayanak tetik/stop/çıkış kuralları değişmedi.
+ * v3.42 (2026-12-16, KULLANICI KURALI) — v3.41'in süre/sıkışma çıkışı yalnız YÖNLENDİRME: kayıtta tek kural +%20 kâr al.
+ *     EMİR MASASI (OrderDesk.tsx · orderDesk*.ts) — panelden Tradier SANDBOX hesabına alış + kademeli kâr al / stop; yalnız admin, yalnız SPY.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -178,7 +180,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.41";
+export const TRACK_VERSION = "3.42";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

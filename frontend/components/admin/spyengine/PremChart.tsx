@@ -81,7 +81,7 @@ export default function PremChart({ bars, levels, quote, trigT, until, buy, cutA
         {(cutAt ?? cut?.t) != null && (
           <g>
             <line x1={x((cutAt ?? cut?.t)!)} x2={x((cutAt ?? cut?.t)!)} y1={T} y2={height - B} stroke="#f59e0b" strokeWidth={2} />
-            <text x={x((cutAt ?? cut?.t)!) - 5} y={T + 11} fontSize={12} fontWeight={700} fill="#fbbf24" textAnchor="end">{cut ? "ÇIKIŞ" : "KARAR"} {nyClock((cutAt ?? cut?.t)!)}</text>
+            <text x={x((cutAt ?? cut?.t)!) - 5} y={T + 11} fontSize={12} fontWeight={700} fill="#fbbf24" textAnchor="end">{cut ? "ÇIKIŞ ÖNERİSİ" : "20. DK"} {nyClock((cutAt ?? cut?.t)!)}</text>
           </g>
         )}
         {cut && <circle cx={x(cut.t)} cy={y(cut.prem)} r={6} fill="#f59e0b" stroke="#f8fafc" strokeWidth={2} />}

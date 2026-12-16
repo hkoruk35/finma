@@ -18,7 +18,7 @@
 
 import Link from "next/link";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
-import { addDays, dailyStats, dm, monthLabel, optDoneOf, type TradeRow } from "@/lib/spyengine/tradeStats";
+import { addDays, dailyStats, dm, monthLabel, type TradeRow } from "@/lib/spyengine/tradeStats";
 import PnlBars from "@/components/admin/spyengine/PnlBars";
 
 export type { TradeRow };
@@ -65,7 +65,7 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün", date
   const done = rows.filter((t) => t.r != null);
   const sumR = done.reduce((a, t) => a + (t.r ?? 0), 0);
   // başarı: TP +%20 — sonuçlanmış opsiyon kaydı olan işlemler (TP alındı ya da takip bitti)
-  const optDone = rows.filter(optDoneOf);
+  const optDone = rows.filter((t) => t.opt && (t.opt.tpClock != null || !t.opt.open));
   const tpHit = optDone.filter((t) => t.opt!.tpClock != null).length;
   const peaks = rows.filter((t) => t.opt?.peak != null).map((t) => t.opt!.peak as number);
   const avgPeak = peaks.length ? peaks.reduce((a, x) => a + x, 0) / peaks.length : null;
@@ -90,7 +90,7 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün", date
   const byMode: Record<string, { n: number; tp: number; R: number }> = {};
   for (const t of rows) {
     const m = (byMode[t.mode] ??= { n: 0, tp: 0, R: 0 });
-    if (optDoneOf(t)) { m.n++; if (t.opt!.tpClock != null) m.tp++; }
+    if (t.opt && (t.opt.tpClock != null || !t.opt.open)) { m.n++; if (t.opt.tpClock != null) m.tp++; }
     m.R += t.r ?? 0;
   }
 
@@ -205,12 +205,12 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün", date
                 <td className="px-2 font-mono text-slate-400">{t.exitClock ? `${t.exitClock} ${f2(t.exit)} · ${t.exitWhy ?? ""}` : <span className="text-sky-300">açık</span>}</td>
                 <td className={`px-2 text-right font-mono ${t.r == null ? "text-slate-500" : t.r >= 0 ? "text-[#4ade80]/80" : "text-[#f87171]/80"}`}>{t.r == null ? "—" : sgn(t.r)}</td>
                 <td className="whitespace-nowrap px-2 font-mono text-slate-300">{t.opt ? <>{t.opt.contract} <span className="text-sky-200">${f2(t.opt.buy)}</span></> : <span className="text-slate-600">—</span>}</td>
-                <td className="whitespace-nowrap px-2 font-mono">{!t.opt ? <span className="text-slate-600">—</span> : t.opt.tpClock ? <b className="text-[#4ade80]">✓ {t.opt.tpClock}</b> : t.opt.cutClock ? <span className="text-amber-300">çıkış {t.opt.cutClock} ({t.opt.cutWhy})</span> : t.opt.open ? <span className="text-sky-300">bekleniyor</span> : <span className="text-[#f87171]">✗ değmedi</span>}</td>
+                <td className="whitespace-nowrap px-2 font-mono">{!t.opt ? <span className="text-slate-600">—</span> : t.opt.tpClock ? <b className="text-[#4ade80]">✓ {t.opt.tpClock}</b> : t.opt.open ? <span className="text-sky-300">bekleniyor</span> : <span className="text-[#f87171]">✗ değmedi</span>}</td>
                 <td className="whitespace-nowrap px-2 text-right font-mono text-emerald-200" title={t.opt?.peakClock ? `zirve ${t.opt.peakClock}` : ""}>{t.opt?.peak != null ? <>{pc(t.opt.peak)} <span className="text-slate-500">{t.opt.peakClock}</span></> : "—"}</td>
                 <td className={`whitespace-nowrap px-2 text-right font-mono font-bold ${t.opt?.res == null ? "text-slate-500" : t.opt.res >= t.opt.tpPct - 0.005 ? "text-[#4ade80]" : t.opt.res >= 0 ? "text-amber-200" : "text-[#f87171]"}`}
                   title={t.opt?.carry != null ? `taşısaydık ${t.opt.endClock}: ${pc(t.opt.carry)}` : ""}>
                   {t.opt?.res != null ? pc(t.opt.res) : t.opt?.open ? "açık" : "—"}
-                  {(t.opt?.tpClock || t.opt?.cutClock) && t.opt.carry != null && <span className="ml-1 text-[11.5px] font-normal text-slate-500">taşıma {pc(t.opt.carry)}</span>}
+                  {t.opt?.tpClock && t.opt.carry != null && <span className="ml-1 text-[11.5px] font-normal text-slate-500">taşıma {pc(t.opt.carry)}</span>}
                 </td>
               </tr>
             ))}
