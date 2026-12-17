@@ -5,10 +5,12 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyParts } from "./core";
+import { nyClock, nyParts } from "./core";
 import {
-  DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, sellN, stepTicket, type DeskAction, type DeskState, type Target, type Ticket,
+  AUTO_DEFAULT, AUTO_EOD_MIN, AUTO_MAX_DAY, autoCfgError, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, sellN, stepTicket,
+  type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
+import type { OptSide } from "./optionPick";
 import { occSymbol } from "./tradier";
 import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, repriceBuy } from "./tradierTrade";
 
@@ -18,7 +20,7 @@ const KEEP = 100;
 const SYNC_MS = 3500;
 export const DESK_SYMBOLS: ReadonlySet<string> = new Set(["SPY"]);
 
-interface Mem { tickets: Ticket[] | null; chain: Promise<unknown>; syncedAt: number; error: string | null }
+interface Mem { tickets: Ticket[] | null; auto?: AutoState; feed?: string | null; chain: Promise<unknown>; syncedAt: number; error: string | null }
 const G = globalThis as typeof globalThis & { __orderDesk?: Mem };
 const mem = (G.__orderDesk ??= { tickets: null, chain: Promise.resolve(), syncedAt: 0, error: null });
 
@@ -35,16 +37,21 @@ async function load(): Promise<Ticket[]> {
   if (mem.tickets) return mem.tickets;
   const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", KEY).maybeSingle();
   if (error) throw new Error(`Emir kaydı okunamadı: ${error.message}`);
-  mem.tickets = (data?.value as { tickets?: Ticket[] } | undefined)?.tickets ?? [];
+  const v = data?.value as { tickets?: Ticket[]; auto?: AutoState } | undefined;
+  mem.auto = v?.auto ?? undefined;
+  mem.tickets = v?.tickets ?? [];
   return mem.tickets;
 }
+
+const auto = (): AutoState => (mem.auto ??= { on: false, cfg: AUTO_DEFAULT, onAt: 0, seen: [], log: [] });
+const autoNote = (text: string) => { const a = auto(); a.log = [...a.log, { t: nowSec(), text }].slice(-40); };
 
 async function save(): Promise<void> {
   const all = mem.tickets ?? [];
   // açık fişler asla düşmez
   const drop = new Set(all.filter((t) => t.done).slice(0, Math.max(0, all.length - KEEP)).map((t) => t.id));
   mem.tickets = all.filter((t) => !drop.has(t.id));
-  const { error } = await supabaseAdmin.from("shared_store").upsert({ key: KEY, value: { tickets: mem.tickets, updatedAt: new Date().toISOString() } }, { onConflict: "key" });
+  const { error } = await supabaseAdmin.from("shared_store").upsert({ key: KEY, value: { tickets: mem.tickets, auto: auto(), updatedAt: new Date().toISOString() } }, { onConflict: "key" });
   if (error) throw new Error(`Emir kaydı yazılamadı: ${error.message}`);
 }
 
@@ -62,8 +69,81 @@ async function sync(): Promise<void> {
   const orders = await deskOrders(ids);
   const s = session();
   let changed = false;
+  if (auto().on) for (const t of active) changed = (await autoStep(t, s)) || changed;
+  const soft = s.rth ? active.filter((t) => t.legs.some((l) => l.soft != null && !l.mkt && leftOf(l) > 0)) : [];
+  if (soft.length) {
+    const q = await deskQuotes(soft.map((t) => t.occ));
+    for (const t of soft) changed = checkSoft(t, q[t.occ]?.bid ?? null, nowSec()) || changed;
+  }
   for (const t of active) changed = (await stepTicket(t, orders, broker, { now: nowSec(), rth: s.rth, expired: s.ymd > t.expiry || (s.ymd === t.expiry && s.min >= 975), save })) || changed;
   if (changed) await save();
+}
+
+/** Otomasyonun aldığı fişte zamanı gelen adım: limit süresi doldu · gün sonu. Otomasyon pasifken çalışmaz (kullanıcı yönetir). */
+async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boolean> {
+  const a = t.auto, b = t.buy, now = nowSec();
+  if (!a) return false;
+  if (a.eod && s.rth && s.min >= AUTO_EOD_MIN) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
+  if (a.wait == null || isFinal(b.st) || b.cancel || !b.id || now - b.at < a.wait * 60) return false;
+  const min = a.wait;
+  a.wait = null;
+  let why = "";
+  if (a.after === "market" && s.rth) {
+    const ask = (await deskQuotes([t.occ]))[t.occ]?.ask ?? null;
+    if (ask != null && ask * t.qty * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
+    else try {
+      await repriceBuy(b.id, null);
+      t.type = "market";
+      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı, piyasadan alınıyor` });
+      return true;
+    } catch (e) { why = `, piyasaya çevrilemedi (${e instanceof Error ? e.message : String(e)})`; }
+  }
+  b.cancel = true;
+  t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${why}, alış iptal ediliyor` });
+  return true;
+}
+
+/** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
+export async function autoPending(): Promise<{ onAt: number; seen: string[]; needPrem: boolean } | null> {
+  if (!deskToken()) return null;
+  if (!mem.tickets) await lock(load);
+  const a = auto();
+  return a.on ? { onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type === "limit" } : null;
+}
+
+export function autoFeed(error: string | null): void {
+  if (error && error !== mem.feed) console.error(`[orderdesk] otomasyon: ${error}`);
+  mem.feed = error;
+}
+
+/** Motor tetiği → alış. Her tetik bir kez denenir; alınmadıysa nedeni otomasyon günlüğüne yazılır. `pick` null = geç kalındı. */
+export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null }): Promise<void> {
+  return lock(async () => {
+    const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec();
+    if (!a.on || a.seen.includes(g.id)) return;
+    a.seen = [...a.seen, g.id].slice(-60);
+    const today = all.filter((t) => nyParts(t.createdAt).ymd === s.ymd), clock = nyClock(g.at);
+    const name = `${clock} ${g.side}${g.pick ? ` ${g.pick.strike} (${g.pick.expiry.slice(8)}.${g.pick.expiry.slice(5, 7)})` : ""}`;
+    try {
+      if (!g.pick) fail("tetik geç göründü, fiyat kaçmış olabilir");
+      if (today.some((t) => t.src?.slice(0, 15) === g.tradeId.slice(0, 15))) fail("bu tetik için zaten emir var"); // tarih-saat
+      if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
+      if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
+      if (c.type === "limit" && g.prem == null) fail("kontratın primi okunamadı");
+      const pick = g.pick as { strike: number; expiry: string };
+      await open("SPY", {
+        a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: c.qty,
+        type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs: c.legs, autoBe: c.autoBe && c.legs.length > 1, src: g.tradeId,
+      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod } });
+      autoNote(`${name}: alış gönderildi${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
+      console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      autoNote(`${name}: alınmadı, ${m}`);
+      console.error(`[orderdesk] otomasyon ${name}: ${m}`);
+    }
+    try { await save(); for (let i = 0; i < 3; i++) { await sync(); await sleep(500); } mem.error = null; } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
+  });
 }
 
 /** Zamanlayıcı ve sayfa okuması: yeterince yeni değilse eşitler; hata durumu ekranda gösterilir */
@@ -79,14 +159,17 @@ export function deskTick(): Promise<void> {
 }
 
 export async function deskState(): Promise<DeskState> {
-  if (!deskToken()) return { env: "sandbox", configured: false, account: null, error: null, tickets: [], quotes: {} };
+  if (!deskToken()) return { env: "sandbox", configured: false, account: null, error: null, tickets: [], auto: { on: false, cfg: AUTO_DEFAULT, onAt: 0, log: [], feed: null }, quotes: {} };
   await deskTick();
+  if (!mem.tickets) await lock(load);
+  const a = auto();
   let account: string | null = null;
   try { account = await deskAccount(); } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
   const today = session().ymd;
   const tickets = (mem.tickets ?? []).filter((t) => !t.done || nyParts(t.createdAt).ymd === today).slice(-30);
   return {
     env: "sandbox", configured: true, account: account ? `…${account.slice(-4)}` : null, error: mem.error, tickets,
+    auto: { on: a.on, cfg: a.cfg, onAt: a.onAt, log: a.log, feed: a.on ? mem.feed ?? null : null },
     quotes: await deskQuotes(tickets.filter((t) => !t.done).map((t) => t.occ)),
   };
 }
@@ -107,7 +190,17 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
     const all = await load();
     if (x.a === "open") await open(sym, x, all, s, now);
     else {
-      if (x.a === "closeAll") { for (const t of all) if (!t.done) closeOne(t, now); }
+      if (x.a === "auto") {
+        const a = auto();
+        if (x.on) {
+          const bad = autoCfgError(x.cfg);
+          if (bad) fail(bad);
+          const { qty, type, below, wait, after, legs, sl, autoBe, eod } = x.cfg;
+          a.cfg = { qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
+          a.on = true; a.onAt = now; mem.feed = null;
+          autoNote(`Otomasyon açıldı: ${autoText(a.cfg)}`);
+        } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }
+      } else if (x.a === "closeAll") { for (const t of all) if (!t.done) closeOne(t, now); }
       else {
         const t = all.find((y) => y.id === x.id && !y.done) ?? fail("Açık emir bulunamadı");
         const say = (text: string) => t.log.push({ t: now, text });
@@ -129,6 +222,7 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
             await repriceBuy(t.buy.id as string, x.price);
             t.type = x.price == null ? "market" : "limit";
             if (x.price != null) t.limit = x.price;
+            if (t.auto) t.auto.wait = null;
             say(x.price == null ? "Alış piyasaya çevrildi" : `Alış limiti $${x.price.toFixed(2)} yapıldı`); break;
           }
           case "sell": {
@@ -137,14 +231,14 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
             const stop = x.be ? await be() : null;
             const n = sellN(t, x.qty);
             if (!n) fail("Satılacak kontrat kalmadı");
-            if (stop != null) for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) l.stop = stop;
+            if (stop != null) for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { l.stop = stop; l.soft = null; }
             say(`${n} kontrat için piyasadan satış istendi${stop != null ? `, kalanın stopu alışa ($${stop.toFixed(2)})` : ""}`); break;
           }
           case "be": case "stop": {
             hold();
             if (x.a === "stop" && x.price != null && !okPrice(x.price)) fail("Geçersiz stop");
             const v = x.a === "be" ? await be() : x.price == null ? null : Math.round(x.price * 100) / 100;
-            for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { l.stop = v; l.err = null; }
+            for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { l.stop = v; l.soft = null; l.err = null; }
             say(v == null ? "Stop kaldırıldı" : `Stop $${v.toFixed(2)} yapıldı`); break;
           }
           case "target": {
@@ -169,7 +263,7 @@ function closeOne(t: Ticket, now: number) {
   t.log.push({ t: now, text: "Tümünü kapat istendi" });
 }
 
-async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number): Promise<void> {
+async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, extra: Pick<Ticket, "sl" | "auto"> = {}): Promise<void> {
   if (!/^[a-z0-9]{8,24}$/.test(x.id)) fail("Geçersiz emir kimliği");
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
@@ -187,10 +281,10 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if ((est as number) * x.qty * 100 > DESK_MAX_COST) fail(`Tutar $${Math.round((est as number) * x.qty * 100)}, sınır $${DESK_MAX_COST}`);
   const t: Ticket = {
     id: x.id, sym, side: x.side, strike: x.strike, expiry: x.expiry, occ, createdAt: now, src: typeof x.src === "string" ? x.src.slice(0, 80) : null,
-    qty: x.qty, type: x.type, limit, autoBe: !!x.autoBe,
+    qty: x.qty, type: x.type, limit, autoBe: !!x.autoBe, ...extra,
     buy: { id: null, tag: `${x.id}-b`, at: now, st: "pending", filled: 0, avg: null, err: null, cancel: false, cancelAt: null, settled: false },
     legs: x.legs.map((l, i) => ({ id: i + 1, qty: l.qty, tp: l.tp, stop: null, mkt: false, ord: null, fills: [], err: null, n: 0 })),
-    log: [{ t: now, text: `Alış gönderildi: ${x.qty} kontrat ${limit != null ? `limit $${limit.toFixed(2)}` : "piyasa"}` }], done: false,
+    log: [{ t: now, text: `${extra.auto ? "Otomatik alış" : "Alış"} gönderildi: ${x.qty} kontrat ${limit != null ? `limit $${limit.toFixed(2)}` : "piyasa"}` }], done: false,
   };
   all.push(t);
   // önce kayıt, sonra emir: kayıt yazılamazsa emir gönderilmez

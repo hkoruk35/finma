@@ -1,8 +1,10 @@
 /**
  * Emir masası zamanlayıcısı (üretim Next.js sunucusu içinde): seans boyunca 4 sn'de bir açık fişleri Tradier sandbox ile eşitler —
  * sayfa kapalıyken de alış dolunca kâr al/stop emirleri konur. Anahtar ya da açık fiş yoksa Tradier'a istek gitmez.
+ * v3.44: otomasyon açıksa motorun yeni tetiklerini de arar (orderDeskAuto.ts).
  */
 import { nyParts } from "./core";
+import { autoTick } from "./orderDeskAuto";
 import { deskTick } from "./orderDeskStore";
 import { deskToken } from "./tradierTrade";
 
@@ -16,7 +18,7 @@ export function startOrderDeskScheduler(): void {
     const n = nyParts(Math.floor(Date.now() / 1000));
     if (running || !deskToken() || n.weekday < 1 || n.weekday > 5 || n.minutes < 565 || n.minutes > 16 * 60 + 20) return;
     running = true;
-    void deskTick().finally(() => { running = false; });
+    void deskTick().then(() => autoTick()).catch((e) => console.error(`[orderdesk] ${e instanceof Error ? e.message : String(e)}`)).finally(() => { running = false; });
   }, TICK_MS);
   state.__orderDeskScheduler.unref();
   console.log(`[orderdesk] zamanlayıcı başladı (sandbox anahtarı ${deskToken() ? "var" : "yok"})`);

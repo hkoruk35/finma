@@ -4,15 +4,16 @@
  * v3.42 (2026-12-16) — EMİR MASASI: panelden Tradier'a alış + kademeli kâr al + stop. Şimdilik yalnız SANDBOX (sanal para),
  * yalnız "admin" rolü (sunucu 401 dönerse hiçbir şey çizilmez), yalnız SPY. Emir mantığı: lib/spyengine/orderDesk.ts.
  *  · BuyTicket: önerilen kontrat, adet ve limit hazır gelir, hepsi değiştirilebilir; iki adımda gönderilir.
+ *  · AutoPanel (v3.44): otomasyon ayarı ve aç/kapa düğmesi; alımı sunucu yapar (lib/spyengine/orderDeskAuto.ts).
  *  · DeskPositions: bekleyen alış ve açık pozisyon düğmeleri.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { nyClock } from "@/lib/spyengine/core";
+import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, isFinal, ladderRows, leftOf, realizedOf, soldOf, targetLabel, tpPrice,
-  type DeskAction, type DeskState, type Leg, type Target, type Ticket,
+  AUTO_MAX_DAY, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, isFinal, ladderRows, leftOf, realizedOf, soldOf, targetLabel, tpPrice,
+  type AutoCfg, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
 } from "@/lib/spyengine/orderDesk";
 
 const f2 = (v: number) => v.toFixed(2);
@@ -99,12 +100,14 @@ function Num({ value, onChange, step, min, max, w, digits = 0, label }: { value:
 }
 
 /** +%10 · +%20 · +%50 · 2x · elle fiyat · hedefsiz */
-function TargetPick({ tp, entry, onChange, disabled }: { tp: Target; entry: number; onChange: (t: Target) => void; disabled?: boolean }) {
+function TargetPick({ tp, entry, onChange, disabled }: { tp: Target; /** null: fiyat bilinmiyor, "Elle" yüzde olur */ entry: number | null; onChange: (t: Target) => void; disabled?: boolean }) {
+  const own = tp.k === "price" || (entry == null && tp.k === "pct" && !CHIPS.some((c) => sameTp(tp, c.tp)));
   const chip = (on: boolean) => `rounded border px-2 py-1 text-[12.5px] font-semibold disabled:opacity-40 ${on ? "border-emerald-400 bg-emerald-500/25 text-emerald-50" : "border-[#2a3648] text-slate-300 hover:border-slate-400"}`;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {CHIPS.map((c) => <button key={c.label} type="button" disabled={disabled} onClick={() => onChange(c.tp)} className={chip(sameTp(tp, c.tp))}>{c.label}</button>)}
-      <button type="button" disabled={disabled} onClick={() => onChange({ k: "price", v: tpPrice(tp, entry) ?? r2(entry * 1.2) })} className={chip(tp.k === "price")}>Elle</button>
+      <button type="button" disabled={disabled} onClick={() => onChange(entry != null ? { k: "price", v: tpPrice(tp, entry) ?? r2(entry * 1.2) } : { k: "pct", v: 0.3 })} className={chip(own)}>Elle</button>
+      {tp.k === "pct" && own && <><Num label="Kâr al yüzdesi" value={Math.round(tp.v * 100)} onChange={(v) => onChange({ k: "pct", v: v / 100 })} step={5} min={1} max={2000} w="w-[56px]" /><span className="text-[12.5px] text-slate-400">%</span></>}
       {tp.k === "price" && <Num label="Kâr al fiyatı" value={tp.v} onChange={(v) => onChange({ k: "price", v })} step={0.01} min={0.01} max={1000} digits={2} w="w-[66px]" />}
       <button type="button" disabled={disabled} onClick={() => onChange({ k: "none" })} className={chip(tp.k === "none")} title="Kâr al emri konmaz, elle satarsın">Hedefsiz</button>
     </span>
@@ -114,6 +117,51 @@ function TargetPick({ tp, entry, onChange, disabled }: { tp: Target; entry: numb
 const Badge = ({ d }: { d: DeskState }) => <span className="rounded border border-violet-400/60 bg-violet-500/15 px-2 py-0.5 text-[11.5px] font-bold text-violet-200">SANDBOX · sanal para{d.account ? ` · ${d.account}` : ""}</span>;
 
 interface Row { qty: number; tp: Target }
+
+/** kâr al satırları: adetler toplamı kontrat sayısı. `entry` null → fiyat bilinmiyor (otomasyon), yalnız yüzde hedef */
+function TargetRows({ rows, qty, entry, onChange }: { rows: Row[]; qty: number; entry: number | null; onChange: (r: Row[]) => void }) {
+  /** artan komşudan alınır, azalan komşuya geçer */
+  const bump = (i: number, d: 1 | -1) => {
+    const o = rows.map((r) => ({ ...r }));
+    const j = d > 0 ? o.map((r, k) => ({ k, q: r.qty })).filter((x) => x.k !== i && x.q > 0).sort((a, b) => b.q - a.q)[0]?.k : i === o.length - 1 ? i - 1 : i + 1;
+    if (j == null || j < 0 || (d < 0 && o[i].qty < 1)) return;
+    o[i].qty += d; o[j].qty -= d;
+    onChange(o.filter((r) => r.qty > 0));
+  };
+  const addRow = () => {
+    const o = rows.map((r) => ({ ...r })), big = o.reduce((a, r) => (r.qty > a.qty ? r : a));
+    big.qty -= 1;
+    const free = CHIPS.find((c) => !o.some((r) => sameTp(r.tp, c.tp)))?.tp ?? { k: "none" as const };
+    onChange([...o, { qty: 1, tp: free }]);
+  };
+  return (
+    <>
+      {rows.map((r, i) => {
+        const p = entry != null ? tpPrice(r.tp, entry) : null;
+        return (
+          <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#1c2635] px-2 py-1.5">
+            <span className="inline-flex items-center gap-1 font-mono text-[13px] font-bold">
+              {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini azalt" onClick={() => bump(i, -1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">−</button>}
+              <span className="min-w-[68px] text-center">{r.qty} kontrat</span>
+              {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini artır" onClick={() => bump(i, 1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">+</button>}
+            </span>
+            <TargetPick tp={r.tp} entry={entry} onChange={(tp) => onChange(rows.map((x, k) => (k === i ? { ...x, tp } : x)))} />
+            <span className="font-mono text-[12.5px] text-slate-400">{entry != null && p != null ? <>${f2(p)} <b className={tone(p - entry)}>{usdS((p - entry) * r.qty * 100)}</b></> : r.tp.k === "none" ? "elle satılır" : null}</span>
+          </div>
+        );
+      })}
+      {rows.length < qty && <button type="button" onClick={addRow} className={`${BTN} ${PLAIN} self-start`}>+ Hedef ekle</button>}
+    </>
+  );
+}
+
+const Presets = ({ qty, onPick }: { qty: number; onPick: (r: Row[]) => void }) => (
+  <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-400">
+    Kâr al dağılımı
+    <button type="button" onClick={() => onPick([{ qty, tp: { k: "pct", v: 0.2 } }])} className={`${BTN} ${PLAIN}`}>Hepsi +%20</button>
+    {qty > 1 && <button type="button" onClick={() => onPick(ladderRows(qty))} className={`${BTN} ${PLAIN}`}>Kademeli 10 / 20 / 50 / 2x</button>}
+  </div>
+);
 export interface TicketSeed { side: OptSide; strike: number; expiry: string; limit: number; qty: number; ask: number | null; src: string | null }
 
 /** Alış formu: elle değiştirilmeyen alanlar öneriyi izler. Önerilen kontrat değişince adet ve hedefler kalır, limit ve onay sıfırlanır.
@@ -134,21 +182,6 @@ export function BuyTicket({ desk, seed, sample, block }: { desk: Desk; seed: Tic
   const rows = fitRows(rowsU, qty);
   const entry = market ? seed.ask ?? limit : limit, cost = entry * qty * 100;
   const why = !s.configured ? "Tradier sandbox anahtarı sunucuda tanımlı değil, emir gönderilemez." : block ?? null;
-  const setRow = (i: number, p: Partial<Row>) => setRows(rows.map((r, k) => (k === i ? { ...r, ...p } : r)));
-  /** satır adedi: artan komşudan alınır, azalan komşuya geçer (toplam = kontrat sayısı) */
-  const bump = (i: number, d: 1 | -1) => {
-    const o = rows.map((r) => ({ ...r }));
-    const j = d > 0 ? o.map((r, k) => ({ k, q: r.qty })).filter((x) => x.k !== i && x.q > 0).sort((a, b) => b.q - a.q)[0]?.k : i === o.length - 1 ? i - 1 : i + 1;
-    if (j == null || j < 0 || (d < 0 && o[i].qty < 1)) return;
-    o[i].qty += d; o[j].qty -= d;
-    setRows(o.filter((r) => r.qty > 0));
-  };
-  const addRow = () => {
-    const o = rows.map((r) => ({ ...r })), big = o.reduce((a, r) => (r.qty > a.qty ? r : a));
-    big.qty -= 1;
-    const free = CHIPS.find((c) => !o.some((r) => sameTp(r.tp, c.tp)))?.tp ?? { k: "none" as const };
-    setRows([...o, { qty: 1, tp: free }]);
-  };
   const go = async () => {
     const id = newId();
     const ok = await desk.act({ a: "open", id, side: seed.side, strike: seed.strike, expiry: seed.expiry, qty, type: market ? "market" : "limit", limit: market ? null : limit, legs: rows, autoBe: autoBe && rows.length > 1, src: seed.src });
@@ -182,27 +215,9 @@ export function BuyTicket({ desk, seed, sample, block }: { desk: Desk; seed: Tic
         )}
       </div>
       <div className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-400">
-          Kâr al dağılımı
-          <button type="button" onClick={() => setRows([{ qty, tp: { k: "pct", v: 0.2 } }])} className={`${BTN} ${PLAIN}`}>Hepsi +%20</button>
-          {qty > 1 && <button type="button" onClick={() => setRows(ladderRows(qty))} className={`${BTN} ${PLAIN}`}>Kademeli 10 / 20 / 50 / 2x</button>}
-        </div>
-        {rows.map((r, i) => {
-          const p = tpPrice(r.tp, entry);
-          return (
-            <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#1c2635] px-2 py-1.5">
-              <span className="inline-flex items-center gap-1 font-mono text-[13px] font-bold">
-                {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini azalt" onClick={() => bump(i, -1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">−</button>}
-                <span className="min-w-[68px] text-center">{r.qty} kontrat</span>
-                {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini artır" onClick={() => bump(i, 1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">+</button>}
-              </span>
-              <TargetPick tp={r.tp} entry={entry} onChange={(tp) => setRow(i, { tp })} />
-              <span className="font-mono text-[12.5px] text-slate-400">{p != null ? <>${f2(p)} <b className={tone(p - entry)}>{usdS((p - entry) * r.qty * 100)}</b></> : "elle satılır"}</span>
-            </div>
-          );
-        })}
+        <Presets qty={qty} onPick={setRows} />
+        <TargetRows rows={rows} qty={qty} entry={entry} onChange={setRows} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          {rows.length < qty && <button type="button" onClick={addRow} className={`${BTN} ${PLAIN}`}>+ Hedef ekle</button>}
           {rows.length > 1 && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={autoBe} onChange={(e) => setAutoBe(e.target.checked)} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
         </div>
       </div>
@@ -232,7 +247,7 @@ function LegRow({ t, l, desk, entry }: { t: Ticket; l: Leg; desk: Desk; entry: n
         {left > 0 && (l.mkt ? <span className="text-amber-200">{left} piyasadan satılıyor</span> : (
           <>
             <span className="text-emerald-200">{tp != null ? <>kâr al {targetLabel(l.tp)}{l.tp.k === "pct" && <b className="font-mono"> ${f2(tp)}</b>}</> : "hedefsiz"}</span>
-            <span className={l.stop != null ? "text-rose-200" : "text-slate-500"}>{l.stop != null ? <>stop <b className="font-mono">${f2(l.stop)}</b></> : "stop yok"}</span>
+            <span className={l.stop != null || l.soft != null ? "text-rose-200" : "text-slate-500"}>{l.stop != null ? <>stop <b className="font-mono">${f2(l.stop)}</b></> : l.soft != null ? <>stop <b className="font-mono">${f2(l.soft)}</b> (sunucu izliyor)</> : "stop yok"}</span>
             <button type="button" onClick={() => setEdit(edit ? null : l.tp)} className="font-semibold text-sky-300 hover:text-sky-200">{edit ? "vazgeç" : "hedefi değiştir"}</button>
           </>
         ))}
@@ -254,13 +269,14 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
   const q = desk.state?.quotes[t.occ] ?? null, entry = t.buy.avg ?? t.limit ?? 0, held = heldOf(t);
   const waiting = !isFinal(t.buy.st), bid = q?.bid ?? null, real = realizedOf(t);
   const openPnl = bid != null && held > 0 && t.buy.avg != null ? (bid - t.buy.avg) * held * 100 : null;
-  const hasStop = t.legs.some((l) => leftOf(l) > 0 && !l.mkt && l.stop != null), free = t.legs.filter((l) => !l.mkt).reduce((a, l) => a + leftOf(l), 0);
+  const hasStop = t.legs.some((l) => leftOf(l) > 0 && !l.mkt && (l.stop != null || l.soft != null)), free = t.legs.filter((l) => !l.mkt).reduce((a, l) => a + leftOf(l), 0);
   const go = (x: DeskAction) => void desk.act(x);
   const b = desk.busy;
   return (
     <div className={`flex flex-col gap-2 rounded-md border px-3 py-2 ${t.done ? "border-[#1c2635] opacity-80" : "border-violet-400/50 bg-violet-500/[0.06]"}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <b className={`font-mono text-[14px] ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}</b>
+        {t.auto && <span className="rounded border border-sky-400/50 bg-sky-500/10 px-1.5 text-[11.5px] font-semibold text-sky-200">otomatik</span>}
         {waiting ? <span className="text-[12.5px] text-sky-200">Alış bekliyor: {t.qty} kontrat {t.type === "limit" ? `$${f2(t.limit as number)} limit` : "piyasa"}{t.buy.filled > 0 && `, ${t.buy.filled} doldu`}</span>
           : t.buy.filled > 0 ? <span className="font-mono text-[12.5px] text-slate-300">{t.buy.filled} kontrat, alış ${f2(entry)}{!t.done && `, elde ${held}`}</span>
           : <span className="text-[12.5px] text-slate-400">{t.buy.err ?? "Alış iptal edildi"}</span>}
@@ -306,5 +322,76 @@ export function DeskPositions({ desk }: { desk: Desk }) {
       {act.slice().reverse().map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}
       {done.length > 0 && <details><summary className="cursor-pointer text-[12.5px] text-slate-400">Bugün kapananlar ({done.length})</summary><div className="mt-2 flex flex-col gap-2">{done.map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}</div></details>}
     </section>
+  );
+}
+
+const SLS: [string, number | null][] = [["−%10", 0.1], ["−%20", 0.2], ["−%30", 0.3], ["Stopsuz", null]];
+const pick = (on: boolean) => `rounded border px-2 py-1 text-[12.5px] font-semibold ${on ? "border-sky-400 bg-sky-500/25 text-sky-50" : "border-[#2a3648] text-slate-300 hover:border-slate-400"}`;
+const Field = ({ label, children }: { label: string; children: ReactNode }) => <div><div className="mb-1 text-[12.5px] text-slate-400">{label}</div><div className="flex flex-wrap items-center gap-1.5">{children}</div></div>;
+
+/** v3.44 otomasyon: pasifken ayarlanır, açılınca motorun her yeni tetiğini sunucu bu ayarla alır */
+export function AutoPanel({ desk }: { desk: Desk }) {
+  const [draft, setDraft] = useState<AutoCfg | null>(null);
+  const [openU, setOpen] = useState(false);
+  const [ownSl, setOwnSl] = useState(false);
+  const [showLog, setShowLog] = useState(false);
+  const s = desk.state;
+  if (!s?.configured) return null;
+  const a = s.auto, c = draft ?? a.cfg, set = (p: Partial<AutoCfg>) => setDraft({ ...c, ...p });
+  const customSl = ownSl || !SLS.some(([, v]) => v === c.sl);
+  return (
+    <div className={`flex flex-col gap-2.5 rounded-md border px-3 py-2.5 text-slate-200 ${a.on ? "border-emerald-400/70 bg-emerald-500/10" : "border-[#2a3648] bg-[#0b1019]"}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <b className="text-[13px]">Otomasyon</b>
+        <span className={`rounded border px-2 py-0.5 text-[12.5px] font-bold ${a.on ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : "border-[#2a3648] text-slate-400"}`}>{a.on ? "AKTİF" : "PASİF, takip manuel"}</span>
+        <Badge d={s} />
+        {a.on ? <button type="button" disabled={desk.busy} onClick={() => void desk.act({ a: "auto", on: false })} className={`${BTN} border-rose-400/70 bg-rose-500/20 text-rose-100`}>Pasif yap</button>
+          : <button type="button" onClick={() => setOpen(!openU)} className={`${BTN} ${PLAIN}`}>{openU ? "Ayarları gizle" : "Ayarla ve aç"}</button>}
+      </div>
+      {a.on ? (
+        <div className="text-[12.5px] leading-snug">
+          {autoText(a.cfg)}
+          <div className="mt-0.5 text-slate-400">Motor tetik verince sunucu kendisi alır, sayfa kapalı olsa da çalışır. Ayar değiştirmek için önce pasif yap.</div>
+        </div>
+      ) : openU && (
+        <>
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+            <Field label="Kontrat"><Num label="Otomasyon kontrat sayısı" value={c.qty} onChange={(v) => set({ qty: v, legs: fitRows(c.legs, v) })} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" /></Field>
+            <Field label="Alış emri">{([["Limit", "limit"], ["Piyasa", "market"]] as const).map(([t, v]) => <button key={v} type="button" onClick={() => set({ type: v })} className={pick(c.type === v)}>{t}</button>)}</Field>
+            {c.type === "limit" && (
+              <>
+                <Field label="Tetik priminin altı, %"><Num label="Limit yüzdesi" value={Math.round(c.below * 100)} onChange={(v) => set({ below: v / 100 })} step={1} min={0} max={50} w="w-[48px]" /></Field>
+                <Field label="Bekleme, dakika"><Num label="Limit bekleme süresi" value={c.wait} onChange={(v) => set({ wait: v })} step={1} min={1} max={30} w="w-[48px]" /></Field>
+                <Field label="Dolmazsa">{([["Piyasadan al", "market"], ["İptal et", "cancel"]] as const).map(([t, v]) => <button key={v} type="button" onClick={() => set({ after: v })} className={pick(c.after === v)}>{t}</button>)}</Field>
+              </>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Presets qty={c.qty} onPick={(legs) => set({ legs })} />
+            <TargetRows rows={c.legs} qty={c.qty} entry={null} onChange={(legs) => set({ legs })} />
+          </div>
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
+            <Field label="Stop (alışın altında)">
+              {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}
+              <button type="button" onClick={() => { setOwnSl(true); set({ sl: c.sl ?? 0.25 }); }} className={pick(customSl)}>Elle</button>
+              {customSl && c.sl != null && <><Num label="Stop yüzdesi" value={Math.round(c.sl * 100)} onChange={(v) => set({ sl: v / 100 })} step={1} min={1} max={95} w="w-[48px]" /><span className="text-[12.5px] text-slate-400">%</span></>}
+            </Field>
+            <div className="flex flex-col gap-1 text-[12.5px] text-slate-300">
+              {c.legs.length > 1 && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.autoBe} onChange={(e) => set({ autoBe: e.target.checked })} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
+              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.eod} onChange={(e) => set({ eod: e.target.checked })} /> 15:50 ET&apos;de elde kalanı sat</label>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
+            <Sure key={JSON.stringify(c)} disabled={desk.busy} ask="ONAYLA: otomasyonu aç" onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, c.qty) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">Otomasyonu aç</Sure>
+            <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
+          </div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. Açıldıktan sonra gelen her yeni tetik alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde tek pozisyon. Pasif yapınca yeni alış olmaz; açık pozisyonun kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+        </>
+      )}
+      {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}
+      {desk.msg && <div className="text-[12.5px] font-semibold text-rose-300">{desk.msg}</div>}
+      {a.log.length > 0 && <button type="button" onClick={() => setShowLog((v) => !v)} className="self-start text-[11.5px] text-slate-500 hover:text-slate-300">{showLog ? "▾" : "▸"} Otomasyon günlüğü ({a.log.length})</button>}
+      {showLog && <div className="flex flex-col gap-0.5 text-[11.5px] text-slate-400">{a.log.slice().reverse().map((x, i) => <div key={i}><span className="font-mono text-slate-500">{nyParts(x.t).ymd.slice(5).split("-").reverse().join(".")} {nyClock(x.t)}</span> {x.text}</div>)}</div>}
+    </div>
   );
 }

@@ -171,6 +171,8 @@
  * v3.42 (2026-12-16, KULLANICI KURALI) — v3.41'in süre/sıkışma çıkışı yalnız YÖNLENDİRME: kayıtta tek kural +%20 kâr al.
  *     EMİR MASASI (OrderDesk.tsx · orderDesk*.ts) — panelden Tradier SANDBOX hesabına alış + kademeli kâr al / stop; yalnız admin, yalnız SPY.
  * v3.43 (2026-12-16) — alış formu her saatte görünür: öneri yokken örnek kontratla ve kapalı düğmeyle (v3.42'de 15:00 sonrası gizleniyordu).
+ * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU: baştan ayarlanan limit · adet · kâr al · stop; açıkken motorun her tetiğini sunucu alır
+ *     (orderDeskAuto.ts · liveTrack.ts sayfayla aynı girdi), pasifken takip manuel. Yalnız sandbox. Tetik/çıkış kuralları değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -181,7 +183,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.43";
+export const TRACK_VERSION = "3.44";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

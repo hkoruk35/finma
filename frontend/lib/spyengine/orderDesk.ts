@@ -9,7 +9,8 @@
  * Güvenceler:
  *  · Emir kimliği gönderilmeden ÖNCE kaydedilir (etiket); yanıt gelmezse emir etiketinden bulunur. Belirsiz alış tekrar gönderilmez.
  *  · Satışların toplamı eldeki adedi aşamaz (dolan − satılan − açık satış emirleri).
- *  · Kâr al + stop birlikteyse OCO (biri dolunca diğeri iptal). Stop reddedilirse kâr al emri geri konur.
+ *  · Kâr al + stop birlikteyse OCO (biri dolunca diğeri iptal). Stop reddedilirse kâr al emri geri konur, stopu sunucu izler
+ *    (`soft`: satış fiyatı seviyeye inince piyasadan satar).
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
@@ -28,6 +29,8 @@ export interface Leg {
   qty: number;
   tp: Target;
   stop: number | null;
+  /** Tradier'ın kabul etmediği stop: sunucu izler */
+  soft?: number | null;
   /** piyasadan sat istendi */
   mkt: boolean;
   ord: LegOrder | null;
@@ -53,6 +56,10 @@ export interface Ticket {
   limit: number | null;
   /** ilk kâr al dolunca kalanların stopu alışa */
   autoBe: boolean;
+  /** alış dolunca konacak stop (alışın altında oran, 0.3 = −%30) */
+  sl?: number | null;
+  /** otomasyon aldı: limit kaç dk beklenir, dolmazsa ne yapılır, gün sonunda satılır mı */
+  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean } | null;
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
@@ -93,6 +100,22 @@ function fitLegs(t: Ticket, n: number) {
   t.legs = t.legs.filter((l) => l.qty > 0);
 }
 
+function softStop(t: Ticket, l: Leg, now: number, why: string) {
+  l.soft = l.stop;
+  l.stop = null;
+  note(t, now, `Tradier stopu kabul etmedi (${why}); ${usd(l.soft)} stopunu sunucu izliyor`);
+}
+
+/** Sunucunun izlediği stoplar: satış fiyatı (bid) seviyeye indiyse parçayı piyasadan sattırır */
+export function checkSoft(t: Ticket, bid: number | null, now: number): boolean {
+  let hit = false;
+  if (bid != null && bid > 0 && !t.done) for (const l of t.legs) if (l.soft != null && !l.mkt && leftOf(l) > 0 && bid <= l.soft) {
+    note(t, now, `Stop seviyesine gelindi (${usd(l.soft)}, satış fiyatı ${usd(bid)}): ${leftOf(l)} kontrat piyasadan satılacak`);
+    l.mkt = true; l.err = null; l.soft = null; hit = true;
+  }
+  return hit;
+}
+
 /** Bir tur: emirlerin son hâlini işler, gereken tek sonraki adımı gönderir. Değişen bir şey olduysa true. */
 export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): Promise<boolean> {
   if (t.done) return false;
@@ -122,6 +145,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
     b.settled = true;
     fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
+    else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
   }
 
   // ── çıkış parçaları (alış emri kapanmadan satış emri konmaz: kısmi dolumda adet değişmesin) ──
@@ -144,12 +168,12 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
         l.fills.push({ qty: v.exec, px: v.avg ?? 0, t: c.now, why: v.why });
         note(t, c.now, `${v.exec} kontrat satıldı (${v.why}): ${usd(v.avg)}`);
         if (v.why === "kâr al" && t.autoBe) {
-          for (const x of t.legs) if (x !== l && leftOf(x) > 0 && x.stop == null && !x.mkt) { x.stop = c2(entry); note(t, c.now, `İlk kâr alındı, kalan ${leftOf(x)} kontratın stopu alışa çekiliyor (${usd(entry)})`); }
+          for (const x of t.legs) if (x !== l && leftOf(x) > 0 && (x.stop ?? x.soft ?? 0) < c2(entry) && !x.mkt) { x.stop = c2(entry); x.soft = null; note(t, c.now, `İlk kâr alındı, kalan ${leftOf(x)} kontratın stopu alışa çekiliyor (${usd(entry)})`); }
         }
       }
       if (leftOf(l) <= 0) continue;
       if (v.status === "rejected") {
-        if (o.tp != null && o.stop != null) { l.stop = null; note(t, c.now, `Stop reddedildi (${v.reason ?? "neden yok"}); yalnız kâr al emri konuyor`); }
+        if (o.stop != null) softStop(t, l, c.now, v.reason ?? "neden yok");
         else { l.err = v.reason ?? "Tradier reddetti"; note(t, c.now, `Satış reddedildi: ${l.err}`); }
       } else if (v.status === "canceled" && o.cancelAt == null) { l.err = "Emir Tradier tarafında iptal edilmiş"; note(t, c.now, l.err); }
     }
@@ -177,7 +201,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
       else if ("retry" in r) l.ord = null;
       else if ("rejected" in r) {
         l.ord = null;
-        if (want.tp != null && want.stop != null) { l.stop = null; note(t, c.now, `Stop reddedildi (${r.rejected}); yalnız kâr al emri konuyor`); }
+        if (want.stop != null) softStop(t, l, c.now, r.rejected);
         else { l.err = r.rejected; note(t, c.now, `Satış reddedildi: ${r.rejected}`); }
       }
       if ("id" in r) note(t, c.now, want.mkt ? `${left} kontrat piyasadan satılıyor` : `${left} kontrat için emir kondu:${want.tp != null ? ` kâr al ${usd(want.tp)}` : ""}${want.stop != null ? ` stop ${usd(want.stop)}` : ""}`);
@@ -223,6 +247,49 @@ export function ladderRows(n: number): { qty: number; tp: Target }[] {
 
 export const targetLabel = (tp: Target) => (tp.k === "none" ? "hedefsiz" : tp.k === "price" ? `$${tp.v.toFixed(2)}` : tp.v >= 1 && Number.isInteger(tp.v) ? `${1 + tp.v}x` : `+%${Math.round(tp.v * 100)}`);
 
+// ── v3.44 otomasyon ──
+export interface AutoCfg {
+  qty: number;
+  type: "limit" | "market";
+  /** limit: tetik priminin bu kadar altı (0.12 = %12) */
+  below: number;
+  /** limit en çok kaç dakika beklenir, dolmazsa */
+  wait: number;
+  after: "market" | "cancel";
+  legs: { qty: number; tp: Target }[];
+  /** stop: alışın altında oran; null = stopsuz */
+  sl: number | null;
+  /** ilk kâr alınınca kalanın stopu alışa */
+  autoBe: boolean;
+  /** 15:50 ET'de elde kalanı sat */
+  eod: boolean;
+}
+export const AUTO_DEFAULT: AutoCfg = { qty: 2, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: 2, tp: { k: "pct", v: 0.2 } }], sl: 0.3, autoBe: false, eod: true };
+/** otomasyonun günde alacağı en çok işlem */
+export const AUTO_MAX_DAY = 5;
+export const AUTO_EOD_MIN = 15 * 60 + 50;
+export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[] }
+const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as number) >= a && (v as number) <= b;
+const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
+/** gelen ayarı doğrular; geçersizse hata metni */
+export function autoCfgError(c: AutoCfg | null | undefined): string | null {
+  if (!c || !int(c.qty, 1, DESK_MAX_QTY)) return `Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`;
+  if (c.type !== "limit" && c.type !== "market") return "Geçersiz emir türü";
+  if (!frac(c.below, 0, 0.5)) return "Limit, tetik priminin en çok %50 altı olabilir";
+  if (!int(c.wait, 1, 30) || (c.after !== "market" && c.after !== "cancel")) return "Geçersiz bekleme ayarı";
+  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, DESK_MAX_QTY) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== c.qty) return "Kâr al dağılımı kontrat sayısına uymuyor";
+  if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
+  return null;
+}
+export const autoText = (c: AutoCfg) => [
+  `${c.qty} kontrat`,
+  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
+  `kâr al ${c.legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}`,
+  c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
+  ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),
+  ...(c.eod ? ["15:50'de kalanı sat"] : []),
+].join(" · ");
+
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
   env: "sandbox";
@@ -231,6 +298,7 @@ export interface DeskState {
   account: string | null;
   error: string | null;
   tickets: Ticket[];
+  auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null };
   /** sandbox fiyatları (Tradier: 15 dk gecikmeli) — OCC sembolüne göre */
   quotes: Record<string, DeskQuote>;
 }
@@ -245,4 +313,6 @@ export type DeskAction =
   | { a: "target"; id: string; leg: number; tp: Target }
   | { a: "retry"; id: string }
   | { a: "close"; id: string }
-  | { a: "closeAll" };
+  | { a: "closeAll" }
+  | { a: "auto"; on: true; cfg: AutoCfg }
+  | { a: "auto"; on: false };
