@@ -22,6 +22,7 @@ import type { OptionLadder } from "@/lib/spyengine/optionFetch";
 import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
 import { AutoPanel, BuyTicket, DeskPositions, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
+import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
   applyReal, limitOf, modelPick, cutDue, holdRead, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
@@ -707,11 +708,19 @@ export default function ContractPanel({
             {(lateNoEntry || !ctx || (!plan && !focus)) && sample && <BuyTicket desk={desk} seed={sample} sample block={deskHours ?? "Motor kontrat önerince alış düğmesi açılır."} />}
           </section>
 
-          {/* ── 2. BUGÜNKÜ OPSİYON TAKİBİ ── */}
+          {/* ── 2. KONTRAT TAKİBİ VE ARŞİVİ (v3.48: sekmeler + 1 dk grafik) ── */}
+          {!replay && today && (
+            <section className="flex flex-col gap-2">
+              <SectionHead n={2} title="Kontrat takibi ve arşivi" sub={`Her kontrat ayrı sekmede, ${real ? "gerçek 1 dakikalık prim" : "model prim"} grafiğiyle; arşiv 17.12.2026'dan itibaren gün gün`} />
+              <ContractTabs symbol={symbol} today={today} recs={recs} feed={prem} liveOf={liveOf} nameOf={(r) => ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))} real={real} m1={m1 ?? []} m5={m5} />
+            </section>
+          )}
+
+          {/* ── 3. BUGÜNKÜ OPSİYON TAKİBİ ── */}
           {recs.length > 0 && (
             <section className="flex flex-col gap-2">
               <SectionHead
-                n={2}
+                n={replay ? 2 : 3}
                 title="Bugünkü opsiyon takibi"
                 sub={`${tpPctTxt}'de kâr alınır ve işaretlenir; kontrat 15m yön dönene kadar taşınır — "taşısaydık" sonucu ayrıca görünür`}
                 right={

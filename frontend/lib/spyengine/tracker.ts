@@ -179,6 +179,8 @@
  *     Emirlerim: konulan / oluşan sermaye, açık pozisyonda −%10/20/30 stop düğmeleri.
  * v3.47 (2026-12-17, kullanıcı kararı) — "ilk 1m mumda prim düşmüyorsa hemen al" KALDIRILDI, alış yalnız 3 dk kuralıyla. Ölçüm (18 seans, 194 işlem,
  *     model prim): işlem başı ort. −%0,9 (3 dk) → −%3,6 (1. dakika).
+ * v3.48 (2026-12-17, kullanıcı talebi) — Kontrat takibi ve arşivi: her kontrat kendi sekmesinde 1 dk prim grafiğiyle (Takipte / Arşiv,
+ *     17 Ara'dan itibaren gün seçimi). Karar kuralı değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -189,7 +191,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.47";
+export const TRACK_VERSION = "3.48";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
