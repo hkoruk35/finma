@@ -400,7 +400,6 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             </Field>
             <div className="flex flex-col gap-1 text-[12.5px] text-slate-300">
               {c.legs.length > 1 && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.autoBe} onChange={(e) => set({ autoBe: e.target.checked })} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
-              {c.type === "limit" && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.early !== false} onChange={(e) => set({ early: e.target.checked })} /> 1. dakikada prim düşmüyorsa limiti bekleme, piyasadan al</label>}
               <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.eod} onChange={(e) => set({ eod: e.target.checked })} /> 15:50 ET&apos;de elde kalanı sat</label>
             </div>
           </div>
