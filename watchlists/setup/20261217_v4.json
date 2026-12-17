@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "KODK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 9.89,
+        "entry_zone": "9.60 - 10.18",
+        "SL": 8.72,
+        "TP": 12.22
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "VIAV",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 36.51,
+        "entry_zone": "35.37 - 37.65",
+        "SL": 31.96,
+        "TP": 45.62
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "MRNA",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 269.28,
+        "entry_zone": "259.46 - 279.10",
+        "SL": 229.98,
+        "TP": 347.87
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "NTAP",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 190.27,
+        "entry_zone": "185.47 - 195.07",
+        "SL": 171.07,
+        "TP": 228.68
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "ALGM",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 33.63,
+        "entry_zone": "32.63 - 34.63",
+        "SL": 29.62,
+        "TP": 41.66
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "CECO",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 61.65,
+        "entry_zone": "59.89 - 63.42",
+        "SL": 54.59,
+        "TP": 75.79
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "CMPS",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 10.63,
+        "entry_zone": "10.30 - 10.96",
+        "SL": 9.31,
+        "TP": 13.26
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "AMD",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 498.82,
+        "entry_zone": "483.20 - 514.44",
+        "SL": 436.35,
+        "TP": 623.75
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "MXL",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 54.0,
+        "entry_zone": "52.00 - 56.00",
+        "SL": 45.99,
+        "TP": 70.03
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "MRVL",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 174.26,
+        "entry_zone": "168.95 - 179.57",
+        "SL": 153.01,
+        "TP": 216.76
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "INTC",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 58.09,
+        "entry_zone": "56.37 - 59.81",
+        "SL": 51.22,
+        "TP": 71.83
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "BE",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 213.85,
+        "entry_zone": "204.85 - 222.85",
+        "SL": 177.85,
+        "TP": 285.85
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "COHR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 283.88,
+        "entry_zone": "273.15 - 294.61",
+        "SL": 240.97,
+        "TP": 369.71
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "CRWV",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 51.04,
+        "entry_zone": "48.75 - 53.33",
+        "SL": 41.88,
+        "TP": 69.35
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "NBIS",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 102.01,
+        "entry_zone": "97.16 - 106.86",
+        "SL": 82.6,
+        "TP": 140.83
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "WOLF",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 29.34,
+        "entry_zone": "28.23 - 30.46",
+        "SL": 24.89,
+        "TP": 38.26
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "ALAB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 237.43,
+        "entry_zone": "228.08 - 246.78",
+        "SL": 200.05,
+        "TP": 312.19
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "CRDO",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 105.43,
+        "entry_zone": "101.02 - 109.84",
+        "SL": 87.79,
+        "TP": 140.71
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "ATEX",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 108.97,
+        "entry_zone": "104.07 - 113.88",
+        "SL": 89.36,
+        "TP": 148.21
+    },
+    {
+        "date": "2026-12-17 18:00",
+        "symbol": "CIFR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 7.39,
+        "entry_zone": "6.95 - 7.84",
+        "SL": 5.61,
+        "TP": 10.96
+    }
+]
