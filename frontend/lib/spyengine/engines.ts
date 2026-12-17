@@ -46,7 +46,7 @@ export interface EngineDef {
 
 /** kayıt sürümü = motor sürümü + sembol + TRACK_CFG'den farkların kısa parmak izi (ayar değişince geriye dönük kayıtlar yenilenir) */
 /** yalnız ileri tarihten (…From) itibaren çalışan ayarlar geçmiş günleri değiştirmez → kayıt sürümüne girmez (arşiv yeniden üretilmez) */
-const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From", "indecMode", "indecFlatBars", "indecFlatAtr5", "indecFrom", "pmRvolStrict", "pmRvolStrictFrom", "gapSweepRelease", "gapSweepSlopeBars", "gapSweepFrom"]);
+const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From", "indecMode", "indecFlatBars", "indecFlatAtr5", "indecFrom", "pmRvolStrict", "pmRvolStrictFrom", "gapSweepRelease", "gapSweepSlopeBars", "gapSweepFrom", "reentry15", "reentrySide", "reentryImpulse", "reentryFrom"]);
 
 function versionOf(sym: string, cfg: TrackCfg): string {
   const diff = JSON.stringify(Object.keys(cfg).filter((k) => !FUTURE_ONLY_KEYS.has(k)).filter((k) => JSON.stringify(cfg[k as keyof TrackCfg]) !== JSON.stringify(TRACK_CFG[k as keyof TrackCfg])).sort().map((k) => [k, cfg[k as keyof TrackCfg]]));
@@ -127,6 +127,12 @@ const PM_VOL: Partial<TrackCfg> = { pmRvolStrict: true, pmRvolStrictFrom: "2026-
  *   kapı tamamen kalkarsa 176 · 8 · 16.095 · 31,8 · −6,4 · gap'in %75'i geri alınınca 175 · 7 · 16.363 · 32,6 · −6,4 · yalnız güçlü dönüş 176 · 8 · 16.035 · 31,6 (üçü de reddedildi).
  *  Aynı kural: QQQ değişmez · SPX 146,7k → 149,8k $ · IWM 34,1 → 31,4R (kötü) — istek SPY içindi, diğerlerinde açılmadı. */
 const GAP_SWEEP: Partial<TrackCfg> = { gapSweepRelease: true, gapSweepFrom: "2026-12-17" };
+/** v3.46 YENİ İŞLEM İÇİN YENİ 15m KAPANIŞ (2026-12-17, KULLANICI KARARI: "5m arayla aynı kontrattan tekrar işlem önermesin, yeni 15m mum
+ *  kapanışı beklensin, momentum ölçülsün") — YALNIZ SPY, 17 Ara 12:00 ET'den. Önceki tetikten sonra bir 15m mum kapanmalı ve o mum işlem yönünde olmalı.
+ *  Bugün: 10:05 CALL'dan 5 dk sonraki 10:10 CALL elenirdi. Ölçüm 44 seans (15 Eki–16 Ara, opsiyon +%20, model prim; işlem · TP'siz · $ · R):
+ *   mevcut 166 · 5 · 17.239 · 28,4 → yalnız bekle 158 · 5 · 15.502 · 27,4 → SEÇİLEN (15m yönde) 140 · 4 · 14.783 · 22,7 · öncekinin ötesinde 138 · 4 · 14.553 ·
+ *   30 dk itki ≥ 1 136 · 4 · 14.228 · 29,1. Kazancı artırmaz, işlem sayısını azaltır; QQQ 14,9k → 11,5k $, IWM 4,7k → 4,4k $ → o motorlarda açılmadı. */
+const REENTRY: Partial<TrackCfg> = { reentry15: "color", reentryFrom: "2026-12-17T12:00" };
 export const IWM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, net15Atr: 0.3, live15: true, live15Exit: true, ...PM_WEAK, ...INDEC };
 /** NVDA — sert ve hızlı: çok geniş stoplu (> 2 ATR5) girişler yok, zayıf 15m teyidinde ek 5m onayı beklenmez (geç kalıyordu),
  *  aşırı testere günde (VWAP 8+ kez kesildi) yeni giriş yok. 139 işlem +0,2R (−5,7 / −2,0 / +7,9) → 128 işlem %52 +13,0R (−0,3 / −0,7 / +14,0).
@@ -193,7 +199,7 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
     stream: "/api/admin/spyengine/v2", optlevels: "/api/admin/spyengine/v2/optlevels",
     openForecast: "/api/admin/spyengine/v2/openforecast", closeForecast: "/api/admin/spyengine/v2/forecast",
     riskKey: "spyengine_risk_usd", cls: "border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/30",
-    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333, ...INDEC, ...PM_VOL, ...GAP_SWEEP }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca ya da 17 Ara'dan seviye süpürülüp dönüş güçlenince kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası RVOL ≥ 1,5 (16 Ara'dan trend gününde de) · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
+    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333, ...INDEC, ...PM_VOL, ...GAP_SWEEP, ...REENTRY }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca ya da 17 Ara'dan seviye süpürülüp dönüş güçlenince kalkar) · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası RVOL ≥ 1,5 (16 Ara'dan trend gününde de) · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
   },
   QQQ: {
     symbol: "QQQ", name: "Nasdaq 100 ETF", page: "/admin/qqqengine/v1",

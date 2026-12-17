@@ -11,7 +11,7 @@ import {
   type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
-import { occSymbol } from "./tradier";
+import { occSymbol, tradierBars, tradierOptionQuotes } from "./tradier";
 import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
@@ -84,23 +84,47 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   const a = t.auto, b = t.buy, now = nowSec();
   if (!a) return false;
   if (a.eod && s.rth && s.min >= AUTO_EOD_MIN) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
-  if (a.wait == null || isFinal(b.st) || b.cancel || !b.id || now - b.at < a.wait * 60) return false;
-  const min = a.wait;
-  a.wait = null;
+  if (a.wait == null || isFinal(b.st) || b.cancel || !b.id) return false;
+  let early = false;
+  if (a.early && now - b.at < a.wait * 60) {
+    const px = now >= a.early.t0 + 61 ? await firstMinute(t, a.early.t0, now) : null;
+    if (px == null) return false;
+    const p0 = a.early.prem;
+    a.early = null;
+    if (px < p0) { t.log.push({ t: now, text: `1. dakika: prim düşüyor ($${p0.toFixed(2)} → $${px.toFixed(2)}), limit ${a.wait}. dakikaya kadar bekliyor` }); return true; }
+    early = true;
+    t.log.push({ t: now, text: `1. dakika: prim düşmüyor ($${p0.toFixed(2)} → $${px.toFixed(2)}), limit beklenmeden alınıyor` });
+  }
+  if (!early && now - b.at < a.wait * 60) return false;
+  const min = early ? 1 : a.wait;
+  if (!early) a.wait = null;
   let why = "";
-  if (a.after === "market" && s.rth) {
+  if ((early || a.after === "market") && s.rth) {
     const ask = (await deskQuotes([t.occ]))[t.occ]?.ask ?? null;
     if (ask != null && ask * t.qty * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
     else try {
       await repriceBuy(b.id, null);
       t.type = "market";
-      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı, piyasadan alınıyor` });
+      a.wait = null;
+      if (!early) t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı, piyasadan alınıyor` });
       return true;
     } catch (e) { why = `, piyasaya çevrilemedi (${e instanceof Error ? e.message : String(e)})`; }
   }
+  if (early) { t.log.push({ t: now, text: `1. dakikada alınamadı${why}; limit ${a.wait}. dakikaya kadar bekliyor` }); return true; }
   b.cancel = true;
   t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${why}, alış iptal ediliyor` });
   return true;
+}
+
+/** Tetikten sonraki ilk 1m mumun kapanış primi (canlı veri); mum 75. saniyeye kadar gelmezse o anki alış/satış ortası. Henüz yoksa null */
+async function firstMinute(t: Ticket, t0: number, now: number): Promise<number | null> {
+  try {
+    const b = (await tradierBars(t.sym, t.occ, nyParts(t0).ymd, 3000))?.find((x) => x[0] === t0);
+    if (b) return b[4];
+    if (now < t0 + 75) return null;
+    const q = (await tradierOptionQuotes([t.occ]))[t.occ];
+    return q?.bid != null && q.ask != null && q.bid > 0 ? Math.round(((q.bid + q.ask) / 2) * 100) / 100 : null;
+  } catch { return null; }
 }
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
@@ -135,7 +159,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod } });
+      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod, early: c.type === "limit" && c.early !== false && g.prem != null ? { t0: g.at, prem: g.prem } : null } });
       autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
@@ -196,8 +220,8 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
         if (x.on) {
           const bad = autoCfgError(x.cfg);
           if (bad) fail(bad);
-          const { qty, type, below, wait, after, legs, sl, autoBe, eod } = x.cfg;
-          a.cfg = { qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
+          const { qty, type, below, wait, after, early, legs, sl, autoBe, eod } = x.cfg;
+          a.cfg = { qty, type, below, wait, after, early: early !== false, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
           a.on = true; a.onAt = now; mem.feed = null;
           autoNote(`Otomasyon açıldı: ${autoText(a.cfg)}`);
         } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }

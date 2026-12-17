@@ -59,7 +59,7 @@ export interface Ticket {
   /** alış dolunca konacak stop (alışın altında oran, 0.3 = −%30) */
   sl?: number | null;
   /** otomasyon aldı: limit kaç dk beklenir, dolmazsa ne yapılır, gün sonunda satılır mı */
-  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean } | null;
+  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** v3.46: tetik anı ve primi; 1. dakika kontrolü bekliyor */ early?: { t0: number; prem: number } | null } | null;
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
@@ -78,6 +78,19 @@ export const soldOf = (l: Leg) => l.fills.reduce((a, f) => a + f.qty, 0);
 /** parçada kalan adet (açık emrin kısmi dolumu düşülmüş) */
 export const leftOf = (l: Leg) => l.qty - soldOf(l) - (l.ord?.exec ?? 0);
 export const heldOf = (t: Ticket) => (t.buy.settled ? t.legs.reduce((a, l) => a + leftOf(l), 0) : t.buy.filled);
+/** konulan sermaye ve oluşan toplam ($, komisyon hariç): satılanların geliri + eldekinin satış (bid) değeri; bid yoksa açık kısım null */
+export function capitalOf(ts: Ticket[], bidOf: (t: Ticket) => number | null): { put: number; now: number | null; open: number } {
+  let put = 0, now: number | null = 0, open = 0;
+  for (const t of ts) {
+    if (!t.buy.filled || t.buy.avg == null) continue;
+    put += t.buy.avg * t.buy.filled * 100;
+    let got = t.legs.reduce((a, l) => a + l.fills.reduce((x, f) => x + f.px * f.qty * 100, 0), 0);
+    const held = t.done ? 0 : heldOf(t);
+    if (held > 0) { const b = bidOf(t); open += t.buy.avg * held * 100; if (b == null) now = null; else got += b * held * 100; }
+    if (now != null) now += got;
+  }
+  return { put, now, open };
+}
 /** gerçekleşen kâr/zarar ($, komisyon hariç) */
 export const realizedOf = (t: Ticket) => t.legs.reduce((a, l) => a + l.fills.reduce((x, f) => x + (f.px - (t.buy.avg ?? f.px)) * f.qty * 100, 0), 0);
 
@@ -257,6 +270,8 @@ export interface AutoCfg {
   /** limit en çok kaç dakika beklenir, dolmazsa */
   wait: number;
   after: "market" | "cancel";
+  /** v3.46: tetikten sonraki ilk 1m mumda prim düşmediyse beklemeden piyasadan al (yoksa = açık) */
+  early?: boolean;
   legs: { qty: number; tp: Target }[];
   /** stop: alışın altında oran; null = stopsuz */
   sl: number | null;
@@ -267,7 +282,7 @@ export interface AutoCfg {
 }
 export const AUTO_SHARES = 4;
 /** v3.45 (kullanıcı kararı): adet motorun önerisi, stop yok */
-export const AUTO_DEFAULT: AutoCfg = { qty: null, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: AUTO_SHARES, tp: { k: "pct", v: 0.2 } }], sl: null, autoBe: false, eod: true };
+export const AUTO_DEFAULT: AutoCfg = { qty: null, type: "limit", below: 0.12, wait: 3, after: "market", early: true, legs: [{ qty: AUTO_SHARES, tp: { k: "pct", v: 0.2 } }], sl: null, autoBe: false, eod: true };
 /** kâr al paylarını n kontrata dağıtır (oran korunur, artanlar en büyük kesirden, eşitlikte yakın satırdan) */
 export function legsFor(legs: AutoCfg["legs"], n: number): AutoCfg["legs"] {
   const sum = legs.reduce((a, l) => a + l.qty, 0);
@@ -301,7 +316,7 @@ export function autoCfgError(c: AutoCfg | null | undefined): string | null {
 }
 export const autoText = (c: AutoCfg) => [
   c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
-  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
+  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.early !== false ? "1. dakikada prim düşmüyorsa piyasadan, düşüyorsa " : ""}${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
   `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),

@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  AUTO_MAX_DAY, AUTO_SHARES, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
+  AUTO_MAX_DAY, AUTO_SHARES, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
 } from "@/lib/spyengine/orderDesk";
 
@@ -297,6 +297,10 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
           {free > 1 && <Sure disabled={b} ask="ONAYLA: 1 kontrat sat" onGo={() => go({ a: "sell", id: t.id, qty: 1 })} cls={PLAIN}>1 kontrat sat</Sure>}
           {free > 1 && <Sure disabled={b} ask={`ONAYLA: ${Math.floor(free / 2)} sat, stop alışa`} onGo={() => go({ a: "sell", id: t.id, qty: Math.floor(free / 2), be: true })} cls="border-emerald-400/60 bg-emerald-500/10 text-emerald-200">Yarısını sat + stopu alışa çek</Sure>}
           {free > 0 && <button type="button" disabled={b} onClick={() => go({ a: "be", id: t.id })} className={`${BTN} ${PLAIN}`}>Stopu alışa çek</button>}
+          {free > 0 && !hasStop && t.buy.avg != null && [0.1, 0.2, 0.3].map((v) => {
+            const px = Math.max(0.01, r2(entry * (1 - v)));
+            return <button key={v} type="button" disabled={b || (bid != null && bid <= px)} title={bid != null && bid <= px ? "Satış fiyatı zaten bu seviyenin altında" : undefined} onClick={() => go({ a: "stop", id: t.id, price: px })} className={`${BTN} ${PLAIN}`}>Stop −%{Math.round(v * 100)} (${f2(px)})</button>;
+          })}
           {hasStop && <button type="button" disabled={b} onClick={() => go({ a: "stop", id: t.id, price: null })} className={`${BTN} ${PLAIN}`}>Stopu kaldır</button>}
           <Sure disabled={b} ask="ONAYLA: hepsini piyasadan sat" onGo={() => go({ a: "close", id: t.id })} cls="border-rose-400/70 bg-rose-500/20 text-rose-100">Tümünü kapat</Sure>
         </div>
@@ -311,6 +315,7 @@ export function DeskPositions({ desk }: { desk: Desk }) {
   const s = desk.state;
   if (!s?.configured || (!s.tickets.length && !s.error)) return null;
   const act = s.tickets.filter((t) => !t.done), done = s.tickets.filter((t) => t.done).reverse();
+  const cap = capitalOf(s.tickets, (t) => s.quotes[t.occ]?.bid ?? null), money = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -319,6 +324,18 @@ export function DeskPositions({ desk }: { desk: Desk }) {
         {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
       </div>
       {(desk.msg || s.error) && <div className="rounded border border-rose-500/50 bg-rose-500/10 px-3 py-1.5 text-[12.5px] font-semibold text-rose-200">{desk.msg ?? `Tradier okunamadı: ${s.error}`}</div>}
+      {cap.put > 0 && (
+        <div className="flex flex-col gap-1.5 rounded-md border border-[#2a3648] bg-[#0b1019] px-3 py-2">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap">
+            {([["Konulan sermaye", money(cap.put), "text-slate-100"], ["Oluşan sermaye", cap.now == null ? "—" : money(cap.now), cap.now == null ? "text-slate-100" : tone(cap.now - cap.put)],
+              ["Sonuç", cap.now == null ? "—" : `${usdS(cap.now - cap.put)} (${pct(cap.now / cap.put - 1)})`, cap.now == null ? "text-slate-100" : tone(cap.now - cap.put)],
+              ...(cap.open > 0 ? [["Açık pozisyonda", money(cap.open), "text-slate-100"]] : [])] as [string, string, string][]).map(([k, v, c]) => (
+              <div key={k}><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[16px] font-bold ${c}`}>{v}</div></div>
+            ))}
+          </div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {s.tickets.filter((t) => t.buy.filled > 0).length} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; canlı piyasada sonuç farklı olur.</div>
+        </div>
+      )}
       {act.slice().reverse().map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}
       {done.length > 0 && <details><summary className="cursor-pointer text-[12.5px] text-slate-400">Bugün kapananlar ({done.length})</summary><div className="mt-2 flex flex-col gap-2">{done.map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}</div></details>}
     </section>
@@ -383,6 +400,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             </Field>
             <div className="flex flex-col gap-1 text-[12.5px] text-slate-300">
               {c.legs.length > 1 && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.autoBe} onChange={(e) => set({ autoBe: e.target.checked })} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
+              {c.type === "limit" && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.early !== false} onChange={(e) => set({ early: e.target.checked })} /> 1. dakikada prim düşmüyorsa limiti bekleme, piyasadan al</label>}
               <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.eod} onChange={(e) => set({ eod: e.target.checked })} /> 15:50 ET&apos;de elde kalanı sat</label>
             </div>
           </div>

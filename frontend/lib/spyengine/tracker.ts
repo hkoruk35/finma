@@ -174,6 +174,10 @@
  * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU: baştan ayarlanan limit · adet · kâr al · stop; açıkken motorun her tetiğini sunucu alır
  *     (orderDeskAuto.ts · liveTrack.ts sayfayla aynı girdi), pasifken takip manuel. Yalnız sandbox. Tetik/çıkış kuralları değişmedi.
  * v3.45 (2026-12-17, kullanıcı kararı) — otomasyon varsayılanı: adet = motorun tetikteki önerisi, stop yok (açık pozisyonda sonradan eklenir).
+ * v3.46 (2026-12-17, kullanıcı kararı) — YALNIZ SPY, 17 Ara 12:00 ET'den: yeni tetik için önceki tetikten sonra kapanmış ve işlem yönünde bir 15m mum
+ *     (engines.ts REENTRY, ölçümüyle) · otomasyon: ilk 1m mumda canlı prim düşmüyorsa limit beklenmeden piyasadan, düşüyorsa limit süresi sonuna kadar.
+ *     1m kuralı ölçümü (18 seans, 194 işlem, model prim): işlem başı ort. −%0,9 → −%3,6 (kötüleşti; kullanıcı seçti, ayardan kapatılır) — KAYITLARDA 3 dk kuralı kalır.
+ *     Emirlerim: konulan / oluşan sermaye, açık pozisyonda −%10/20/30 stop düğmeleri.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -184,7 +188,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.45";
+export const TRACK_VERSION = "3.46";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -470,6 +474,13 @@ export const TRACK_CFG = {
   gapSweepRelease: false,
   gapSweepSlopeBars: 6,
   gapSweepFrom: "",
+  /** YENİ İŞLEM İÇİN YENİ 15m KAPANIŞ (v3.46, kullanıcı kuralı): önceki tetikten sonra bir 15m mum kapanmadan yeni tetik alınmaz; sonra
+   *  momentum aranır: "wait" = yalnız bekle · "color" = son 15m mum yönde · "beyond" = ve önceki 15m kapanışın ötesinde · "impulse" = 30 dk itki
+   *  ≥ reentryImpulse ATR5 · "all" = beyond + impulse. reentrySide "same" = yalnız aynı yön. reentryFrom: "YYYY-AA-GGTSS:DD" (ET) ve sonrası */
+  reentry15: "off" as "off" | "wait" | "color" | "beyond" | "impulse" | "all",
+  reentrySide: "any" as "any" | "same",
+  reentryImpulse: 1,
+  reentryFrom: "",
   /** SIÇRAMA KIRILIMI EĞİLİM ŞARTI (v3.6): T5_BRK 15m beklemediği için seans öncesi eğilime (k0) ters yönde alınmaz (NÖTR serbest).
    *  Yalnız bu: +38,6R (22,3/16,3), maxDD −3,10 → −2,63. İkisi birlikte (canlı): 146 işlem +39,7R (22,0/17,7), maxDD −3,13, en kötü −2,00; 10 Kas −0,5R → +0,5R. */
   brkBiasAlign: true,
@@ -1466,6 +1477,22 @@ export function trackerRead(inp: TrackInput): TrackRead {
     }
     /** sert kırılım aktif mi (d = 0 → hangi yönde olursa; aksi yalnız o yönde) — fiyat hâlâ VWAP'ın kırılım tarafında olmalı */
     const brkActive = (d: D): D => (C.testereBrkExempt && lastBrk && i - lastBrk.i <= C.testereBrkBars && (d === 0 || lastBrk.d === d) && vwap != null && lastBrk.d * (c - vwap) > 0 ? lastBrk.d : 0);
+    // v3.46: önceki tetikten sonra kapanan 15m mum ve momentum (te = giriş kapanışı)
+    const reWait = (dd: D, te: number): string => {
+      const lt = trades.at(-1);
+      if (C.reentry15 === "off" || !lt || (C.reentrySide === "same" && dOfSide(lt.side) !== dd) || (C.reentryFrom && `${date}T${nyClock(te)}` < C.reentryFrom)) return "";
+      return te - (te % 900) <= lt.entryTime + 300 ? `${lt.entryClock} tetiğinden sonra yeni 15m kapanışı bekleniyor (${nyClock(te - (te % 900) + 900)})` : "";
+    };
+    const reWhy = (dd: D): string => {
+      const w = reWait(dd, T), lt = trades.at(-1);
+      if (w || C.reentry15 === "off" || C.reentry15 === "wait" || !lt || (C.reentrySide === "same" && dOfSide(lt.side) !== dd) || (C.reentryFrom && `${date}T${nyClock(T)}` < C.reentryFrom)) return w;
+      const X = T - (T % 900), of = (a: number) => today.filter((x) => x.time >= a && x.time < a + 900), q = of(X - 900), p0 = of(X - 1800).at(-1);
+      const cl = q.at(-1)?.close ?? c, miss: string[] = [];
+      if (C.reentry15 !== "impulse" && dd * (cl - (q[0]?.open ?? cl)) <= 0) miss.push(`${nyClock(X)} 15m mumu ${dd > 0 ? "yeşil" : "kırmızı"} kapanmadı`);
+      if ((C.reentry15 === "beyond" || C.reentry15 === "all") && p0 && dd * (cl - p0.close) <= 0) miss.push(`15m kapanış öncekinin ${dd > 0 ? "üstünde" : "altında"} değil`);
+      if ((C.reentry15 === "impulse" || C.reentry15 === "all") && dd * impulse < C.reentryImpulse) miss.push(`30 dk itki zayıf (${(dd * impulse).toFixed(1).replace(".", ",")} < ${String(C.reentryImpulse).replace(".", ",")} ATR5)`);
+      return miss.length ? `yeni işlem için momentum yok: ${miss.join(", ")}` : "";
+    };
     // ── sıçrama kırılımı (T5_BRK): 15m teyidi beklenmez ──
     if (C.brkSpike) {
       const eX = emaExtMap.get(b.time) ?? null;
@@ -1480,7 +1507,13 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const featBrk = featOf({ side: sd > 0 ? "CALL" : "PUT", tag: "T5_BRK", entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
         const lessonBrkHit = okC0 ? lessonHit(inp.lessons, featBrk, b.time) : null;
         const lessonBrk = learnBlock ? lessonBrkHit : null;
-        const okC = okC0 && !lessonBrk;
+        const reBrk = okC0 ? reWhy(sd) : "";
+        const okC = okC0 && !lessonBrk && !reBrk;
+        if (reBrk) {
+          const sk: Side = sd > 0 ? "CALL" : "PUT";
+          ev.push(`${sk} sıçrama kırılımı teyit edildi ama alınmadı — ${reBrk}`);
+          pushAlert(b.time, "RED", "T5_BRK", sk, `RED · ${nyClock(T)} ${sk} sıçrama kırılımı alınmadı — ${reBrk}`);
+        }
         if (lessonBrk) {
           const sk: Side = sd > 0 ? "CALL" : "PUT";
           ev.push(`${sk} sıçrama kırılımı teyit edildi ama alınmadı — öğrenilmiş ders: ${lessonBrk.text}`);
@@ -1526,7 +1559,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           entered = tr;
           pushAlert(b.time, "TETİK", "T5_BRK", s, `TETİK · ${nyClock(T)} · ${s} ${contracts} kontrat · giriş ${f2(c)} · stop ${f2(stop)} · ${fmtR(C.h1R)} ${f2(tp1)} · ${why} · ${momWhy.join(" · ")}${lessonBrkHit ? ` · ⚠ ${lessonTxt(lessonBrkHit)}` : ""}${fridayNote}`);
           ev.push(`GİRİŞ ${s} ${f2(c)} · stop ${f2(stop)} · ilk hedef ${f2(tp1)} — sıçrama kırılımı teyit edildi`);
-        } else if (!pos) {
+        } else if (!pos && !reBrk) {
           ev.push(`${sp.clock} sıçrama kırılımı teyit edilmedi (${nyClock(T)} kapanışı ${f2(c)})`);
           pushAlert(b.time, "İPTAL", "T5_BRK", sd > 0 ? "CALL" : "PUT", `İPTAL · ${sp.clock} sıçrama kırılımı: sonraki 5m aynı yönde kapanmadı (${f2(c)})`);
         }
@@ -1543,7 +1576,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           || (!!prev && prevVw != null && prevE != null && (dS * (prev.close - prevVw) <= 0 || dS * (prev.close - prevE) <= 0));
         const strong = (Math.abs(c - b.open) / rngS) * 100 >= C.brkBodyPct && rngS >= C.brkRangeAtr5 * atr5;
         const heavy = (rvol5 ?? 0) >= C.brkRvolMin;
-        const spikeBlock = beyondNow && wasNot && strong && heavy ? (gapGateWhy(dS) || (C.brkBiasAlign && k0.bias !== "NÖTR" && k0.bias !== (dS > 0 ? "CALL" : "PUT") && `seans öncesi eğilim ${k0.bias}`)) : false;
+        const spikeBlock = beyondNow && wasNot && strong && heavy ? (gapGateWhy(dS) || reWait(dS, T + 300) || (C.brkBiasAlign && k0.bias !== "NÖTR" && k0.bias !== (dS > 0 ? "CALL" : "PUT") && `seans öncesi eğilim ${k0.bias}`)) : false;
         if (spikeBlock) {
           const sk: Side = dS > 0 ? "CALL" : "PUT";
           ev.push(`${sk} sıçrama kırılımı görüldü ama alınmadı — ${spikeBlock}`);
@@ -1785,6 +1818,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
         gapWhy,
+        reWhy(d),
         C.pmWeakMode === "block" && pmWeakWhy && `12:00 sonrası zayıf giriş (${pmWeakWhy})`,
         lessonNow && `öğrenilmiş ders: ${lessonNow.text} (${lessonNow.stats.n} işlem · %${lessonNow.stats.winPct} kazanç · ort. ${String(lessonNow.stats.avgR).replace(".", ",")}R)`,
         C.refAlign15 !== "off" && inp.refSide15 && !(C.refAlign15 === "same" ? refD === d : refD !== -d) && `referans 15m yönü ${refD > 0 ? "▲" : refD < 0 ? "▼" : "belirsiz"}`,
