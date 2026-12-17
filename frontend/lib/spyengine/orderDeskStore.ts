@@ -7,7 +7,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts } from "./core";
 import {
-  AUTO_DEFAULT, AUTO_EOD_MIN, AUTO_MAX_DAY, autoCfgError, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, sellN, stepTicket,
+  AUTO_DEFAULT, AUTO_EOD_MIN, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, legsFor, sellN, stepTicket,
   type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
@@ -117,7 +117,7 @@ export function autoFeed(error: string | null): void {
 }
 
 /** Motor tetiği → alış. Her tetik bir kez denenir; alınmadıysa nedeni otomasyon günlüğüne yazılır. `pick` null = geç kalındı. */
-export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null }): Promise<void> {
+export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null; /** motorun önerdiği adet */ contracts: number | null }): Promise<void> {
   return lock(async () => {
     const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec();
     if (!a.on || a.seen.includes(g.id)) return;
@@ -131,11 +131,12 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
       if (c.type === "limit" && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
+      const { n, cut } = autoQty(c, g.contracts, g.prem), legs = c.qty == null ? legsFor(c.legs, n) : c.legs;
       await open("SPY", {
-        a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: c.qty,
-        type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs: c.legs, autoBe: c.autoBe && c.legs.length > 1, src: g.tradeId,
+        a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
+        type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
       }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod } });
-      autoNote(`${name}: alış gönderildi${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
+      autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);

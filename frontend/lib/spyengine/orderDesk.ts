@@ -249,7 +249,8 @@ export const targetLabel = (tp: Target) => (tp.k === "none" ? "hedefsiz" : tp.k 
 
 // ── v3.44 otomasyon ──
 export interface AutoCfg {
-  qty: number;
+  /** null = motorun tetikte önerdiği kontrat sayısı; o zaman legs adetleri paydır (AUTO_SHARES çeyrek) */
+  qty: number | null;
   type: "limit" | "market";
   /** limit: tetik priminin bu kadar altı (0.12 = %12) */
   below: number;
@@ -264,7 +265,24 @@ export interface AutoCfg {
   /** 15:50 ET'de elde kalanı sat */
   eod: boolean;
 }
-export const AUTO_DEFAULT: AutoCfg = { qty: 2, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: 2, tp: { k: "pct", v: 0.2 } }], sl: 0.3, autoBe: false, eod: true };
+export const AUTO_SHARES = 4;
+/** v3.45 (kullanıcı kararı): adet motorun önerisi, stop yok */
+export const AUTO_DEFAULT: AutoCfg = { qty: null, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: AUTO_SHARES, tp: { k: "pct", v: 0.2 } }], sl: null, autoBe: false, eod: true };
+/** kâr al paylarını n kontrata dağıtır (oran korunur, artanlar en büyük kesirden, eşitlikte yakın satırdan) */
+export function legsFor(legs: AutoCfg["legs"], n: number): AutoCfg["legs"] {
+  const sum = legs.reduce((a, l) => a + l.qty, 0);
+  const out = legs.map((l, i) => ({ i, tp: l.tp, qty: Math.floor((n * l.qty) / sum), rest: (n * l.qty) % sum }));
+  let d = n - out.reduce((a, l) => a + l.qty, 0);
+  for (const l of [...out].sort((a, b) => b.rest - a.rest || a.i - b.i)) { if (d <= 0) break; l.qty += 1; d -= 1; }
+  return out.filter((l) => l.qty > 0).map(({ qty, tp }) => ({ qty, tp }));
+}
+/** alınacak adet: motorun önerisi adet ve tutar sınırına sığdırılır; `cut` = kısıldıysa nedeni */
+export function autoQty(c: AutoCfg, suggested: number | null, prem: number | null): { n: number; cut: string | null } {
+  if (c.qty != null) return { n: c.qty, cut: null };
+  const want = Math.max(1, Math.floor(suggested ?? 1)), byCost = prem ? Math.max(1, Math.floor(DESK_MAX_COST / (prem * 100))) : Infinity;
+  const n = Math.min(want, DESK_MAX_QTY, byCost);
+  return { n, cut: n < want ? `öneri ${want}, ${n === byCost ? `$${DESK_MAX_COST} tutar` : `${DESK_MAX_QTY} kontrat`} sınırı için ${n}` : null };
+}
 /** otomasyonun günde alacağı en çok işlem */
 export const AUTO_MAX_DAY = 5;
 export const AUTO_EOD_MIN = 15 * 60 + 50;
@@ -273,18 +291,18 @@ const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as n
 const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
 /** gelen ayarı doğrular; geçersizse hata metni */
 export function autoCfgError(c: AutoCfg | null | undefined): string | null {
-  if (!c || !int(c.qty, 1, DESK_MAX_QTY)) return `Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`;
+  if (!c || (c.qty !== null && !int(c.qty, 1, DESK_MAX_QTY))) return `Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`;
   if (c.type !== "limit" && c.type !== "market") return "Geçersiz emir türü";
   if (!frac(c.below, 0, 0.5)) return "Limit, tetik priminin en çok %50 altı olabilir";
   if (!int(c.wait, 1, 30) || (c.after !== "market" && c.after !== "cancel")) return "Geçersiz bekleme ayarı";
-  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, DESK_MAX_QTY) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== c.qty) return "Kâr al dağılımı kontrat sayısına uymuyor";
+  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, DESK_MAX_QTY) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== (c.qty ?? AUTO_SHARES)) return "Kâr al dağılımı kontrat sayısına uymuyor";
   if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
   return null;
 }
 export const autoText = (c: AutoCfg) => [
-  `${c.qty} kontrat`,
+  c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
   c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
-  `kâr al ${c.legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}`,
+  `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),
   ...(c.eod ? ["15:50'de kalanı sat"] : []),

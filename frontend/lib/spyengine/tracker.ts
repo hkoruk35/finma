@@ -173,6 +173,7 @@
  * v3.43 (2026-12-16) — alış formu her saatte görünür: öneri yokken örnek kontratla ve kapalı düğmeyle (v3.42'de 15:00 sonrası gizleniyordu).
  * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU: baştan ayarlanan limit · adet · kâr al · stop; açıkken motorun her tetiğini sunucu alır
  *     (orderDeskAuto.ts · liveTrack.ts sayfayla aynı girdi), pasifken takip manuel. Yalnız sandbox. Tetik/çıkış kuralları değişmedi.
+ * v3.45 (2026-12-17, kullanıcı kararı) — otomasyon varsayılanı: adet = motorun tetikteki önerisi, stop yok (açık pozisyonda sonradan eklenir).
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -183,14 +184,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.44";
+export const TRACK_VERSION = "3.45";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-16";
+export const TRACK_VERSION_DATE = "2026-12-17";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */

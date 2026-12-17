@@ -51,7 +51,7 @@ export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<voi
       const pick = iv != null ? modelPick(t, ENGINES.SPY.cfg, date, iv) : null;
       const prem = pick ? await trigPrem(occSymbol("SPY", pick.expiry, t.side as OptSide, pick.strike), date, t0) : null;
       if (pick && prem == null && a.needPrem) continue; // süre içinde yeniden denenir
-      await autoBuy({ id, tradeId: t.id, side: t.side as OptSide, at: t0, pick: pick ? { strike: pick.strike, expiry: pick.expiry } : null, prem });
+      await autoBuy({ id, tradeId: t.id, side: t.side as OptSide, at: t0, pick: pick ? { strike: pick.strike, expiry: pick.expiry } : null, prem, contracts: t.contracts ?? null });
     }
     if (firstSeen.size > 50) firstSeen.clear();
   } catch (e) { autoFeed(`Motor okunamadı: ${e instanceof Error ? e.message : String(e)}`); }

@@ -12,7 +12,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  AUTO_MAX_DAY, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, isFinal, ladderRows, leftOf, realizedOf, soldOf, targetLabel, tpPrice,
+  AUTO_MAX_DAY, AUTO_SHARES, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
 } from "@/lib/spyengine/orderDesk";
 
@@ -119,7 +119,7 @@ const Badge = ({ d }: { d: DeskState }) => <span className="rounded border borde
 interface Row { qty: number; tp: Target }
 
 /** kâr al satırları: adetler toplamı kontrat sayısı. `entry` null → fiyat bilinmiyor (otomasyon), yalnız yüzde hedef */
-function TargetRows({ rows, qty, entry, onChange }: { rows: Row[]; qty: number; entry: number | null; onChange: (r: Row[]) => void }) {
+function TargetRows({ rows, qty, entry, share, onChange }: { rows: Row[]; qty: number; entry: number | null; /** adet yerine yüzde pay göster */ share?: boolean; onChange: (r: Row[]) => void }) {
   /** artan komşudan alınır, azalan komşuya geçer */
   const bump = (i: number, d: 1 | -1) => {
     const o = rows.map((r) => ({ ...r }));
@@ -142,7 +142,7 @@ function TargetRows({ rows, qty, entry, onChange }: { rows: Row[]; qty: number; 
           <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-[#1c2635] px-2 py-1.5">
             <span className="inline-flex items-center gap-1 font-mono text-[13px] font-bold">
               {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini azalt" onClick={() => bump(i, -1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">−</button>}
-              <span className="min-w-[68px] text-center">{r.qty} kontrat</span>
+              <span className="min-w-[68px] text-center">{share ? (rows.length > 1 ? `%${(r.qty / qty) * 100}` : "Tamamı") : `${r.qty} kontrat`}</span>
               {rows.length > 1 && <button type="button" aria-label="Bu hedefin adedini artır" onClick={() => bump(i, 1)} className="rounded border border-[#2a3648] px-1.5 hover:border-slate-400">+</button>}
             </span>
             <TargetPick tp={r.tp} entry={entry} onChange={(tp) => onChange(rows.map((x, k) => (k === i ? { ...x, tp } : x)))} />
@@ -338,6 +338,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
   const s = desk.state;
   if (!s?.configured) return null;
   const a = s.auto, c = draft ?? a.cfg, set = (p: Partial<AutoCfg>) => setDraft({ ...c, ...p });
+  const n = c.qty ?? AUTO_SHARES, setQty = (qty: number | null) => set({ qty, legs: legsFor(c.legs, qty ?? AUTO_SHARES) });
   const customSl = ownSl || !SLS.some(([, v]) => v === c.sl);
   return (
     <div className={`flex flex-col gap-2.5 rounded-md border px-3 py-2.5 text-slate-200 ${a.on ? "border-emerald-400/70 bg-emerald-500/10" : "border-[#2a3648] bg-[#0b1019]"}`}>
@@ -356,7 +357,11 @@ export function AutoPanel({ desk }: { desk: Desk }) {
       ) : openU && (
         <>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
-            <Field label="Kontrat"><Num label="Otomasyon kontrat sayısı" value={c.qty} onChange={(v) => set({ qty: v, legs: fitRows(c.legs, v) })} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" /></Field>
+            <Field label="Kontrat">
+              <button type="button" onClick={() => c.qty != null && setQty(null)} className={pick(c.qty == null)}>Motor önerisi</button>
+              <button type="button" onClick={() => c.qty == null && setQty(2)} className={pick(c.qty != null)}>Elle</button>
+              {c.qty != null && <Num label="Otomasyon kontrat sayısı" value={c.qty} onChange={(v) => set({ qty: v, legs: fitRows(c.legs, v) })} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />}
+            </Field>
             <Field label="Alış emri">{([["Limit", "limit"], ["Piyasa", "market"]] as const).map(([t, v]) => <button key={v} type="button" onClick={() => set({ type: v })} className={pick(c.type === v)}>{t}</button>)}</Field>
             {c.type === "limit" && (
               <>
@@ -367,8 +372,8 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Presets qty={c.qty} onPick={(legs) => set({ legs })} />
-            <TargetRows rows={c.legs} qty={c.qty} entry={null} onChange={(legs) => set({ legs })} />
+            <Presets qty={n} onPick={(legs) => set({ legs })} />
+            <TargetRows rows={c.legs} qty={n} share={c.qty == null} entry={null} onChange={(legs) => set({ legs })} />
           </div>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
@@ -382,10 +387,10 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
-            <Sure key={JSON.stringify(c)} disabled={desk.busy} ask="ONAYLA: otomasyonu aç" onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, c.qty) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">Otomasyonu aç</Sure>
+            <Sure key={JSON.stringify(c)} disabled={desk.busy} ask="ONAYLA: otomasyonu aç" onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">Otomasyonu aç</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. Açıldıktan sonra gelen her yeni tetik alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde tek pozisyon. Pasif yapınca yeni alış olmaz; açık pozisyonun kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra gelen her yeni tetik alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde tek pozisyon. Pasif yapınca yeni alış olmaz; açık pozisyonun kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}
