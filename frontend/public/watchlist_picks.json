@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T17:04:36.460495-05:00",
+  "generated_at": "2026-12-17T09:03:30.264420-05:00",
   "picks": [
     {
       "ticker": "QMCO",
@@ -14,12 +14,6 @@
       "score": 37.0
     },
     {
-      "ticker": "LCLN",
-      "sector": "Financial Services",
-      "date_added": "2026-12-16",
-      "score": 34.0
-    },
-    {
       "ticker": "PANW",
       "sector": "Technology",
       "date_added": "2026-12-16",
@@ -30,6 +24,12 @@
       "sector": "Technology",
       "date_added": "2026-12-16",
       "score": 18.5
+    },
+    {
+      "ticker": "RL",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-17",
+      "score": 30.0
     }
   ]
 }

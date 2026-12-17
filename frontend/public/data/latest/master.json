@@ -1,34 +1,38 @@
 {
-  "date": "2026-12-16",
-  "generated_at": "2026-12-16T17:04:36.185882-05:00",
+  "date": "2026-12-17",
+  "generated_at": "2026-12-17T09:03:29.973447-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 33,
+  "active_scores_count": 26,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "GKOS",
-        "GM",
-        "ATI",
-        "RPD",
-        "ZIM",
-        "ILMN",
-        "AKAM",
-        "CMG",
-        "DIN",
-        "NTAP"
+        "RYTM",
+        "UPBD",
+        "IRDM",
+        "TFX",
+        "UHS",
+        "RSKD",
+        "LYV",
+        "MSA",
+        "A",
+        "VRSK"
       ]
     },
     "breakout": {
-      "count": 6,
+      "count": 10,
       "tickers": [
-        "RBLX",
         "UPBD",
+        "A",
         "RHLD",
         "FWRG",
         "CRCT",
-        "HUM"
+        "HUM",
+        "BOBS",
+        "FTNT",
+        "NTSK",
+        "CSL"
       ]
     },
     "value": {
@@ -50,42 +54,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "GKOS",
-      "score": 39.0,
+      "ticker": "RYTM",
+      "score": 62.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "GM",
-      "score": 29.0,
+      "ticker": "UPBD",
+      "score": 38.5,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "ATI",
-      "score": 42.5,
+      "ticker": "IRDM",
+      "score": 54.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 714.69,
-      "change_pct": 2.66
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 662.45,
-      "change_pct": 3.68
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 487.99,
-      "change_pct": 1.79
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 20.98,
-      "change_pct": -11.74
-    },
-    "RUSSELL2000": {
-      "value": 264.13,
-      "change_pct": 2.16
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-17T11:30:10.229630-05:00"
+  }
 }

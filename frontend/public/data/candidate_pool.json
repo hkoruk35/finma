@@ -1,2035 +1,13 @@
 {
   "swing_candidates": [
     {
-      "ticker": "GKOS",
-      "sector": "Healthcare",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "GKOS",
-        "company": "GKOS",
-        "sector": "Healthcare",
-        "score": 39.0,
-        "boga_score": 39.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 261.3900146484375,
-        "holding_period_estimate": "4 Days (max)",
-        "holding_period": "4 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 256.72,
-          "entry_zone_high": 262.54,
-          "profit_target_tp1": 276.33,
-          "profit_target_tp2": 285.59,
-          "profit_target_tp3": 298.57,
-          "stop_loss_high": 248.32,
-          "max_hold_days": 4,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 256.72,
-          "high": 262.54
-        },
-        "profit_zone": {
-          "low": 276.33,
-          "high": 298.57
-        },
-        "stop_zone": {
-          "low": 246.01,
-          "high": 248.32
-        },
-        "selected_system": "TREND_CONT",
-        "system_category": "TrendContinue",
-        "selection_reasons": [
-          "Steady_Momentum",
-          "Healthy_Trend",
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Steady Trend",
-          "color": "green"
-        },
-        "reasoning": "BOGA AI Score: 39.0 | System: TREND_CONT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 39.4,
-        "rsi": 60.7,
-        "rvol": 0.65,
-        "change_1d": -0.03,
-        "change_1w": -1.46,
-        "change_1m": 6.38,
-        "change_1y": 129.77,
-        "change_5y": 390.97,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 256.72,
-            "high": 262.54
-          },
-          "sell_zone": {
-            "low": 276.33,
-            "high": 298.57
-          },
-          "stop_loss_zone": {
-            "low": 246.01,
-            "high": 248.32
-          },
-          "risk_reward": 2.3,
-          "support_1h": 254.41,
-          "resistance_1h": 268.1,
-          "atr_1d": 11.54,
-          "atr_pct": 4.41,
-          "risk_usd": 11.31,
-          "reward_usd": 25.96
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 60.7,
-          "adx": 39.4,
-          "macd_hist": -2.64,
-          "mfi": 39.9,
-          "cmf": -0.1003,
-          "rvol_today": 0.65,
-          "entry_trigger": "Steady Momentum",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 253.87,
-          "ema_50": 230.43,
-          "ema_200": 176.21,
-          "price_vs_ema20": 7.52,
-          "price_vs_ema50": 30.96,
-          "price_vs_ema200": 85.18,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 47.8,
-          "adx_1h": 14.5,
-          "rvol_1h": "2.0x ([OK] High)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 79.12,
-          "operating_margin_pct": -8.49,
-          "net_margin_pct": -30.69,
-          "revenue_growth_pct": 49.5,
-          "pe_ratio": 0,
-          "pb_ratio": 14.12,
-          "fcf_yield_pct": 0.16,
-          "market_cap": "9.66B",
-          "market_cap_usd": 9655375872
-        },
-        "performance": {
-          "1d_pct": -0.03,
-          "1w_pct": -1.46,
-          "1m_pct": 6.38,
-          "1y_pct": 129.77,
-          "5y_pct": 390.97
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 1.0,
-          "catalyst_score": 1.6,
-          "insider_score": 0.0,
-          "composite": 5.98,
-          "raw_score": 67.72
-        }
-      }
-    },
-    {
-      "ticker": "GM",
-      "sector": "Consumer Cyclical",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "GM",
-        "company": "GM",
-        "sector": "Consumer Cyclical",
-        "score": 29.0,
-        "boga_score": 29.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 83.19999694824219,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 81.48,
-          "entry_zone_high": 83.49,
-          "profit_target_tp1": 86.61,
-          "profit_target_tp2": 90.73,
-          "profit_target_tp3": 94.86,
-          "stop_loss_high": 79.04,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 81.48,
-          "high": 83.49
-        },
-        "profit_zone": {
-          "low": 86.61,
-          "high": 94.86
-        },
-        "stop_zone": {
-          "low": 78.47,
-          "high": 79.04
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 29.0 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 11.7,
-        "rsi": 49.1,
-        "rvol": 1.51,
-        "change_1d": -1.11,
-        "change_1w": -1.36,
-        "change_1m": -3.32,
-        "change_1y": 2.39,
-        "change_5y": 64.98,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 81.48,
-            "high": 83.49
-          },
-          "sell_zone": {
-            "low": 86.61,
-            "high": 94.86
-          },
-          "stop_loss_zone": {
-            "low": 78.47,
-            "high": 79.04
-          },
-          "risk_reward": 2.39,
-          "support_1h": 80.9,
-          "resistance_1h": 84.68,
-          "atr_1d": 2.87,
-          "atr_pct": 3.45,
-          "risk_usd": 3.44,
-          "reward_usd": 8.25
-        },
-        "trend_status": {
-          "trend": "Above EMA200",
-          "rsi_14": 49.1,
-          "adx": 11.7,
-          "macd_hist": -0.02,
-          "mfi": 45.3,
-          "cmf": -0.0178,
-          "rvol_today": 1.51,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 83.48,
-          "ema_50": 83.5,
-          "ema_200": 82.0,
-          "price_vs_ema20": -0.28,
-          "price_vs_ema50": -0.3,
-          "price_vs_ema200": 1.2,
-          "ema20_slope": "Negative/Flat"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 49.3,
-          "adx_1h": 21.6,
-          "rvol_1h": "1.5x ([OK] High)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 10.18,
-          "operating_margin_pct": 3.2,
-          "net_margin_pct": 1.05,
-          "revenue_growth_pct": 1.9,
-          "pe_ratio": 36.0,
-          "pb_ratio": 1.14,
-          "fcf_yield_pct": 30.07,
-          "market_cap": "72.93B",
-          "market_cap_usd": 72934973440
-        },
-        "performance": {
-          "1d_pct": -1.11,
-          "1w_pct": -1.36,
-          "1m_pct": -3.32,
-          "1y_pct": 2.39,
-          "5y_pct": 64.98
-        },
-        "factor_scores": {
-          "trend_score": 0.0,
-          "momentum_score": 0.0,
-          "volatility_score": 8.0,
-          "volume_score": 4.07,
-          "financial_score": 2.0,
-          "catalyst_score": 1.7000000000000002,
-          "insider_score": 0.0,
-          "composite": 2.57,
-          "raw_score": 53.98
-        }
-      }
-    },
-    {
-      "ticker": "ATI",
-      "sector": "Industrials",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "ATI",
-        "company": "ATI",
-        "sector": "Industrials",
-        "score": 42.5,
-        "boga_score": 42.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 204.90249633789062,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 200.87,
-          "entry_zone_high": 205.84,
-          "profit_target_tp1": 243.57,
-          "profit_target_tp2": 248.44,
-          "profit_target_tp3": 253.41,
-          "stop_loss_high": 194.31,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 200.87,
-          "high": 205.84
-        },
-        "profit_zone": {
-          "low": 243.57,
-          "high": 253.41
-        },
-        "stop_zone": {
-          "low": 192.44,
-          "high": 194.31
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "Smart_Money_Flow"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 42.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 19.3,
-        "rsi": 59.7,
-        "rvol": 0.92,
-        "change_1d": -0.01,
-        "change_1w": 0.57,
-        "change_1m": 11.91,
-        "change_1y": 88.23,
-        "change_5y": 1018.86,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 200.87,
-            "high": 205.84
-          },
-          "sell_zone": {
-            "low": 243.57,
-            "high": 253.41
-          },
-          "stop_loss_zone": {
-            "low": 192.44,
-            "high": 194.31
-          },
-          "risk_reward": 4.98,
-          "support_1h": 198.99,
-          "resistance_1h": 210.55,
-          "atr_1d": 9.36,
-          "atr_pct": 4.57,
-          "risk_usd": 9.05,
-          "reward_usd": 45.09
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 59.7,
-          "adx": 19.3,
-          "macd_hist": 1.499,
-          "mfi": 72.6,
-          "cmf": 0.1175,
-          "rvol_today": 0.92,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 194.5,
-          "ema_50": 189.02,
-          "ema_200": 177.06,
-          "price_vs_ema20": 10.4,
-          "price_vs_ema50": 15.88,
-          "price_vs_ema200": 27.84,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 47.8,
-          "adx_1h": 21.4,
-          "rvol_1h": "0.6x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 23.65,
-          "operating_margin_pct": 18.2,
-          "net_margin_pct": 10.09,
-          "revenue_growth_pct": 10.6,
-          "pe_ratio": 54.4,
-          "pb_ratio": 13.47,
-          "fcf_yield_pct": 1.37,
-          "market_cap": "25.27B",
-          "market_cap_usd": 25271861248
-        },
-        "performance": {
-          "1d_pct": -0.01,
-          "1w_pct": 0.57,
-          "1m_pct": 11.91,
-          "1y_pct": 88.23,
-          "5y_pct": 1018.86
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 2.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 7.0,
-          "catalyst_score": 2.1,
-          "insider_score": 0.0,
-          "composite": 5.78,
-          "raw_score": 88.69
-        }
-      }
-    },
-    {
-      "ticker": "RPD",
-      "sector": "Technology",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "RPD",
-        "company": "RPD",
-        "sector": "Technology",
-        "score": 44.0,
-        "boga_score": 44.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 18.469999313354492,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 17.48,
-          "entry_zone_high": 18.62,
-          "profit_target_tp1": 18.95,
-          "profit_target_tp2": 19.86,
-          "profit_target_tp3": 20.76,
-          "stop_loss_high": 16.46,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 17.48,
-          "high": 18.62
-        },
-        "profit_zone": {
-          "low": 18.95,
-          "high": 20.76
-        },
-        "stop_zone": {
-          "low": 16.17,
-          "high": 16.46
-        },
-        "selected_system": "TREND_CONT",
-        "system_category": "TrendContinue",
-        "selection_reasons": [
-          "Steady_Momentum",
-          "Healthy_Trend"
-        ],
-        "system_label": {
-          "text": "Steady Trend",
-          "color": "green"
-        },
-        "reasoning": "BOGA AI Score: 44.0 | System: TREND_CONT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 28.6,
-        "rsi": 59.6,
-        "rvol": 1.34,
-        "change_1d": -0.59,
-        "change_1w": 9.61,
-        "change_1m": 25.73,
-        "change_1y": 18.09,
-        "change_5y": -80.83,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 17.48,
-            "high": 18.62
-          },
-          "sell_zone": {
-            "low": 18.95,
-            "high": 20.76
-          },
-          "stop_loss_zone": {
-            "low": 16.17,
-            "high": 16.46
-          },
-          "risk_reward": 1.14,
-          "support_1h": 17.19,
-          "resistance_1h": 19.2,
-          "atr_1d": 1.46,
-          "atr_pct": 7.88,
-          "risk_usd": 1.59,
-          "reward_usd": 1.81
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 59.6,
-          "adx": 28.6,
-          "macd_hist": 0.044,
-          "mfi": 78.1,
-          "cmf": 0.0124,
-          "rvol_today": 1.34,
-          "entry_trigger": "Steady Momentum",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 17.2,
-          "ema_50": 15.72,
-          "ema_200": 12.71,
-          "price_vs_ema20": 1.27,
-          "price_vs_ema50": 2.75,
-          "price_vs_ema200": 5.76,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 50.2,
-          "adx_1h": 12.4,
-          "rvol_1h": "1.1x (Normal)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 69.3,
-          "operating_margin_pct": 2.27,
-          "net_margin_pct": 2.35,
-          "revenue_growth_pct": -1.5,
-          "pe_ratio": 42.4,
-          "pb_ratio": 4.49,
-          "fcf_yield_pct": 15.05,
-          "market_cap": "885.0M",
-          "market_cap_usd": 884970432
-        },
-        "performance": {
-          "1d_pct": -0.59,
-          "1w_pct": 9.61,
-          "1m_pct": 25.73,
-          "1y_pct": 18.09,
-          "5y_pct": -80.83
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 12.0,
-          "volatility_score": 12.0,
-          "volume_score": 2.73,
-          "financial_score": 4.0,
-          "catalyst_score": 1.3,
-          "insider_score": 0.0,
-          "composite": 8.68,
-          "raw_score": 119.24
-        }
-      }
-    },
-    {
-      "ticker": "ZIM",
-      "sector": "Industrials",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "ZIM",
-        "company": "ZIM",
-        "sector": "Industrials",
-        "score": 38.5,
-        "boga_score": 38.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 32.220001220703125,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 31.81,
-          "entry_zone_high": 32.29,
-          "profit_target_tp1": 33.65,
-          "profit_target_tp2": 35.26,
-          "profit_target_tp3": 36.86,
-          "stop_loss_high": 30.61,
-          "max_hold_days": 7,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 31.81,
-          "high": 32.29
-        },
-        "profit_zone": {
-          "low": 33.65,
-          "high": 36.86
-        },
-        "stop_zone": {
-          "low": 30.47,
-          "high": 30.61
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "Smart_Money_Flow"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 38.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 39.2,
-        "rsi": 71.0,
-        "rvol": 0.48,
-        "change_1d": 0.85,
-        "change_1w": -0.95,
-        "change_1m": 17.53,
-        "change_1y": 74.82,
-        "change_5y": 92.49,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 31.81,
-            "high": 32.29
-          },
-          "sell_zone": {
-            "low": 33.65,
-            "high": 36.86
-          },
-          "stop_loss_zone": {
-            "low": 30.47,
-            "high": 30.61
-          },
-          "risk_reward": 2.23,
-          "support_1h": 31.67,
-          "resistance_1h": 32.58,
-          "atr_1d": 0.68,
-          "atr_pct": 2.12,
-          "risk_usd": 1.44,
-          "reward_usd": 3.21
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 71.0,
-          "adx": 39.2,
-          "macd_hist": 0.154,
-          "mfi": 75.0,
-          "cmf": 0.2922,
-          "rvol_today": 0.48,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 30.56,
-          "ema_50": 28.93,
-          "ema_200": 25.74,
-          "price_vs_ema20": 1.66,
-          "price_vs_ema50": 3.29,
-          "price_vs_ema200": 6.48,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 53.6,
-          "adx_1h": 27.8,
-          "rvol_1h": "0.1x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 30.96,
-          "operating_margin_pct": 8.38,
-          "net_margin_pct": 2.15,
-          "revenue_growth_pct": 8.9,
-          "pe_ratio": 25.3,
-          "pb_ratio": 0.92,
-          "fcf_yield_pct": 27.78,
-          "market_cap": "3.57B",
-          "market_cap_usd": 3568587264
-        },
-        "performance": {
-          "1d_pct": 0.85,
-          "1w_pct": -0.95,
-          "1m_pct": 17.53,
-          "1y_pct": 74.82,
-          "5y_pct": 92.49
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 0.0,
-          "volatility_score": 4.0,
-          "volume_score": 0.0,
-          "financial_score": 3.5,
-          "catalyst_score": 0.0,
-          "insider_score": 0.0,
-          "composite": 5.38,
-          "raw_score": 69.94000000000001
-        }
-      }
-    },
-    {
-      "ticker": "ILMN",
-      "sector": "Healthcare",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "ILMN",
-        "company": "ILMN",
-        "sector": "Healthcare",
-        "score": 38.0,
-        "boga_score": 38.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 210.14990234375,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 204.81,
-          "entry_zone_high": 211.29,
-          "profit_target_tp1": 231.81,
-          "profit_target_tp2": 294.21,
-          "profit_target_tp3": 309.35,
-          "stop_loss_high": 196.83,
-          "max_hold_days": 7,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 204.81,
-          "high": 211.29
-        },
-        "profit_zone": {
-          "low": 231.81,
-          "high": 309.35
-        },
-        "stop_zone": {
-          "low": 194.55,
-          "high": 196.83
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 38.0 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 13.5,
-        "rsi": 47.6,
-        "rvol": 1.01,
-        "change_1d": 4.64,
-        "change_1w": -2.42,
-        "change_1m": 1.52,
-        "change_1y": 55.74,
-        "change_5y": -38.07,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 204.81,
-            "high": 211.29
-          },
-          "sell_zone": {
-            "low": 231.81,
-            "high": 309.35
-          },
-          "stop_loss_zone": {
-            "low": 194.55,
-            "high": 196.83
-          },
-          "risk_reward": 7.68,
-          "support_1h": 202.53,
-          "resistance_1h": 217.21,
-          "atr_1d": 11.4,
-          "atr_pct": 5.43,
-          "risk_usd": 11.22,
-          "reward_usd": 86.16
-        },
-        "trend_status": {
-          "trend": "Above EMA200",
-          "rsi_14": 47.6,
-          "adx": 13.5,
-          "macd_hist": 1.233,
-          "mfi": 51.6,
-          "cmf": 0.0312,
-          "rvol_today": 1.01,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 210.63,
-          "ema_50": 220.95,
-          "ema_200": 198.38,
-          "price_vs_ema20": -0.48,
-          "price_vs_ema50": -10.8,
-          "price_vs_ema200": 11.77,
-          "ema20_slope": "Negative/Flat"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 57.0,
-          "adx_1h": 25.3,
-          "rvol_1h": "0.3x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 67.93,
-          "operating_margin_pct": 21.14,
-          "net_margin_pct": 18.34,
-          "revenue_growth_pct": 9.4,
-          "pe_ratio": 50.6,
-          "pb_ratio": 14.47,
-          "fcf_yield_pct": 1.94,
-          "market_cap": "41.06B",
-          "market_cap_usd": 41056899072
-        },
-        "performance": {
-          "1d_pct": 4.64,
-          "1w_pct": -2.42,
-          "1m_pct": 1.52,
-          "1y_pct": 55.74,
-          "5y_pct": -38.07
-        },
-        "factor_scores": {
-          "trend_score": 0.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 7.5,
-          "catalyst_score": 1.2000000000000002,
-          "insider_score": 0.0,
-          "composite": 1.61,
-          "raw_score": 26.88
-        }
-      }
-    },
-    {
-      "ticker": "AKAM",
-      "sector": "Technology",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "AKAM",
-        "company": "AKAM",
-        "sector": "Technology",
-        "score": 46.0,
-        "boga_score": 46.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 111.11499786376953,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 107.91,
-          "entry_zone_high": 111.65,
-          "profit_target_tp1": 115.27,
-          "profit_target_tp2": 121.12,
-          "profit_target_tp3": 127.04,
-          "stop_loss_high": 104.18,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 107.91,
-          "high": 111.65
-        },
-        "profit_zone": {
-          "low": 115.27,
-          "high": 127.04
-        },
-        "stop_zone": {
-          "low": 103.11,
-          "high": 104.18
-        },
-        "selected_system": "TREND_CONT",
-        "system_category": "TrendContinue",
-        "selection_reasons": [
-          "Steady_Momentum",
-          "Healthy_Trend",
-          "Smart_Money_Flow"
-        ],
-        "system_label": {
-          "text": "Steady Trend",
-          "color": "green"
-        },
-        "reasoning": "BOGA AI Score: 46.0 | System: TREND_CONT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 26.2,
-        "rsi": 64.8,
-        "rvol": 0.59,
-        "change_1d": 2.01,
-        "change_1w": -2.36,
-        "change_1m": 32.04,
-        "change_1y": 26.87,
-        "change_5y": -2.82,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 107.91,
-            "high": 111.65
-          },
-          "sell_zone": {
-            "low": 115.27,
-            "high": 127.04
-          },
-          "stop_loss_zone": {
-            "low": 103.11,
-            "high": 104.18
-          },
-          "risk_reward": 2.03,
-          "support_1h": 106.85,
-          "resistance_1h": 113.96,
-          "atr_1d": 5.34,
-          "atr_pct": 4.8,
-          "risk_usd": 5.6,
-          "reward_usd": 11.34
-        },
-        "trend_status": {
-          "trend": "Above EMA200",
-          "rsi_14": 64.8,
-          "adx": 26.2,
-          "macd_hist": 1.178,
-          "mfi": 75.7,
-          "cmf": 0.1392,
-          "rvol_today": 0.59,
-          "entry_trigger": "Steady Momentum",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 102.48,
-          "ema_50": 99.46,
-          "ema_200": 104.83,
-          "price_vs_ema20": 8.63,
-          "price_vs_ema50": 11.65,
-          "price_vs_ema200": 6.28,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 56.0,
-          "adx_1h": 12.3,
-          "rvol_1h": "0.4x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 57.45,
-          "operating_margin_pct": 7.63,
-          "net_margin_pct": 9.51,
-          "revenue_growth_pct": 5.4,
-          "pe_ratio": 39.5,
-          "pb_ratio": 3.3,
-          "fcf_yield_pct": 4.53,
-          "market_cap": "15.66B",
-          "market_cap_usd": 15663672320
-        },
-        "performance": {
-          "1d_pct": 2.01,
-          "1w_pct": -2.36,
-          "1m_pct": 32.04,
-          "1y_pct": 26.87,
-          "5y_pct": -2.82
-        },
-        "factor_scores": {
-          "trend_score": 10.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 5.5,
-          "catalyst_score": 1.7000000000000002,
-          "insider_score": 0.0,
-          "composite": 4.99,
-          "raw_score": 77.01
-        }
-      }
-    },
-    {
-      "ticker": "CMG",
-      "sector": "Consumer Cyclical",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "CMG",
-        "company": "CMG",
-        "sector": "Consumer Cyclical",
-        "score": 32.5,
-        "boga_score": 32.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 37.084999084472656,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 36.23,
-          "entry_zone_high": 37.23,
-          "profit_target_tp1": 38.92,
-          "profit_target_tp2": 40.41,
-          "profit_target_tp3": 42.24,
-          "stop_loss_high": 35.23,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 36.23,
-          "high": 37.23
-        },
-        "profit_zone": {
-          "low": 38.92,
-          "high": 42.24
-        },
-        "stop_zone": {
-          "low": 34.95,
-          "high": 35.23
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "Momentum_Filter"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 32.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 35.9,
-        "rsi": 50.4,
-        "rvol": 0.78,
-        "change_1d": -1.61,
-        "change_1w": -2.79,
-        "change_1m": 5.12,
-        "change_1y": 3.14,
-        "change_5y": 24.77,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 36.23,
-            "high": 37.23
-          },
-          "sell_zone": {
-            "low": 38.92,
-            "high": 42.24
-          },
-          "stop_loss_zone": {
-            "low": 34.95,
-            "high": 35.23
-          },
-          "risk_reward": 2.45,
-          "support_1h": 35.95,
-          "resistance_1h": 38.35,
-          "atr_1d": 1.42,
-          "atr_pct": 3.83,
-          "risk_usd": 1.5,
-          "reward_usd": 3.68
-        },
-        "trend_status": {
-          "trend": "Macro Bullish",
-          "rsi_14": 50.4,
-          "adx": 35.9,
-          "macd_hist": -0.224,
-          "mfi": 45.2,
-          "cmf": -0.0566,
-          "rvol_today": 0.78,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 37.59,
-          "ema_50": 35.73,
-          "ema_200": 34.57,
-          "price_vs_ema20": -0.51,
-          "price_vs_ema50": 1.35,
-          "price_vs_ema200": 2.51,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 36.4,
-          "adx_1h": 17.5,
-          "rvol_1h": "0.2x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 39.36,
-          "operating_margin_pct": 16.11,
-          "net_margin_pct": 11.43,
-          "revenue_growth_pct": 9.3,
-          "pe_ratio": 29.4,
-          "pb_ratio": 18.29,
-          "fcf_yield_pct": 2.78,
-          "market_cap": "40.16B",
-          "market_cap_usd": 40164368384
-        },
-        "performance": {
-          "1d_pct": -1.61,
-          "1w_pct": -2.79,
-          "1m_pct": 5.12,
-          "1y_pct": 3.14,
-          "5y_pct": 24.77
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 0.0,
-          "volatility_score": 8.0,
-          "volume_score": 0.0,
-          "financial_score": 7.5,
-          "catalyst_score": 1.7000000000000002,
-          "insider_score": 0.0,
-          "composite": 5.68,
-          "raw_score": 57.790000000000006
-        }
-      }
-    },
-    {
-      "ticker": "DIN",
-      "sector": "Consumer Cyclical",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "DIN",
-        "company": "DIN",
-        "sector": "Consumer Cyclical",
-        "score": 32.5,
-        "boga_score": 32.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 35.599998474121094,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 34.88,
-          "entry_zone_high": 35.75,
-          "profit_target_tp1": 37.08,
-          "profit_target_tp2": 38.85,
-          "profit_target_tp3": 40.61,
-          "stop_loss_high": 33.82,
-          "max_hold_days": 7,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 34.88,
-          "high": 35.75
-        },
-        "profit_zone": {
-          "low": 37.08,
-          "high": 40.61
-        },
-        "stop_zone": {
-          "low": 33.52,
-          "high": 33.82
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 32.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 22.2,
-        "rsi": 47.4,
-        "rvol": 0.34,
-        "change_1d": -4.84,
-        "change_1w": -1.66,
-        "change_1m": -3.47,
-        "change_1y": 5.87,
-        "change_5y": -35.36,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 34.88,
-            "high": 35.75
-          },
-          "sell_zone": {
-            "low": 37.08,
-            "high": 40.61
-          },
-          "stop_loss_zone": {
-            "low": 33.52,
-            "high": 33.82
-          },
-          "risk_reward": 2.36,
-          "support_1h": 34.58,
-          "resistance_1h": 36.55,
-          "atr_1d": 1.48,
-          "atr_pct": 4.16,
-          "risk_usd": 1.49,
-          "reward_usd": 3.53
-        },
-        "trend_status": {
-          "trend": "Macro Bullish",
-          "rsi_14": 47.4,
-          "adx": 22.2,
-          "macd_hist": -0.26,
-          "mfi": 47.8,
-          "cmf": 0.0803,
-          "rvol_today": 0.34,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 36.4,
-          "ema_50": 35.19,
-          "ema_200": 33.13,
-          "price_vs_ema20": -0.8,
-          "price_vs_ema50": 0.41,
-          "price_vs_ema200": 2.47,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 35.7,
-          "adx_1h": 31.8,
-          "rvol_1h": "0.1x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 39.48,
-          "operating_margin_pct": 13.16,
-          "net_margin_pct": 0.76,
-          "revenue_growth_pct": 4.4,
-          "pe_ratio": 49.7,
-          "pb_ratio": -1.32,
-          "fcf_yield_pct": 7.07,
-          "market_cap": "383.8M",
-          "market_cap_usd": 383762144
-        },
-        "performance": {
-          "1d_pct": -4.84,
-          "1w_pct": -1.66,
-          "1m_pct": -3.47,
-          "1y_pct": 5.87,
-          "5y_pct": -35.36
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 4.0,
-          "catalyst_score": 1.3,
-          "insider_score": 7.2,
-          "composite": 5.07,
-          "raw_score": 53.75
-        }
-      }
-    },
-    {
-      "ticker": "NTAP",
-      "sector": "Technology",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "NTAP",
-        "company": "NTAP",
-        "sector": "Technology",
-        "score": 30.5,
-        "boga_score": 30.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 170.7899932861328,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 166.7,
-          "entry_zone_high": 171.75,
-          "profit_target_tp1": 177.69,
-          "profit_target_tp2": 191.81,
-          "profit_target_tp3": 208.59,
-          "stop_loss_high": 160.01,
-          "max_hold_days": 7,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 166.7,
-          "high": 171.75
-        },
-        "profit_zone": {
-          "low": 177.69,
-          "high": 208.59
-        },
-        "stop_zone": {
-          "low": 158.1,
-          "high": 160.01
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 30.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 19.3,
-        "rsi": 46.3,
-        "rvol": 0.46,
-        "change_1d": 3.57,
-        "change_1w": -3.11,
-        "change_1m": -5.83,
-        "change_1y": 51.83,
-        "change_5y": 119.09,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 166.7,
-            "high": 171.75
-          },
-          "sell_zone": {
-            "low": 177.69,
-            "high": 208.59
-          },
-          "stop_loss_zone": {
-            "low": 158.1,
-            "high": 160.01
-          },
-          "risk_reward": 2.45,
-          "support_1h": 164.79,
-          "resistance_1h": 177.62,
-          "atr_1d": 9.56,
-          "atr_pct": 5.6,
-          "risk_usd": 9.22,
-          "reward_usd": 22.59
-        },
-        "trend_status": {
-          "trend": "Above EMA200",
-          "rsi_14": 46.3,
-          "adx": 19.3,
-          "macd_hist": 0.887,
-          "mfi": 51.9,
-          "cmf": -0.1304,
-          "rvol_today": 0.46,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 173.73,
-          "ema_50": 182.58,
-          "ema_200": 167.12,
-          "price_vs_ema20": -2.94,
-          "price_vs_ema50": -11.79,
-          "price_vs_ema200": 3.67,
-          "ema20_slope": "Negative/Flat"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 53.5,
-          "adx_1h": 22.6,
-          "rvol_1h": "0.4x (❄️ Volumeless)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Pivot HL"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 70.63,
-          "operating_margin_pct": 26.67,
-          "net_margin_pct": 19.18,
-          "revenue_growth_pct": 29.9,
-          "pe_ratio": 29.8,
-          "pb_ratio": 27.62,
-          "fcf_yield_pct": 2.83,
-          "market_cap": "41.39B",
-          "market_cap_usd": 41387450368
-        },
-        "performance": {
-          "1d_pct": 3.57,
-          "1w_pct": -3.11,
-          "1m_pct": -5.83,
-          "1y_pct": 51.83,
-          "5y_pct": 119.09
-        },
-        "factor_scores": {
-          "trend_score": 4.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 9.0,
-          "catalyst_score": 1.2000000000000002,
-          "insider_score": 0.0,
-          "composite": 2.98,
-          "raw_score": 39.230000000000004
-        }
-      }
-    },
-    {
-      "ticker": "COMP",
-      "sector": "Real Estate",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "COMP",
-        "company": "COMP",
-        "sector": "Real Estate",
-        "score": 22.5,
-        "boga_score": 22.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 10.510000228881836,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 10.17,
-          "entry_zone_high": 10.57,
-          "profit_target_tp1": 10.95,
-          "profit_target_tp2": 11.41,
-          "profit_target_tp3": 13.13,
-          "stop_loss_high": 9.78,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 10.17,
-          "high": 10.57
-        },
-        "profit_zone": {
-          "low": 10.95,
-          "high": 13.13
-        },
-        "stop_zone": {
-          "low": 9.67,
-          "high": 9.78
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "Failed_Breakdown"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 22.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 14.0,
-        "rsi": 50.6,
-        "rvol": 0.64,
-        "change_1d": 1.25,
-        "change_1w": -3.31,
-        "change_1m": 2.94,
-        "change_1y": 1.31,
-        "change_5y": 22.09,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 10.17,
-            "high": 10.57
-          },
-          "sell_zone": {
-            "low": 10.95,
-            "high": 13.13
-          },
-          "stop_loss_zone": {
-            "low": 9.67,
-            "high": 9.78
-          },
-          "risk_reward": 1.76,
-          "support_1h": 10.06,
-          "resistance_1h": 10.98,
-          "atr_1d": 0.56,
-          "atr_pct": 5.36,
-          "risk_usd": 0.59,
-          "reward_usd": 1.04
-        },
-        "trend_status": {
-          "trend": "Macro Bullish",
-          "rsi_14": 50.6,
-          "adx": 14.0,
-          "macd_hist": -0.064,
-          "mfi": 54.8,
-          "cmf": -0.1397,
-          "rvol_today": 0.64,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 10.55,
-          "ema_50": 10.29,
-          "ema_200": 10.17,
-          "price_vs_ema20": -0.04,
-          "price_vs_ema50": 0.22,
-          "price_vs_ema200": 0.34,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 44.4,
-          "adx_1h": 13.5,
-          "rvol_1h": "0.8x (Normal)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 14.21,
-          "operating_margin_pct": 3.76,
-          "net_margin_pct": 0.64,
-          "revenue_growth_pct": 109.0,
-          "pe_ratio": 150.3,
-          "pb_ratio": 2.28,
-          "fcf_yield_pct": 9.65,
-          "market_cap": "6.92B",
-          "market_cap_usd": 6924154880
-        },
-        "performance": {
-          "1d_pct": 1.25,
-          "1w_pct": -3.31,
-          "1m_pct": 2.94,
-          "1y_pct": 1.31,
-          "5y_pct": 22.09
-        },
-        "factor_scores": {
-          "trend_score": 8.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 5.0,
-          "catalyst_score": 1.2000000000000002,
-          "insider_score": 0.0,
-          "composite": 4.02,
-          "raw_score": 71.15
-        }
-      }
-    },
-    {
-      "ticker": "PAYS",
-      "sector": "Technology",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "PAYS",
-        "company": "PAYS",
-        "sector": "Technology",
-        "score": 34.5,
-        "boga_score": 34.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 13.050000190734863,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 11.57,
-          "entry_zone_high": 13.13,
-          "profit_target_tp1": 13.7,
-          "profit_target_tp2": 14.43,
-          "profit_target_tp3": 15.88,
-          "stop_loss_high": 11.02,
-          "max_hold_days": 7,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 11.57,
-          "high": 13.13
-        },
-        "profit_zone": {
-          "low": 13.7,
-          "high": 15.88
-        },
-        "stop_zone": {
-          "low": 10.86,
-          "high": 11.02
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "Smart_Money_Flow"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 34.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 23.2,
-        "rsi": 55.3,
-        "rvol": 0.59,
-        "change_1d": -0.15,
-        "change_1w": -3.4,
-        "change_1m": 37.08,
-        "change_1y": 139.45,
-        "change_5y": 487.84,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 11.57,
-            "high": 13.13
-          },
-          "sell_zone": {
-            "low": 13.7,
-            "high": 15.88
-          },
-          "stop_loss_zone": {
-            "low": 10.86,
-            "high": 11.02
-          },
-          "risk_reward": 1.56,
-          "support_1h": 11.41,
-          "resistance_1h": 13.49,
-          "atr_1d": 0.79,
-          "atr_pct": 6.03,
-          "risk_usd": 1.33,
-          "reward_usd": 2.08
-        },
-        "trend_status": {
-          "trend": "Macro Bullish",
-          "rsi_14": 55.3,
-          "adx": 23.2,
-          "macd_hist": 0.266,
-          "mfi": 65.2,
-          "cmf": 0.2638,
-          "rvol_today": 0.59,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 12.51,
-          "ema_50": 12.53,
-          "ema_200": 10.34,
-          "price_vs_ema20": 0.54,
-          "price_vs_ema50": 0.52,
-          "price_vs_ema200": 2.71,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 45.7,
-          "adx_1h": 21.9,
-          "rvol_1h": "1.1x (Normal)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 62.96,
-          "operating_margin_pct": 19.56,
-          "net_margin_pct": 18.48,
-          "revenue_growth_pct": 42.6,
-          "pe_ratio": 38.1,
-          "pb_ratio": 11.09,
-          "fcf_yield_pct": 3.52,
-          "market_cap": "735.7M",
-          "market_cap_usd": 735695104
-        },
-        "performance": {
-          "1d_pct": -0.15,
-          "1w_pct": -3.4,
-          "1m_pct": 37.08,
-          "1y_pct": 139.45,
-          "5y_pct": 487.84
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 0.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 11.0,
-          "catalyst_score": 0.0,
-          "insider_score": 0.0,
-          "composite": 5.2,
-          "raw_score": 76.59
-        }
-      }
-    },
-    {
-      "ticker": "RBLX",
-      "sector": "Communication Services",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "RBLX",
-        "company": "RBLX",
-        "sector": "Communication Services",
-        "score": 26.0,
-        "boga_score": 26.0,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 71.6500015258789,
-        "holding_period_estimate": "4 Days (max)",
-        "holding_period": "4 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 69.41,
-          "entry_zone_high": 72.02,
-          "profit_target_tp1": 76.58,
-          "profit_target_tp2": 91.09,
-          "profit_target_tp3": 92.91,
-          "stop_loss_high": 66.79,
-          "max_hold_days": 4,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 69.41,
-          "high": 72.02
-        },
-        "profit_zone": {
-          "low": 76.58,
-          "high": 92.91
-        },
-        "stop_zone": {
-          "low": 66.04,
-          "high": 66.79
-        },
-        "selected_system": "BREAKOUT",
-        "system_category": "Breakout",
-        "selection_reasons": [
-          "Trend_Continuation",
-          "Smart_Money_Flow"
-        ],
-        "system_label": {
-          "text": "Trend Breakout",
-          "color": "red"
-        },
-        "reasoning": "BOGA AI Score: 26.0 | System: BREAKOUT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 37.0,
-        "rsi": 75.6,
-        "rvol": 1.0,
-        "change_1d": 1.63,
-        "change_1w": 4.71,
-        "change_1m": 43.56,
-        "change_1y": -18.06,
-        "change_5y": 8.79,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 69.41,
-            "high": 72.02
-          },
-          "sell_zone": {
-            "low": 76.58,
-            "high": 92.91
-          },
-          "stop_loss_zone": {
-            "low": 66.04,
-            "high": 66.79
-          },
-          "risk_reward": 5.19,
-          "support_1h": 68.66,
-          "resistance_1h": 74.17,
-          "atr_1d": 3.74,
-          "atr_pct": 5.22,
-          "risk_usd": 3.92,
-          "reward_usd": 20.37
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 75.6,
-          "adx": 37.0,
-          "macd_hist": 1.366,
-          "mfi": 70.6,
-          "cmf": 0.115,
-          "rvol_today": 1.0,
-          "entry_trigger": "Trend Continuation",
-          "is_exhausted": true
-        },
-        "moving_averages": {
-          "ema_20": 61.71,
-          "ema_50": 55.21,
-          "ema_200": 54.51,
-          "price_vs_ema20": 9.94,
-          "price_vs_ema50": 16.44,
-          "price_vs_ema200": 17.14,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 55.8,
-          "adx_1h": 36.5,
-          "rvol_1h": "1.4x (Normal)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 25.67,
-          "operating_margin_pct": -13.27,
-          "net_margin_pct": -17.61,
-          "revenue_growth_pct": 35.9,
-          "pe_ratio": 0,
-          "pb_ratio": 196.53,
-          "fcf_yield_pct": 4.94,
-          "market_cap": "29.90B",
-          "market_cap_usd": 29903777792
-        },
-        "performance": {
-          "1d_pct": 1.63,
-          "1w_pct": 4.71,
-          "1m_pct": 43.56,
-          "1y_pct": -18.06,
-          "5y_pct": 8.79
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 6.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.03,
-          "financial_score": 1.0,
-          "catalyst_score": 1.2000000000000002,
-          "insider_score": 0.0,
-          "composite": 7.12,
-          "raw_score": 76.04
-        }
-      }
-    },
-    {
-      "ticker": "ULCC",
-      "sector": "Industrials",
-      "first_seen_date": "2026-12-15",
-      "entry_status": "PENDING",
-      "entry_zone": null,
-      "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
-      "last_pick": {
-        "rank": 1,
-        "ticker": "ULCC",
-        "company": "ULCC",
-        "sector": "Industrials",
-        "score": 19.5,
-        "boga_score": 19.5,
-        "market_regime": "HIGH_VOLATILITY",
-        "current_price": 8.470000267028809,
-        "holding_period_estimate": "5 Days (max)",
-        "holding_period": "5 Days",
-        "status": "WAITING_FOR_ENTRY",
-        "tracker_logic": {
-          "entry_zone_low": 8.09,
-          "entry_zone_high": 8.53,
-          "profit_target_tp1": 8.73,
-          "profit_target_tp2": 9.14,
-          "profit_target_tp3": 9.6,
-          "stop_loss_high": 7.65,
-          "max_hold_days": 5,
-          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
-          "trailing_stop_rules": {
-            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
-            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
-          }
-        },
-        "buy_zone": {
-          "low": 8.09,
-          "high": 8.53
-        },
-        "profit_zone": {
-          "low": 8.73,
-          "high": 9.6
-        },
-        "stop_zone": {
-          "low": 7.52,
-          "high": 7.65
-        },
-        "selected_system": "DEFAULT",
-        "system_category": "Default",
-        "selection_reasons": [
-          "BB_Squeeze_Secondary"
-        ],
-        "system_label": {
-          "text": "Momentum Play",
-          "color": "gray"
-        },
-        "reasoning": "BOGA AI Score: 19.5 | System: DEFAULT",
-        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 31.4,
-        "rsi": 55.0,
-        "rvol": 0.62,
-        "change_1d": -2.08,
-        "change_1w": 9.29,
-        "change_1m": 11.59,
-        "change_1y": 65.59,
-        "change_5y": -35.24,
-        "boga_zones": {
-          "buying_zone": {
-            "low": 8.09,
-            "high": 8.53
-          },
-          "sell_zone": {
-            "low": 8.73,
-            "high": 9.6
-          },
-          "stop_loss_zone": {
-            "low": 7.52,
-            "high": 7.65
-          },
-          "risk_reward": 1.26,
-          "support_1h": 7.96,
-          "resistance_1h": 8.87,
-          "atr_1d": 0.63,
-          "atr_pct": 7.49,
-          "risk_usd": 0.66,
-          "reward_usd": 0.83
-        },
-        "trend_status": {
-          "trend": "Full Stack",
-          "rsi_14": 55.0,
-          "adx": 31.4,
-          "macd_hist": -0.033,
-          "mfi": 52.0,
-          "cmf": -0.0184,
-          "rvol_today": 0.62,
-          "entry_trigger": "None Yet",
-          "is_exhausted": false
-        },
-        "moving_averages": {
-          "ema_20": 8.16,
-          "ema_50": 7.45,
-          "ema_200": 6.32,
-          "price_vs_ema20": 0.31,
-          "price_vs_ema50": 1.02,
-          "price_vs_ema200": 2.15,
-          "ema20_slope": "Positive"
-        },
-        "hourly_analysis": {
-          "rsi_1h": 43.6,
-          "adx_1h": 17.3,
-          "rvol_1h": "1.2x (Normal)",
-          "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
-        },
-        "fundamentals": {
-          "gross_margin_pct": 5.6,
-          "operating_margin_pct": 0.15,
-          "net_margin_pct": -8.93,
-          "revenue_growth_pct": 52.9,
-          "pe_ratio": 0,
-          "pb_ratio": 46.15,
-          "fcf_yield_pct": 4.58,
-          "market_cap": "1.71B",
-          "market_cap_usd": 1712002432
-        },
-        "performance": {
-          "1d_pct": -2.08,
-          "1w_pct": 9.29,
-          "1m_pct": 11.59,
-          "1y_pct": 65.59,
-          "5y_pct": -35.24
-        },
-        "factor_scores": {
-          "trend_score": 12.0,
-          "momentum_score": 12.0,
-          "volatility_score": 12.0,
-          "volume_score": 0.0,
-          "financial_score": 1.0,
-          "catalyst_score": 0.0,
-          "insider_score": 0.0,
-          "composite": 7.94,
-          "raw_score": 65.85000000000001
-        }
-      }
-    },
-    {
       "ticker": "RYTM",
       "sector": "Healthcare",
       "first_seen_date": "2026-12-16",
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RYTM",
@@ -2175,7 +153,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "UPBD",
@@ -2320,7 +298,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "IRDM",
@@ -2466,7 +444,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TFX",
@@ -2475,17 +453,17 @@
         "score": 51.0,
         "boga_score": 51.0,
         "market_regime": "HIGH_VOLATILITY",
-        "current_price": 166.52999877929688,
+        "current_price": 165.74000549316406,
         "holding_period_estimate": "7 Days (max)",
         "holding_period": "7 Days",
         "status": "WAITING_FOR_ENTRY",
         "tracker_logic": {
-          "entry_zone_low": 163.81,
-          "entry_zone_high": 166.98,
-          "profit_target_tp1": 173.66,
-          "profit_target_tp2": 181.93,
-          "profit_target_tp3": 190.2,
-          "stop_loss_high": 158.2,
+          "entry_zone_low": 162.99,
+          "entry_zone_high": 166.2,
+          "profit_target_tp1": 172.82,
+          "profit_target_tp2": 181.05,
+          "profit_target_tp3": 189.28,
+          "stop_loss_high": 157.45,
           "max_hold_days": 7,
           "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
           "trailing_stop_rules": {
@@ -2494,16 +472,16 @@
           }
         },
         "buy_zone": {
-          "low": 163.81,
-          "high": 166.98
+          "low": 162.99,
+          "high": 166.2
         },
         "profit_zone": {
-          "low": 173.66,
-          "high": 190.2
+          "low": 172.82,
+          "high": 189.28
         },
         "stop_zone": {
-          "low": 157.29,
-          "high": 158.2
+          "low": 156.53,
+          "high": 157.45
         },
         "selected_system": "SPRING",
         "system_category": "Reversal",
@@ -2517,61 +495,61 @@
         },
         "reasoning": "BOGA AI Score: 51.0 | System: SPRING",
         "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 30.1,
-        "rsi": 58.9,
-        "rvol": 0.47,
-        "change_1d": 1.7,
-        "change_1w": -0.82,
-        "change_1m": 6.0,
-        "change_1y": 34.72,
-        "change_5y": -44.2,
+        "adx": 30.0,
+        "rsi": 57.9,
+        "rvol": 0.93,
+        "change_1d": 1.22,
+        "change_1w": -1.29,
+        "change_1m": 5.5,
+        "change_1y": 33.84,
+        "change_5y": -44.46,
         "boga_zones": {
           "buying_zone": {
-            "low": 163.81,
-            "high": 166.98
+            "low": 162.99,
+            "high": 166.2
           },
           "sell_zone": {
-            "low": 173.66,
-            "high": 190.2
+            "low": 172.82,
+            "high": 189.28
           },
           "stop_loss_zone": {
-            "low": 157.29,
-            "high": 158.2
+            "low": 156.53,
+            "high": 157.45
           },
           "risk_reward": 2.3,
-          "support_1h": 162.9,
-          "resistance_1h": 169.28,
-          "atr_1d": 4.53,
-          "atr_pct": 2.72,
-          "risk_usd": 7.19,
-          "reward_usd": 16.54
+          "support_1h": 162.08,
+          "resistance_1h": 168.15,
+          "atr_1d": 4.58,
+          "atr_pct": 2.76,
+          "risk_usd": 7.15,
+          "reward_usd": 16.46
         },
         "trend_status": {
           "trend": "Full Stack",
-          "rsi_14": 58.9,
-          "adx": 30.1,
-          "macd_hist": -1.264,
-          "mfi": 41.8,
-          "cmf": 0.0517,
-          "rvol_today": 0.47,
+          "rsi_14": 57.9,
+          "adx": 30.0,
+          "macd_hist": -1.315,
+          "mfi": 44.6,
+          "cmf": 0.0537,
+          "rvol_today": 0.93,
           "entry_trigger": "None Yet",
           "is_exhausted": false
         },
         "moving_averages": {
-          "ema_20": 163.49,
-          "ema_50": 153.99,
+          "ema_20": 163.41,
+          "ema_50": 153.96,
           "ema_200": 136.82,
-          "price_vs_ema20": 3.04,
-          "price_vs_ema50": 12.54,
-          "price_vs_ema200": 29.71,
+          "price_vs_ema20": 2.33,
+          "price_vs_ema50": 11.78,
+          "price_vs_ema200": 28.92,
           "ema20_slope": "Positive"
         },
         "hourly_analysis": {
-          "rsi_1h": 54.6,
-          "adx_1h": 30.0,
-          "rvol_1h": "0.9x (Normal)",
+          "rsi_1h": 49.8,
+          "adx_1h": 27.0,
+          "rvol_1h": "1.7x ([OK] High)",
           "ema_structure": "Below EMA50",
-          "pivot_structure": "Normal"
+          "pivot_structure": "Pivot HL"
         },
         "fundamentals": {
           "gross_margin_pct": 55.11,
@@ -2585,11 +563,11 @@
           "market_cap_usd": 5310956032
         },
         "performance": {
-          "1d_pct": 1.7,
-          "1w_pct": -0.82,
-          "1m_pct": 6.0,
-          "1y_pct": 34.72,
-          "5y_pct": -44.2
+          "1d_pct": 1.22,
+          "1w_pct": -1.29,
+          "1m_pct": 5.5,
+          "1y_pct": 33.84,
+          "5y_pct": -44.46
         },
         "factor_scores": {
           "trend_score": 12.0,
@@ -2600,7 +578,7 @@
           "catalyst_score": 1.7000000000000002,
           "insider_score": 4.0,
           "composite": 5.3,
-          "raw_score": 64.49000000000001
+          "raw_score": 61.49000000000001
         }
       }
     },
@@ -2611,7 +589,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "UHS",
@@ -2756,7 +734,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RSKD",
@@ -2902,7 +880,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "LYV",
@@ -3046,7 +1024,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MSA",
@@ -3190,27 +1168,27 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "A",
         "company": "A",
         "sector": "Healthcare",
-        "score": 40.5,
-        "boga_score": 40.5,
+        "score": 34.5,
+        "boga_score": 34.5,
         "market_regime": "HIGH_VOLATILITY",
-        "current_price": 182.8000030517578,
-        "holding_period_estimate": "7 Days (max)",
-        "holding_period": "7 Days",
+        "current_price": 183.41000366210938,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
         "status": "WAITING_FOR_ENTRY",
         "tracker_logic": {
-          "entry_zone_low": 179.85,
-          "entry_zone_high": 183.29,
-          "profit_target_tp1": 190.65,
-          "profit_target_tp2": 199.73,
-          "profit_target_tp3": 208.81,
-          "stop_loss_high": 173.66,
-          "max_hold_days": 7,
+          "entry_zone_low": 180.42,
+          "entry_zone_high": 183.91,
+          "profit_target_tp1": 191.27,
+          "profit_target_tp2": 200.38,
+          "profit_target_tp3": 209.49,
+          "stop_loss_high": 174.24,
+          "max_hold_days": 5,
           "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
           "trailing_stop_rules": {
             "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
@@ -3218,82 +1196,81 @@
           }
         },
         "buy_zone": {
-          "low": 179.85,
-          "high": 183.29
+          "low": 180.42,
+          "high": 183.91
         },
         "profit_zone": {
-          "low": 190.65,
-          "high": 208.81
+          "low": 191.27,
+          "high": 209.49
         },
         "stop_zone": {
-          "low": 172.68,
-          "high": 173.66
+          "low": 173.24,
+          "high": 174.24
         },
-        "selected_system": "TREND_CONT",
-        "system_category": "TrendContinue",
+        "selected_system": "BREAKOUT",
+        "system_category": "Breakout",
         "selection_reasons": [
-          "Steady_Momentum",
-          "Healthy_Trend"
+          "Trend_Continuation"
         ],
         "system_label": {
-          "text": "Steady Trend",
-          "color": "green"
+          "text": "Trend Breakout",
+          "color": "red"
         },
-        "reasoning": "BOGA AI Score: 40.5 | System: TREND_CONT",
+        "reasoning": "BOGA AI Score: 34.5 | System: BREAKOUT",
         "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
-        "adx": 18.6,
-        "rsi": 56.2,
-        "rvol": 0.56,
-        "change_1d": 4.11,
-        "change_1w": 0.03,
-        "change_1m": 5.71,
-        "change_1y": 32.24,
-        "change_5y": 35.73,
+        "adx": 18.8,
+        "rsi": 56.9,
+        "rvol": 1.09,
+        "change_1d": 4.46,
+        "change_1w": 0.37,
+        "change_1m": 6.07,
+        "change_1y": 35.22,
+        "change_5y": 36.26,
         "boga_zones": {
           "buying_zone": {
-            "low": 179.85,
-            "high": 183.29
+            "low": 180.42,
+            "high": 183.91
           },
           "sell_zone": {
-            "low": 190.65,
-            "high": 208.81
+            "low": 191.27,
+            "high": 209.49
           },
           "stop_loss_zone": {
-            "low": 172.68,
-            "high": 173.66
+            "low": 173.24,
+            "high": 174.24
           },
           "risk_reward": 2.3,
-          "support_1h": 178.87,
-          "resistance_1h": 185.57,
-          "atr_1d": 4.92,
-          "atr_pct": 2.69,
-          "risk_usd": 7.91,
-          "reward_usd": 18.16
+          "support_1h": 179.42,
+          "resistance_1h": 186.33,
+          "atr_1d": 4.99,
+          "atr_pct": 2.72,
+          "risk_usd": 7.92,
+          "reward_usd": 18.22
         },
         "trend_status": {
           "trend": "Full Stack",
-          "rsi_14": 56.2,
-          "adx": 18.6,
-          "macd_hist": -0.594,
-          "mfi": 50.0,
-          "cmf": -0.1008,
-          "rvol_today": 0.56,
-          "entry_trigger": "Steady Momentum",
+          "rsi_14": 56.9,
+          "adx": 18.8,
+          "macd_hist": -0.555,
+          "mfi": 53.1,
+          "cmf": -0.0671,
+          "rvol_today": 1.09,
+          "entry_trigger": "Trend Continuation",
           "is_exhausted": false
         },
         "moving_averages": {
-          "ema_20": 178.92,
-          "ema_50": 174.7,
-          "ema_200": 153.78,
-          "price_vs_ema20": 3.88,
-          "price_vs_ema50": 8.1,
-          "price_vs_ema200": 29.02,
+          "ema_20": 178.98,
+          "ema_50": 174.73,
+          "ema_200": 153.79,
+          "price_vs_ema20": 4.43,
+          "price_vs_ema50": 8.68,
+          "price_vs_ema200": 29.62,
           "ema20_slope": "Positive"
         },
         "hourly_analysis": {
-          "rsi_1h": 70.4,
-          "adx_1h": 44.9,
-          "rvol_1h": "0.6x (❄️ Volumeless)",
+          "rsi_1h": 70.9,
+          "adx_1h": 44.6,
+          "rvol_1h": "2.2x ([OK] High)",
           "ema_structure": "Below EMA50",
           "pivot_structure": "Pivot HL"
         },
@@ -3309,22 +1286,22 @@
           "market_cap_usd": 49403232256
         },
         "performance": {
-          "1d_pct": 4.11,
-          "1w_pct": 0.03,
-          "1m_pct": 5.71,
-          "1y_pct": 32.24,
-          "5y_pct": 35.73
+          "1d_pct": 4.46,
+          "1w_pct": 0.37,
+          "1m_pct": 6.07,
+          "1y_pct": 35.22,
+          "5y_pct": 36.26
         },
         "factor_scores": {
           "trend_score": 12.0,
           "momentum_score": 2.0,
           "volatility_score": 4.0,
-          "volume_score": 0.0,
+          "volume_score": 0.74,
           "financial_score": 7.5,
           "catalyst_score": 1.7000000000000002,
           "insider_score": 0.0,
-          "composite": 5.36,
-          "raw_score": 54.2
+          "composite": 5.59,
+          "raw_score": 53.77
         }
       }
     },
@@ -3335,7 +1312,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "VRSK",
@@ -3479,26 +1456,26 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16 16:00",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "BR",
         "company": "BR",
         "sector": "Technology",
-        "score": 38.0,
-        "boga_score": 38.0,
+        "score": 39.0,
+        "boga_score": 39.0,
         "market_regime": "HIGH_VOLATILITY",
-        "current_price": 191.25,
+        "current_price": 191.14999389648438,
         "holding_period_estimate": "5 Days (max)",
         "holding_period": "5 Days",
         "status": "WAITING_FOR_ENTRY",
         "tracker_logic": {
           "entry_zone_low": 187.05,
-          "entry_zone_high": 191.78,
-          "profit_target_tp1": 198.89,
-          "profit_target_tp2": 208.36,
+          "entry_zone_high": 191.68,
+          "profit_target_tp1": 198.83,
+          "profit_target_tp2": 208.3,
           "profit_target_tp3": 225.96,
-          "stop_loss_high": 181.69,
+          "stop_loss_high": 181.59,
           "max_hold_days": 5,
           "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
           "trailing_stop_rules": {
@@ -3508,15 +1485,15 @@
         },
         "buy_zone": {
           "low": 187.05,
-          "high": 191.78
+          "high": 191.68
         },
         "profit_zone": {
-          "low": 198.89,
+          "low": 198.83,
           "high": 225.96
         },
         "stop_zone": {
-          "low": 180.64,
-          "high": 181.69
+          "low": 180.54,
+          "high": 181.59
         },
         "selected_system": "DEFAULT",
         "system_category": "Default",
@@ -3527,61 +1504,61 @@
           "text": "Momentum Play",
           "color": "gray"
         },
-        "reasoning": "BOGA AI Score: 38.0 | System: DEFAULT",
+        "reasoning": "BOGA AI Score: 39.0 | System: DEFAULT",
         "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
         "adx": 20.2,
-        "rsi": 56.2,
-        "rvol": 0.61,
-        "change_1d": 0.53,
-        "change_1w": -1.95,
-        "change_1m": -1.5,
-        "change_1y": -14.06,
-        "change_5y": 31.48,
+        "rsi": 56.1,
+        "rvol": 1.44,
+        "change_1d": 0.47,
+        "change_1w": -2.0,
+        "change_1m": -1.55,
+        "change_1y": -14.42,
+        "change_5y": 31.68,
         "boga_zones": {
           "buying_zone": {
             "low": 187.05,
-            "high": 191.78
+            "high": 191.68
           },
           "sell_zone": {
-            "low": 198.89,
+            "low": 198.83,
             "high": 225.96
           },
           "stop_loss_zone": {
-            "low": 180.64,
-            "high": 181.69
+            "low": 180.54,
+            "high": 181.59
           },
-          "risk_reward": 2.45,
+          "risk_reward": 2.44,
           "support_1h": 186.0,
           "resistance_1h": 195.42,
           "atr_1d": 5.26,
           "atr_pct": 2.75,
-          "risk_usd": 7.73,
+          "risk_usd": 7.78,
           "reward_usd": 18.94
         },
         "trend_status": {
           "trend": "Full Stack",
-          "rsi_14": 56.2,
+          "rsi_14": 56.1,
           "adx": 20.2,
-          "macd_hist": 0.462,
-          "mfi": 45.7,
-          "cmf": -0.11,
-          "rvol_today": 0.61,
+          "macd_hist": 0.455,
+          "mfi": 42.5,
+          "cmf": -0.0685,
+          "rvol_today": 1.44,
           "entry_trigger": "None Yet",
           "is_exhausted": false
         },
         "moving_averages": {
-          "ema_20": 188.31,
+          "ema_20": 188.3,
           "ema_50": 182.68,
           "ema_200": 175.52,
-          "price_vs_ema20": 2.94,
-          "price_vs_ema50": 8.57,
-          "price_vs_ema200": 15.73,
+          "price_vs_ema20": 2.85,
+          "price_vs_ema50": 8.47,
+          "price_vs_ema200": 15.63,
           "ema20_slope": "Positive"
         },
         "hourly_analysis": {
-          "rsi_1h": 42.0,
-          "adx_1h": 30.3,
-          "rvol_1h": "0.4x (❄️ Volumeless)",
+          "rsi_1h": 43.0,
+          "adx_1h": 30.1,
+          "rvol_1h": "1.6x ([OK] High)",
           "ema_structure": "Below EMA50",
           "pivot_structure": "Normal"
         },
@@ -3597,22 +1574,22 @@
           "market_cap_usd": 18208122880
         },
         "performance": {
-          "1d_pct": 0.53,
-          "1w_pct": -1.95,
-          "1m_pct": -1.5,
-          "1y_pct": -14.06,
-          "5y_pct": 31.48
+          "1d_pct": 0.47,
+          "1w_pct": -2.0,
+          "1m_pct": -1.55,
+          "1y_pct": -14.42,
+          "5y_pct": 31.68
         },
         "factor_scores": {
           "trend_score": 12.0,
           "momentum_score": 0.0,
           "volatility_score": 4.0,
-          "volume_score": 0.0,
+          "volume_score": 3.54,
           "financial_score": 7.5,
           "catalyst_score": 1.2000000000000002,
           "insider_score": 0.0,
-          "composite": 5.01,
-          "raw_score": 75.81
+          "composite": 6.07,
+          "raw_score": 84.17
         }
       }
     },
@@ -3623,7 +1600,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CPRT",
@@ -3768,7 +1745,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RHLD",
@@ -3912,7 +1889,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "NTCT",
@@ -4057,7 +2034,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "FWRG",
@@ -4202,7 +2179,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "LFTO",
@@ -4348,7 +2325,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CRCT",
@@ -4493,7 +2470,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "HALO",
@@ -4637,7 +2614,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-16",
+      "last_checked": "2026-12-17 11:00",
       "last_pick": {
         "rank": 1,
         "ticker": "HUM",
@@ -4774,6 +2751,1023 @@
           "raw_score": 73.28
         }
       }
+    },
+    {
+      "ticker": "SHOP",
+      "sector": "Technology",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "SHOP",
+        "company": "SHOP",
+        "sector": "Technology",
+        "score": 56.0,
+        "boga_score": 56.0,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 168.25999450683594,
+        "holding_period_estimate": "3 Days (max)",
+        "holding_period": "3 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 163.12,
+          "entry_zone_high": 169.12,
+          "profit_target_tp1": 174.43,
+          "profit_target_tp2": 182.73,
+          "profit_target_tp3": 191.04,
+          "stop_loss_high": 157.12,
+          "max_hold_days": 3,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 163.12,
+          "high": 169.12
+        },
+        "profit_zone": {
+          "low": 174.43,
+          "high": 191.04
+        },
+        "stop_zone": {
+          "low": 155.41,
+          "high": 157.12
+        },
+        "selected_system": "TREND_CONT",
+        "system_category": "TrendContinue",
+        "selection_reasons": [
+          "Steady_Momentum",
+          "Healthy_Trend",
+          "Smart_Money_Flow"
+        ],
+        "system_label": {
+          "text": "Steady Trend",
+          "color": "green"
+        },
+        "reasoning": "BOGA AI Score: 56.0 | System: TREND_CONT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 27.3,
+        "rsi": 64.7,
+        "rvol": 1.91,
+        "change_1d": -0.15,
+        "change_1w": 9.2,
+        "change_1m": 13.84,
+        "change_1y": 4.04,
+        "change_5y": 74.5,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 163.12,
+            "high": 169.12
+          },
+          "sell_zone": {
+            "low": 174.43,
+            "high": 191.04
+          },
+          "stop_loss_zone": {
+            "low": 155.41,
+            "high": 157.12
+          },
+          "risk_reward": 1.85,
+          "support_1h": 161.4,
+          "resistance_1h": 172.05,
+          "atr_1d": 8.57,
+          "atr_pct": 5.09,
+          "risk_usd": 9.0,
+          "reward_usd": 16.61
+        },
+        "trend_status": {
+          "trend": "Full Stack",
+          "rsi_14": 64.7,
+          "adx": 27.3,
+          "macd_hist": 3.772,
+          "mfi": 73.7,
+          "cmf": 0.2898,
+          "rvol_today": 1.91,
+          "entry_trigger": "Steady Momentum",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 151.69,
+          "ema_50": 149.78,
+          "ema_200": 142.41,
+          "price_vs_ema20": 16.57,
+          "price_vs_ema50": 18.48,
+          "price_vs_ema200": 25.85,
+          "ema20_slope": "Positive"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 61.4,
+          "adx_1h": 32.8,
+          "rvol_1h": "2.3x ([OK] High)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Normal"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 47.77,
+          "operating_margin_pct": 17.55,
+          "net_margin_pct": 14.53,
+          "revenue_growth_pct": 33.7,
+          "pe_ratio": 97.3,
+          "pb_ratio": 14.64,
+          "fcf_yield_pct": 0.85,
+          "market_cap": "186.88B",
+          "market_cap_usd": 186875232256
+        },
+        "performance": {
+          "1d_pct": -0.15,
+          "1w_pct": 9.2,
+          "1m_pct": 13.84,
+          "1y_pct": 4.04,
+          "5y_pct": 74.5
+        },
+        "factor_scores": {
+          "trend_score": 12.0,
+          "momentum_score": 12.0,
+          "volatility_score": 12.0,
+          "volume_score": 7.29,
+          "financial_score": 10.5,
+          "catalyst_score": 0.7,
+          "insider_score": 7.2,
+          "composite": 10.21,
+          "raw_score": 148.00999999999996
+        }
+      }
+    },
+    {
+      "ticker": "BOBS",
+      "sector": "Consumer Cyclical",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "BOBS",
+        "company": "BOBS",
+        "sector": "Consumer Cyclical",
+        "score": 51.5,
+        "boga_score": 51.5,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 19.440000534057617,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 18.83,
+          "entry_zone_high": 19.54,
+          "profit_target_tp1": 21.46,
+          "profit_target_tp2": 21.89,
+          "profit_target_tp3": 23.49,
+          "stop_loss_high": 18.12,
+          "max_hold_days": 5,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 18.83,
+          "high": 19.54
+        },
+        "profit_zone": {
+          "low": 21.46,
+          "high": 23.49
+        },
+        "stop_zone": {
+          "low": 17.92,
+          "high": 18.12
+        },
+        "selected_system": "BREAKOUT",
+        "system_category": "Breakout",
+        "selection_reasons": [
+          "Failed_Breakdown",
+          "Trend_Continuation",
+          "BB_Squeeze_Secondary"
+        ],
+        "system_label": {
+          "text": "Trend Breakout",
+          "color": "red"
+        },
+        "reasoning": "BOGA AI Score: 51.5 | System: BREAKOUT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 25.6,
+        "rsi": 49.8,
+        "rvol": 1.59,
+        "change_1d": 2.91,
+        "change_1w": -2.61,
+        "change_1m": -5.77,
+        "change_1y": 14.22,
+        "change_5y": 65.45,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 18.83,
+            "high": 19.54
+          },
+          "sell_zone": {
+            "low": 21.46,
+            "high": 23.49
+          },
+          "stop_loss_zone": {
+            "low": 17.92,
+            "high": 18.12
+          },
+          "risk_reward": 2.54,
+          "support_1h": 18.62,
+          "resistance_1h": 19.96,
+          "atr_1d": 1.02,
+          "atr_pct": 5.24,
+          "risk_usd": 1.06,
+          "reward_usd": 2.7
+        },
+        "trend_status": {
+          "trend": "Macro Bullish",
+          "rsi_14": 49.8,
+          "adx": 25.6,
+          "macd_hist": -0.281,
+          "mfi": 47.1,
+          "cmf": 0.0079,
+          "rvol_today": 1.59,
+          "entry_trigger": "Trend Continuation",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 19.64,
+          "ema_50": 18.68,
+          "ema_200": 16.7,
+          "price_vs_ema20": -0.2,
+          "price_vs_ema50": 0.76,
+          "price_vs_ema200": 2.74,
+          "ema20_slope": "Negative/Flat"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 52.3,
+          "adx_1h": 15.1,
+          "rvol_1h": "2.3x ([OK] High)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Pivot HL"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 45.33,
+          "operating_margin_pct": 7.96,
+          "net_margin_pct": 5.66,
+          "revenue_growth_pct": 10.3,
+          "pe_ratio": 19.2,
+          "pb_ratio": 4.42,
+          "fcf_yield_pct": 2.07,
+          "market_cap": "2.54B",
+          "market_cap_usd": 2539600384
+        },
+        "performance": {
+          "1d_pct": 2.91,
+          "1w_pct": -2.61,
+          "1m_pct": -5.77,
+          "1y_pct": 14.22,
+          "5y_pct": 65.45
+        },
+        "factor_scores": {
+          "trend_score": 10.0,
+          "momentum_score": 0.0,
+          "volatility_score": 12.0,
+          "volume_score": 4.75,
+          "financial_score": 5.0,
+          "catalyst_score": 1.2000000000000002,
+          "insider_score": 7.2,
+          "composite": 6.09,
+          "raw_score": 89.4
+        }
+      }
+    },
+    {
+      "ticker": "FTNT",
+      "sector": "Technology",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "FTNT",
+        "company": "FTNT",
+        "sector": "Technology",
+        "score": 46.0,
+        "boga_score": 46.0,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 174.1300048828125,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 168.27,
+          "entry_zone_high": 175.11,
+          "profit_target_tp1": 186.32,
+          "profit_target_tp2": 197.13,
+          "profit_target_tp3": 201.07,
+          "stop_loss_high": 161.44,
+          "max_hold_days": 5,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 168.27,
+          "high": 175.11
+        },
+        "profit_zone": {
+          "low": 186.32,
+          "high": 201.07
+        },
+        "stop_zone": {
+          "low": 159.49,
+          "high": 161.44
+        },
+        "selected_system": "BREAKOUT",
+        "system_category": "Breakout",
+        "selection_reasons": [
+          "Trend_Continuation",
+          "Smart_Money_Flow"
+        ],
+        "system_label": {
+          "text": "Trend Breakout",
+          "color": "red"
+        },
+        "reasoning": "BOGA AI Score: 46.0 | System: BREAKOUT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 32.2,
+        "rsi": 61.2,
+        "rvol": 1.02,
+        "change_1d": 1.47,
+        "change_1w": -0.96,
+        "change_1m": 41.26,
+        "change_1y": 119.36,
+        "change_5y": 192.91,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 168.27,
+            "high": 175.11
+          },
+          "sell_zone": {
+            "low": 186.32,
+            "high": 201.07
+          },
+          "stop_loss_zone": {
+            "low": 159.49,
+            "high": 161.44
+          },
+          "risk_reward": 2.48,
+          "support_1h": 166.32,
+          "resistance_1h": 180.88,
+          "atr_1d": 9.76,
+          "atr_pct": 5.6,
+          "risk_usd": 10.25,
+          "reward_usd": 25.44
+        },
+        "trend_status": {
+          "trend": "Full Stack",
+          "rsi_14": 61.2,
+          "adx": 32.2,
+          "macd_hist": 2.455,
+          "mfi": 66.2,
+          "cmf": 0.089,
+          "rvol_today": 1.02,
+          "entry_trigger": "Trend Continuation",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 160.32,
+          "ema_50": 156.13,
+          "ema_200": 140.73,
+          "price_vs_ema20": 13.81,
+          "price_vs_ema50": 18.0,
+          "price_vs_ema200": 33.4,
+          "ema20_slope": "Positive"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 51.7,
+          "adx_1h": 9.8,
+          "rvol_1h": "1.5x ([OK] High)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Normal"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 80.2,
+          "operating_margin_pct": 33.6,
+          "net_margin_pct": 28.17,
+          "revenue_growth_pct": 25.6,
+          "pe_ratio": 66.9,
+          "pb_ratio": 89.54,
+          "fcf_yield_pct": 1.63,
+          "market_cap": "138.88B",
+          "market_cap_usd": 138877321216
+        },
+        "performance": {
+          "1d_pct": 1.47,
+          "1w_pct": -0.96,
+          "1m_pct": 41.26,
+          "1y_pct": 119.36,
+          "5y_pct": 192.91
+        },
+        "factor_scores": {
+          "trend_score": 12.0,
+          "momentum_score": 0.0,
+          "volatility_score": 12.0,
+          "volume_score": 0.13,
+          "financial_score": 9.0,
+          "catalyst_score": 0.3,
+          "insider_score": 0.0,
+          "composite": 5.8,
+          "raw_score": 85.35
+        }
+      }
+    },
+    {
+      "ticker": "NTSK",
+      "sector": "Technology",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "NTSK",
+        "company": "NTSK",
+        "sector": "Technology",
+        "score": 41.0,
+        "boga_score": 41.0,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 35.68000030517578,
+        "holding_period_estimate": "4 Days (max)",
+        "holding_period": "4 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 34.19,
+          "entry_zone_high": 35.93,
+          "profit_target_tp1": 37.7,
+          "profit_target_tp2": 38.57,
+          "profit_target_tp3": 40.32,
+          "stop_loss_high": 32.46,
+          "max_hold_days": 4,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 34.19,
+          "high": 35.93
+        },
+        "profit_zone": {
+          "low": 37.7,
+          "high": 40.32
+        },
+        "stop_zone": {
+          "low": 31.96,
+          "high": 32.46
+        },
+        "selected_system": "BREAKOUT",
+        "system_category": "Breakout",
+        "selection_reasons": [
+          "Trend_Continuation",
+          "Smart_Money_Flow"
+        ],
+        "system_label": {
+          "text": "Trend Breakout",
+          "color": "red"
+        },
+        "reasoning": "BOGA AI Score: 41.0 | System: BREAKOUT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 30.6,
+        "rsi": 66.1,
+        "rvol": 0.95,
+        "change_1d": 4.79,
+        "change_1w": 3.93,
+        "change_1m": 63.22,
+        "change_1y": 92.86,
+        "change_5y": 50.93,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 34.19,
+            "high": 35.93
+          },
+          "sell_zone": {
+            "low": 37.7,
+            "high": 40.32
+          },
+          "stop_loss_zone": {
+            "low": 31.96,
+            "high": 32.46
+          },
+          "risk_reward": 1.35,
+          "support_1h": 33.7,
+          "resistance_1h": 37.3,
+          "atr_1d": 2.48,
+          "atr_pct": 6.95,
+          "risk_usd": 2.6,
+          "reward_usd": 3.51
+        },
+        "trend_status": {
+          "trend": "Full Stack",
+          "rsi_14": 66.1,
+          "adx": 30.6,
+          "macd_hist": 0.068,
+          "mfi": 62.8,
+          "cmf": 0.2405,
+          "rvol_today": 0.95,
+          "entry_trigger": "Trend Continuation",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 31.23,
+          "ema_50": 26.48,
+          "ema_200": 18.94,
+          "price_vs_ema20": 4.45,
+          "price_vs_ema50": 9.2,
+          "price_vs_ema200": 16.74,
+          "ema20_slope": "Positive"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 61.0,
+          "adx_1h": 22.1,
+          "rvol_1h": "1.3x (Normal)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Pivot HL"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 69.92,
+          "operating_margin_pct": -39.13,
+          "net_margin_pct": -91.84,
+          "revenue_growth_pct": 29.2,
+          "pe_ratio": 0,
+          "pb_ratio": 46.48,
+          "fcf_yield_pct": 3.91,
+          "market_cap": "7.29B",
+          "market_cap_usd": 7293291520
+        },
+        "performance": {
+          "1d_pct": 4.79,
+          "1w_pct": 3.93,
+          "1m_pct": 63.22,
+          "1y_pct": 92.86,
+          "5y_pct": 50.93
+        },
+        "factor_scores": {
+          "trend_score": 12.0,
+          "momentum_score": 6.0,
+          "volatility_score": 12.0,
+          "volume_score": 0.0,
+          "financial_score": 3.0,
+          "catalyst_score": 1.1,
+          "insider_score": 3.2,
+          "composite": 6.92,
+          "raw_score": 96.39
+        }
+      }
+    },
+    {
+      "ticker": "CSL",
+      "sector": "Industrials",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "CSL",
+        "company": "CSL",
+        "sector": "Industrials",
+        "score": 39.5,
+        "boga_score": 39.5,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 398.1199951171875,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 390.77,
+          "entry_zone_high": 399.46,
+          "profit_target_tp1": 414.87,
+          "profit_target_tp2": 434.63,
+          "profit_target_tp3": 454.38,
+          "stop_loss_high": 378.21,
+          "max_hold_days": 5,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 390.77,
+          "high": 399.46
+        },
+        "profit_zone": {
+          "low": 414.87,
+          "high": 454.38
+        },
+        "stop_zone": {
+          "low": 375.52,
+          "high": 378.21
+        },
+        "selected_system": "BREAKOUT",
+        "system_category": "Breakout",
+        "selection_reasons": [
+          "Failed_Breakdown",
+          "Trend_Continuation"
+        ],
+        "system_label": {
+          "text": "Trend Breakout",
+          "color": "red"
+        },
+        "reasoning": "BOGA AI Score: 39.5 | System: BREAKOUT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 23.7,
+        "rsi": 50.4,
+        "rvol": 1.21,
+        "change_1d": 1.0,
+        "change_1w": -3.12,
+        "change_1m": 2.5,
+        "change_1y": 22.05,
+        "change_5y": 88.46,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 390.77,
+            "high": 399.46
+          },
+          "sell_zone": {
+            "low": 414.87,
+            "high": 454.38
+          },
+          "stop_loss_zone": {
+            "low": 375.52,
+            "high": 378.21
+          },
+          "risk_reward": 2.34,
+          "support_1h": 388.08,
+          "resistance_1h": 405.43,
+          "atr_1d": 13.44,
+          "atr_pct": 3.38,
+          "risk_usd": 16.91,
+          "reward_usd": 39.51
+        },
+        "trend_status": {
+          "trend": "Macro Bullish",
+          "rsi_14": 50.4,
+          "adx": 23.7,
+          "macd_hist": -3.524,
+          "mfi": 40.2,
+          "cmf": -0.0033,
+          "rvol_today": 1.21,
+          "entry_trigger": "Trend Continuation",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 401.67,
+          "ema_50": 384.34,
+          "ema_200": 358.57,
+          "price_vs_ema20": -3.55,
+          "price_vs_ema50": 13.78,
+          "price_vs_ema200": 39.55,
+          "ema20_slope": "Positive"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 42.5,
+          "adx_1h": 24.3,
+          "rvol_1h": "1.4x (Normal)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Normal"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 35.26,
+          "operating_margin_pct": 22.85,
+          "net_margin_pct": 14.21,
+          "revenue_growth_pct": 8.3,
+          "pe_ratio": 18.5,
+          "pb_ratio": 8.01,
+          "fcf_yield_pct": 5.17,
+          "market_cap": "12.96B",
+          "market_cap_usd": 12959515648
+        },
+        "performance": {
+          "1d_pct": 1.0,
+          "1w_pct": -3.12,
+          "1m_pct": 2.5,
+          "1y_pct": 22.05,
+          "5y_pct": 88.46
+        },
+        "factor_scores": {
+          "trend_score": 12.0,
+          "momentum_score": 0.0,
+          "volatility_score": 8.0,
+          "volume_score": 1.67,
+          "financial_score": 9.5,
+          "catalyst_score": 1.7000000000000002,
+          "insider_score": 0.0,
+          "composite": 5.81,
+          "raw_score": 76.93
+        }
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "sector": "Consumer Cyclical",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "AMZN",
+        "company": "Amazon.com Inc",
+        "sector": "Consumer Cyclical",
+        "score": 38.0,
+        "boga_score": 38.0,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 250.2899932861328,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 245.29,
+          "entry_zone_high": 251.12,
+          "profit_target_tp1": 260.62,
+          "profit_target_tp2": 273.03,
+          "profit_target_tp3": 285.44,
+          "stop_loss_high": 237.78,
+          "max_hold_days": 5,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 245.29,
+          "high": 251.12
+        },
+        "profit_zone": {
+          "low": 260.62,
+          "high": 285.44
+        },
+        "stop_zone": {
+          "low": 236.11,
+          "high": 237.78
+        },
+        "selected_system": "TREND_CONT",
+        "system_category": "TrendContinue",
+        "selection_reasons": [
+          "Failed_Breakdown",
+          "Steady_Momentum",
+          "Healthy_Trend"
+        ],
+        "system_label": {
+          "text": "Steady Trend",
+          "color": "green"
+        },
+        "reasoning": "BOGA AI Score: 38.0 | System: TREND_CONT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 9.2,
+        "rsi": 45.1,
+        "rvol": 1.15,
+        "change_1d": -0.23,
+        "change_1w": -2.82,
+        "change_1m": -2.89,
+        "change_1y": 13.12,
+        "change_5y": 67.34,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 245.29,
+            "high": 251.12
+          },
+          "sell_zone": {
+            "low": 260.62,
+            "high": 285.44
+          },
+          "stop_loss_zone": {
+            "low": 236.11,
+            "high": 237.78
+          },
+          "risk_reward": 2.38,
+          "support_1h": 243.62,
+          "resistance_1h": 254.8,
+          "atr_1d": 8.33,
+          "atr_pct": 3.33,
+          "risk_usd": 10.42,
+          "reward_usd": 24.82
+        },
+        "trend_status": {
+          "trend": "Above EMA200",
+          "rsi_14": 45.1,
+          "adx": 9.2,
+          "macd_hist": -0.784,
+          "mfi": 66.2,
+          "cmf": -0.0946,
+          "rvol_today": 1.15,
+          "entry_trigger": "Steady Momentum",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 254.98,
+          "ema_50": 255.67,
+          "ema_200": 249.08,
+          "price_vs_ema20": -4.69,
+          "price_vs_ema50": -5.38,
+          "price_vs_ema200": 1.21,
+          "ema20_slope": "Negative/Flat"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 44.4,
+          "adx_1h": 19.3,
+          "rvol_1h": "1.3x (Normal)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Normal"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 50.77,
+          "operating_margin_pct": 13.69,
+          "net_margin_pct": 17.44,
+          "revenue_growth_pct": 19.6,
+          "pe_ratio": 19.8,
+          "pb_ratio": 4.81,
+          "fcf_yield_pct": 0.12,
+          "market_cap": "2.66T",
+          "market_cap_usd": 2655051055104
+        },
+        "performance": {
+          "1d_pct": -0.23,
+          "1w_pct": -2.82,
+          "1m_pct": -2.89,
+          "1y_pct": 13.12,
+          "5y_pct": 67.34
+        },
+        "factor_scores": {
+          "trend_score": 0.0,
+          "momentum_score": 0.0,
+          "volatility_score": 8.0,
+          "volume_score": 1.17,
+          "financial_score": 7.0,
+          "catalyst_score": 1.6,
+          "insider_score": 0.0,
+          "composite": 1.63,
+          "raw_score": 49.269999999999996
+        }
+      }
+    },
+    {
+      "ticker": "FWONA",
+      "sector": "Communication Services",
+      "first_seen_date": "2026-12-17",
+      "entry_status": "PENDING",
+      "entry_zone": null,
+      "entered_at": null,
+      "last_checked": "2026-12-17 11:00",
+      "last_pick": {
+        "rank": 1,
+        "ticker": "FWONA",
+        "company": "FWONA",
+        "sector": "Communication Services",
+        "score": 37.5,
+        "boga_score": 37.5,
+        "market_regime": "HIGH_VOLATILITY",
+        "current_price": 106.81999969482422,
+        "holding_period_estimate": "5 Days (max)",
+        "holding_period": "5 Days",
+        "status": "WAITING_FOR_ENTRY",
+        "tracker_logic": {
+          "entry_zone_low": 105.45,
+          "entry_zone_high": 107.08,
+          "profit_target_tp1": 111.58,
+          "profit_target_tp2": 116.89,
+          "profit_target_tp3": 122.2,
+          "stop_loss_high": 101.48,
+          "max_hold_days": 5,
+          "exit_rule": "EXIT_ON_TARGET_OR_STOP_OR_MAX_HOLD",
+          "trailing_stop_rules": {
+            "step_1": "If profit > 5%, move Stop Loss to Entry Price (Break-even).",
+            "step_2": "If profit > 8%, move Stop Loss to Entry Price + 2%."
+          }
+        },
+        "buy_zone": {
+          "low": 105.45,
+          "high": 107.08
+        },
+        "profit_zone": {
+          "low": 111.58,
+          "high": 122.2
+        },
+        "stop_zone": {
+          "low": 100.95,
+          "high": 101.48
+        },
+        "selected_system": "DEFAULT",
+        "system_category": "Default",
+        "selection_reasons": [
+          "Failed_Breakdown"
+        ],
+        "system_label": {
+          "text": "Momentum Play",
+          "color": "gray"
+        },
+        "reasoning": "BOGA AI Score: 37.5 | System: DEFAULT",
+        "detail_reasoning": "Algoritmik teknik kriterler ve momentum analizi sonucunda seçilmiştir.",
+        "adx": 38.7,
+        "rsi": 60.2,
+        "rvol": 0.8,
+        "change_1d": 0.68,
+        "change_1w": -2.63,
+        "change_1m": 1.08,
+        "change_1y": 21.28,
+        "change_5y": 103.59,
+        "boga_zones": {
+          "buying_zone": {
+            "low": 105.45,
+            "high": 107.08
+          },
+          "sell_zone": {
+            "low": 111.58,
+            "high": 122.2
+          },
+          "stop_loss_zone": {
+            "low": 100.95,
+            "high": 101.48
+          },
+          "risk_reward": 2.22,
+          "support_1h": 104.92,
+          "resistance_1h": 108.58,
+          "atr_1d": 2.64,
+          "atr_pct": 2.47,
+          "risk_usd": 4.78,
+          "reward_usd": 10.63
+        },
+        "trend_status": {
+          "trend": "Full Stack",
+          "rsi_14": 60.2,
+          "adx": 38.7,
+          "macd_hist": -0.479,
+          "mfi": 61.4,
+          "cmf": 0.0443,
+          "rvol_today": 0.8,
+          "entry_trigger": "None Yet",
+          "is_exhausted": false
+        },
+        "moving_averages": {
+          "ema_20": 105.17,
+          "ema_50": 99.47,
+          "ema_200": 90.92,
+          "price_vs_ema20": 1.65,
+          "price_vs_ema50": 7.35,
+          "price_vs_ema200": 15.9,
+          "ema20_slope": "Positive"
+        },
+        "hourly_analysis": {
+          "rsi_1h": 44.1,
+          "adx_1h": 22.9,
+          "rvol_1h": "1.6x ([OK] High)",
+          "ema_structure": "Below EMA50",
+          "pivot_structure": "Pivot HL"
+        },
+        "fundamentals": {
+          "gross_margin_pct": 32.58,
+          "operating_margin_pct": 15.96,
+          "net_margin_pct": 5.52,
+          "revenue_growth_pct": 18.3,
+          "pe_ratio": 105.0,
+          "pb_ratio": 2.71,
+          "fcf_yield_pct": 3.03,
+          "market_cap": "21.58B",
+          "market_cap_usd": 21578479616
+        },
+        "performance": {
+          "1d_pct": 0.68,
+          "1w_pct": -2.63,
+          "1m_pct": 1.08,
+          "1y_pct": 21.28,
+          "5y_pct": 103.59
+        },
+        "factor_scores": {
+          "trend_score": 12.0,
+          "momentum_score": 0.0,
+          "volatility_score": 4.0,
+          "volume_score": 0.0,
+          "financial_score": 7.0,
+          "catalyst_score": 0.8,
+          "insider_score": 0.0,
+          "composite": 5.36,
+          "raw_score": 104.39999999999999
+        }
+      }
     }
   ],
   "watchlist_candidates": [
@@ -4782,19 +3776,12 @@
       "sector": "Technology",
       "score": 33.0,
       "first_seen_date": "2026-12-16",
-      "last_checked": "2026-12-16"
+      "last_checked": "2026-12-17"
     },
     {
       "ticker": "TMO",
       "sector": "Healthcare",
       "score": 37.0,
-      "first_seen_date": "2026-12-16",
-      "last_checked": "2026-12-16"
-    },
-    {
-      "ticker": "LCLN",
-      "sector": "Financial Services",
-      "score": 34.0,
       "first_seen_date": "2026-12-16",
       "last_checked": "2026-12-16"
     },
@@ -4811,7 +3798,14 @@
       "score": 18.5,
       "first_seen_date": "2026-12-16",
       "last_checked": "2026-12-16"
+    },
+    {
+      "ticker": "RL",
+      "sector": "Consumer Cyclical",
+      "score": 30.0,
+      "first_seen_date": "2026-12-17",
+      "last_checked": "2026-12-17"
     }
   ],
-  "updated_at": "2026-12-16T17:04:36.188829-05:00"
+  "updated_at": "2026-12-17T09:03:29.975580-05:00"
 }
