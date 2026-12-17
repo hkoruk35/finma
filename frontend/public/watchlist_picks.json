@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T14:03:32.169941-05:00",
+  "generated_at": "2026-12-17T17:03:30.492348-05:00",
   "picks": [
     {
       "ticker": "QMCO",
@@ -30,6 +30,30 @@
       "sector": "Healthcare",
       "date_added": "2026-12-17",
       "score": 35.0
+    },
+    {
+      "ticker": "GM",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-17",
+      "score": 30.5
+    },
+    {
+      "ticker": "WOR",
+      "sector": "Industrials",
+      "date_added": "2026-12-17",
+      "score": 27.8
+    },
+    {
+      "ticker": "ALGT",
+      "sector": "Industrials",
+      "date_added": "2026-12-17",
+      "score": 27.5
+    },
+    {
+      "ticker": "NTAP",
+      "sector": "Technology",
+      "date_added": "2026-12-17",
+      "score": 24.8
     }
   ]
 }
