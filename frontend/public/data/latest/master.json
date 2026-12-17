@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
-  "generated_at": "2026-12-17T09:03:29.973447-05:00",
+  "generated_at": "2026-12-17T14:03:31.840201-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 26,
+  "active_scores_count": 35,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -21,7 +21,7 @@
       ]
     },
     "breakout": {
-      "count": 10,
+      "count": 12,
       "tickers": [
         "UPBD",
         "A",
@@ -32,7 +32,9 @@
         "BOBS",
         "FTNT",
         "NTSK",
-        "CSL"
+        "CSL",
+        "META",
+        "TRUP"
       ]
     },
     "value": {
@@ -71,25 +73,20 @@
   ],
   "market_indices": {
     "SP500": {
-      "value": 716.1995,
-      "change_pct": 2.88
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 663.37,
-      "change_pct": 3.82
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 488.78,
-      "change_pct": 1.95
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 20.47,
-      "change_pct": -13.88
-    },
-    "RUSSELL2000": {
-      "value": 264.12,
-      "change_pct": 2.16
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-17T14:30:08.760882-05:00"
+  }
 }
