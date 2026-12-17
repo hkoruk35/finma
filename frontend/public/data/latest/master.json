@@ -1,8 +1,8 @@
 {
   "date": "2026-12-17",
-  "generated_at": "2026-12-17T14:03:31.840201-05:00",
+  "generated_at": "2026-12-17T17:03:30.155600-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 35,
+  "active_scores_count": 40,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
@@ -30,11 +30,11 @@
         "CRCT",
         "HUM",
         "BOBS",
-        "FTNT",
         "NTSK",
         "CSL",
         "META",
-        "TRUP"
+        "TRUP",
+        "MMYT"
       ]
     },
     "value": {
