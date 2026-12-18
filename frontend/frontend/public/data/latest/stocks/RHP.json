@@ -1,0 +1,89 @@
+{
+  "ticker": "RHP",
+  "company": "Ryman Hospitality Properties, Inc.",
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T18:37:38.914Z",
+  "sector": "Real Estate",
+  "industry": "REIT - Hotel & Motel",
+  "price": {
+    "current": 125.26249694824219,
+    "open": 129.50999450683594,
+    "high": 130.89500427246094,
+    "low": 124.80999755859375,
+    "prev_close": 133.74000549316406,
+    "change_pct": -6.33879781420765,
+    "change_pct_1w": -10.92127627806198,
+    "change_pct_1m": -11.431447758469421,
+    "change_pct_1y": 28.14577692914802,
+    "volume": 603527,
+    "avg_volume_30d": 16716527
+  },
+  "scores": {
+    "master_score": 58,
+    "technical_score": 60,
+    "fundamental_score": 79.7,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 35.92188429076708,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 135.02268283063225,
+    "ema_50": 133.30800073061465,
+    "ema_200": 122.24049509118605,
+    "ema_stack_bullish": true,
+    "bb_upper": 131.5256217956543,
+    "bb_middle": 125.26249694824219,
+    "bb_lower": 118.99937210083007,
+    "bb_width": 10,
+    "atr": 3.95,
+    "atr_pct": 3.15,
+    "rvol": 1.1258535938715022,
+    "52w_high": 142.66000366210938,
+    "52w_low": 89.5999984741211
+  },
+  "fundamental": {
+    "pe_ratio": 30.403519,
+    "pb_ratio": 6.238794,
+    "gross_margin": 0.35117,
+    "operating_margin": 0.19463,
+    "net_margin": 0.09912,
+    "market_cap": 8641836032,
+    "revenue_growth_ttm": 0.107,
+    "fcf_yield": 0.0676305764001795,
+    "institutional_ownership_pct": 1.06018,
+    "dividend_rate": 5,
+    "dividend_yield": 0.0374
+  },
+  "scores_detail": {
+    "entry_range_low": 122.89,
+    "entry_range_high": 125.66,
+    "target_range_low": 132.41,
+    "target_range_high": 142.92,
+    "target_1": 132.41,
+    "target_2": 137.46,
+    "target_3": 142.92,
+    "stop_loss": 119,
+    "risk_reward_ratio": 2.5,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $122.89 – $125.66 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $129.87 direnci veya $122.10 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $119.00 olarak belirlenmiştir. Fiyatın EMA200 ($122.24) veya günlük VWAP ($128.16) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($133.31) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($128.16) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 36 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

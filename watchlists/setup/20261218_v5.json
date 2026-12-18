@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "ATEN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 44.2,
+        "entry_zone": "42.90 - 45.50",
+        "SL": 39.02,
+        "TP": 54.56
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "S",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 34.03,
+        "entry_zone": "33.04 - 35.02",
+        "SL": 30.07,
+        "TP": 39.97
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "LIFE",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 45.58,
+        "entry_zone": "44.31 - 46.84",
+        "SL": 40.51,
+        "TP": 53.17
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "SUPN",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 32.19,
+        "entry_zone": "31.54 - 32.84",
+        "SL": 29.61,
+        "TP": 37.36
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "AKAM",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 118.86,
+        "entry_zone": "116.01 - 121.71",
+        "SL": 107.44,
+        "TP": 141.7
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "ZS",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 285.8,
+        "entry_zone": "276.63 - 294.98",
+        "SL": 249.09,
+        "TP": 359.24
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "CCL",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 31.49,
+        "entry_zone": "30.96 - 32.02",
+        "SL": 29.38,
+        "TP": 35.71
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "CRWD",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 256.01,
+        "entry_zone": "247.79 - 264.23",
+        "SL": 223.13,
+        "TP": 321.76
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "BB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 12.45,
+        "entry_zone": "12.07 - 12.83",
+        "SL": 10.94,
+        "TP": 15.47
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "BFLY",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 6.69,
+        "entry_zone": "6.49 - 6.88",
+        "SL": 5.91,
+        "TP": 8.25
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "MAIR",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 26.46,
+        "entry_zone": "25.94 - 26.98",
+        "SL": 24.38,
+        "TP": 29.57
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "FTNT",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 189.19,
+        "entry_zone": "183.33 - 195.05",
+        "SL": 165.76,
+        "TP": 224.34
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "CMCSA",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 26.59,
+        "entry_zone": "26.10 - 27.08",
+        "SL": 24.64,
+        "TP": 30.49
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "COCO",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 63.05,
+        "entry_zone": "61.21 - 64.89",
+        "SL": 55.69,
+        "TP": 77.77
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "CHTR",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 184.7,
+        "entry_zone": "180.05 - 189.35",
+        "SL": 166.11,
+        "TP": 221.87
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "NCLH",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 19.52,
+        "entry_zone": "19.12 - 19.93",
+        "SL": 17.89,
+        "TP": 22.79
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "WOLF",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 30.75,
+        "entry_zone": "29.56 - 31.94",
+        "SL": 26.01,
+        "TP": 40.24
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "QBTS",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 10.15,
+        "entry_zone": "9.68 - 10.61",
+        "SL": 8.29,
+        "TP": 13.85
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "NTSK",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 39.1,
+        "entry_zone": "37.54 - 40.65",
+        "SL": 32.86,
+        "TP": 48.45
+    },
+    {
+        "date": "2026-12-18 19:00",
+        "symbol": "MNRO",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 7.91,
+        "entry_zone": "7.57 - 8.25",
+        "SL": 6.55,
+        "TP": 10.63
+    }
+]
