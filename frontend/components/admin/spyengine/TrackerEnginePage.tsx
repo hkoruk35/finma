@@ -1671,7 +1671,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <AlertLog today={[...(track?.alerts ?? []).filter((a) => a.level !== "KADEME"), ...(replayDate ? [] : corrections.filter((x) => x.key.startsWith(`${track?.date}|`)))].sort((a, b) => a.t - b.t).map((a) => ({ date: date ?? "", clock: a.clock, level: a.level, side: a.side, text: a.text }))} past={trackHist?.alertLog ?? []} todayLabel={replayDate ? "seçilen gün" : "bugün"} />
         </Fragment>
       );
-      case "learn": return <LearnPanel key={k} learn={learn} today={replayDate ? null : date} />;
+      case "learn": return <LearnPanel key={k} learn={learn} today={replayDate ? null : date} deleted={deletedIds} />;
       default: return null;
     }
   };
@@ -1942,7 +1942,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         </Hideable>
         {/* ── v3.24 Öğrenme (gözlem modu): saat sonu doğru/yanlış analizi + dersler — karar değişmez ── */}
         <Hideable title="Öğrenme (gözlem modu)" open={showLearn} onToggle={() => setShowLearn((v) => !v)}>
-          <LearnPanel learn={learn} today={replayDate ? null : date} />
+          <LearnPanel learn={learn} today={replayDate ? null : date} deleted={deletedIds} />
         </Hideable>
         </>}
       </div>

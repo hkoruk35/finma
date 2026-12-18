@@ -14,7 +14,8 @@ const fR = (r: number) => `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFi
 const rCls = (r: number) => (r > 0 ? "text-emerald-400" : r < 0 ? "text-rose-400" : "text-slate-400");
 const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}`;
 
-export default function LearnPanel({ learn, today }: { learn: LearnView | null; today: string | null }) {
+/** deleted: kullanıcının arşivden sildiği işlemler (`tarih|id`) — saat sonu analizinde gösterilmez (2026-12-18) */
+export default function LearnPanel({ learn, today, deleted }: { learn: LearnView | null; today: string | null; deleted?: ReadonlySet<string> }) {
   if (!learn) {
     return <div className={`${SURFACE} px-3 py-2 text-[12px] text-slate-500`}>Öğrenme verisi yükleniyor…</div>;
   }
@@ -38,7 +39,7 @@ export default function LearnPanel({ learn, today }: { learn: LearnView | null; 
         {learn.reports.slice(0, 2).map((d) => (
           <div key={d.date} className="flex flex-col gap-0.5">
             <span className="text-[11px] text-slate-500">{d.date === today ? "bugün" : dmy(d.date)}</span>
-            {[...d.hours].reverse().map((h) => (
+            {[...d.hours].reverse().map((h0) => ({ ...h0, trades: h0.trades.filter((t) => !deleted?.has(`${d.date}|${t.id}`)) })).map((h) => (
               <div key={h.hour} className="rounded border border-[#1c2635] bg-[#0b1018] px-2 py-1 text-[12px]">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="font-mono font-bold text-sky-300">{h.hour}</span>
