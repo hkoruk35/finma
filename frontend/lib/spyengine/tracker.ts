@@ -197,6 +197,9 @@
  *     otomasyonu da aynı · her kâr hedefinde yazar kasa sesi. Motorun 5m tetik kuralı değişmedi. Ölçüm: 194 işlem −%182 → +%332,
  *     şimdiki motorla 10–17 Ara 92 işlem +%421 → +%565. "+%30 olmadan yeni işlem yok" kapısı hazır ama KAPALI (10–17 Ara'da
  *     engellediği 12 işlemin 12'si +%20 almıştı) — kullanıcı kararı bekliyor.
+ * v3.53 (2026-12-18, kullanıcı talebi) — ARŞİVDEN SİLİNEN İŞLEM CANLI TAKİPTE DE GÖRÜNMEZ: sayfa bugünün silinen işlemlerini
+ *     (`hidden`) motora verir; motor kararları aynı (işlem içeride sürer, sonraki tetik kuralları değişmez), ama durum başlığı/metni,
+ *     taşınan yarı listesi, açık pozisyon kartı, uyarılar/sesler, işlem listesi ve gün R'ı onu göstermez. Sunucu kayıtları değişmez.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -207,7 +210,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.52";
+export const TRACK_VERSION = "3.53";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -857,6 +860,9 @@ export interface TrackInput {
   /** v3.24 (kullanıcı kararı 2026-12-08: GÖZLEM MODU): "warn" = eşleşen tetik yine alınır, TETİK kaydına ders uyarısı eklenir ·
    *  "block" = eşleşen tetik alınmaz (RED). İleriye dönük ölçümde (25 motor, 36 seans) engelleme kazancı artırmadı — varsayılan "warn". */
   learnMode?: "warn" | "block";
+  /** 2026-12-18 (kullanıcı talebi): kullanıcının arşivden sildiği bugünkü işlemler (işlem id). Motor kararları AYNI kalır (işlem içeride
+   *  sürer, sonraki tetik kuralları değişmez); yalnız durum metinlerinde, uyarılarda, işlem listesinde ve gün R'ında görünmez. */
+  hidden?: ReadonlySet<string> | null;
 }
 
 // ── Yardımcılar ──────────────────────────────────────────────────────
@@ -1064,7 +1070,10 @@ export function trackerRead(inp: TrackInput): TrackRead {
 
   const steps: TrackStep[] = [];
   const alerts: TrackAlert[] = [];
-  const pushAlert = (t: number, level: AlertLevel, tag: SetupTag | null, side: Side | null, text: string) => {
+  /** kullanıcının sildiği işlem mi (yalnız gösterim) */
+  const hid = (t: { id: string } | null | undefined): boolean => !!t && !!inp.hidden?.has(t.id);
+  const pushAlert = (t: number, level: AlertLevel, tag: SetupTag | null, side: Side | null, text: string, tid?: string) => {
+    if (tid && inp.hidden?.has(tid)) return;
     const key = `${date}|${level}|${tag ?? ""}|${side ?? ""}|${t}`;
     if (!alerts.some((a) => a.key === key)) alerts.push({ t, clock: nyClock(t + 300), level, tag, side, text, key });
   };
@@ -1443,7 +1452,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           const ns = r2(d > 0 ? b15.low - buf : b15.high + buf);
           if (d * (ns - p.stop) > 0 && d * (c - ns) > 0) {
             p.stop = ns;
-            pushAlert(b.time, "YÖNET", p.tag, p.side, `15m kapanış: stopu ${f2(ns)}'e taşı (15m ${d > 0 ? "dibi" : "tepesi"} ${f2(d > 0 ? b15.low : b15.high)} ∓ tampon)`);
+            pushAlert(b.time, "YÖNET", p.tag, p.side, `15m kapanış: stopu ${f2(ns)}'e taşı (15m ${d > 0 ? "dibi" : "tepesi"} ${f2(d > 0 ? b15.low : b15.high)} ∓ tampon)`, p.id);
             ev.push(`stop 15m ${d > 0 ? "dibinin" : "tepesinin"} ötesine taşındı → ${f2(ns)}`);
           }
         }
@@ -1460,13 +1469,13 @@ export function trackerRead(inp: TrackInput): TrackRead {
         else if (C.exitMode === "trail" && (d > 0 ? b.high >= p.h1 : b.low <= p.h1)) {
           // taşıma: 1R'de stop girişe; hedef yok — trend 5m EMA20 bozulana kadar
           p.h1Hit = true; p.h1Clock = nyClock(T); p.stop = p.entry;
-          pushAlert(b.time, "YÖNET", p.tag, p.side, `+1R ${f2(p.h1)} geldi: stopu girişe (${f2(p.entry)}) çek · trend sürüyor, 5m EMA20 ${d > 0 ? "altına" : "üstüne"} kapanışa kadar taşı`);
+          pushAlert(b.time, "YÖNET", p.tag, p.side, `+1R ${f2(p.h1)} geldi: stopu girişe (${f2(p.entry)}) çek · trend sürüyor, 5m EMA20 ${d > 0 ? "altına" : "üstüne"} kapanışa kadar taşı`, p.id);
           ev.push(`+1R — stop girişe, taşınıyor`);
           if (ema5 != null && d * (c - ema5) < 0) close(c, "EMA_EXIT");
         }
         else if (d > 0 ? b.high >= p.h1 : b.low <= p.h1) {
           p.h1Hit = true; p.h1Clock = nyClock(T); p.stop = p.entry;
-          pushAlert(b.time, "YÖNET", p.tag, p.side, C.exitMode === "half15" ? `${fmtR(p.h1RMult ?? C.h1R)} ${f2(p.h1)} geldi: ${halfExitText(p.contracts)}, stopu girişe (${f2(p.entry)}) çek · kalanı her 15m kapanışında 15m ${d > 0 ? "dibi" : "tepesi"} ∓ tampona taşı` : `H1 ${f2(p.h1)} geldi: yarısını kapat, stopu girişe (${f2(p.entry)}) çek · kalan 5m EMA20 kırılınca ya da 15m yön dönünce`);
+          pushAlert(b.time, "YÖNET", p.tag, p.side, C.exitMode === "half15" ? `${fmtR(p.h1RMult ?? C.h1R)} ${f2(p.h1)} geldi: ${halfExitText(p.contracts)}, stopu girişe (${f2(p.entry)}) çek · kalanı her 15m kapanışında 15m ${d > 0 ? "dibi" : "tepesi"} ∓ tampona taşı` : `H1 ${f2(p.h1)} geldi: yarısını kapat, stopu girişe (${f2(p.entry)}) çek · kalan 5m EMA20 kırılınca ya da 15m yön dönünce`, p.id);
           ev.push(`H1 ${f2(p.h1)} — yarısı alındı, stop girişe`);
         } else if (C.exitOn15Flip && side15x === -d) close(c, "TREND_FLIP");
         else if (C.timeStopBars > 0 && p.barsHeld >= C.timeStopBars && d * (c - p.entry) < 0) close(c, "TIME");
@@ -1479,7 +1488,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       if (!out && m >= C.forceExit) close(c, "FORCE_1545");
       if (out) {
         const x: TrackTrade = p;
-        pushAlert(b.time, "ÇIKIŞ", x.tag, x.side, `ÇIKIŞ ${x.side} · ${x.exitReason} ${f2(x.exit as number)} · sonuç ${sgnR(x.resultR as number)}R`);
+        pushAlert(b.time, "ÇIKIŞ", x.tag, x.side, `ÇIKIŞ ${x.side} · ${x.exitReason} ${f2(x.exit as number)} · sonuç ${sgnR(x.resultR as number)}R`, x.id);
         ev.push(`ÇIKIŞ ${x.exitReason} ${f2(x.exit as number)} → ${sgnR(x.resultR as number)}R`);
       } else {
         const rest = r2((d * (c - p.entry)) / p.rPts);
@@ -1513,7 +1522,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const reWait = (dd: D, te: number): string => {
       const lt = trades.at(-1);
       if (C.reentry15 === "off" || !lt || (C.reentrySide === "same" && dOfSide(lt.side) !== dd) || (C.reentryFrom && `${date}T${nyClock(te)}` < C.reentryFrom)) return "";
-      return te - (te % 900) <= lt.entryTime + 300 ? `${lt.entryClock} tetiğinden sonra yeni 15m kapanışı bekleniyor (${nyClock(te - (te % 900) + 900)})` : "";
+      return te - (te % 900) <= lt.entryTime + 300 ? `${hid(lt) ? "son tetikten" : `${lt.entryClock} tetiğinden`} sonra yeni 15m kapanışı bekleniyor (${nyClock(te - (te % 900) + 900)})` : "";
     };
     const reWhy = (dd: D): string => {
       const w = reWait(dd, T), lt = trades.at(-1);
@@ -1589,7 +1598,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           trades.push(tr);
           pos = tr;
           entered = tr;
-          pushAlert(b.time, "TETİK", "T5_BRK", s, `TETİK · ${nyClock(T)} · ${s} ${contracts} kontrat · giriş ${f2(c)} · stop ${f2(stop)} · ${fmtR(C.h1R)} ${f2(tp1)} · ${why} · ${momWhy.join(" · ")}${lessonBrkHit ? ` · ⚠ ${lessonTxt(lessonBrkHit)}` : ""}${fridayNote}`);
+          pushAlert(b.time, "TETİK", "T5_BRK", s, `TETİK · ${nyClock(T)} · ${s} ${contracts} kontrat · giriş ${f2(c)} · stop ${f2(stop)} · ${fmtR(C.h1R)} ${f2(tp1)} · ${why} · ${momWhy.join(" · ")}${lessonBrkHit ? ` · ⚠ ${lessonTxt(lessonBrkHit)}` : ""}${fridayNote}`, tr.id);
           ev.push(`GİRİŞ ${s} ${f2(c)} · stop ${f2(stop)} · ilk hedef ${f2(tp1)} — sıçrama kırılımı teyit edildi`);
         } else if (!pos && !reBrk) {
           ev.push(`${sp.clock} sıçrama kırılımı teyit edilmedi (${nyClock(T)} kapanışı ${f2(c)})`);
@@ -1954,7 +1963,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         trades.push(tr);
         pos = tr;
         entered = tr;
-        pushAlert(b.time, "TETİK", tagE, s, `TETİK · ${nyClock(T)} · ${s} ${contracts} kontrat · giriş ${f2(c)} · stop ${f2(stop)} · ${h1Mult}R ${f2(tp1)}${chop && C.chopExit === "full" ? " (testere: hedefte tamamı)" : ""} · ${why}${momWhy.length ? ` · ${C.sizeMode === "risk" ? "boyut: " : contracts === 1 ? "" : "momentum: "}${momWhy.join(", ")}` : ""}${lessonHitNow ? ` · ⚠ ${lessonTxt(lessonHitNow)}` : ""}${fridayNote}`);
+        pushAlert(b.time, "TETİK", tagE, s, `TETİK · ${nyClock(T)} · ${s} ${contracts} kontrat · giriş ${f2(c)} · stop ${f2(stop)} · ${h1Mult}R ${f2(tp1)}${chop && C.chopExit === "full" ? " (testere: hedefte tamamı)" : ""} · ${why}${momWhy.length ? ` · ${C.sizeMode === "risk" ? "boyut: " : contracts === 1 ? "" : "momentum: "}${momWhy.join(", ")}` : ""}${lessonHitNow ? ` · ⚠ ${lessonTxt(lessonHitNow)}` : ""}${fridayNote}`, tr.id);
         ev.push(`GİRİŞ ${s} ${f2(c)} · stop ${f2(stop)} · ilk hedef ${f2(tp1)} — ${why}`);
       }
       if (pos) {
@@ -2068,7 +2077,11 @@ export function trackerRead(inp: TrackInput): TrackRead {
     if (!C.fc30) fc = { dir: 0, target: null, targetLabel: "", invalid: null, invalidLabel: "", rule: null, text: "" };
 
     // ── metinler ──
-    const P = pos as TrackTrade | null;
+    // kullanıcının sildiği işlem metinlerde görünmez (kararlar yukarıda değişmeden verildi)
+    if (hid(entered)) entered = null;
+    if (hid(exited)) exited = null;
+    const P = hid(pos) ? null : (pos as TrackTrade | null);
+    const runShown = runners.filter((x) => !hid(x));
     let headline = `${arrow(dir)} ${dir > 0 ? "YUKARI" : dir < 0 ? "AŞAĞI" : "BELİRSİZ"}${dir ? ` · ${side15 ? strength : "ZAYIF EĞİLİM"}` : ""}`;
     let action: string;
     let tone: TrackStep["tone"] = dir > 0 ? "bull" : dir < 0 ? "bear" : "neutral";
@@ -2115,15 +2128,15 @@ export function trackerRead(inp: TrackInput): TrackRead {
     }
 
     if (spikeNote && !entered && !exited) action += spikeNote;
-    if (runners.length) {
-      const rt = runners.map((x) => `${x.side} ${x.entryClock} girişi ${f2(x.entry)} → stop ${f2(x.stop)} (${sgnR(x.liveR ?? 0)}R)`).join(" · ");
-      action += ` Taşınan yarı: ${rt} — her 15m kapanışında stop 15m ${runners[0].side === "CALL" ? "dibinin altına" : "tepesinin üstüne"} çekilir.`;
+    if (runShown.length) {
+      const rt = runShown.map((x) => `${x.side} ${x.entryClock} girişi ${f2(x.entry)} → stop ${f2(x.stop)} (${sgnR(x.liveR ?? 0)}R)`).join(" · ");
+      action += ` Taşınan yarı: ${rt} — her 15m kapanışında stop 15m ${runShown[0].side === "CALL" ? "dibinin altına" : "tepesinin üstüne"} çekilir.`;
       if (!P && !entered && !exited && setup?.status !== "ARMED") {
-        headline = `${runners[0].side === "CALL" ? "▲ CALL" : "▼ PUT"} TAŞINIYOR · stop ${f2(runners[runners.length - 1].stop)}`;
-        tone = runners[0].side === "CALL" ? "bull" : "bear";
+        headline = `${runShown[0].side === "CALL" ? "▲ CALL" : "▼ PUT"} TAŞINIYOR · stop ${f2(runShown[runShown.length - 1].stop)}`;
+        tone = runShown[0].side === "CALL" ? "bull" : "bear";
       }
     }
-    const shownPhase: TrackPhase = pos && !entered ? (P?.h1Hit ? "MANAGE" : "IN_TRADE") : phaseBase;
+    const shownPhase: TrackPhase = P && !entered ? (P?.h1Hit ? "MANAGE" : "IN_TRADE") : phaseBase;
     let c15: string | null = null;
     if (is15 && i >= 2) {
       const g = today.slice(i - 2, i + 1);
@@ -2138,9 +2151,9 @@ export function trackerRead(inp: TrackInput): TrackRead {
       devAtr: atr5 && vwap != null ? r2((c - vwap) / atr5) : null, crosses, body: Math.round(cd.body), closePos: Math.round(cd.closePos),
       score, breakdown, threshold: 4.5, dir, strength, trend, mom,
       htf: { m15: side15, m30: m30.d, h1: h1.d, h4: h4.d }, side15, side5, pattern, rsi15: rsi15 != null ? r2(rsi15) : null,
-      headline, action, tone, checklist, veto: null, warns, setup,
+      headline, action, tone, checklist, veto: null, warns, setup: hid(pos) && setup?.status === "OPEN" ? null : setup,
       pos: P && !exited ? { tag: P.tag, side: P.side, entry: P.entry, stop: P.stop, h1: P.h1, h2: P.h2, liveR: P.liveR ?? 0, h1Hit: P.h1Hit, contracts: P.contracts, h1RMult: P.h1RMult } : null,
-      runners: runners.map((x) => ({ side: x.side, entryClock: x.entryClock, entry: x.entry, stop: x.stop, liveR: x.liveR ?? 0, contracts: x.contracts })),
+      runners: runShown.map((x) => ({ side: x.side, entryClock: x.entryClock, entry: x.entry, stop: x.stop, liveR: x.liveR ?? 0, contracts: x.contracts })),
       fc, out: null, earlyWarn: spikeNote.trim() || null, brk: brkActive(0), ema8: ema8 != null ? r2(ema8) : null, earlyX, dteNow, c5: candleText(b, vwap, ema5, rvol5, "5m", pattern), c15, events: ev,
     });
     if (today15) prevSide15 = side15;
@@ -2171,8 +2184,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
   const lastSide = [...rthSteps].reverse().find((s) => s.side15)?.side15 ?? 0;
   return {
     date, prevClose, atrDaily: atrDaily != null ? r2(atrDaily) : null, k0, gap: { pts: gapPts, type: gapType }, eventDay,
-    or5, or15, dayClass, dirEstablished: lastSide, confirm10: null, steps, current, trades, alerts,
-    realizedR: r2(realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast,
+    or5, or15, dayClass, dirEstablished: lastSide, confirm10: null, steps, current, trades: inp.hidden?.size ? trades.filter((t) => !hid(t)) : trades, alerts,
+    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast,
   };
 }
 

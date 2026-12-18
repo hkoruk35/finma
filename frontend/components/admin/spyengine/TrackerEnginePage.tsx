@@ -1078,6 +1078,16 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const id = setInterval(load, 10 * 60 * 1000);
     return () => { cancelled = true; clearInterval(id); };
   }, [symbol, tradesVisible]);
+  // 2026-12-18: silinen işlemler canlı takipte de görünmez — liste kapalıyken de silinenleri oku (5 dk'da bir, hafif istek)
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => void fetch(`/api/admin/engine/${symbol}/optarchive?days=1`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json()).then((j) => { if (!cancelled && j.ok && Array.isArray(j.deleted)) setDeletedIds(new Set(j.deleted as string[])); })
+      .catch(() => { /* sonraki denemede */ });
+    load();
+    const id = setInterval(load, 5 * 60 * 1000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [symbol]);
 
   const optIdx = useMemo(() => {
     const todayD = todayOpt[0]?.date;
@@ -1345,14 +1355,17 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     // yalnız yeni 5m kapanışında
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [h1Hist, trackKey]);
+  /** bugünün silinen işlem id'leri (motor kararı aynı, yalnız gösterilmez) */
+  const hiddenSig = date ? [...deletedIds].filter((k) => k.startsWith(`${date}|`)).sort().join(",") : "";
   const track = useMemo<TrackRead | null>(() => {
     if (!date || !trackNow) return null;
+    const hidden = hiddenSig ? new Set(hiddenSig.split(",").map((k) => k.slice(date.length + 1))) : null;
     return trackerRead({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn",
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", hidden,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig]);
+  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig, hiddenSig]);
   const trackCur = track?.current ?? null;
 
   /** Pivot noktaları: son kapanmış 4h mum + dünkü/bugünkü seans seviyeleri */
