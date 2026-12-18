@@ -1,40 +1,40 @@
 {
-  "date": "2026-12-17",
-  "generated_at": "2026-12-17T17:03:30.155600-05:00",
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T09:02:53.843652-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 40,
+  "active_scores_count": 29,
   "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "RYTM",
-        "UPBD",
-        "IRDM",
-        "TFX",
-        "UHS",
-        "RSKD",
-        "LYV",
-        "MSA",
-        "A",
-        "VRSK"
+        "SHOP",
+        "BOBS",
+        "FTNT",
+        "NTSK",
+        "CSL",
+        "AMZN",
+        "FWONA",
+        "CCI",
+        "META",
+        "SSNC"
       ]
     },
     "breakout": {
       "count": 12,
       "tickers": [
-        "UPBD",
-        "A",
-        "RHLD",
-        "FWRG",
-        "CRCT",
-        "HUM",
         "BOBS",
         "NTSK",
         "CSL",
         "META",
         "TRUP",
-        "MMYT"
+        "MMYT",
+        "IBM",
+        "MAIR",
+        "HAE",
+        "SPGI",
+        "LIFE",
+        "SNDA"
       ]
     },
     "value": {
@@ -56,18 +56,18 @@
   },
   "top_3_overall": [
     {
-      "ticker": "RYTM",
-      "score": 62.0,
+      "ticker": "SHOP",
+      "score": 61.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "UPBD",
-      "score": 38.5,
+      "ticker": "BOBS",
+      "score": 51.5,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "IRDM",
-      "score": 54.0,
+      "ticker": "FTNT",
+      "score": 43.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
