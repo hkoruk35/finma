@@ -16,12 +16,12 @@
       "ticker": "BOBS",
       "company": "BOBS",
       "sector": "Consumer Cyclical",
-      "master_score": 51.5,
+      "master_score": 49.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 19.440000534057617,
-      "change_pct": 2.91,
+      "price": 19.2549991607666,
+      "change_pct": 1.34,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 51.5 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: BREAKOUT"
     },
     {
       "ticker": "FTNT",
@@ -126,12 +126,12 @@
       "ticker": "ZBRA",
       "company": "ZBRA",
       "sector": "Technology",
-      "master_score": 42.0,
+      "master_score": 58.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 321.9150085449219,
-      "change_pct": 3.63,
+      "price": 328.7749938964844,
+      "change_pct": 1.73,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 58.0 | System: TREND_CONT"
     },
     {
       "ticker": "EW",
@@ -319,6 +319,94 @@
       "change_pct": 0.81,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 45.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "W",
+      "company": "W",
+      "sector": "Consumer Cyclical",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 97.78250122070312,
+      "change_pct": 3.46,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SBAC",
+      "company": "SBAC",
+      "sector": "Real Estate",
+      "master_score": 50.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 188.05499267578125,
+      "change_pct": 2.2,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ICLR",
+      "company": "ICLR",
+      "sector": "Healthcare",
+      "master_score": 49.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 212.7899932861328,
+      "change_pct": 0.96,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "VNO",
+      "company": "VNO",
+      "sector": "Real Estate",
+      "master_score": 45.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 37.22999954223633,
+      "change_pct": -0.08,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "VEEV",
+      "company": "VEEV",
+      "sector": "Healthcare",
+      "master_score": 44.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 270.5299987792969,
+      "change_pct": 1.93,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "JCI",
+      "company": "JCI",
+      "sector": "Industrials",
+      "master_score": 42.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 143.10000610351562,
+      "change_pct": 1.84,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "UNFI",
+      "company": "UNFI",
+      "sector": "Consumer Defensive",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 56.0,
+      "change_pct": 4.67,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "TEL",
+      "company": "TEL",
+      "sector": "Technology",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 213.38999938964844,
+      "change_pct": 1.88,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: TREND_CONT"
     }
   ]
 }
