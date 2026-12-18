@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T09:02:54.821702-05:00",
+  "generated_at": "2026-12-18T14:03:01.195780-05:00",
   "picks": [
     {
       "ticker": "QMCO",
@@ -29,7 +29,7 @@
       "ticker": "AVAH",
       "sector": "Healthcare",
       "date_added": "2026-12-17",
-      "score": 35.0
+      "score": 40.0
     },
     {
       "ticker": "GM",
@@ -50,28 +50,28 @@
       "score": 24.8
     },
     {
-      "ticker": "EW",
-      "sector": "Healthcare",
-      "date_added": "2026-12-18",
-      "score": 42.0
-    },
-    {
-      "ticker": "ARGX",
-      "sector": "Healthcare",
-      "date_added": "2026-12-18",
-      "score": 41.0
-    },
-    {
-      "ticker": "WKC",
-      "sector": "Energy",
-      "date_added": "2026-12-18",
-      "score": 38.0
-    },
-    {
       "ticker": "KD",
       "sector": "Technology",
       "date_added": "2026-12-18",
       "score": 36.5
+    },
+    {
+      "ticker": "NET",
+      "sector": "Technology",
+      "date_added": "2026-12-18",
+      "score": 41.0
+    },
+    {
+      "ticker": "BCO",
+      "sector": "Industrials",
+      "date_added": "2026-12-18",
+      "score": 39.0
+    },
+    {
+      "ticker": "UPBD",
+      "sector": "Technology",
+      "date_added": "2026-12-18",
+      "score": 32.5
     }
   ]
 }
