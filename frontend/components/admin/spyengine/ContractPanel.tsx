@@ -25,8 +25,8 @@ import { AutoPanel, BuyTicket, DeskPositions, useOrderDesk } from "@/components/
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
-  applyReal, limitOf, modelPick, cutDue, holdRead, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
-  usesRealPrem, type OptRec, type PremBar, type TpEstimate,
+  applyReal, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
+  usesCarry, usesCheck, usesRealPrem, type OptRec, type PremBar, type TpEstimate,
 } from "@/lib/spyengine/optionTrack";
 import { dteLabel, halfDayCfg, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
@@ -171,7 +171,7 @@ export default function ContractPanel({
   /** sayfanın canlı ön okuması (HAZIRLAN · kapanışa ≤ cfg.alertPrewarnSec) */
   prewarn?: TrackAlert | null;
   /** sesli uyarı (TP +%20 KAPAT · yön değişti) — ses düğmesinden bağımsız çalar */
-  onAlarm?: (kind: "fired" | "imminent", text: string) => void;
+  onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void;
   /** bugünün opsiyon takip kayıtları — Önerilen İşlemler aynı kayıtla TP +%20 başarısını gösterir (tek kaynak) */
   onRecs?: (recs: OptRec[]) => void;
 }) {
@@ -296,9 +296,14 @@ export default function ContractPanel({
   }), [baseRecs, prem, closedSlot, real]);
   /** SPY'de gerçek prim henüz okunmadı — model primiyle alarm/emir fiyatı verilmez */
   const unread = (r: OptRec) => real && r.src !== "tradier" && premFail < 5;
+  /** v3.52 taşıma kapısı: takipteki kontrat +%30'a değmeden yeni kontrat açılmaz (21 Ara'dan) */
+  const gated = useMemo(() => carryGate(allRecs), [allRecs]);
   /** emir bekliyor: limit konuldu, dolmadı, 3 dk geçmedi */
-  const waiting = allRecs.find((r) => r.pending) ?? null;
-  const recs = useMemo(() => allRecs.filter((r) => !r.pending), [allRecs]);
+  const waiting = gated.find((r) => r.pending) ?? null;
+  const recs = useMemo(() => gated.filter((r) => !r.pending && !r.skip), [gated]);
+  /** v3.52: alınmayan tetikler (3. dakika teyidi geçmedi · taşıma kapısı) — arşive yazılmaz, tabloda bilgi satırı */
+  const skipped = useMemo(() => gated.filter((r) => r.skip), [gated]);
+  const checkOn = usesCheck(symbol, today, 0);
 
   useEffect(() => { onRecs?.(recs); }, [recs, onRecs]);
 
@@ -336,7 +341,15 @@ export default function ContractPanel({
       if (tpNow != null && !seen.has(`${r.id}|TP`)) {
         seen.add(`${r.id}|TP`);
         // takip yeni açılan sekmede eski TP'yi çalmasın (yalnız son 10 dk)
-        if (!r.tp || nowSec - r.tp.t < 600) onAlarm("fired", `TP +%${Math.round(OPT_TP_PCT * 100)} — KAPAT · ${name} · prim $${f2(tpNow)} (alış $${f2(r.buy.prem)})`);
+        if (!r.tp || nowSec - r.tp.t < 600) onAlarm("cash", `TP +%${Math.round(OPT_TP_PCT * 100)} — KAPAT · ${name} · prim $${f2(tpNow)} (alış $${f2(r.buy.prem)})`);
+      }
+      // v3.52: her kâr hedefinde (+%30 · +%40 · +%50) yazar kasa sesi — her biri bir kez
+      for (const q of OPT_TP_MORE) {
+        const n = Math.round(q * 100), lvl = r.buy.prem * (1 + q), e = r.tps?.[String(n) as "30" | "40" | "50"] ?? null;
+        const hitNow = e ? e.prem : live && live.now >= lvl ? live.now : null;
+        if (hitNow == null || seen.has(`${r.id}|TP${n}`)) continue;
+        seen.add(`${r.id}|TP${n}`);
+        if (!e || nowSec - e.t < 600) onAlarm("cash", `+%${n} KÂR HEDEFİ · ${name} · prim $${f2(hitNow)} (alış $${f2(r.buy.prem)})`);
       }
       const why = tpNow == null ? cutDue(r, nowSec) : null;
       if (why && !seen.has(`${r.id}|CUT`)) {
@@ -348,9 +361,16 @@ export default function ContractPanel({
         if (nowSec - r.end.t < 600) onAlarm("imminent", `YÖN DEĞİŞTİ — ${name} takibi bitti · ${r.end.reason} · prim $${f2(r.end.prem)} (${pct(r.end.pct)})`);
       }
     }
+    for (const r of skipped) {
+      const sk = r.skip;
+      if (!sk || seen.has(`${r.id}|SKIP`)) continue;
+      seen.add(`${r.id}|SKIP`);
+      const name = ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg));
+      if (nowSec - sk.t < 240) onAlarm("imminent", sk.by === "teyit" ? `ALMA — ${OPT_LIMIT_MIN}. DK KONTROLÜ GEÇMEDİ · ${name} · ${sk.why}` : `YENİ İŞLEM AÇMA · ${name} · ${sk.why}`);
+    }
     try { sessionStorage.setItem(store, JSON.stringify([...seen])); } catch { /* depolama yok */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recs, slot30, ladder, dueN]);
+  }, [recs, skipped, slot30, ladder, dueN]);
 
   // ── arşiv: değişen kayıtlar sunucuya (yalnız canlı gün) ──
   const posted = useRef<Map<string, string>>(new Map());
@@ -410,6 +430,10 @@ export default function ContractPanel({
   // ── v3.40 emir planı: bekleyen emir › açık kontrat › önerilen kontrat ──
   const openRec = cur?.pos ? recs.filter((r) => !r.end).at(-1) ?? null : null;
   const focus = waiting ?? openRec;
+  /** v3.52: son 5 dakikada alınmayan tetik · şu an yeni kontratı tutan taşınan kontrat · bekleyen limitin canlı 3. dakika kontrolü */
+  const skipNow = !replay ? skipped.filter((r) => r.skip && nowSec - r.skip.t < 300).at(-1) ?? null : null;
+  const carryBlock = usesCarry(symbol, today, 0) && !replay ? recs.find((r) => !r.end && !tpHit(r, OPT_CARRY_PCT)) ?? null : null;
+  const liveCheck = checkOn && waiting && !replay ? entryCheck(waiting.side, (t) => under.get(t), (waiting.trig ?? waiting.buy).t, Math.floor(nowSec / 60) * 60 - 60) : null;
   const plan = (() => {
     if (!ctx) return null;
     if (focus) {
@@ -467,11 +491,12 @@ export default function ContractPanel({
     : waiting || justMarket ? (waitLeft != null && waitLeft > 0
       ? {
         head: "ALIŞ LİMİTİNİ GÖNDER", price: plan.buy, cls: "border-sky-400 bg-sky-500/20 text-sky-100",
-        text: planAsk == null ? "Kovalama, limitin dolmasını bekle."
+        text: (planAsk == null ? "Kovalama, limitin dolmasını bekle."
           : planAsk <= plan.buy ? "Satış fiyatı limite geldi, emir dolmuş olmalı."
-          : `Şu an satış $${f2(planAsk)}, limit %${Math.round((1 - plan.buy / planAsk) * 100)} aşağıda. Kovalama, dolmasını bekle.`,
+          : `Şu an satış $${f2(planAsk)}, limit %${Math.round((1 - plan.buy / planAsk) * 100)} aşağıda. Kovalama, dolmasını bekle.`)
+          + (checkOn ? ` ${OPT_LIMIT_MIN} dakikada dolmazsa 1m/5m/15m kontrolü: geçerse piyasadan al, geçmezse alma.` : ""),
       }
-      : { head: "SÜRE DOLDU, PİYASADAN AL", price: planAsk ?? planBars.at(-1)?.[4] ?? plan.trigPrem, cls: "border-amber-400 bg-amber-400/20 text-amber-100", text: `Limit ${OPT_LIMIT_MIN} dakikada dolmadı. Limiti iptal et, şu anki satış fiyatından al.` })
+      : { head: checkOn ? "SÜRE DOLDU, KONTROL GEÇTİ — PİYASADAN AL" : "SÜRE DOLDU, PİYASADAN AL", price: planAsk ?? planBars.at(-1)?.[4] ?? plan.trigPrem, cls: "border-amber-400 bg-amber-400/20 text-amber-100", text: checkOn ? `Limit ${OPT_LIMIT_MIN} dakikada dolmadı; 1m, 5m ve 15m yön işlemle uyumlu. Limiti iptal et, şu anki satış fiyatından al.` : `Limit ${OPT_LIMIT_MIN} dakikada dolmadı. Limiti iptal et, şu anki satış fiyatından al.` })
     : plan.rec ? {
       head: "ALINDI", price: plan.buy, cls: "border-emerald-500/60 bg-emerald-500/10 text-emerald-100",
       text: plan.rec.fill === "limit" ? `${plan.rec.buy.clock}'de limitten (tetik primi $${f2(plan.trigPrem)}).` : plan.rec.fill === "piyasa" ? `${plan.rec.buy.clock}'de piyasadan, limit dolmadı.` : `${plan.rec.buy.clock}'de tetik primiyle.`,
@@ -572,6 +597,19 @@ export default function ContractPanel({
     );
   };
 
+  /** v3.52: alınmayan tetik satırı (3. dakika teyidi · taşıma kapısı) */
+  const skipRow = (r: OptRec) => (
+    <tr key={r.id} className="border-t border-[#1c2635]">
+      <td className="whitespace-nowrap px-2 py-1.5 text-slate-400">{(r.trig ?? r.buy).clock} <b className={sideCls(r.side)}>{r.side}</b></td>
+      <td className="whitespace-nowrap px-2 py-1.5 text-slate-400">{ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))}</td>
+      <td colSpan={7} className="px-2 py-1.5 font-sans text-[12.5px] leading-snug text-slate-400">
+        {r.skip?.by === "teyit" ? `Limit ${OPT_LIMIT_MIN} dk'da dolmadı; ${r.skip.clock} kontrolü geçmedi (${r.skip.why}), alınmadı.` : `Yeni kontrat açılmadı: ${r.skip?.why}.`}
+        <span className="text-slate-600"> · tetik primi ${f2((r.trig ?? r.buy).prem)}</span>
+      </td>
+      <td className="whitespace-nowrap px-2 py-1.5"><span className="rounded border border-slate-500/50 px-2 py-0.5 font-sans text-[11.5px] font-bold text-slate-400">ALINMADI</span></td>
+    </tr>
+  );
+
   /** 2026-12-10: bugünkü takibin sermaye özeti — önerilen kontrat sayısıyla (Takip işlemi · yoksa 2), 1 kontrat = 100 hisse.
    *  Maliyet = alış primi · +%20 sonucu = tablodaki "Sonuç" sütunu · taşıma = şimdiki (biten kontratta takip sonu) prim */
   const cap = (() => {
@@ -646,7 +684,7 @@ export default function ContractPanel({
           <DeskPositions desk={desk} />
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
-            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />
+            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />
             <AutoPanel desk={desk} />
             {lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
@@ -655,6 +693,24 @@ export default function ContractPanel({
             ) : (
               <div className={`flex flex-col gap-2.5 rounded-md border-2 p-2.5 ${stage?.cls ?? ""}`}>
                 <div className="text-[13px] font-bold leading-snug">{stage?.text}</div>
+                {skipNow && (
+                  <div className="rounded-md border-2 border-rose-400/70 bg-rose-500/15 px-3 py-2 text-[13px] font-semibold leading-snug text-rose-100">
+                    {skipNow.skip!.by === "teyit"
+                      ? <>ALINMADI · {(skipNow.trig ?? skipNow.buy).clock} {skipNow.side}: limit {OPT_LIMIT_MIN} dakikada dolmadı, {skipNow.skip!.clock} kontrolü geçmedi ({skipNow.skip!.why}). Limiti iptal et, düşene giriş yok.</>
+                      : <>ALINMADI · {(skipNow.trig ?? skipNow.buy).clock} {skipNow.side}: {skipNow.skip!.why}. Yeni kontrat açma.</>}
+                  </div>
+                )}
+                {!skipNow && carryBlock && (
+                  <div className="rounded-md border border-amber-400/60 bg-amber-500/10 px-3 py-2 text-[12.5px] font-semibold leading-snug text-amber-100">
+                    YENİ İŞLEM YOK · taşınan {(carryBlock.trig ?? carryBlock.buy).clock} {carryBlock.side} henüz +%{Math.round(OPT_CARRY_PCT * 100)}&apos;a ulaşmadı{carryBlock.peak ? ` (zirve ${pct(carryBlock.peak.pct)})` : ""}. Bu kontrat +%{Math.round(OPT_CARRY_PCT * 100)}&apos;a değene ya da takibi bitene kadar yeni tetikte kontrat açılmaz.
+                  </div>
+                )}
+                {waiting && liveCheck && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+                    <span className="text-slate-300">{OPT_LIMIT_MIN}. dakika kontrolü (şu an):</span>
+                    {liveCheck.facts.map((x) => <span key={x.k} className={`rounded border px-2 py-0.5 ${x.ok ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200" : "border-rose-500/50 bg-rose-500/10 text-rose-200"}`}>{x.ok ? "✓" : "✗"} {x.k}</span>)}
+                  </div>
+                )}
                 {rb && recPick?.expiry ? (
                   <>
                     {focus && !plan && <div className="rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-3 text-[13px] font-semibold text-sky-100">Tetik geldi, kontratın gerçek primi okunuyor…</div>}
@@ -720,7 +776,7 @@ export default function ContractPanel({
           )}
 
           {/* ── 3. BUGÜNKÜ OPSİYON TAKİBİ ── */}
-          {recs.length > 0 && (
+          {(recs.length > 0 || skipped.length > 0) && (
             <section className="flex flex-col gap-2">
               <SectionHead
                 n={replay ? 2 : 3}
@@ -751,7 +807,7 @@ export default function ContractPanel({
                 <table className="w-full min-w-[1000px] border-collapse text-[12.5px]">
                   {optHead}
                   <tbody className="font-mono">
-                    {recs.slice().reverse().map((r) => rowOf(r, true))}
+                    {[...recs, ...skipped].sort((a, b) => (b.trig ?? b.buy).t - (a.trig ?? a.buy).t).map((r) => (r.skip ? skipRow(r) : rowOf(r, true)))}
                   </tbody>
                 </table>
               </div>
@@ -903,6 +959,7 @@ export default function ContractPanel({
           {/* ── açıklama ── */}
           <ul className="list-disc space-y-0.5 border-t border-[#1c2635] pl-5 pt-2 text-[11.5px] leading-snug text-slate-500">
             <li>{OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
+            {OPT_LIMIT_SYMS.has(symbol) && <li>21 Aralık&apos;tan (0DTE): limit {OPT_LIMIT_MIN} dakikada dolmazsa 3. dakikanın kapanışında kontrol — son 1m mum işlem yönüne ters kapanmamış, fiyat oluşan 5m ve 15m mumun açılışının işlem tarafında olmalı; biri tutmazsa alınmaz (düşene giriş yok). Ölçüm: 194 işlem (19 Kas–15 Ara) toplam −%182 → +%332, {tpPctTxt} isabeti %77 → %81; şimdiki motorla 92 işlem (10–17 Ara) +%421 → +%565. Alınmayanlar tabloda &quot;ALINMADI&quot; satırıdır, arşive yazılmaz.</li>}
             {symbol === "SPY" && <li>Yeni işlem (SPY, 17 Aralık 12:00 ET&apos;den): önceki tetikten sonra yeni bir 15m mum kapanmadan ve o mum işlem yönünde olmadan yeni tetik önerilmez.</li>}
             <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Kontrat sonra da 15m yön dönene ya da 15:55&apos;e kadar izlenir (taşıma); prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
             {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): kayıtta tek kural {tpPctTxt} kâr al. Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}

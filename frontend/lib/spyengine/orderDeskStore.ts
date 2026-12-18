@@ -11,7 +11,8 @@ import {
   type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
-import { occSymbol } from "./tradier";
+import { entryCheck, OPT_CARRY_PCT, usesCarry, usesCheck } from "./optionTrack";
+import { occSymbol, tradierBars } from "./tradier";
 import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
@@ -88,6 +89,18 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   if (a.eod && s.rth && s.min >= autoEodMin(s.ymd)) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
   if (a.wait == null || isFinal(b.st) || b.cancel || !b.id || now - b.at < a.wait * 60) return false;
   const min = a.wait;
+  // v3.52 (kullanıcı kuralı, 21 Ara'dan): piyasadan almadan önce 3. dakika teyidi — düşene giriş yok
+  let ok = "";
+  if (a.after === "market" && s.rth && a.t0 != null && usesCheck(t.sym, s.ymd, t.expiry === s.ymd ? 0 : 1)) {
+    const c = await m1Check(t.side, a.t0, s.ymd, now);
+    if (c === "wait") return false; // son 1m mumu Tradier'de henüz yok — birkaç saniye sonra yeniden
+    if (!c || !c.ok) {
+      a.wait = null; b.cancel = true;
+      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı; ${c ? `kontrol geçmedi (${c.why})` : "1m verisi okunamadı"}, alış iptal ediliyor` });
+      return true;
+    }
+    ok = ", 1m/5m/15m kontrolü geçti";
+  }
   a.wait = null;
   let why = "";
   if (a.after === "market" && s.rth) {
@@ -96,13 +109,32 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
     else try {
       await repriceBuy(b.id, null);
       t.type = "market";
-      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı, piyasadan alınıyor` });
+      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${ok}, piyasadan alınıyor` });
       return true;
     } catch (e) { why = `, piyasaya çevrilemedi (${e instanceof Error ? e.message : String(e)})`; }
   }
   b.cancel = true;
   t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${why}, alış iptal ediliyor` });
   return true;
+}
+
+/** v3.52 3. dakika teyidi (Tradier SPY 1m): son kapanmış 1m mum + oluşan 5m/15m açılışı. "wait" = son mum henüz gelmedi (en çok 45 sn) */
+async function m1Check(side: OptSide, t0: number, ymd: string, now: number): Promise<ReturnType<typeof entryCheck> | "wait"> {
+  const last = Math.floor(now / 60) * 60 - 60;
+  const bars = await tradierBars("SPY", "SPY", ymd, 2000).catch(() => null);
+  const m = new Map((bars ?? []).map((x) => [x[0], { open: x[1], close: x[4] }]));
+  if (!m.has(last) && now - (last + 60) < 45) return "wait";
+  return entryCheck(side, (t) => m.get(t), t0, m.has(last) ? last : last - 60);
+}
+
+/** v3.52 taşıma kapısı: açık otomatik fiş +%30'a (alışa göre, gerçek 1m işlem fiyatı ya da kâr al dolumu) değdi mi; alış dolmadıysa false */
+async function carryReached(t: Ticket, ymd: string): Promise<boolean> {
+  const avg = t.buy.avg;
+  if (avg == null || !t.buy.filled) return false;
+  const lvl = avg * (1 + OPT_CARRY_PCT) - 1e-6;
+  if (t.legs.some((l) => l.fills.some((f) => f.px >= lvl))) return true;
+  const bars = await tradierBars("SPY", t.occ, ymd, 5000).catch(() => null);
+  return !!bars?.some((x) => x[0] >= Math.floor(t.buy.at / 60) * 60 && x[2] >= lvl);
 }
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
@@ -129,7 +161,12 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
     try {
       if (!g.pick) fail("tetik geç göründü, fiyat kaçmış olabilir");
       if (today.some((t) => t.src?.slice(0, 15) === g.tradeId.slice(0, 15))) fail("bu tetik için zaten emir var"); // tarih-saat
-      if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
+      if (usesCarry("SPY", s.ymd, g.pick && g.pick.expiry === s.ymd ? 0 : 1)) {
+        // v3.52 (kullanıcı kuralı): taşınan otomatik pozisyon +%30'a değmeden yeni işlem açılmaz (yön fark etmez)
+        for (const t of all.filter((x) => !x.done && x.auto)) {
+          if (!(await carryReached(t, s.ymd))) fail(`taşınan ${nyClock(t.auto?.t0 ?? t.createdAt)} ${t.side} ${t.strike} henüz +%${Math.round(OPT_CARRY_PCT * 100)}'a ulaşmadı${t.buy.filled ? "" : " (alış bekliyor)"}`);
+        }
+      } else if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
       if (c.type === "limit" && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
@@ -137,7 +174,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod } });
+      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
       autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {

@@ -60,6 +60,7 @@ import { flowRead, type FlowRead } from "@/lib/spyengine/flow";
 import { optionLevelList, type OptionLevels } from "@/lib/spyengine/optionLevels";
 import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
+import { playCashRegister } from "@/lib/spyengine/cashSound";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
 
@@ -1483,13 +1484,15 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     };
   }, []);
 
-  const chime = useCallback((kind: "fired" | "imminent", text?: string) => {
+  const chime = useCallback((kind: "fired" | "imminent" | "cash", text?: string) => {
     const ctx = audioRef.current;
     // ses bağlamı askıdaysa (yenilemeden sonra tıklanmadı) sistem bildirimi — izni kalıcıdır, tıklama gerektirmez
     if ((!ctx || ctx.state !== "running") && text && typeof Notification !== "undefined" && Notification.permission === "granted") {
       try { new Notification(text.split(" · ").slice(0, 3).join(" · "), { body: text, tag: text.slice(0, 40), requireInteraction: kind === "fired" }); } catch { /* bildirim desteklenmiyor */ }
     }
-    if (ctx) {
+    // v3.52: kâr hedefi — yazar kasa sesi
+    if (ctx && kind === "cash") playCashRegister(ctx);
+    else if (ctx) {
       const t0 = ctx.currentTime;
       const tones = kind === "fired" ? [1318.5, 1975.5] : [660, 880];
       tones.forEach((f, i) => {

@@ -61,7 +61,7 @@ export default function PremArchivePage() {
   const recs = useMemo(() => {
     const u = new Map((doc?.under ?? []).map((b): [number, Bar] => [b[0], { time: b[0], open: b[1], high: b[2], low: b[3], close: b[4], volume: b[5] }]));
     const now = doc?.updatedAt ? Math.floor(Date.parse(doc.updatedAt) / 1000) || 0 : 0;
-    return (date ? recsBy.get(date) ?? [] : []).map((r) => (r.src === "tradier" || !now ? r : applyReal(r, barsOf(r), now, u)) ?? r).filter((r) => !r.pending).sort((a, b) => a.buy.t - b.buy.t);
+    return (date ? recsBy.get(date) ?? [] : []).map((r) => (r.src === "tradier" || !now ? r : applyReal(r, barsOf(r), now, u)) ?? r).filter((r) => !r.pending && !r.skip).sort((a, b) => a.buy.t - b.buy.t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc, date, recsBy]);
 

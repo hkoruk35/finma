@@ -192,6 +192,11 @@
  *     0DTE vadesi 13:00, emir masası alış 12:55'e kadar · gün sonu satışı 12:50, 3DTE aday penceresi 11:00–12:55. Normal gün aynı.
  *     Ölçüm (7 endeks, 17 Kas–17 Ara): 27 Kas'ta seans sonrası 13:00–16:00 mumlarından doğan işlemler kalktı, açık kalan kayıt yok;
  *     sonraki 2 seans göstergeleri seans dışı mumlardan arındı (30 Kas–1 Ara toplam −6,7R → −3,4R), 2 Ara'dan sonrası birebir aynı.
+ * v3.52 (2026-12-18, kullanıcı kuralı) — ALIŞ DÜZENİ (0DTE SPY/QQQ/IWM, 21 Ara'dan; ayrıntı ve ölçüm optionTrack.ts): limit 3 dk'da
+ *     dolmazsa 3. dakikanın kapanışında 1m/5m/15m kontrolü — geçerse piyasadan, geçmezse alınmaz (düşene giriş yok); emir masası
+ *     otomasyonu da aynı · her kâr hedefinde yazar kasa sesi. Motorun 5m tetik kuralı değişmedi. Ölçüm: 194 işlem −%182 → +%332,
+ *     şimdiki motorla 10–17 Ara 92 işlem +%421 → +%565. "+%30 olmadan yeni işlem yok" kapısı hazır ama KAPALI (10–17 Ara'da
+ *     engellediği 12 işlemin 12'si +%20 almıştı) — kullanıcı kararı bekliyor.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -202,7 +207,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.51";
+export const TRACK_VERSION = "3.52";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

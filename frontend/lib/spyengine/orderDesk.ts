@@ -60,7 +60,7 @@ export interface Ticket {
   /** alış dolunca konacak stop (alışın altında oran, 0.3 = −%30) */
   sl?: number | null;
   /** otomasyon aldı: limit kaç dk beklenir, dolmazsa ne yapılır, gün sonunda satılır mı */
-  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean } | null;
+  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** v3.52: tetik anı (5m kapanışı) — 3. dakika teyidi için */ t0?: number } | null;
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
@@ -316,7 +316,7 @@ export function autoCfgError(c: AutoCfg | null | undefined): string | null {
 }
 export const autoText = (c: AutoCfg) => [
   c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
-  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
+  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "1m/5m/15m kontrolü geçerse piyasadan" : "iptal"}`,
   `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),

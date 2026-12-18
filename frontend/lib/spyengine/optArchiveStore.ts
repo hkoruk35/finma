@@ -27,7 +27,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
-import { applyReal, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
+import { applyReal, carryGate, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
 import type { TrackStep, TrackTrade } from "./tracker";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
@@ -77,7 +77,7 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (r.v !== OPT_REC_V || typeof r.id !== "string" || r.id.length > 80 || !DATE_RE.test(r.date) || r.sym !== sym) return null;
   if (r.side !== "CALL" && r.side !== "PUT") return null;
   if (!STATUSES.has(r.status) || !num(r.strike) || !num(r.tpPrem) || !num(r.stopPrem) || !r.buy || !okEv(r.buy)) return null;
-  if (r.pending || !["model", "zincir", "tradier"].includes(r.src)) return null;
+  if (r.pending || r.skip || !["model", "zincir", "tradier"].includes(r.src)) return null;
   if (![r.tp, r.stop, r.peak, r.low, r.end, r.trig, r.cut, ...Object.values(r.tps ?? {})].every(okEv)) return null;
   if (r.cutAt != null && !num(r.cutAt)) return null;
   if (r.cut && (!["sıkışma", "süre"].includes(r.cut.why) || !num(r.cut.pct))) return null;
@@ -175,7 +175,7 @@ function followRec(x: OptRec, c: DayCtx): OptRec | null {
   if (!m.end || x.src !== "tradier") return m;
   const bars = c.prem?.[`${x.side}|${x.strike}|${x.expiry}`];
   const real = bars?.length ? applyReal(m, bars, c.nowSec, c.under, lock) : null;
-  return real && !real.pending ? real : null;
+  return real && !real.pending && !real.skip ? real : null;
 }
 
 export async function freezeOptArchive(sym: EngineSymbol, force = false): Promise<number> {
@@ -234,8 +234,10 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
       if (isFinal(prev) && Math.abs(prev!.iv - iv) <= 0.0015) { out.push(prev!); continue; }
       out.push(trackOption({ date: d, sym, trade: t, pick: modelPick(t, cfg, d, iv), steps: r.steps, fine: fine.length ? fine : undefined, nowSec, by: "server" }));
     }
-    out.sort((a, b) => a.buy.t - b.buy.t);
-    store.days[d] = out.slice(0, MAX_PER_DAY);
+    // v3.52: 3. dakika teyidi / taşıma kapısıyla alınmayan işlem arşive yazılmaz
+    const kept = carryGate(out).filter((x) => !x.skip && !x.pending);
+    kept.sort((a, b) => a.buy.t - b.buy.t);
+    store.days[d] = kept.slice(0, MAX_PER_DAY);
     store.iv[d] = iv;
     store.built[d] = BUILT_TAG;
     n++;
@@ -261,7 +263,7 @@ export async function realizeDay(sym: string, date: string, barsOf: (r: OptRec) 
     if (r.v !== OPT_REC_V || r.src === "tradier" || isDeleted(store, date, r.id)) return r;
     const bars = barsOf(r);
     const real = bars ? applyReal(r, bars, nowSec, under) : null;
-    if (!real || real.pending) return r;
+    if (!real || real.pending || real.skip) return r;
     n++;
     return real;
   });
