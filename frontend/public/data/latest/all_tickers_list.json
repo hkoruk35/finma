@@ -82,12 +82,12 @@
       "ticker": "CCI",
       "company": "CCI",
       "sector": "Real Estate",
-      "master_score": 61.0,
+      "master_score": 62.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 88.11000061035156,
-      "change_pct": 0.38,
+      "price": 90.02999877929688,
+      "change_pct": 2.18,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 61.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 62.0 | System: BREAKOUT"
     },
     {
       "ticker": "META",
@@ -115,12 +115,12 @@
       "ticker": "TRUP",
       "company": "TRUP",
       "sector": "Financial Services",
-      "master_score": 43.5,
+      "master_score": 51.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 38.2599983215332,
-      "change_pct": 3.38,
+      "price": 38.61000061035156,
+      "change_pct": 2.55,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 43.5 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 51.5 | System: BREAKOUT"
     },
     {
       "ticker": "ZBRA",
@@ -148,12 +148,12 @@
       "ticker": "TKO",
       "company": "TKO",
       "sector": "Communication Services",
-      "master_score": 40.0,
+      "master_score": 62.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 214.77499389648438,
-      "change_pct": -2.94,
+      "price": 212.8800048828125,
+      "change_pct": 1.11,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 40.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 62.5 | System: BREAKOUT"
     },
     {
       "ticker": "S",
@@ -407,6 +407,83 @@
       "change_pct": 1.88,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 41.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "MTCH",
+      "company": "MTCH",
+      "sector": "Communication Services",
+      "master_score": 59.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 42.43000030517578,
+      "change_pct": 1.78,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 59.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "DPZ",
+      "company": "DPZ",
+      "sector": "Consumer Cyclical",
+      "master_score": 57.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 368.2799987792969,
+      "change_pct": 1.89,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 57.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "SARO",
+      "company": "SARO",
+      "sector": "Industrials",
+      "master_score": 52.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 28.780000686645508,
+      "change_pct": 1.02,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 52.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "MU",
+      "company": "MU",
+      "sector": "Technology",
+      "master_score": 51.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 806.3699951171875,
+      "change_pct": -6.22,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "DOCS",
+      "company": "DOCS",
+      "sector": "Healthcare",
+      "master_score": 51.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 29.420000076293945,
+      "change_pct": 2.51,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "ALC",
+      "company": "ALC",
+      "sector": "Healthcare",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 75.5,
+      "change_pct": 0.35,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "YOU",
+      "company": "YOU",
+      "sector": "Technology",
+      "master_score": 50.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 54.869998931884766,
+      "change_pct": 5.07,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.5 | System: BREAKOUT"
     }
   ]
 }
