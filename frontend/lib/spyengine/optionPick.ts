@@ -12,7 +12,7 @@
  * Bu modül karar vermez — yön/giriş yalnız Takip Sistemi'nden (tracker.ts).
  */
 
-import { nyDateTimeToEpoch } from "./core";
+import { nyDateTimeToEpoch, rthCloseMinOf } from "./core";
 import type { LadderExpiry, LadderQuote } from "./optionFetch";
 
 export type OptSide = "CALL" | "PUT";
@@ -60,9 +60,9 @@ export function realizedVol(m5: { time: number; close: number }[], bars = 390): 
   return sd * Math.sqrt(78 * 252);
 }
 
-/** Vadenin kapanışına (16:00 ET) kalan süre, yıl (takvim) */
+/** Vadenin kapanışına (16:00 ET; v3.51: erken kapanış günü 13:00) kalan süre, yıl (takvim) */
 export function yearsToExpiry(expiry: string, nowSec: number): number {
-  const end = nyDateTimeToEpoch(expiry, 16 * 60);
+  const end = nyDateTimeToEpoch(expiry, rthCloseMinOf(expiry));
   return Math.max(60, end - nowSec) / (365 * 86400);
 }
 

@@ -113,6 +113,24 @@ export const PRE_OPEN_MIN = 4 * 60;      // 04:00
 export const RTH_OPEN_MIN = 9 * 60 + 30; // 09:30
 export const RTH_CLOSE_MIN = 16 * 60;    // 16:00
 export const POST_CLOSE_MIN = 20 * 60;   // 20:00
+/**
+ * v3.51 (2026-12-18, kullanıcı kararı): NYSE erken kapanış günleri — hisse seansı 13:00 ET'de biter (endeks opsiyonları 13:15).
+ * Kaynak: NYSE Holidays & Trading Hours takvimi. Tam tatiller burada yok (o gün veri gelmez). Liste elle güncellenir.
+ */
+export const EARLY_CLOSE_DAYS: ReadonlySet<string> = new Set([
+  "2025-07-03", "2025-11-28", "2025-12-24",
+  "2026-11-27", "2026-12-24",
+  "2027-11-26",
+]);
+export const EARLY_CLOSE_MIN = 13 * 60;
+/** O günün RTH kapanış dakikası (ET): normal 16:00, erken kapanış günü 13:00 */
+export function rthCloseMinOf(ymd: string): number {
+  return EARLY_CLOSE_DAYS.has(ymd) ? EARLY_CLOSE_MIN : RTH_CLOSE_MIN;
+}
+/** Erken kapanış günü kapanışın ne kadar öne alındığı (dakika): normal gün 0, yarım gün 180 */
+export function closeShiftOf(ymd: string): number {
+  return RTH_CLOSE_MIN - rthCloseMinOf(ymd);
+}
 /** 0DTE zorunlu kapama saati (talimat §4.4) */
 export const EOD_FORCE_MIN = 15 * 60 + 45; // 15:45
 /**
@@ -155,7 +173,7 @@ export function detectSession(bars: Bar[], nowSec: number): SessionInfo {
   let phase: SessionPhase = "CLOSED";
   if (liveNow) {
     if (now.minutes < RTH_OPEN_MIN) phase = "PRE";
-    else if (now.minutes < RTH_CLOSE_MIN) phase = "RTH";
+    else if (now.minutes < rthCloseMinOf(now.ymd)) phase = "RTH";
     else phase = "POST";
   }
 
@@ -170,7 +188,7 @@ export function detectSession(bars: Bar[], nowSec: number): SessionInfo {
     isLive: phase !== "CLOSED",
     note,
     rthOpen: nyDateTimeToEpoch(date, RTH_OPEN_MIN),
-    rthClose: nyDateTimeToEpoch(date, RTH_CLOSE_MIN),
+    rthClose: nyDateTimeToEpoch(date, rthCloseMinOf(date)),
   };
 }
 
@@ -194,7 +212,7 @@ export function barsOfSessionDay(bars: Bar[], ymd: string): Bar[] {
 
 export function isRthBar(b: Bar): boolean {
   const p = nyParts(b.time);
-  return p.minutes >= RTH_OPEN_MIN && p.minutes < RTH_CLOSE_MIN;
+  return p.minutes >= RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd);
 }
 
 // ── Toplama (aggregation) ─────────────────────────────────────────
@@ -356,7 +374,7 @@ export function clipIsolatedSpikes(
   const out = bars.slice();
   let clipped = 0;
   const ranges: number[] = [];
-  const inner = (b: Bar) => { const m = nyParts(b.time).minutes; return m > RTH_OPEN_MIN && m < RTH_CLOSE_MIN; };
+  const inner = (b: Bar) => { const p = nyParts(b.time); return p.minutes > RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd); };
   for (let i = 0; i < bars.length; i++) {
     const b = bars[i];
     if (!isRthBar(b)) continue;

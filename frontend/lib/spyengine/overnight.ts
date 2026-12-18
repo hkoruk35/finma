@@ -10,7 +10,7 @@
  *    değmezse vade günü 15:55'teki bid → VADE SONU. Biten kayıt arşive yazılır ve donar.
  */
 
-import { nyDateTimeToEpoch, nyParts } from "./core";
+import { closeShiftOf, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 
 export const ON_SYMS = ["SPY", "QQQ", "IWM"] as const;
 export type OnSym = (typeof ON_SYMS)[number];
@@ -18,6 +18,9 @@ export const isOnSym = (s: string): s is OnSym => (ON_SYMS as readonly string[])
 /** aday penceresi: tetik (giriş kapanışı) 14:00 ≤ saat ≤ 15:55 ET */
 export const ON_FROM = 14 * 60;
 export const ON_TO = 15 * 60 + 55;
+/** v3.51: erken kapanış günü (13:00) pencere ve vade sonu kapanışla birlikte 3 saat öne alınır (11:00–12:55) */
+export const onFromOf = (ymd: string) => ON_FROM - closeShiftOf(ymd);
+export const onToOf = (ymd: string) => ON_TO - closeShiftOf(ymd);
 export const ON_TP = 0.2;
 /** seçim kuralı: zincirdeki ilk ≥ ON_DTE takvim günü vadesi */
 export const ON_DTE = 3;
@@ -74,7 +77,7 @@ const pctOf = (c: OnContract, bid: number | null) => (bid != null && bid > 0 ? b
 export function evalCand(c: OnCand, path: PathPt[], nowSec: number, tp = ON_TP): OnEval {
   const k = c.contract;
   if (!k) return { status: "ÖLÇÜLMEZ", tp: null, result: null, now: null, max: null, min: null, done: true };
-  const expEnd = nyDateTimeToEpoch(k.expiry, ON_TO);
+  const expEnd = nyDateTimeToEpoch(k.expiry, onToOf(k.expiry));
   const pts = path.filter((p) => p[0] > c.t && p[0] <= expEnd + 300);
   const xs = pts.map((p) => pctOf(k, p[1])).filter((v): v is number => v != null);
   const last = pts[pts.length - 1];
@@ -87,8 +90,8 @@ export function evalCand(c: OnCand, path: PathPt[], nowSec: number, tp = ON_TP):
     if (v != null && v >= tp) { out.tp = { t: p[0], pct: v }; break; }
   }
   if (out.tp) return { ...out, status: "TP ALINDI", result: out.tp.pct, done: true };
-  const expired = nowSec > nyDateTimeToEpoch(k.expiry, 16 * 60) + 600
-    || pts.some((p) => nyParts(p[0]).ymd === k.expiry && nyParts(p[0]).minutes >= ON_TO);
+  const expired = nowSec > nyDateTimeToEpoch(k.expiry, rthCloseMinOf(k.expiry)) + 600
+    || pts.some((p) => nyParts(p[0]).ymd === k.expiry && nyParts(p[0]).minutes >= onToOf(k.expiry));
   if (expired) {
     const fin = [...pts].reverse().find((p) => p[1] != null && p[1] > 0);
     return { ...out, status: "VADE SONU", result: fin ? pctOf(k, fin[1]) : null, done: true };

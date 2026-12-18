@@ -17,6 +17,7 @@ import {
   type Breakdown, type TrackRead, type TrackStep, type D,
 } from "@/lib/spyengine/tracker";
 import type { TrackerSummary } from "@/lib/spyengine/trackerStore";
+import { closeShiftOf } from "@/lib/spyengine/core";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 
 const UP = "#22c55e", DN = "#ef4444", WARN = "#eab308", NEU = "#64748b";
@@ -240,7 +241,7 @@ function NowBlock({ r, s, countdown }: { r: TrackRead; s: TrackStep; countdown: 
           <>
             <div className="text-[10.5px] font-semibold uppercase tracking-widest text-slate-500">Kurulum</div>
             <div className="text-[12px] leading-snug text-slate-300">
-              {s.pre ? "Seans öncesi — işlem yok. İlk 15m yön teyidi 09:45'te." : s.phase === "KAPANIŞ" ? "15:00 sonrası yeni giriş yok — açık pozisyon 15:45'e kadar yönetilir." : s.phase === "AÇILIŞ" ? "09:45 15m kapanışı bekleniyor — yön teyidi gelince 5m tetik aranır." : "15m kapanış VWAP ile EMA20 arasında — yön teyidi yok. 15m ikisinin üstünde/altında kapanınca 5m tetik aranır."}
+              {s.pre ? "Seans öncesi — işlem yok. İlk 15m yön teyidi 09:45'te." : s.phase === "KAPANIŞ" ? closeShiftOf(r.date) ? "Erken kapanış günü (13:00): 12:00 sonrası yeni giriş yok — açık pozisyon 12:45'e kadar yönetilir." : "15:00 sonrası yeni giriş yok — açık pozisyon 15:45'e kadar yönetilir." : s.phase === "AÇILIŞ" ? "09:45 15m kapanışı bekleniyor — yön teyidi gelince 5m tetik aranır." : "15m kapanış VWAP ile EMA20 arasında — yön teyidi yok. 15m ikisinin üstünde/altında kapanınca 5m tetik aranır."}
             </div>
           </>
         )}

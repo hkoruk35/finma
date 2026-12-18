@@ -49,7 +49,7 @@
  *  · sonuç: takip bitmeden prim +%20'ye değdiyse +%20 · değmediyse takip sonundaki prim
  */
 
-import { isRthBar, nyClock, nyDateTimeToEpoch, nyParts, type Bar } from "./core";
+import { isRthBar, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, type Bar } from "./core";
 import { bs, impliedVol, pickContract, realizedVol, yearsToExpiry, type OptSide } from "./optionPick";
 import type { LadderExpiry } from "./optionFetch";
 import type { TrackCfg, TrackStep, TrackTrade } from "./tracker";
@@ -79,8 +79,8 @@ export const usesCut = (sym: string, date: string, dte: number) => dte === 0 && 
 /** gerçek (Tradier) prim kaynağı olan motorlar — KULLANICI KURALI 2026-12-16: yalnız SPY (tradier.ts ile aynı) */
 export const usesRealPrem = (sym: string) => sym === "SPY";
 export const limitOf = (prem: number) => Math.max(0.01, Math.round(prem * (1 - OPT_LIMIT_PCT) * 100) / 100);
-/** takip sonu (dk, NY) */
-const TRACK_END_MIN = 15 * 60 + 55;
+/** takip sonu (dk, NY): kapanıştan 5 dk önce — 15:55 (v3.51: erken kapanış günü 12:55) */
+const trackEndMin = (date: string) => rthCloseMinOf(date) - 5;
 
 export interface OptPick {
   strike: number;
@@ -325,7 +325,7 @@ export function trackOption(p: {
     const fs = fineSubs(b.t);
     subs.push(...(fs.length >= 3 ? fs : [mk(b.t, 300, b.high, b.low, b.price)]));
     if (b.side15 === -d) { end = { t: tc, reason: `15m yön ${d > 0 ? "aşağı" : "yukarı"} döndü`, prem: pr(b.price, tc), under: b.price }; break; }
-    if (b.min + 5 >= TRACK_END_MIN || (pick.dte === 0 && nyParts(tc).minutes >= 16 * 60)) { end = { t: tc, reason: "seans sonu", prem: pr(b.price, tc), under: b.price }; break; }
+    if (b.min + 5 >= trackEndMin(p.date) || (pick.dte === 0 && nyParts(tc).minutes >= rthCloseMinOf(p.date))) { end = { t: tc, reason: "seans sonu", prem: pr(b.price, tc), under: b.price }; break; }
   }
   // limit beklenirken ilk 5m mumun kapanması beklenmez: kapanmış 1m'ler hemen sayılır
   if (useLimit && !bars.length) subs.push(...fineSubs(buyT));
@@ -492,7 +492,7 @@ export function tpEstimates(p: {
   }
   mk("h1", "+1R hedefi", p.h1, t0 + 1800, "30 dk içinde");
   if (p.h2 != null) mk("h2", "H2 (+2R) hedefi", p.h2, t0 + 2700, "45 dk içinde");
-  const remMin = Math.max(0, 16 * 60 - Math.max(nm0, 570));
+  const remMin = Math.max(0, rthCloseMinOf(nyParts(p.nowSec).ymd) - Math.max(nm0, 570));
   if (p.rv != null && p.rv > 0.03 && remMin >= 15) {
     const em = p.spot * p.rv * Math.sqrt(remMin / (252 * 390));
     mk("em", "Olağan en iyi (1σ)", p.spot + d * em, t0 + (remMin * 60) / 2, `seansın kalanında ±${em.toFixed(2)} (RV %${Math.round(p.rv * 100)}) — tavan değil, sık görülen hareket`);

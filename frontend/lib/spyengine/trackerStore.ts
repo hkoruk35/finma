@@ -11,7 +11,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { normalizeBars, snapToInterval, dropBadPrints, isRthBar, nyParts, nyDateTimeToEpoch, type Bar } from "./core";
+import { closeShiftOf, normalizeBars, snapToInterval, dropBadPrints, isRthBar, nyParts, nyDateTimeToEpoch, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
 import { rvolBaseline } from "./ladder";
 import { trackerRead, refSide15Of, summarizeTrades, type D, type FcRule, type TagStat, type TrackCfg, type TrackRead, type TrackTrade } from "./tracker";
@@ -87,7 +87,8 @@ export function buildTrackDay(m5: Bar[], date: string, backfill: boolean, live?:
   const r = replayTrackDay(m5, date, sym, refM5);
   if (!r) return null;
   const st = r.steps.filter((s) => !s.pre);
-  if (st.length < 60) return null; // yarım seans
+  // eksik veri günü (yarım seans verisi) kaydedilmez; v3.51: erken kapanış günü (13:00) 42 adım olur, eşik 36
+  if (st.length < (closeShiftOf(date) ? 36 : 60)) return null;
   const preds: CompactPred[] = st
     .filter((s) => s.fc.dir && s.out?.done)
     .map((s) => [s.clock, s.fc.dir, s.fc.rule, s.score, s.price, s.fc.target, s.fc.invalid, s.out!.move, s.out!.hit ? 1 : 0, s.out!.targetHit ? 1 : 0]);

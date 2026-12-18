@@ -15,6 +15,7 @@
  */
 
 import type { OptSide } from "./optionPick";
+import { rthCloseMinOf } from "./core";
 
 export type Target = { k: "pct"; v: number } | { k: "price"; v: number } | { k: "none" };
 export type OrdStatus = "pending" | "open" | "filled" | "canceled" | "expired" | "rejected";
@@ -298,7 +299,8 @@ export function autoQty(c: AutoCfg, suggested: number | null, prem: number | nul
 }
 /** otomasyonun günde alacağı en çok işlem */
 export const AUTO_MAX_DAY = 5;
-export const AUTO_EOD_MIN = 15 * 60 + 50;
+/** gün sonu satışı: kapanıştan 10 dk önce — 15:50 (v3.51: erken kapanış günü 12:50) */
+export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
 export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[] }
 const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as number) >= a && (v as number) <= b;
 const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
@@ -318,7 +320,7 @@ export const autoText = (c: AutoCfg) => [
   `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),
-  ...(c.eod ? ["15:50'de kalanı sat"] : []),
+  ...(c.eod ? ["15:50'de (erken kapanış günü 12:50) kalanı sat"] : []),
 ].join(" · ");
 
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }

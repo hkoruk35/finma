@@ -7,7 +7,7 @@
  */
 
 import { nyParts } from "./core";
-import { ON_FROM } from "./overnight";
+import { onFromOf } from "./overnight";
 import { archiveDone, scanCandidates, trackPaths } from "./overnightStore";
 
 const TICK_MS = 30 * 1000;
@@ -28,7 +28,7 @@ async function tick(): Promise<void> {
   if (weekday) {
     // 5m mum kapanışından ~20 sn sonra (Yahoo mumu tamamlasın)
     const settled = now % 300 >= 20;
-    if (np.minutes >= ON_FROM && np.minutes <= 16 * 60 && settled) {
+    if (np.minutes >= onFromOf(np.ymd) && np.minutes <= 16 * 60 && settled) {
       const k = `${np.ymd}:scan:${slot}`;
       if (!done.has(k)) jobs.push([k, async () => `aday: ${await scanCandidates(now)} yeni`]);
     }

@@ -10,7 +10,7 @@
  * son mum yönü ve kapanış konumu (mumun üst/alt %33'ünde kapanış). |skor| ≥ 2 → yön; aksi YATAY.
  */
 
-import { nyClock, nyDateTimeToEpoch, nyParts, r2, type Bar } from "./core";
+import { nyClock, nyDateTimeToEpoch, nyParts, r2, rthCloseMinOf, type Bar } from "./core";
 import { fmtVol, type CandleComment, type Tone } from "./openingMap";
 import type { PivotFrames } from "./mtfPivots";
 
@@ -49,7 +49,7 @@ function emaLast(values: number[], period: number): number | null {
 export function closed4h(fr: PivotFrames, t: number): Bar[] {
   const out: Bar[] = [];
   for (const b of fr.h4) {
-    const close = nyDateTimeToEpoch(nyParts(b.time).ymd, 16 * 60);
+    const y = nyParts(b.time).ymd, close = nyDateTimeToEpoch(y, rthCloseMinOf(y));
     if (Math.min(b.time + 240 * 60, close) <= t) out.push(b);
   }
   return out;
@@ -155,7 +155,7 @@ export function comment4h(fr: PivotFrames, t: number, limit = 12): CandleComment
     const tone: Tone = score >= 2 ? "bull" : score <= -2 ? "bear" : "neutral";
     const colorTxt = color === "bull" ? "Yeşil 4h mum" : color === "bear" ? "Kırmızı 4h mum" : "Doji 4h mum";
     const ymd = nyParts(b.time).ymd;
-    const closeSec = Math.min(b.time + 240 * 60, nyDateTimeToEpoch(ymd, 16 * 60));
+    const closeSec = Math.min(b.time + 240 * 60, nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd)));
     out.push({
       tf: "4h", time: b.time, clock: `${ymd.slice(5)} ${nyClock(closeSec)}`, tone, forming: false, close: b.close,
       vwap: null, vwapSide: null, upperWick: upper, lowerWick: lower, closePos, volume: b.volume || 0, volRatio, lines,

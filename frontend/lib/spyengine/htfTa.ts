@@ -16,7 +16,7 @@
  */
 
 import { computeSeries, type Dir, type Series } from "./techAnalysis";
-import { nyDateTimeToEpoch, nyParts, type Bar } from "./core";
+import { nyDateTimeToEpoch, nyParts, rthCloseMinOf, type Bar } from "./core";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -507,10 +507,11 @@ export interface ExtLevel { price: number; label: string }
  *  geçmedi). Önceden günlük ve haftalık her zaman "oluşuyor" sayılıyordu: piyasa kapalıyken de bitmiş mum oluşan sanılıyordu. */
 export function isFormingBar(tf: "1d" | "1w", lastTime: number, now: number): boolean {
   const p = nyParts(lastTime);
-  if (tf === "1d") { const q = nyParts(now); return p.ymd === q.ymd && q.minutes < 16 * 60; }
+  if (tf === "1d") { const q = nyParts(now); return p.ymd === q.ymd && q.minutes < rthCloseMinOf(q.ymd); }
   const d = new Date(`${p.ymd}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 4);
-  return now < nyDateTimeToEpoch(d.toISOString().slice(0, 10), 16 * 60);
+  const fri = d.toISOString().slice(0, 10);
+  return now < nyDateTimeToEpoch(fri, rthCloseMinOf(fri));
 }
 
 const wordOf = (dir: Dir, strong: boolean) => (dir > 0 ? (strong ? "GÜÇLÜ YÜKSELİŞ" : "YÜKSELİŞ") : dir < 0 ? (strong ? "GÜÇLÜ DÜŞÜŞ" : "DÜŞÜŞ") : "YATAY / KARARSIZ");

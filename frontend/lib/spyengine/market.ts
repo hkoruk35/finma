@@ -24,7 +24,7 @@ import "server-only";
 import { yahooSym, type Bar } from "./core";
 import {
   normalizeBars, snapToInterval, dropBadPrints, nyParts,
-  PRE_OPEN_MIN, POST_CLOSE_MIN, RTH_OPEN_MIN, RTH_CLOSE_MIN,
+  PRE_OPEN_MIN, POST_CLOSE_MIN, RTH_OPEN_MIN, rthCloseMinOf,
 } from "./core";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -304,10 +304,10 @@ export const TTL = {
   m5History: 6 * 60 * 60 * 1000,
 };
 
-/** Regular Trading Hours (09:30–16:00 ET, hafta içi) — "borsa açık" */
+/** Regular Trading Hours (09:30–16:00 ET, hafta içi; erken kapanış günü 13:00) — "borsa açık" */
 export function isRth(nowSec: number): boolean {
   const p = nyParts(nowSec);
-  return p.weekday >= 1 && p.weekday <= 5 && p.minutes >= RTH_OPEN_MIN && p.minutes < RTH_CLOSE_MIN;
+  return p.weekday >= 1 && p.weekday <= 5 && p.minutes >= RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd);
 }
 
 /** SPY mum paketi (geriye uyumlu). Diğer semboller için `fetchBundle`. */

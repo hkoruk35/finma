@@ -12,6 +12,7 @@
 
 import { nyParts } from "./core";
 import { ENGINES } from "./engines";
+import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
 import { liveTrackSpy } from "./liveTrack";
 import { dayIv } from "./optArchiveStore";
@@ -40,7 +41,7 @@ async function trigPrem(occ: string, date: string, t0: number): Promise<number |
 
 export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<void> {
   const np = nyParts(now);
-  if (np.weekday < 1 || np.weekday > 5 || np.minutes < 570 || np.minutes > ENGINES.SPY.cfg.trackEnd + 8) return;
+  if (np.weekday < 1 || np.weekday > 5 || np.minutes < 570 || np.minutes > halfDayCfg(ENGINES.SPY.cfg, np.ymd).trackEnd + 8) return;
   const a = await autoPending();
   if (!a) return;
   getLiveTick("SPY", now); // canlı akış açık kalsın

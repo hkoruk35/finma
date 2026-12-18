@@ -17,7 +17,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Bar } from "@/lib/spyengine/core";
-import { nyClock, nyParts } from "@/lib/spyengine/core";
+import { nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
 import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
@@ -28,7 +28,7 @@ import {
   applyReal, limitOf, modelPick, cutDue, holdRead, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
   usesRealPrem, type OptRec, type PremBar, type TpEstimate,
 } from "@/lib/spyengine/optionTrack";
-import { dteLabel, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
+import { dteLabel, halfDayCfg, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 import { SURFACE } from "@/components/admin/spyengine/panels";
 
@@ -487,11 +487,13 @@ export default function ContractPanel({
   const planC = plan ? { side: plan.key.split("|")[0] as OptSide, strike: Number(plan.key.split("|")[1]), expiry: plan.key.split("|")[2] } : null;
 
   /** alış düğmesi neden kapalı (null = açık); sunucu aynı saat kuralını ayrıca denetler */
-  const deskHours = nowMin >= 570 && nowMin < 955 ? null : "Alış emri 09:30–15:55 ET arasında gönderilir.";
+  const closeMin = rthCloseMinOf(today);
+  const hhmm = (x: number) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+  const deskHours = nowMin >= 570 && nowMin < closeMin - 5 ? null : `Alış emri 09:30–${hhmm(closeMin - 5)} ET arasında gönderilir${closeMin < 960 ? " (bugün erken kapanış 13:00)" : ""}.`;
   /** öneri yokken form örnek kontratla görünür (fiyata en yakın strike, sıradaki vade), alış düğmesi kapalıdır */
   const sample = (() => {
     const px = ladder?.spot ?? spot;
-    const x = ladder?.expiries.find((e) => e.expiry > today || (e.expiry === today && nowMin < 960));
+    const x = ladder?.expiries.find((e) => e.expiry > today || (e.expiry === today && nowMin < closeMin));
     if (!x || px == null) return null;
     const side: OptSide = ctx?.side ?? "CALL";
     const q = (side === "CALL" ? x.calls : x.puts).filter((c) => (midOf(c) ?? c.last ?? 0) > 0).sort((a, b) => Math.abs(a.strike - px) - Math.abs(b.strike - px))[0];
@@ -500,7 +502,8 @@ export default function ContractPanel({
 
   const sumAll = useMemo(() => (arch ? summarizeOpt(arch.flatMap((d) => d.recs)) : null), [arch]);
   /** son giriş saatinden sonra (açık pozisyon yoksa) emir hazırlığı gösterilmez — 15:55'te $0,02'lik öneri anlamsızdı */
-  const lateNoEntry = !!nowSec && !cur?.pos && nowMin > cfg.trackEnd && nowMin < 20 * 60;
+  const trackEnd = halfDayCfg(cfg, today).trackEnd;
+  const lateNoEntry = !!nowSec && !cur?.pos && nowMin > trackEnd && nowMin < 20 * 60;
   const tpPctTxt = `+%${Math.round(OPT_TP_PCT * 100)}`;
   const todayTp = recs.filter((r) => r.tp).length;
   const todayPeak = recs.filter((r) => r.peak).map((r) => r.peak!.pct);
@@ -646,7 +649,7 @@ export default function ContractPanel({
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />
             <AutoPanel desk={desk} />
             {lateNoEntry ? (
-              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {String(Math.floor(cfg.trackEnd / 60)).padStart(2, "0")}:{String(cfg.trackEnd % 60).padStart(2, "0")} ET geçti. Açılan kontratların takibi aşağıda.</div>
+              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
             ) : !ctx ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Takip Sistemi şu an yön vermiyor (15m belirsiz) — kontrat önerisi yok. Erken uyarı gelince bu bölüm emri hazırlar.</div>
             ) : (

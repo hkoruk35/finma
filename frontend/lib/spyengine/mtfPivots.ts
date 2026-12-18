@@ -8,7 +8,7 @@
  * Mumlar seans hizalıdır, yalnız RTH. Pivotlar seviye bilgisidir; Takip Sistemi girişlerine ve çıkışlarına girmez.
  */
 
-import { nyClock, nyDateTimeToEpoch, nyParts, r2, type Bar } from "./core";
+import { nyClock, nyDateTimeToEpoch, nyParts, r2, rthCloseMinOf, type Bar } from "./core";
 import { sessionAggregate } from "./setup15";
 
 const MERGE_EPS = 0.08;
@@ -53,7 +53,7 @@ export function prevSessionAt(fr: PivotFrames, t: number): DaySession | null {
 export function lastClosed4h(fr: PivotFrames, t: number): Bar | null {
   for (let i = fr.h4.length - 1; i >= 0; i--) {
     const b = fr.h4[i];
-    const close = nyDateTimeToEpoch(nyParts(b.time).ymd, 16 * 60);
+    const y = nyParts(b.time).ymd, close = nyDateTimeToEpoch(y, rthCloseMinOf(y));
     if (Math.min(b.time + 240 * 60, close) <= t) return b;
   }
   return null;

@@ -187,17 +187,22 @@
  *     doğru gün, Yahoo'nun ek haftalık mumu haftasına katılır; yön sözü kapanmış mumdan + histerezis (htfTa.stableAt), oluşan mum
  *     ayrıca not edilir. Otomasyon: tetik fiyatı Tradier SPY'dan %0,25'ten fazla ayrıksa emir gitmez. Motor kararı değişmedi
  *     (saatlik hizalama motoru etkilemiyor: 10–17 Ara oynatması birebir aynı).
+ * v3.51 (2026-12-18, kullanıcı kararı) — ERKEN KAPANIŞ GÜNÜ (NYSE 13:00; core.EARLY_CLOSE_DAYS: 27 Kas, 24 Ara 2026, 26 Kas 2027):
+ *     seans 13:00'te biter (13:00–16:00 mumları artık seans içi sayılmaz); son giriş 12:00, zorunlu çıkış 12:45, opsiyon takibi 12:55,
+ *     0DTE vadesi 13:00, emir masası alış 12:55'e kadar · gün sonu satışı 12:50, 3DTE aday penceresi 11:00–12:55. Normal gün aynı.
+ *     Ölçüm (7 endeks, 17 Kas–17 Ara): 27 Kas'ta seans sonrası 13:00–16:00 mumlarından doğan işlemler kalktı, açık kalan kayıt yok;
+ *     sonraki 2 seans göstergeleri seans dışı mumlardan arındı (30 Kas–1 Ara toplam −6,7R → −3,4R), 2 Ara'dan sonrası birebir aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
-import { atr as atrCalc, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, type Bar } from "./core";
+import { atr as atrCalc, closeShiftOf, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, rthCloseMinOf, type Bar } from "./core";
 import type { RvolBase } from "./ladder";
 import { barEnd, sessionAggregate } from "./setup15";
 import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.50";
+export const TRACK_VERSION = "3.51";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -857,7 +862,7 @@ const sgnR = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(2)}`;
 const hm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 const dOfSide = (s: Side): 1 | -1 => (s === "CALL" ? 1 : -1);
 const arrow = (d: number) => (d > 0 ? "▲" : d < 0 ? "▼" : "◆");
-const isRth = (t: number) => { const m = nyParts(t).minutes; return m >= OPEN_MIN && m < 16 * 60; };
+const isRth = (t: number) => { const p = nyParts(t); return p.minutes >= OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd); };
 const sideOf = (c: number, vwap: number | null, ema: number | null): D =>
   vwap == null || ema == null ? 0 : c > vwap && c > ema ? 1 : c < vwap && c < ema ? -1 : 0;
 
@@ -934,6 +939,17 @@ function slotAvg(base: RvolBase | null | undefined, min: number): number | null 
 }
 
 /** İlk hedefte kapatılacak kontrat (yarısı; 3 kontratta 2) */
+/**
+ * v3.51 (2026-12-18, kullanıcı kararı): erken kapanış günü (13:00 ET) seans sonuna bağlı saatler kapanışla birlikte 3 saat öne alınır:
+ * son giriş 15:00 → 12:00, takip sonu 15:00 → 12:00, zorunlu çıkış 15:45 → 12:45 (3DTE aday penceresinin uzattığı son giriş 15:55 → 12:55).
+ * Saatten bağımsız kurallar (0DTE 12:00 kesimi, 12:00 sonrası süzgeçler) aynı kalır. Normal günde cfg aynen döner.
+ */
+export function halfDayCfg(C: TrackCfg, date: string): TrackCfg {
+  const sh = closeShiftOf(date);
+  if (!sh) return C;
+  return { ...C, lastEntry: C.lastEntry - sh, trackEnd: C.trackEnd - sh, forceExit: C.forceExit - sh };
+}
+
 export function halfOf(contracts: number | null | undefined): number {
   return Math.max(1, Math.round((contracts ?? 2) / 2));
 }
@@ -989,8 +1005,10 @@ export function sizeScore(C: TrackCfg, f: { rvol: number | null; impulse: number
 }
 
 export function trackerRead(inp: TrackInput): TrackRead {
-  const C = inp.cfg ?? TRACK_CFG;
   const { date, nowSec } = inp;
+  const C = halfDayCfg(inp.cfg ?? TRACK_CFG, date);
+  /** o günün seans sonu (ET dakika): normal 16:00, erken kapanış günü 13:00 */
+  const closeMin = rthCloseMinOf(date);
 
   const all5 = inp.m5.filter((b) => b.time + 300 <= nowSec);
   const rth5 = all5.filter((b) => isRth(b.time));
@@ -1534,7 +1552,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           let stop = sp.stop;
           let premTxt = "";
           if (C.premStopPct > 0 && C.stopPremOnly && atr5) {
-            const premEst = C.premK * atr5 * Math.sqrt(Math.max(1, (16 * 60 - m) / 5));
+            const premEst = C.premK * atr5 * Math.sqrt(Math.max(1, (closeMin - m) / 5));
             stop = c - sd * Math.max(minStop, (C.premStopPct * premEst) / C.optDelta);
             premTxt = `stop: tahmini prim $${premEst.toFixed(2)} × %${Math.round(C.premStopPct * 100)}`;
           }
@@ -1784,7 +1802,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       // %25 prim sınırı: mum uzunsa yapısal stop genişler → tahmini primin %25'iyle kısıtlanır
       let premInfo = "";
       if (C.premStopPct > 0 && atr5) {
-        const barsLeft = Math.max(1, (16 * 60 - m) / 5);
+        const barsLeft = Math.max(1, (closeMin - m) / 5);
         const premEst = C.premK * atr5 * Math.sqrt(barsLeft);
         const capPts = Math.max(minStop, (C.premStopPct * premEst) / C.optDelta);
         if (C.stopPremOnly) {
@@ -2058,7 +2076,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
     } else if (exited) {
       const x: TrackTrade = exited;
       headline = `◼ ${x.side} KAPAT · ${sgnR(x.resultR as number)}R`;
-      action = `${x.exitReason === "TRAIL_15M" ? "Taşınan yarı 15m izleyen stopta kapandı — trend dinlendi" : x.exitReason === "H1" ? `Hedef (${fmtR(x.h1RMult ?? C.h1R)}) geldi — tamamı kapandı${x.chop ? " (VWAP testeresi: taşınan yarı yok)" : ""}` : x.exitReason === "STOP" ? "Stop oldu" : x.exitReason === "H2" ? "H2 hedefi geldi" : x.exitReason === "EMA_EXIT" ? "5m kapanış EMA20'nin ters tarafında — hareket bitti" : x.exitReason === "TREND_FLIP" ? "15m yön teyidi tersine döndü" : x.exitReason === "H1_BE" ? "Kalan yarı girişte (stop başabaş) kapandı" : x.exitReason === "REV_2BAR" ? `+${fmtR(C.earlyExitArmR)} gördükten sonra ${C.earlyExitBars} ters 5m mum — ${fmtR(x.h1RMult ?? C.h1R)} beklenmeden kapandı` : x.exitReason === "TIME" ? "30 dk'da H1 gelmedi, fiyat aleyhte" : "15:45 zorunlu kapanış"} (${f2(x.exit as number)}). ${side15 ? `15m yön ${side15 > 0 ? "yukarı" : "aşağı"}.` : "15m belirsiz."}`;
+      action = `${x.exitReason === "TRAIL_15M" ? "Taşınan yarı 15m izleyen stopta kapandı — trend dinlendi" : x.exitReason === "H1" ? `Hedef (${fmtR(x.h1RMult ?? C.h1R)}) geldi — tamamı kapandı${x.chop ? " (VWAP testeresi: taşınan yarı yok)" : ""}` : x.exitReason === "STOP" ? "Stop oldu" : x.exitReason === "H2" ? "H2 hedefi geldi" : x.exitReason === "EMA_EXIT" ? "5m kapanış EMA20'nin ters tarafında — hareket bitti" : x.exitReason === "TREND_FLIP" ? "15m yön teyidi tersine döndü" : x.exitReason === "H1_BE" ? "Kalan yarı girişte (stop başabaş) kapandı" : x.exitReason === "REV_2BAR" ? `+${fmtR(C.earlyExitArmR)} gördükten sonra ${C.earlyExitBars} ters 5m mum — ${fmtR(x.h1RMult ?? C.h1R)} beklenmeden kapandı` : x.exitReason === "TIME" ? "30 dk'da H1 gelmedi, fiyat aleyhte" : `${hm(C.forceExit)} zorunlu kapanış`} (${f2(x.exit as number)}). ${side15 ? `15m yön ${side15 > 0 ? "yukarı" : "aşağı"}.` : "15m belirsiz."}`;
       tone = "warn";
     } else if (P) {
       const pd = dOfSide(P.side);
@@ -2144,7 +2162,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
 
   const current = steps.length ? steps[steps.length - 1] : null;
   const lastMin = current ? current.min : null;
-  const nextCheck = lastMin == null ? hm(OPEN_MIN + 5) : lastMin < 16 * 60 ? hm(lastMin + 5) : null;
+  const nextCheck = lastMin == null ? hm(OPEN_MIN + 5) : lastMin < closeMin ? hm(lastMin + 5) : null;
   const lastSide = [...rthSteps].reverse().find((s) => s.side15)?.side15 ?? 0;
   return {
     date, prevClose, atrDaily: atrDaily != null ? r2(atrDaily) : null, k0, gap: { pts: gapPts, type: gapType }, eventDay,

@@ -5,9 +5,9 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyClock, nyParts } from "./core";
+import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, AUTO_EOD_MIN, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, legsFor, sellN, stepTicket,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, legsFor, sellN, stepTicket,
   type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
@@ -57,7 +57,9 @@ async function save(): Promise<void> {
 
 const session = () => {
   const n = nyParts(nowSec());
-  return { ymd: n.ymd, min: n.minutes, rth: n.weekday >= 1 && n.weekday <= 5 && n.minutes >= 570 && n.minutes < 960 };
+  /** v3.51: erken kapanış günü seans 13:00'te biter */
+  const close = rthCloseMinOf(n.ymd);
+  return { ymd: n.ymd, min: n.minutes, close, rth: n.weekday >= 1 && n.weekday <= 5 && n.minutes >= 570 && n.minutes < close };
 };
 
 /** Açık fişleri Tradier'la eşitler (kilit içinde çağrılır) */
@@ -75,7 +77,7 @@ async function sync(): Promise<void> {
     const q = await deskQuotes(soft.map((t) => t.occ));
     for (const t of soft) changed = checkSoft(t, q[t.occ]?.bid ?? null, nowSec()) || changed;
   }
-  for (const t of active) changed = (await stepTicket(t, orders, broker, { now: nowSec(), rth: s.rth, expired: s.ymd > t.expiry || (s.ymd === t.expiry && s.min >= 975), save })) || changed;
+  for (const t of active) changed = (await stepTicket(t, orders, broker, { now: nowSec(), rth: s.rth, expired: s.ymd > t.expiry || (s.ymd === t.expiry && s.min >= s.close + 15), save })) || changed;
   if (changed) await save();
 }
 
@@ -83,7 +85,7 @@ async function sync(): Promise<void> {
 async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boolean> {
   const a = t.auto, b = t.buy, now = nowSec();
   if (!a) return false;
-  if (a.eod && s.rth && s.min >= AUTO_EOD_MIN) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
+  if (a.eod && s.rth && s.min >= autoEodMin(s.ymd)) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
   if (a.wait == null || isFinal(b.st) || b.cancel || !b.id || now - b.at < a.wait * 60) return false;
   const min = a.wait;
   a.wait = null;
@@ -273,7 +275,7 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (x.type !== "limit" && x.type !== "market") fail("Geçersiz emir türü");
   if (x.type === "limit" && !okPrice(x.limit)) fail("Geçersiz limit fiyatı");
   if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
-  if (!s.rth || s.min >= 955) fail("Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
+  if (!s.rth || s.min >= s.close - 5) fail(s.close < 960 ? "Erken kapanış günü: alış emri yalnız 09:30–12:55 ET arasında gönderilir" : "Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
   if (all.filter((t) => !t.done).length >= DESK_MAX_OPEN) fail(`En çok ${DESK_MAX_OPEN} açık emir olabilir`);
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);
   const limit = x.type === "limit" ? Math.round((x.limit as number) * 100) / 100 : null;

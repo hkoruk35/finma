@@ -19,7 +19,7 @@ import { trackerRead, refSide15Of, TAG_TEXT, type TrackTrade } from "./tracker";
 import { ENGINES } from "./engines";
 import { refSymbolOf } from "./trackerStore";
 import {
-  ON_DTE, ON_FROM, ON_MAX_LAG, ON_SYMS, ON_TO, evalCand, hmOf, type OnCand, type OnContract, type OnEval, type OnSide, type OnSym, type PathPt,
+  ON_DTE, ON_MAX_LAG, ON_SYMS, ON_TO, evalCand, onFromOf, onToOf, hmOf, type OnCand, type OnContract, type OnEval, type OnSide, type OnSym, type PathPt,
 } from "./overnight";
 
 const CANDS = (d: string) => `dte3_cands:${d}`;
@@ -94,7 +94,7 @@ export async function scanCandidates(now = Math.floor(Date.now() / 1000)): Promi
     for (const t of trades) {
       const sigT = t.entryTime + 300;
       const m = nyParts(sigT).minutes;
-      if (nyParts(sigT).ymd !== D || m < ON_FROM || m > ON_TO) continue;
+      if (nyParts(sigT).ymd !== D || m < onFromOf(D) || m > onToOf(D)) continue;
       const id = `${D}|${sym}|${t.id}`;
       if (have.has(id)) continue;
       const side = t.side as OnSide;
