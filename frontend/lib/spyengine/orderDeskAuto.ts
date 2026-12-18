@@ -5,6 +5,9 @@
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
  *  · Her 5m mumu bir kez denenir (seen): veri düzelince aynı mumun tetiği başka etiketle gelebiliyor (15 Ara 10:10 T5_PB/T5_TREND).
  *    Otomasyon açılmadan önceki tetikler alınmaz; aynı yönde otomatik pozisyon açıkken yenisi alınmaz.
+ *  · v3.50 kaynak teyidi: tetik Yahoo 1m'den kurulur, kontrat Tradier'den alınır. Tetik mumunun kapanışı Tradier'in aynı
+ *    dakikasından %0,25'ten fazla ayrıksa (bozuk baskı / takılan akış) emir gitmez, süre içinde yeniden bakılır. Ölçüm (16–17 Ara,
+ *    812 dakika): iki kaynak ortalama 0,001 $, en çok 0,04 $ ayrı — normal günde hiç devreye girmez. Tradier mumu yoksa engellemez.
  */
 
 import { nyParts } from "./core";
@@ -18,7 +21,14 @@ import { autoBuy, autoFeed, autoPending } from "./orderDeskStore";
 import { occSymbol, tradierBars, tradierOptionQuotes } from "./tradier";
 
 const LATE_SEC = 120;
+const SRC_MAX_GAP = 0.0025;
 const firstSeen = new Map<string, number>();
+
+/** tetik mumunun kapanışı (Yahoo) ile Tradier SPY'ın aynı dakikası arasındaki oran farkı; Tradier mumu yoksa null */
+async function srcGap(date: string, t0: number, close: number): Promise<number | null> {
+  const b = (await tradierBars("SPY", "SPY", date, 3000))?.find((x) => x[0] === t0 - 60);
+  return b ? Math.abs(close - b[4]) / b[4] : null;
+}
 
 /** tetik anındaki prim (canlı veri): tetikten önceki son 1m kapanış, yoksa alış/satış ortası */
 async function trigPrem(occ: string, date: string, t0: number): Promise<number | null> {
@@ -48,6 +58,10 @@ export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<voi
       const late = now - t0 > LATE_SEC;
       const iv = late ? null : await dayIv("SPY", date);
       if (iv == null && !late) continue;
+      if (!late) {
+        const gap = await srcGap(date, t0, t.entry);
+        if (gap != null && gap > SRC_MAX_GAP) { autoFeed(`Tetik fiyatı Tradier'den %${(gap * 100).toFixed(2)} ayrı — veri teyidi bekleniyor, emir gönderilmedi`); continue; }
+      }
       const pick = iv != null ? modelPick(t, ENGINES.SPY.cfg, date, iv) : null;
       const prem = pick ? await trigPrem(occSymbol("SPY", pick.expiry, t.side as OptSide, pick.strike), date, t0) : null;
       if (pick && prem == null && a.needPrem) continue; // süre içinde yeniden denenir

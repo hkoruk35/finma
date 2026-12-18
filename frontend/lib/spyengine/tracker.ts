@@ -183,6 +183,10 @@
  *     17 Ara'dan itibaren gün seçimi). Karar kuralı değişmedi.
  * v3.49 (2026-12-18, tutarlılık denetimi) — sayfa gün içinde kapanınca açık kalan opsiyon kayıtları kilitlemede seans sonuna kadar
  *     tamamlanır (optArchiveStore.completeRec). Karar kuralı ve canlı akış değişmedi.
+ * v3.50 (2026-12-18, veri/analiz tutarlılığı) — 4H·Haftalık: 60m mumlar :30 hizalı (açılış saati artık atılmıyor), günlük damga
+ *     doğru gün, Yahoo'nun ek haftalık mumu haftasına katılır; yön sözü kapanmış mumdan + histerezis (htfTa.stableAt), oluşan mum
+ *     ayrıca not edilir. Otomasyon: tetik fiyatı Tradier SPY'dan %0,25'ten fazla ayrıksa emir gitmez. Motor kararı değişmedi
+ *     (saatlik hizalama motoru etkilemiyor: 10–17 Ara oynatması birebir aynı).
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -193,7 +197,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.49";
+export const TRACK_VERSION = "3.50";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

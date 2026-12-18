@@ -16,7 +16,7 @@
  */
 
 import { computeSeries, type Dir, type Series } from "./techAnalysis";
-import { nyParts, type Bar } from "./core";
+import { nyDateTimeToEpoch, nyParts, type Bar } from "./core";
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -484,7 +484,8 @@ export interface TfRead {
   price: number;
   atr: number;
   forming: boolean;
-  verdict: { dir: Dir; score: number; word: string; strength: string; reasons: string[] };
+  /** v3.50: yön sözü son KAPANMIŞ mumdan, histerezisle (eşik çevresinde gidip gelmez); `live` oluşan mumun ham okuması */
+  verdict: { dir: Dir; score: number; word: string; strength: string; reasons: string[]; live?: { score: number; word: string; dir: Dir } };
   pivots: Pivot[];
   structure: Structure;
   patterns: Pattern[];
@@ -501,6 +502,57 @@ export interface TfRead {
 }
 
 export interface ExtLevel { price: number; label: string }
+
+/** v3.50: son günlük / haftalık mum hâlâ oluşuyor mu (günlük: bugünün mumu ve 16:00 öncesi; haftalık: o haftanın Cuma 16:00'ı
+ *  geçmedi). Önceden günlük ve haftalık her zaman "oluşuyor" sayılıyordu: piyasa kapalıyken de bitmiş mum oluşan sanılıyordu. */
+export function isFormingBar(tf: "1d" | "1w", lastTime: number, now: number): boolean {
+  const p = nyParts(lastTime);
+  if (tf === "1d") { const q = nyParts(now); return p.ymd === q.ymd && q.minutes < 16 * 60; }
+  const d = new Date(`${p.ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 4);
+  return now < nyDateTimeToEpoch(d.toISOString().slice(0, 10), 16 * 60);
+}
+
+const wordOf = (dir: Dir, strong: boolean) => (dir > 0 ? (strong ? "GÜÇLÜ YÜKSELİŞ" : "YÜKSELİŞ") : dir < 0 ? (strong ? "GÜÇLÜ DÜŞÜŞ" : "DÜŞÜŞ") : "YATAY / KARARSIZ");
+
+/** i. mumun yön puanı — yalnız i'ye kadarki değerlerden (göstergeler nedensel; yapı önek zigzag'ından) */
+function scoreAt(bars: Bar[], s: HtfSeries, i: number, structure: Structure): { score: number; reasons: string[] } {
+  const price = bars[i].close, rsi = s.rsi[i];
+  const reasons: string[] = [];
+  let score = 0;
+  const add = (v: number, why: string) => { score += v; if (v) reasons.push(`${v > 0 ? "▲" : "▼"} ${why}`); };
+  const stack: Dir = s.ema20[i] > s.ema50[i] && s.ema50[i] > s.ema200[i] ? 1 : s.ema20[i] < s.ema50[i] && s.ema50[i] < s.ema200[i] ? -1 : 0;
+  add(2 * stack, stack > 0 ? "EMA20 > EMA50 > EMA200" : "EMA20 < EMA50 < EMA200");
+  add(price > s.ema200[i] ? 1 : -1, price > s.ema200[i] ? "fiyat EMA200 üstünde" : "fiyat EMA200 altında");
+  add(2 * structure.trend, structure.trend > 0 ? "yükselen tepe/dip yapısı" : "düşen tepe/dip yapısı");
+  const mh = s.macdHist[i], mhp = s.macdHist[i - 1];
+  add(mh > 0 && mh >= mhp ? 1 : mh < 0 && mh <= mhp ? -1 : 0, mh > 0 ? "MACD pozitif, artıyor" : "MACD negatif, azalıyor");
+  add(rsi > 55 ? 1 : rsi < 45 ? -1 : 0, `RSI ${rsi.toFixed(0)}`);
+  add(s.stDir[i], s.stDir[i] > 0 ? "Supertrend yukarı" : "Supertrend aşağı");
+  const sa = s.spanA[i], sb = s.spanB[i];
+  const ipos: Dir = sa == null || sb == null ? 0 : price > Math.max(sa, sb) ? 1 : price < Math.min(sa, sb) ? -1 : 0;
+  add(ipos, ipos > 0 ? "Ichimoku bulut üstü" : "Ichimoku bulut altı");
+  const cmf = s.cmf[i] ?? 0;
+  add(cmf > 0.05 ? 1 : cmf < -0.05 ? -1 : 0, cmf > 0 ? `para girişi (CMF ${cmf.toFixed(2)})` : `para çıkışı (CMF ${cmf.toFixed(2)})`);
+  const obvSl = s.obv[i] - s.obv[Math.max(0, i - 10)];
+  add(obvSl > 0 ? 1 : obvSl < 0 ? -1 : 0, obvSl > 0 ? "OBV yükseliyor" : "OBV düşüyor");
+  return { score, reasons };
+}
+
+/** v3.50 kararlı yön: son STABLE_N kapanmış mumun puanı histerezisle yürütülür — yöne ±4 ile girilir, puan ters yönde 1'e
+ *  (ya da öteye) inmeden çıkılmaz; GÜÇLÜ 8'de başlar, 6'nın altında biter. Durum saklanmaz: her yüklemede aynı mumlardan
+ *  aynı sonuç çıkar. Ölçüm (SPY/QQQ/IWM, 240 4h · 120 gün · 104 hafta): ifade değişimi ~yarıya iner, isabet aynı ya da iyi. */
+const STABLE_N = 40;
+function stableAt(bars: Bar[], s: HtfSeries, zz: number, endI: number): { dir: Dir; strong: boolean } {
+  let dir: Dir = 0, strong = false;
+  for (let k = Math.max(41, endI - STABLE_N + 1); k <= endI; k++) {
+    const pre = bars.slice(0, k + 1);
+    const sc = scoreAt(pre, s, k, structureOf(pre, zigzag(pre, s, zz))).score;
+    if (dir === 0 || dir * sc <= 1) dir = sc >= 4 ? 1 : sc <= -4 ? -1 : 0;
+    strong = dir !== 0 && dir * sc >= (strong ? 6 : 8);
+  }
+  return { dir, strong };
+}
 
 const CFG: Record<TfKey, { zz: number; major: number; frac: number; levelAtr: number; name: string }> = {
   "4h": { zz: 2.2, major: 120, frac: 3, levelAtr: 7, name: "4 saat" },
@@ -544,26 +596,22 @@ export function readTf(bars: Bar[], tf: TfKey, ext: ExtLevel[] = [], forming = t
   // 52 hafta konumu
   const nb = tf === "1w" ? 52 : tf === "1d" ? 252 : 0;
   const pos52 = nb && bars.length > nb ? (() => { const h = hiOf(bars, i - nb + 1, i), l = loOf(bars, i - nb + 1, i); return { hi: h, lo: l, pct: ((price - l) / (h - l || 1)) * 100 }; })() : null;
-  // yön puanı
-  const reasons: string[] = [];
-  let score = 0;
-  const add = (v: number, why: string) => { score += v; if (v) reasons.push(`${v > 0 ? "▲" : "▼"} ${why}`); };
+  // yön puanı (oluşan mum dahil, canlı) + kararlı yön sözü (kapanmış mumlardan, histerezisle)
   const stack: Dir = s.ema20[i] > s.ema50[i] && s.ema50[i] > s.ema200[i] ? 1 : s.ema20[i] < s.ema50[i] && s.ema50[i] < s.ema200[i] ? -1 : 0;
-  add(2 * stack, stack > 0 ? "EMA20 > EMA50 > EMA200" : "EMA20 < EMA50 < EMA200");
-  add(price > s.ema200[i] ? 1 : -1, price > s.ema200[i] ? "fiyat EMA200 üstünde" : "fiyat EMA200 altında");
-  add(2 * structure.trend, structure.trend > 0 ? "yükselen tepe/dip yapısı" : "düşen tepe/dip yapısı");
   const mh = s.macdHist[i], mhp = s.macdHist[i - 1];
-  add(mh > 0 && mh >= mhp ? 1 : mh < 0 && mh <= mhp ? -1 : 0, mh > 0 ? "MACD pozitif, artıyor" : "MACD negatif, azalıyor");
-  add(rsi > 55 ? 1 : rsi < 45 ? -1 : 0, `RSI ${rsi.toFixed(0)}`);
-  add(s.stDir[i], s.stDir[i] > 0 ? "Supertrend yukarı" : "Supertrend aşağı");
-  add(ipos, ipos > 0 ? "Ichimoku bulut üstü" : "Ichimoku bulut altı");
   const cmf = s.cmf[i] ?? 0;
-  add(cmf > 0.05 ? 1 : cmf < -0.05 ? -1 : 0, cmf > 0 ? `para girişi (CMF ${cmf.toFixed(2)})` : `para çıkışı (CMF ${cmf.toFixed(2)})`);
   const obvSl = s.obv[i] - s.obv[Math.max(0, i - 10)];
-  add(obvSl > 0 ? 1 : obvSl < 0 ? -1 : 0, obvSl > 0 ? "OBV yükseliyor" : "OBV düşüyor");
   const adx = s.adx[i];
-  const dir: Dir = score >= 4 ? 1 : score <= -4 ? -1 : 0;
-  const word = score >= 8 ? "GÜÇLÜ YÜKSELİŞ" : dir > 0 ? "YÜKSELİŞ" : score <= -8 ? "GÜÇLÜ DÜŞÜŞ" : dir < 0 ? "DÜŞÜŞ" : "YATAY / KARARSIZ";
+  const liveSc = scoreAt(bars, s, i, structure);
+  const closedI = forming ? i - 1 : i;
+  const st = stableAt(bars, s, C.zz, closedI);
+  const closedSc = closedI === i ? liveSc : scoreAt(bars.slice(0, closedI + 1), s, closedI, structureOf(bars.slice(0, closedI + 1), zigzag(bars.slice(0, closedI + 1), s, C.zz)));
+  const dir = st.dir, score = closedSc.score;
+  const word = wordOf(st.dir, st.strong);
+  const reasons = [...closedSc.reasons];
+  const liveDir: Dir = liveSc.score >= 4 ? 1 : liveSc.score <= -4 ? -1 : 0;
+  const live = forming ? { score: liveSc.score, word: wordOf(liveDir, Math.abs(liveSc.score) >= 8), dir: liveDir } : undefined;
+  if (live && live.dir !== dir) reasons.unshift(`◆ oluşan mum ${live.word.toLocaleLowerCase("tr")} gösteriyor (puan ${live.score}) — yön sözü mum kapanınca güncellenir`);
   const strength = adx >= 25 ? `güçlü trend (ADX ${adx.toFixed(0)})` : adx >= 18 ? `orta trend (ADX ${adx.toFixed(0)})` : `zayıf/yatay (ADX ${adx.toFixed(0)})`;
   // seviyeler: fraktal salınımlar + fib + profil + AVWAP + EMA200 + pivotlar + dış
   const fib = fibOf(bars, C.major);
@@ -676,7 +724,7 @@ export function readTf(bars: Bar[], tf: TfKey, ext: ExtLevel[] = [], forming = t
   ];
   return {
     tf, name: C.name, s, price, atr, forming,
-    verdict: { dir, score, word, strength, reasons },
+    verdict: { dir, score, word, strength, reasons, ...(live ? { live } : {}) },
     pivots, structure, patterns, signals: signals.sort((u, v) => v.i - u.i), td, levels: [...R, ...S], fib, profile, setups, ichi, stage, pos52, chips,
   };
 }

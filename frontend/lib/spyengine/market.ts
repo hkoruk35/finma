@@ -120,7 +120,8 @@ async function fetchChartRaw(
   interval: string,
   range: string,
   prePost: boolean,
-  timeoutMs = 8000
+  timeoutMs = 8000,
+  snapOffsetSec = 0
 ): Promise<ChartFetch> {
   let lastError = "bilinmeyen hata";
   for (const host of HOSTS) {
@@ -158,7 +159,10 @@ async function fetchChartRaw(
       // Son mumun damgası regularMarketTime olduğu için kovasına indiriliyor
       // (bkz. snapToInterval) — grafikte zaman kayması bırakmaz.
       const span = INTERVAL_SEC[interval] ?? 0;
-      const aligned = span ? snapToInterval(normalizeBars(bars), span) : normalizeBars(bars);
+      const off = span ? snapOffsetSec : 0;
+      const aligned = span
+        ? snapToInterval(normalizeBars(bars).map((b) => ({ ...b, time: b.time - off })), span).map((b) => ({ ...b, time: b.time + off }))
+        : normalizeBars(bars);
       const clean = dropBadPrints(aligned);
 
       return {
@@ -193,10 +197,13 @@ export function fetchChart(
   interval: string,
   range: string,
   prePost: boolean,
-  ttlMs: number
+  ttlMs: number,
+  /** v3.50: kova kayması (sn). Yahoo 60m mumları :30'da başlar (09:30, 10:30 …); 0 ile saat başına inip 09:30 mumu 09:00 olur.
+   *  Yalnız isteyen çağrı verir (4H·Haftalık analiz: 1800); motorun karar yolu eskisi gibi 0 ile kalır. */
+  snapOffsetSec = 0
 ): Promise<ChartFetch> {
-  return cached(`chart:${symbol}:${interval}:${range}:${prePost}`, ttlMs, () =>
-    fetchChartRaw(symbol, interval, range, prePost)
+  return cached(`chart:${symbol}:${interval}:${range}:${prePost}${snapOffsetSec ? `:o${snapOffsetSec}` : ""}`, ttlMs, () =>
+    fetchChartRaw(symbol, interval, range, prePost, 8000, snapOffsetSec)
   );
 }
 

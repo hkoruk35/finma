@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fromCompact, nyClock, nyParts, type Bar } from "@/lib/spyengine/core";
 import { sessionAggregate, barEnd } from "@/lib/spyengine/setup15";
-import { confluence, horizons, periodPivots, readTf, type Horizon, type Pattern, type Setup, type TfRead, type Zone } from "@/lib/spyengine/htfTa";
+import { confluence, horizons, isFormingBar, periodPivots, readTf, type Horizon, type Pattern, type Setup, type TfRead, type Zone } from "@/lib/spyengine/htfTa";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 
 const toneCls = { bull: "border-emerald-500/50 text-emerald-300", bear: "border-rose-500/50 text-rose-300", neutral: "border-slate-600/60 text-slate-300", warn: "border-amber-400/50 text-amber-300" } as const;
@@ -306,6 +306,11 @@ export function TfPanel({ r, ovKey }: { r: TfRead | null; ovKey: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[12px] font-black uppercase tracking-[0.14em] text-slate-200">{r.tf === "4h" ? "4H" : r.tf === "1w" ? "HAFTALIK" : "GÜNLÜK"}</span>
         <span className={`rounded border px-1.5 py-px font-mono text-[11px] font-black ${dirCls(v.dir)}`} title={v.reasons.join(" · ")}>{arrow(v.dir)} {v.word} ({v.score > 0 ? "+" : ""}{v.score})</span>
+        {v.live && v.live.dir !== v.dir && (
+          <span className={`rounded border border-dashed px-1.5 py-px font-mono text-[11.5px] ${dirCls(v.live.dir)}`} title="yön sözü son kapanmış mumdan verilir; oluşan mum kapanınca güncellenir">
+            oluşan mum {arrow(v.live.dir)} {v.live.word.toLocaleLowerCase("tr")} ({v.live.score > 0 ? "+" : ""}{v.live.score}) · kapanışta teyit
+          </span>
+        )}
         <span className="font-mono text-[10px] text-slate-500">{v.strength}</span>
         {r.stage && <span className={`rounded border px-1.5 py-px font-mono text-[10px] font-bold ${r.stage.n === 2 ? "border-emerald-500/50 text-emerald-300" : r.stage.n === 4 ? "border-rose-500/50 text-rose-300" : "border-amber-400/50 text-amber-300"}`} title={r.stage.text}>EVRE {r.stage.n}</span>}
         {r.forming && <span className="font-mono text-[9.5px] text-slate-600">son mum oluşuyor (içi boş)</span>}
@@ -434,8 +439,9 @@ export default function HtfAnalysis({ symbol, only }: { symbol: string; only?: "
     const ext = periodPivots(data.d1);
     const last4 = h4[h4.length - 1];
     const r4 = readTf(h4, "4h", ext, !!last4 && barEnd(last4.time, 240) > now);
-    const rd = readTf(data.d1, "1d", ext);
-    const rw = readTf(data.w1, "1w", []);
+    const ld = data.d1[data.d1.length - 1], lw = data.w1[data.w1.length - 1];
+    const rd = readTf(data.d1, "1d", ext, !!ld && isFormingBar("1d", ld.time, now));
+    const rw = readTf(data.w1, "1w", [], !!lw && isFormingBar("1w", lw.time, now));
     const price = r4?.price ?? rd?.price ?? rw?.price ?? 0;
     return { r4, rd, rw, hz: horizons(r4, rd, rw), zones: confluence([r4, rd, rw], price), price };
   }, [data, now]);
@@ -454,7 +460,8 @@ export default function HtfAnalysis({ symbol, only }: { symbol: string; only?: "
       </div>
       <div className="text-[10px] leading-snug text-slate-600">
         4h mumlar seans hizalı (09:30–13:30 · 13:30–16:00, yalnız normal seans); haftalık ~10 yıl, günlük ~3 yıl (orta vade + seviyeler). Veri 5 dk&apos;da bir yenilenir.
-        Yön puanı: EMA20/50/200 dizilimi, EMA200, tepe-dip yapısı, MACD, RSI, Supertrend, Ichimoku, CMF, OBV (±4 ve üstü yön). Formasyonlar ATR zigzag salınımlarından;
+        Yön puanı: EMA20/50/200 dizilimi, EMA200, tepe-dip yapısı, MACD, RSI, Supertrend, Ichimoku, CMF, OBV (±4 ve üstü yön). Yön sözü son kapanmış
+        mumdan ve histerezisle verilir (puan 1&apos;in altına dönmeden yön değişmez) — oluşan mumun farklı okuması ayrıca not edilir. Formasyonlar ATR zigzag salınımlarından;
         ölçülü hedefler kitap ölçüsüdür, garanti değildir. Bu sekme teknik görüştür — işlem tetiği yalnız Takip Sistemi&apos;nden.
       </div>
     </div>
