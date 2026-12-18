@@ -16,11 +16,19 @@
  * 2026-12-09 (kullanıcı talebi: "bunu silmen gerekiyor"): SİLİNEN KAYITLAR `deleted[tarih]` (kayıt id'leri) listesinde tutulur.
  *  Silinen kayıt arşivde gösterilmez, sayfadan tekrar yazılamaz, sunucu oynatmasıyla geri eklenmez; sayfa (ContractPanel) o
  *  işlemi bugünkü opsiyon takibinde göstermez. Sayfa motoru işlemi üretmeye devam etse bile kayıt geri gelmez.
+ *
+ * v3.49 (2026-12-18, tutarlılık denetimi): sayfa gün içinde kapanınca o an açık olan sayfa kayıtları kilitlenirken açık kalıyordu
+ *  (sonuç istatistiğine hiç girmiyordu: SPY 3, QQQ 14, IWM 21 kayıt). Artık kilitlemede tamamlanır (completeRec): kaydın KENDİ
+ *  tetik anı, giriş, stop ve kontratıyla, sunucunun gün sonu adımları ve 1m mumlarıyla seans sonuna kadar izlenir; gerçek primli
+ *  (SPY) kayıt prim arşivi varsa gerçek primle (yoksa dokunulmaz). Kaydın canlıda yazılmış kısmı (alış, kâr al, değen seviyeler, zirve/dip,
+ *  çıkış önerisi) DEĞİŞMEZ; yalnız kaydın son güncellemesinden (updatedAt) sonrası eklenir. Biten kayıt hiç değişmez; kilitli ama açık
+ *  kayıt kalan günler de bir kez onarılır.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
-import { applyReal, dayIvOf, modelPick, OPT_REC_V, trackOption, type OptRec, type PremBar } from "./optionTrack";
+import { applyReal, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
+import type { TrackStep, TrackTrade } from "./tracker";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
 
@@ -133,6 +141,43 @@ const memo: Partial<Record<string, number>> = {};
  * Her gün için motor yeniden oynatılır; donmuş (biten, güncel modelli) kayıtlar korunur, diğerleri sunucu verisiyle yeniden hesaplanır.
  * 10 dk önbellekli (süreç başına).
  */
+interface DayCtx { sym: string; date: string; steps: TrackStep[]; fine: Bar[]; nowSec: number; prem: Record<string, PremBar[]> | null; under: Map<number, Bar> }
+
+/** v3.49: açık kalmış sayfa kaydını kaydın kendi değerleriyle seans sonuna kadar tamamlar (tamamlanamazsa kaydı olduğu gibi bırakır) */
+function completeRec(x: OptRec, c: DayCtx): OptRec {
+  const m = followRec(x, c);
+  if (!m?.end) return x;
+  // canlıda yazılan kısım korunur; yeniden izlemeden yalnız kaydın son güncellemesinden sonrası alınır
+  const r2 = (v: number) => Math.round(v * 100) / 100, rp = (v: number) => Math.round(v * 1000) / 1000;
+  const pctOf = (v: number) => rp(v / x.buy.prem - 1);
+  const later = <T extends OptEvent>(e: T | null | undefined): T | null => (e && e.t > x.updatedAt ? e : null);
+  const hit = (lvl: number) => {
+    const e = [later(m.tp), ...Object.values(m.tps ?? {}).map(later), later(m.peak)].filter((y): y is OptEvent => !!y && y.prem >= lvl - 0.005).sort((a, b) => a.t - b.t)[0];
+    return e ? { ...e, prem: lvl } : null;
+  };
+  const tp = x.tp ?? hit(x.tpPrem);
+  const tps = { ...(x.tps ?? { "30": null, "40": null, "50": null }) };
+  for (const q of OPT_TP_MORE) { const k = String(Math.round(q * 100)) as keyof typeof tps; tps[k] ??= hit(r2(x.buy.prem * (1 + q))); }
+  const pk = later(m.peak), lw = later(m.low);
+  const peak = pk && (!x.peak || pk.prem > x.peak.prem) ? { ...pk, pct: pctOf(pk.prem) } : x.peak;
+  const low = lw && (!x.low || lw.prem < x.low.prem) ? { ...lw, pct: pctOf(lw.prem) } : x.low;
+  const end = { ...m.end, pct: pctOf(m.end.prem) };
+  return { ...x, tp, tps, peak, low, end, status: tp ? "TP ALINDI" : "KAPANDI", resultPct: tp ? OPT_TP_PCT : end.pct, updatedAt: c.nowSec };
+}
+
+/** kaydın kendi tetik/kontrat değerleriyle günü sonuna kadar izler (gerçek primli kayıtta yalnız gerçek primle) */
+function followRec(x: OptRec, c: DayCtx): OptRec | null {
+  const trig = x.trig ?? x.buy;
+  const trade = { id: x.tradeId, tag: x.tag, side: x.side, entryTime: trig.t - 300, entry: trig.under, stop0: x.stopUnder } as unknown as TrackTrade;
+  const pick: OptPick = { strike: x.strike, expiry: x.expiry, iv: x.iv, offset: x.offset, label: x.label, dte: x.dte, src: x.src === "zincir" ? "zincir" : "model" };
+  const lock = x.cut ? { t: x.cut.t, why: x.cut.why } : null;
+  const m = trackOption({ date: c.date, sym: c.sym, trade, pick, steps: c.steps, fine: c.fine.length ? c.fine : undefined, nowSec: c.nowSec, by: "page", lock });
+  if (!m.end || x.src !== "tradier") return m;
+  const bars = c.prem?.[`${x.side}|${x.strike}|${x.expiry}`];
+  const real = bars?.length ? applyReal(m, bars, c.nowSec, c.under, lock) : null;
+  return real && !real.pending ? real : null;
+}
+
 export async function freezeOptArchive(sym: EngineSymbol, force = false): Promise<number> {
   if (!force && memo[sym] && Date.now() - memo[sym]! < 10 * 60 * 1000) return 0;
   memo[sym] = Date.now();
@@ -144,7 +189,9 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
   const dates = Array.from(new Set(m5.filter(isRthBar).map((b) => nyParts(b.time).ymd))).sort().filter(done);
   // ilk ~15 gün göstergelerin ısınması için (trackerStore ile aynı)
   const usable = new Set(dates.slice(Math.min(15, Math.max(0, dates.length - 1))));
-  const want = new Set([...dates.slice(-BACKFILL_SESSIONS), ...Object.keys(store.days)].filter((d) => usable.has(d) && store.built[d] !== BUILT_TAG));
+  // v3.49: kilitli ama sonu yazılmamış sayfa kaydı kalan gün de (bir kez) yeniden işlenir
+  const open = (d: string) => visible(store, d).some((x) => x.by !== "server" && !isFinal(x));
+  const want = new Set([...dates.slice(-BACKFILL_SESSIONS), ...Object.keys(store.days)].filter((d) => usable.has(d) && (store.built[d] !== BUILT_TAG || open(d))));
   if (!want.size) return 0;
   const refSym = refSymbolOf(sym);
   const refM5 = refSym ? await m5Of(refSym, "60d") : null;
@@ -162,7 +209,23 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
     const fine = m1.filter((b) => nyParts(b.time).ymd === d);
     // sayfa kaydı olan gün sayfanınkiyle kalır (asıl kayıt) — yalnız kilitlenir
     const pageRecs = visible(store, d).filter((x) => x.by !== "server");
-    if (pageRecs.length) { store.days[d] = pageRecs; store.iv[d] = iv; store.built[d] = BUILT_TAG; n++; continue; }
+    if (pageRecs.length) {
+      // v3.49: açık kalanlar tamamlanır; biten kayıt aynen kalır
+      let prem: DayCtx["prem"] = null, under = new Map<number, Bar>();
+      if (pageRecs.some((x) => !isFinal(x) && x.src === "tradier")) {
+        try {
+          const { readPremDoc } = await import("./optPremStore");
+          const doc = await readPremDoc(sym, d);
+          if (doc) {
+            prem = Object.fromEntries(Object.entries(doc.contracts).map(([k, c]) => [k, c.bars]));
+            under = new Map(doc.under.map(([time, open, high, low, close, volume]): [number, Bar] => [time, { time, open, high, low, close, volume }]));
+          }
+        } catch { /* prim arşivi yoksa model primle */ }
+      }
+      const ctx: DayCtx = { sym, date: d, steps: r.steps, fine, nowSec, prem, under };
+      store.days[d] = pageRecs.map((x) => (isFinal(x) ? x : completeRec(x, ctx)));
+      store.iv[d] = iv; store.built[d] = BUILT_TAG; n++; continue;
+    }
     const old = new Map((store.days[d] ?? []).map((x) => [x.tradeId, x]));
     const out: OptRec[] = [];
     for (const t of r.trades) {

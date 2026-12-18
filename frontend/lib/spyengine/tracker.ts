@@ -181,6 +181,8 @@
  *     model prim): işlem başı ort. −%0,9 (3 dk) → −%3,6 (1. dakika).
  * v3.48 (2026-12-17, kullanıcı talebi) — Kontrat takibi ve arşivi: her kontrat kendi sekmesinde 1 dk prim grafiğiyle (Takipte / Arşiv,
  *     17 Ara'dan itibaren gün seçimi). Karar kuralı değişmedi.
+ * v3.49 (2026-12-18, tutarlılık denetimi) — sayfa gün içinde kapanınca açık kalan opsiyon kayıtları kilitlemede seans sonuna kadar
+ *     tamamlanır (optArchiveStore.completeRec). Karar kuralı ve canlı akış değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -191,14 +193,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.48";
+export const TRACK_VERSION = "3.49";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-17";
+export const TRACK_VERSION_DATE = "2026-12-18";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
