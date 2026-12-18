@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-17T03:00:02.451040-05:00",
+  "generated_at": "2026-12-18T03:00:02.503523-05:00",
   "scan_mode": "intraday",
-  "scan_duration_s": 5.7,
-  "total_scanned": 5,
-  "layer1_passed": 5,
-  "final_picks": 5,
+  "scan_duration_s": 8.9,
+  "total_scanned": 19,
+  "layer1_passed": 19,
+  "final_picks": 10,
   "picks": [
     {
-      "ticker": "SMCI",
-      "price": 23.04,
-      "change_pct": 9.25,
+      "ticker": "NVDA",
+      "price": 137.77,
+      "change_pct": 11.75,
       "dt_score": 47.0,
       "signal": "GAP_AND_GO",
       "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
@@ -17,13 +17,13 @@
       "rvol": 1.0,
       "pm_rvol": 1.0,
       "atr_pct": 3.0,
-      "vwap": 22.52,
+      "vwap": 135.22,
       "catalyst": {
         "catalyst_type": "unknown",
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1797494407.938228
+        "ts": 1797580808.363179
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -37,48 +37,158 @@
       },
       "zones": {
         "entry_zone": {
-          "low": 23.02,
-          "high": 23.16
+          "low": 137.63,
+          "high": 138.46
         },
-        "stop": 22.69,
-        "tp1": 23.89,
-        "tp2": 24.49,
+        "stop": 135.7,
+        "tp1": 142.74,
+        "tp2": 146.25,
         "rr_ratio": 2.0,
-        "avg_entry": 23.09,
-        "risk_per_sh": 0.4,
+        "avg_entry": 138.05,
+        "risk_per_sh": 2.35,
         "signal": "GAP_AND_GO",
-        "pm_high_ref": 23.04
+        "pm_high_ref": 137.77
       },
       "details": [
         "❓ Kataliz Bilinmiyor — Düşük Güven",
         "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
-        "📈 Güçlü Gap: +9.2%",
+        "📈 Güçlü Gap: +11.8%",
         "Bilinmiyor",
         "Bilinmiyor",
-        "✅ VWAP Üstünde: +2.30%",
-        "🔥 Açılış Barı: Güçlü (8.1x hacim)",
+        "✅ VWAP Üstünde: +1.89%",
+        "🔥 Açılış Barı: Güçlü (12.4x hacim)",
         "🟢 RSI: 50 (Momentum Bölgesi)",
         "📏 ATR: %3.0"
       ]
     },
     {
-      "ticker": "NVDA",
-      "price": 123.28,
-      "change_pct": 3.41,
-      "dt_score": 40.0,
+      "ticker": "SOUN",
+      "price": 2.61,
+      "change_pct": 11.54,
+      "dt_score": 47.0,
+      "signal": "GAP_AND_GO",
+      "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
+      "rsi": 50.0,
+      "rvol": 1.0,
+      "pm_rvol": 1.0,
+      "atr_pct": 3.0,
+      "vwap": 2.53,
+      "catalyst": {
+        "catalyst_type": "unknown",
+        "catalyst_score": 5,
+        "headline": "",
+        "confidence": "low",
+        "ts": 1797580808.522489
+      },
+      "gap_fill": {
+        "fill_risk": "Bilinmiyor",
+        "fill_risk_score": 0,
+        "historical_fill_rate": null
+      },
+      "float_rotation": {
+        "rotation_minutes": 999,
+        "label": "Bilinmiyor",
+        "score_bonus": 0
+      },
+      "zones": {
+        "entry_zone": {
+          "low": 2.61,
+          "high": 2.62
+        },
+        "stop": 2.57,
+        "tp1": 2.71,
+        "tp2": 2.77,
+        "rr_ratio": 2.11,
+        "avg_entry": 2.62,
+        "risk_per_sh": 0.05,
+        "signal": "GAP_AND_GO",
+        "pm_high_ref": 2.61
+      },
+      "details": [
+        "❓ Kataliz Bilinmiyor — Düşük Güven",
+        "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
+        "📈 Güçlü Gap: +11.5%",
+        "Bilinmiyor",
+        "Bilinmiyor",
+        "✅ VWAP Üstünde: +3.02%",
+        "🔥 Açılış Barı: Güçlü (7.1x hacim)",
+        "🟢 RSI: 50 (Momentum Bölgesi)",
+        "📏 ATR: %3.0"
+      ]
+    },
+    {
+      "ticker": "SMCI",
+      "price": 25.44,
+      "change_pct": 10.42,
+      "dt_score": 47.0,
+      "signal": "GAP_AND_GO",
+      "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
+      "rsi": 50.0,
+      "rvol": 1.0,
+      "pm_rvol": 1.0,
+      "atr_pct": 3.0,
+      "vwap": 24.73,
+      "catalyst": {
+        "catalyst_type": "unknown",
+        "catalyst_score": 5,
+        "headline": "",
+        "confidence": "low",
+        "ts": 1797580808.169901
+      },
+      "gap_fill": {
+        "fill_risk": "Bilinmiyor",
+        "fill_risk_score": 0,
+        "historical_fill_rate": null
+      },
+      "float_rotation": {
+        "rotation_minutes": 999,
+        "label": "Bilinmiyor",
+        "score_bonus": 0
+      },
+      "zones": {
+        "entry_zone": {
+          "low": 25.41,
+          "high": 25.57
+        },
+        "stop": 25.06,
+        "tp1": 26.35,
+        "tp2": 27.0,
+        "rr_ratio": 2.0,
+        "avg_entry": 25.49,
+        "risk_per_sh": 0.43,
+        "signal": "GAP_AND_GO",
+        "pm_high_ref": 25.44
+      },
+      "details": [
+        "❓ Kataliz Bilinmiyor — Düşük Güven",
+        "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
+        "📈 Güçlü Gap: +10.4%",
+        "Bilinmiyor",
+        "Bilinmiyor",
+        "✅ VWAP Üstünde: +2.88%",
+        "🔥 Açılış Barı: Güçlü (7.7x hacim)",
+        "🟢 RSI: 50 (Momentum Bölgesi)",
+        "📏 ATR: %3.0"
+      ]
+    },
+    {
+      "ticker": "PLTR",
+      "price": 194.8,
+      "change_pct": 6.47,
+      "dt_score": 43.0,
       "signal": "CONFIRMED_OPEN",
       "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
       "rsi": 50.0,
       "rvol": 1.0,
       "pm_rvol": 1.0,
       "atr_pct": 3.0,
-      "vwap": 121.55,
+      "vwap": 192.2,
       "catalyst": {
         "catalyst_type": "unknown",
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1797494408.166772
+        "ts": 1797580809.349132
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -92,34 +202,199 @@
       },
       "zones": {
         "entry_zone": {
-          "low": 123.16,
-          "high": 123.9
+          "low": 194.61,
+          "high": 195.77
         },
-        "stop": 121.43,
-        "tp1": 127.73,
-        "tp2": 130.88,
+        "stop": 191.88,
+        "tp1": 201.81,
+        "tp2": 206.78,
         "rr_ratio": 2.0,
-        "avg_entry": 123.53,
-        "risk_per_sh": 2.1,
+        "avg_entry": 195.19,
+        "risk_per_sh": 3.31,
         "signal": "CONFIRMED_OPEN",
-        "pm_high_ref": 123.28
+        "pm_high_ref": 194.8
       },
       "details": [
         "❓ Kataliz Bilinmiyor — Düşük Güven",
         "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
-        "↗️ Küçük Gap: +3.4%",
+        "↗️ Orta Gap: +6.5%",
         "Bilinmiyor",
         "Bilinmiyor",
-        "✅ VWAP Üstünde: +1.42%",
-        "🔥 Açılış Barı: Güçlü (9.7x hacim)",
+        "✅ VWAP Üstünde: +1.35%",
+        "🔥 Açılış Barı: Güçlü (6.2x hacim)",
         "🟢 RSI: 50 (Momentum Bölgesi)",
         "📏 ATR: %3.0"
       ]
     },
     {
-      "ticker": "AMD",
-      "price": 454.45,
-      "change_pct": 9.3,
+      "ticker": "UPST",
+      "price": 17.42,
+      "change_pct": 5.83,
+      "dt_score": 43.0,
+      "signal": "CONFIRMED_OPEN",
+      "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
+      "rsi": 50.0,
+      "rvol": 1.0,
+      "pm_rvol": 1.0,
+      "atr_pct": 3.0,
+      "vwap": 17.33,
+      "catalyst": {
+        "catalyst_type": "unknown",
+        "catalyst_score": 5,
+        "headline": "",
+        "confidence": "low",
+        "ts": 1797580809.4804366
+      },
+      "gap_fill": {
+        "fill_risk": "Bilinmiyor",
+        "fill_risk_score": 0,
+        "historical_fill_rate": null
+      },
+      "float_rotation": {
+        "rotation_minutes": 999,
+        "label": "Bilinmiyor",
+        "score_bonus": 0
+      },
+      "zones": {
+        "entry_zone": {
+          "low": 17.4,
+          "high": 17.51
+        },
+        "stop": 17.16,
+        "tp1": 18.04,
+        "tp2": 18.49,
+        "rr_ratio": 1.98,
+        "avg_entry": 17.45,
+        "risk_per_sh": 0.29,
+        "signal": "CONFIRMED_OPEN",
+        "pm_high_ref": 17.42
+      },
+      "details": [
+        "❓ Kataliz Bilinmiyor — Düşük Güven",
+        "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
+        "↗️ Orta Gap: +5.8%",
+        "Bilinmiyor",
+        "Bilinmiyor",
+        "✅ VWAP Üstünde: +0.50%",
+        "🔥 Açılış Barı: Güçlü (2.1x hacim)",
+        "🟢 RSI: 50 (Momentum Bölgesi)",
+        "📏 ATR: %3.0"
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "price": 279.92,
+      "change_pct": 5.23,
+      "dt_score": 38.0,
+      "signal": "CONFIRMED_OPEN",
+      "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
+      "rsi": 50.0,
+      "rvol": 1.0,
+      "pm_rvol": 1.0,
+      "atr_pct": 3.0,
+      "vwap": 277.44,
+      "catalyst": {
+        "catalyst_type": "unknown",
+        "catalyst_score": 5,
+        "headline": "",
+        "confidence": "low",
+        "ts": 1797580809.6833959
+      },
+      "gap_fill": {
+        "fill_risk": "Bilinmiyor",
+        "fill_risk_score": 0,
+        "historical_fill_rate": null
+      },
+      "float_rotation": {
+        "rotation_minutes": 999,
+        "label": "Bilinmiyor",
+        "score_bonus": 0
+      },
+      "zones": {
+        "entry_zone": {
+          "low": 279.64,
+          "high": 281.32
+        },
+        "stop": 275.72,
+        "tp1": 290.0,
+        "tp2": 297.14,
+        "rr_ratio": 2.0,
+        "avg_entry": 280.48,
+        "risk_per_sh": 4.76,
+        "signal": "CONFIRMED_OPEN",
+        "pm_high_ref": 279.92
+      },
+      "details": [
+        "❓ Kataliz Bilinmiyor — Düşük Güven",
+        "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
+        "↗️ Orta Gap: +5.2%",
+        "Bilinmiyor",
+        "Bilinmiyor",
+        "✅ VWAP Üstünde: +0.89%",
+        "✅ Açılış Barı: Yeşil",
+        "🟢 RSI: 50 (Momentum Bölgesi)",
+        "📏 ATR: %3.0"
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "price": 439.2,
+      "change_pct": 4.0,
+      "dt_score": 36.0,
+      "signal": "CONFIRMED_OPEN",
+      "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
+      "rsi": 50.0,
+      "rvol": 1.0,
+      "pm_rvol": 1.0,
+      "atr_pct": 3.0,
+      "vwap": 438.51,
+      "catalyst": {
+        "catalyst_type": "unknown",
+        "catalyst_score": 5,
+        "headline": "",
+        "confidence": "low",
+        "ts": 1797580810.7933717
+      },
+      "gap_fill": {
+        "fill_risk": "Bilinmiyor",
+        "fill_risk_score": 0,
+        "historical_fill_rate": null
+      },
+      "float_rotation": {
+        "rotation_minutes": 999,
+        "label": "Bilinmiyor",
+        "score_bonus": 0
+      },
+      "zones": {
+        "entry_zone": {
+          "low": 438.76,
+          "high": 441.4
+        },
+        "stop": 432.61,
+        "tp1": 455.02,
+        "tp2": 466.22,
+        "rr_ratio": 2.0,
+        "avg_entry": 440.08,
+        "risk_per_sh": 7.47,
+        "signal": "CONFIRMED_OPEN",
+        "pm_high_ref": 439.2
+      },
+      "details": [
+        "❓ Kataliz Bilinmiyor — Düşük Güven",
+        "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
+        "↗️ Orta Gap: +4.0%",
+        "Bilinmiyor",
+        "Bilinmiyor",
+        "🟡 VWAP Hemen Üstünde",
+        "🔥 Açılış Barı: Güçlü (6.5x hacim)",
+        "🟢 RSI: 50 (Momentum Bölgesi)",
+        "📏 ATR: %3.0"
+      ]
+    },
+    {
+      "ticker": "HOOD",
+      "price": 72.43,
+      "change_pct": 12.12,
       "dt_score": 32.0,
       "signal": "GAP_AND_GO",
       "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
@@ -127,13 +402,13 @@
       "rvol": 1.0,
       "pm_rvol": 1.0,
       "atr_pct": 3.0,
-      "vwap": 445.03,
+      "vwap": 70.44,
       "catalyst": {
         "catalyst_type": "unknown",
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1797494407.8271368
+        "ts": 1797580808.30512
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -147,34 +422,34 @@
       },
       "zones": {
         "entry_zone": {
-          "low": 454.0,
-          "high": 456.72
+          "low": 72.36,
+          "high": 72.79
         },
-        "stop": 447.63,
-        "tp1": 470.82,
-        "tp2": 482.42,
+        "stop": 71.34,
+        "tp1": 75.05,
+        "tp2": 76.9,
         "rr_ratio": 2.0,
-        "avg_entry": 455.36,
-        "risk_per_sh": 7.73,
+        "avg_entry": 72.58,
+        "risk_per_sh": 1.23,
         "signal": "GAP_AND_GO",
-        "pm_high_ref": 454.45
+        "pm_high_ref": 72.43
       },
       "details": [
         "❓ Kataliz Bilinmiyor — Düşük Güven",
         "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
-        "📈 Güçlü Gap: +9.3%",
+        "📈 Güçlü Gap: +12.1%",
         "Bilinmiyor",
         "Bilinmiyor",
-        "✅ VWAP Üstünde: +2.12%",
-        "🔴 Açılış Barı: Kırmızı (0.8% gövde)",
+        "✅ VWAP Üstünde: +2.83%",
+        "🔴 Açılış Barı: Kırmızı (0.4% gövde)",
         "🟢 RSI: 50 (Momentum Bölgesi)",
         "📏 ATR: %3.0"
       ]
     },
     {
-      "ticker": "UPST",
-      "price": 16.46,
-      "change_pct": 5.58,
+      "ticker": "COIN",
+      "price": 92.87,
+      "change_pct": 7.28,
       "dt_score": 28.0,
       "signal": "CONFIRMED_OPEN",
       "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
@@ -182,13 +457,13 @@
       "rvol": 1.0,
       "pm_rvol": 1.0,
       "atr_pct": 3.0,
-      "vwap": 16.01,
+      "vwap": 91.69,
       "catalyst": {
         "catalyst_type": "unknown",
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1797494407.6490135
+        "ts": 1797580808.9915192
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -202,48 +477,48 @@
       },
       "zones": {
         "entry_zone": {
-          "low": 16.44,
-          "high": 16.54
+          "low": 92.78,
+          "high": 93.33
         },
-        "stop": 16.21,
-        "tp1": 17.05,
-        "tp2": 17.47,
+        "stop": 91.48,
+        "tp1": 96.21,
+        "tp2": 98.57,
         "rr_ratio": 2.0,
-        "avg_entry": 16.49,
-        "risk_per_sh": 0.28,
+        "avg_entry": 93.06,
+        "risk_per_sh": 1.58,
         "signal": "CONFIRMED_OPEN",
-        "pm_high_ref": 16.46
+        "pm_high_ref": 92.87
       },
       "details": [
         "❓ Kataliz Bilinmiyor — Düşük Güven",
         "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
-        "↗️ Orta Gap: +5.6%",
+        "↗️ Orta Gap: +7.3%",
         "Bilinmiyor",
         "Bilinmiyor",
-        "✅ VWAP Üstünde: +2.80%",
-        "🔴 Açılış Barı: Kırmızı (0.3% gövde)",
+        "✅ VWAP Üstünde: +1.29%",
+        "🔴 Açılış Barı: Kırmızı (0.8% gövde)",
         "🟢 RSI: 50 (Momentum Bölgesi)",
         "📏 ATR: %3.0"
       ]
     },
     {
-      "ticker": "HIMS",
-      "price": 12.45,
-      "change_pct": 3.41,
-      "dt_score": 25.0,
-      "signal": "CONFIRMED_OPEN",
+      "ticker": "SRPT",
+      "price": 14.05,
+      "change_pct": 5.24,
+      "dt_score": 28.0,
+      "signal": "PULLBACK_VWAP",
       "entry_condition": "📊 İntraday izleme — yeni seviyelere bakınılıyor",
       "rsi": 50.0,
       "rvol": 1.0,
       "pm_rvol": 1.0,
       "atr_pct": 3.0,
-      "vwap": 12.09,
+      "vwap": 14.06,
       "catalyst": {
         "catalyst_type": "unknown",
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1797494407.4672651
+        "ts": 1797580809.717985
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -257,26 +532,26 @@
       },
       "zones": {
         "entry_zone": {
-          "low": 12.44,
-          "high": 12.51
+          "low": 14.03,
+          "high": 14.1
         },
-        "stop": 12.26,
-        "tp1": 12.9,
-        "tp2": 13.23,
-        "rr_ratio": 1.98,
-        "avg_entry": 12.47,
-        "risk_per_sh": 0.21,
-        "signal": "CONFIRMED_OPEN",
-        "pm_high_ref": 12.45
+        "stop": 13.91,
+        "tp1": 14.37,
+        "tp2": 14.61,
+        "rr_ratio": 1.97,
+        "avg_entry": 14.06,
+        "risk_per_sh": 0.15,
+        "signal": "PULLBACK_VWAP",
+        "pm_high_ref": 14.05
       },
       "details": [
         "❓ Kataliz Bilinmiyor — Düşük Güven",
         "❌ PM RVOL: 1.0x (Hacimsiz Premarket!)",
-        "↗️ Küçük Gap: +3.4%",
+        "↗️ Orta Gap: +5.2%",
         "Bilinmiyor",
         "Bilinmiyor",
-        "✅ VWAP Üstünde: +2.95%",
-        "🔴 Açılış Barı: Kırmızı (0.7% gövde)",
+        "🔄 VWAP Testi: -0.10%",
+        "✅ Açılış Barı: Yeşil",
         "🟢 RSI: 50 (Momentum Bölgesi)",
         "📏 ATR: %3.0"
       ]
