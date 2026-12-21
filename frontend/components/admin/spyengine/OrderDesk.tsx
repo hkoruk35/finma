@@ -454,6 +454,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
   const setQty = (qty: number | null) => refit(qty, legsFor(c.legs, qty ?? AUTO_SHARES));
   /** açıkken tek dokunuş: kayıtlı ayarın yalnız ilgili kısmı değişir, hemen uygulanır */
   const quick = (p: Partial<AutoCfg>) => { setDraft(null); void desk.act({ a: "auto", on: true, cfg: { ...a.cfg, ...p } }); };
+  const nOpen = s.tickets.filter((t) => !t.done).length;
   const aN = a.cfg.qty ?? AUTO_SHARES, isPre = (k: BuyPreset) => (a.cfg.type === "ladder" ? samePreset(a.cfg.buys, k, aN) : k === "tetik" ? a.cfg.type === "market" : k === "alt" && a.cfg.type === "limit" && a.cfg.below === 0.12);
   const customSl = ownSl || !SLS.some(([, v]) => v === c.sl);
   return (
@@ -463,6 +464,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
         <span className={`rounded border px-2 py-0.5 text-[12.5px] font-bold ${a.on ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : "border-[#2a3648] text-slate-400"}`}>{a.on ? "AKTİF" : "PASİF, takip manuel"}</span>
         <Badge d={s} />
         {a.on ? <button type="button" disabled={desk.busy} onClick={() => void desk.act({ a: "auto", on: false })} className={`${BTN} border-rose-400/70 bg-rose-500/20 text-rose-100`}>Pasif yap</button> : null}
+        {(a.on || nOpen > 0) && <button type="button" disabled={desk.busy || !nOpen} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları (otomatik ve elle alınan) piyasadan satar. Otomasyon açık kalır." className={`${BTN} border-rose-400 bg-rose-600/40 text-white hover:bg-rose-600/60`}>Tüm pozisyonları kapat{nOpen > 0 && ` (${nOpen})`}</button>}
         <button type="button" onClick={() => { setOpen(!openU); setDraft(null); }} className={`${BTN} ${PLAIN}`}>{openU ? "Ayarları gizle" : a.on ? "Ayarı değiştir" : "Ayarla ve aç"}</button>
       </div>
       {a.on && (
