@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T00:30:11.558866-05:00",
+  "updated_at": "2026-12-21T01:30:11.724877-05:00",
   "tracker_version": "2.0-v242",
   "summary": {
     "total": 1255,
@@ -18,7 +18,7 @@
     "avg_loser_pct": -30.4,
     "best_trade_pct": 462.5,
     "worst_trade_pct": -100.0,
-    "avg_unrealized_pnl": -9.3,
+    "avg_unrealized_pnl": -10.0,
     "by_setup": {
       "PUT 5/5 · ITM D1.00 · 28g": {
         "total": 1,
@@ -6238,8 +6238,8 @@
       "exit_date": null,
       "exit_reason": null,
       "pnl_pct": null,
-      "current_premium": 51.45,
-      "unrealized_pnl_pct": 32.8,
+      "current_premium": 39.09,
+      "unrealized_pnl_pct": 0.9,
       "days_held": 6,
       "peak_premium": 51.45,
       "trough_premium": 39.09,
