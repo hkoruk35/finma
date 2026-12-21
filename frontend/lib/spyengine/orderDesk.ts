@@ -42,6 +42,9 @@ export interface Leg {
   n: number;
 }
 
+/** v3.55 alış kademesi: kendi emri olan alış parçası */
+export interface Rung { qty: number; /** null = piyasa */ limit: number | null; /** baştaki fiyat (süre dolunca `limit` piyasaya çevrilebilir) */ limit0: number | null; id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancelAt: number | null }
+
 export interface Ticket {
   id: string;
   sym: string;
@@ -60,7 +63,15 @@ export interface Ticket {
   /** alış dolunca konacak stop (alışın altında oran, 0.3 = −%30) */
   sl?: number | null;
   /** otomasyon aldı: limit kaç dk beklenir, dolmazsa ne yapılır, gün sonunda satılır mı */
-  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** v3.52: tetik anı (5m kapanışı) — 3. dakika teyidi için */ t0?: number; /** v3.54: baştaki ayar (wait/eod işlendikçe değişir) */ wait0?: number | null; eod0?: boolean } | null;
+  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** tetik anı (5m kapanışı) */ t0?: number; /** v3.54: baştaki ayar (wait/eod işlendikçe değişir) */ wait0?: number | null; eod0?: boolean } | null;
+  /** v3.55 kademeli alış: `buy` bunların toplamıdır (dolan adet, ortalama; `settled` = en az bir kontrat doldu) */
+  rungs?: Rung[];
+  /** kademeli alışta kâr al planı (tam adet); parçalar doldukça buna göre büyür */
+  plan?: { qty: number; tp: Target }[];
+  /** Tradier bekleyen alış varken satışı kabul etmedi: alışlar kapanmadan satış konmaz */
+  noMix?: boolean;
+  /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
+  closing?: boolean;
   /** v3.54: kullanıcı elle değiştirdi — canlı karşılık o bölüm için hesaplanmaz */
   man?: "alış" | "çıkış";
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
@@ -116,6 +127,54 @@ function fitLegs(t: Ticket, n: number) {
   t.legs = t.legs.filter((l) => l.qty > 0);
 }
 
+export const pendingRungs = (t: Ticket) => (t.rungs ?? []).filter((r) => !isFinal(r.st));
+
+/** Yeni dolan her kontratı planda payı en eksik kalan parçaya ekler (parça hiç küçülmez). Piyasadan satılan parçaya yalnız başka yer yoksa eklenir. */
+export function growLegs<T extends { id: number; qty: number; mkt?: boolean }>(plan: { qty: number }[], legs: T[], filled: number, make: (i: number) => T): void {
+  const total = plan.reduce((a, p) => a + p.qty, 0);
+  const have = () => legs.reduce((a, l) => a + l.qty, 0);
+  while (have() < filled) {
+    const n = have() + 1, of = (i: number) => legs.find((l) => l.id === i + 1);
+    const c = plan.map((p, i) => ({ i, mkt: !!of(i)?.mkt, need: (p.qty * n) / total - (of(i)?.qty ?? 0) }));
+    const best = (c.some((x) => !x.mkt) ? c.filter((x) => !x.mkt) : c).reduce((a, x) => (x.need > a.need + 1e-9 ? x : a));
+    let l = of(best.i);
+    if (!l) { l = make(best.i); legs.push(l); legs.sort((a, b) => a.id - b.id); }
+    l.qty += 1;
+  }
+}
+
+/** Kademeli alış turu: emirlerin sonucu → toplam (`buy`) → satış parçaları */
+async function stepRungs(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): Promise<void> {
+  const b = t.buy, rungs = t.rungs as Rung[], was = b.filled;
+  for (const r of rungs) {
+    if (isFinal(r.st)) continue;
+    const v = orders.find((o) => (r.id ? o.id === r.id : o.tag === r.tag));
+    if (v) {
+      r.id = v.id;
+      if (v.exec > r.filled) note(t, c.now, `Alış kademesi doldu (${r.limit != null ? `limit ${usd(r.limit)}` : "piyasa"}): ${v.exec}/${r.qty} kontrat, ${usd(v.avg)}`);
+      r.filled = v.exec; r.avg = v.avg ?? r.avg; r.st = v.status;
+      if (v.status === "rejected") { r.err = v.reason ?? "Tradier reddetti"; note(t, c.now, `Alış kademesi reddedildi (${usd(r.limit)}): ${r.err}`); }
+    } else if (!r.id && c.now - r.at > 60) { r.st = "rejected"; r.err = "Emrin Tradier'a ulaştığı doğrulanamadı"; note(t, c.now, `${r.err} (${usd(r.limit)} kademesi). Tradier hesabına bak.`); }
+  }
+  b.filled = rungs.reduce((a, r) => a + r.filled, 0);
+  b.avg = b.filled ? rungs.reduce((a, r) => a + r.filled * (r.avg ?? r.limit ?? 0), 0) / b.filled : null;
+  // fiyat hedefe gitti: aşağıdaki alışların anlamı kalmadı
+  if (pendingRungs(t).length && !b.cancel && t.legs.some((l) => l.fills.length || (l.ord?.exec ?? 0) > 0)) { b.cancel = true; note(t, c.now, "Satış başladı, bekleyen alış kademeleri iptal ediliyor"); }
+  if (b.cancel) for (const r of pendingRungs(t)) if (r.id && (r.cancelAt == null || c.now - r.cancelAt >= RECANCEL)) { r.cancelAt = c.now; await B.cancel(r.id); }
+  const open = pendingRungs(t).length > 0;
+  b.st = open ? "open" : b.filled ? "filled" : rungs.every((r) => r.st === "rejected") ? "rejected" : "canceled";
+  if (!open && !b.filled) { b.settled = true; t.legs = []; t.done = true; b.err = rungs.find((r) => r.err)?.err ?? null; note(t, c.now, "Hiçbir alış kademesi dolmadı"); return; }
+  if (b.filled > was) {
+    b.settled = true;
+    // elle ya da alışa çekilen stop korunur, yoksa yeni ortalamaya göre
+    const keep = t.legs.find((l) => !l.mkt && leftOf(l) > 0);
+    const own = t.man === "çıkış" || t.legs.some((l) => l.fills.length > 0);
+    const stop = own && keep ? keep.stop ?? keep.soft ?? null : t.sl && b.avg ? Math.max(0.01, c2(b.avg * (1 - t.sl))) : null;
+    growLegs(t.plan ?? [{ qty: t.qty }], t.legs, b.filled, (i) => ({ id: i + 1, qty: 0, tp: t.plan?.[i].tp ?? { k: "none" }, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
+    for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { if (l.soft != null) l.soft = stop; else l.stop = stop; }
+  }
+}
+
 function softStop(t: Ticket, l: Leg, now: number, why: string) {
   l.soft = l.stop;
   l.stop = null;
@@ -140,7 +199,8 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   const b = t.buy;
 
   // ── alış ──
-  if (!isFinal(b.st)) {
+  if (t.rungs) await stepRungs(t, orders, B, c);
+  else if (!isFinal(b.st)) {
     const v = find(b.id, b.tag);
     if (v) {
       b.id = v.id;
@@ -157,14 +217,22 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
     }
     if (!isFinal(b.st) && b.cancel && b.id && (b.cancelAt == null || c.now - b.cancelAt >= RECANCEL)) { b.cancelAt = c.now; await B.cancel(b.id); }
   }
-  if (isFinal(b.st) && !b.settled) {
+  if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
     fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
   }
 
-  // ── çıkış parçaları (alış emri kapanmadan satış emri konmaz: kısmi dolumda adet değişmesin) ──
+  /** kademeli alış beklerken satış reddi: alışlar iptal edilir, satış onlar kapanınca yeniden konur */
+  const mixed = (why: string): boolean => {
+    if (t.noMix || !pendingRungs(t).length) return false;
+    t.noMix = true; b.cancel = true;
+    note(t, c.now, `Bekleyen alış varken satış kabul edilmedi (${why}); alış kademeleri iptal ediliyor, satış ardından konacak`);
+    return true;
+  };
+
+  // ── çıkış parçaları (tek alışta alış emri kapanmadan satış emri konmaz: kısmi dolumda adet değişmesin) ──
   if (b.settled && !t.done) {
     const entry = b.avg ?? t.limit ?? 0;
     // 1) emirlerin sonucu
@@ -188,6 +256,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
         }
       }
       if (leftOf(l) <= 0) continue;
+      if (v.status === "rejected" && mixed(v.reason ?? "neden yok")) continue;
       if (v.status === "rejected") {
         if (o.stop != null) softStop(t, l, c.now, v.reason ?? "neden yok");
         else { l.err = v.reason ?? "Tradier reddetti"; note(t, c.now, `Satış reddedildi: ${l.err}`); }
@@ -204,6 +273,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
         if (!same && o.id && c.rth && (o.cancelAt == null || c.now - o.cancelAt >= RECANCEL)) { o.cancelAt = c.now; await B.cancel(o.id); }
         continue;
       }
+      if (t.noMix && pendingRungs(t).length) continue;
       if (!c.rth || l.err || (!want.mkt && want.tp == null && want.stop == null)) continue;
       // açık satış emirleri + bu emir ≤ eldeki adet
       const open = t.legs.reduce((a, x) => a + (x.ord ? x.ord.qty - x.ord.exec : 0), 0);
@@ -217,12 +287,13 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
       else if ("retry" in r) l.ord = null;
       else if ("rejected" in r) {
         l.ord = null;
+        if (mixed(r.rejected)) continue;
         if (want.stop != null) softStop(t, l, c.now, r.rejected);
         else { l.err = r.rejected; note(t, c.now, `Satış reddedildi: ${r.rejected}`); }
       }
       if ("id" in r) note(t, c.now, want.mkt ? `${left} kontrat piyasadan satılıyor` : `${left} kontrat için emir kondu:${want.tp != null ? ` kâr al ${usd(want.tp)}` : ""}${want.stop != null ? ` stop ${usd(want.stop)}` : ""}`);
     }
-    if (t.legs.every((l) => leftOf(l) <= 0 && !l.ord)) { t.done = true; note(t, c.now, `Pozisyon kapandı, sonuç ${realizedOf(t) >= 0 ? "+" : "−"}$${Math.abs(realizedOf(t)).toFixed(0)}`); }
+    if (!pendingRungs(t).length && t.legs.every((l) => leftOf(l) <= 0 && !l.ord)) { t.done = true; note(t, c.now, `Pozisyon kapandı, sonuç ${realizedOf(t) >= 0 ? "+" : "−"}$${Math.abs(realizedOf(t)).toFixed(0)}`); }
   }
   if (c.expired && !t.done) { t.done = true; note(t, c.now, heldOf(t) > 0 ? `${heldOf(t)} kontrat vadeye kaldı` : "Vade doldu"); }
   return JSON.stringify(t) !== before;
@@ -239,7 +310,7 @@ export function sellN(t: Ticket, n: number): number {
     if (k === left) { l.mkt = true; l.err = null; }
     else {
       l.qty -= k;
-      t.legs.push({ id: Math.max(...t.legs.map((x) => x.id)) + 1, qty: k, tp: { k: "none" }, stop: null, mkt: true, ord: null, fills: [], err: null, n: 0 });
+      t.legs.push({ id: Math.max(t.plan?.length ?? 0, ...t.legs.map((x) => x.id)) + 1, qty: k, tp: { k: "none" }, stop: null, mkt: true, ord: null, fills: [], err: null, n: 0 });
     }
     need -= k;
   }
@@ -263,11 +334,35 @@ export function ladderRows(n: number): { qty: number; tp: Target }[] {
 
 export const targetLabel = (tp: Target) => (tp.k === "none" ? "hedefsiz" : tp.k === "price" ? `$${tp.v.toFixed(2)}` : tp.v >= 1 && Number.isInteger(tp.v) ? `${1 + tp.v}x` : `+%${Math.round(tp.v * 100)}`);
 
+// ── v3.55 kademeli alış ──
+/** `off`: null = tetik anında PİYASADAN (kullanıcı kararı 2026-12-21: tetik fiyatı = piyasa fiyatı); sayı = tetik fiyatının altında limit */
+export interface BuyRow { qty: number; off: number | null }
+export const DESK_MAX_RUNGS = 8;
+export const offLabel = (off: number | null, mkt = "tetikte piyasa") => (off == null ? mkt : `−%${Math.round(off * 100)}`);
+export const rungPrice = (off: number | null, base: number) => (off == null ? null : Math.max(0.01, c2(base * (1 - off))));
+/** hazır dağılımlar; adet dağılamazsa ilk kademelerde kalır */
+export type BuyPreset = "tetik" | "yarı" | "kademe" | "alt";
+const PRESETS: Record<BuyPreset, BuyRow[]> = {
+  tetik: [{ qty: 1, off: null }],
+  yarı: [{ qty: 2, off: null }, { qty: 1, off: 0.04 }, { qty: 1, off: 0.08 }],
+  kademe: [null, 0.04, 0.08, 0.12].map((off) => ({ qty: 1, off })),
+  alt: [{ qty: 1, off: 0.12 }],
+};
+export const buyPreset = (k: BuyPreset, n: number): BuyRow[] => shareOut(PRESETS[k], n);
+export const buyLadder = (n: number): BuyRow[] => buyPreset("kademe", n);
+export const samePreset = (rows: BuyRow[] | undefined, k: BuyPreset, n: number) => JSON.stringify((rows ?? []).map((r) => [r.qty, r.off])) === JSON.stringify(buyPreset(k, n).map((r) => [r.qty, r.off]));
+const buyRowsOk = (rows: unknown, n: number) => Array.isArray(rows) && rows.length > 0 && rows.length <= DESK_MAX_RUNGS
+  && rows.every((r: BuyRow) => int(r?.qty, 1, DESK_MAX_QTY) && (r.off === null || frac(r.off, 0, 0.5))) && rows.reduce((a: number, r: BuyRow) => a + r.qty, 0) === n;
+
 // ── v3.44 otomasyon ──
 export interface AutoCfg {
   /** null = motorun tetikte önerdiği kontrat sayısı; o zaman legs adetleri paydır (AUTO_SHARES çeyrek) */
   qty: number | null;
-  type: "limit" | "market";
+  /** ladder (v3.55): `buys` kademeleri; bekleme ve `after` dolmayan kademelere uygulanır */
+  type: "limit" | "market" | "ladder";
+  buys?: BuyRow[];
+  /** v3.55: her işlemde en çok 1 kontrat (motor önerisi ya da elle adet ne olursa olsun) */
+  one?: boolean;
   /** limit: tetik priminin bu kadar altı (0.12 = %12) */
   below: number;
   /** limit en çok kaç dakika beklenir, dolmazsa */
@@ -284,16 +379,18 @@ export interface AutoCfg {
 export const AUTO_SHARES = 4;
 /** v3.45 (kullanıcı kararı): adet motorun önerisi, stop yok */
 export const AUTO_DEFAULT: AutoCfg = { qty: null, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: AUTO_SHARES, tp: { k: "pct", v: 0.2 } }], sl: null, autoBe: false, eod: true };
-/** kâr al paylarını n kontrata dağıtır (oran korunur, artanlar en büyük kesirden, eşitlikte yakın satırdan) */
-export function legsFor(legs: AutoCfg["legs"], n: number): AutoCfg["legs"] {
+/** payları n kontrata dağıtır (oran korunur, artanlar en büyük kesirden, eşitlikte yakın satırdan) */
+export function shareOut<T extends { qty: number }>(legs: T[], n: number): T[] {
   const sum = legs.reduce((a, l) => a + l.qty, 0);
-  const out = legs.map((l, i) => ({ i, tp: l.tp, qty: Math.floor((n * l.qty) / sum), rest: (n * l.qty) % sum }));
+  const out = legs.map((l, i) => ({ i, l, qty: Math.floor((n * l.qty) / sum), rest: (n * l.qty) % sum }));
   let d = n - out.reduce((a, l) => a + l.qty, 0);
   for (const l of [...out].sort((a, b) => b.rest - a.rest || a.i - b.i)) { if (d <= 0) break; l.qty += 1; d -= 1; }
-  return out.filter((l) => l.qty > 0).map(({ qty, tp }) => ({ qty, tp }));
+  return out.filter((x) => x.qty > 0).map(({ qty, l }) => ({ ...l, qty }));
 }
+export const legsFor = (legs: AutoCfg["legs"], n: number): AutoCfg["legs"] => shareOut(legs, n);
 /** alınacak adet: motorun önerisi adet ve tutar sınırına sığdırılır; `cut` = kısıldıysa nedeni */
 export function autoQty(c: AutoCfg, suggested: number | null, prem: number | null): { n: number; cut: string | null } {
+  if (c.one) return { n: 1, cut: (c.qty ?? suggested ?? 1) > 1 ? `tek kontrat sınırı, ${c.qty != null ? "ayar" : "öneri"} ${c.qty ?? suggested}` : null };
   if (c.qty != null) return { n: c.qty, cut: null };
   const want = Math.max(1, Math.floor(suggested ?? 1)), byCost = prem ? Math.max(1, Math.floor(DESK_MAX_COST / (prem * 100))) : Infinity;
   const n = Math.min(want, DESK_MAX_QTY, byCost);
@@ -309,7 +406,8 @@ const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >=
 /** gelen ayarı doğrular; geçersizse hata metni */
 export function autoCfgError(c: AutoCfg | null | undefined): string | null {
   if (!c || (c.qty !== null && !int(c.qty, 1, DESK_MAX_QTY))) return `Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`;
-  if (c.type !== "limit" && c.type !== "market") return "Geçersiz emir türü";
+  if (c.type !== "limit" && c.type !== "market" && c.type !== "ladder") return "Geçersiz emir türü";
+  if (c.type === "ladder" && !buyRowsOk(c.buys, c.qty ?? AUTO_SHARES)) return "Alış kademeleri kontrat sayısına uymuyor";
   if (!frac(c.below, 0, 0.5)) return "Limit, tetik priminin en çok %50 altı olabilir";
   if (!int(c.wait, 1, 30) || (c.after !== "market" && c.after !== "cancel")) return "Geçersiz bekleme ayarı";
   if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, DESK_MAX_QTY) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== (c.qty ?? AUTO_SHARES)) return "Kâr al dağılımı kontrat sayısına uymuyor";
@@ -317,8 +415,8 @@ export function autoCfgError(c: AutoCfg | null | undefined): string | null {
   return null;
 }
 export const autoText = (c: AutoCfg) => [
-  c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
-  c.type === "market" ? "piyasadan alış" : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "1m/5m/15m kontrolü geçerse piyasadan" : "iptal"}`,
+  c.one ? "her işlemde 1 kontrat" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
+  c.type === "market" ? "piyasadan alış" : c.type === "ladder" ? ((c.buys ?? []).every((r) => r.off == null) ? "tamamı tetikte piyasadan" : `alış ${(c.buys ?? []).map((r) => `${c.qty == null ? `%${(r.qty / AUTO_SHARES) * 100} → ` : `${r.qty}× `}${offLabel(r.off)}`).join(", ")}, ${c.wait} dk dolmayanlar ${c.after === "market" ? "piyasadan" : "iptal"}`) : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
   `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),
@@ -331,7 +429,9 @@ export interface LiveSim {
   why: string | null;
   /** `touch`: fiyat limite yalnız dokundu, altına inmedi (gerçekte dolmayabilirdi) */
   buy: { t: number; px: number; how: "limit" | "piyasa"; touch: boolean } | null;
-  sells: { t: number; px: number; qty: number; why: string }[];
+  /** kademeli alışta her dolum; `buy` ortalamadır */
+  buys?: { t: number; px: number; qty: number; how: "limit" | "piyasa" }[];
+  sells: { t: number; px: number; qty: number; why: string; /** iç hesap */ leg?: number }[];
   left: number;
   put: number;
   /** $ — açık kısım son işlem fiyatıyla */
@@ -353,7 +453,7 @@ export interface DeskState {
 }
 
 export type DeskAction =
-  | { a: "open"; id: string; side: OptSide; strike: number; expiry: string; qty: number; type: "limit" | "market"; limit: number | null; legs: { qty: number; tp: Target }[]; autoBe: boolean; src: string | null }
+  | { a: "open"; id: string; side: OptSide; strike: number; expiry: string; qty: number; type: "limit" | "market"; limit: number | null; legs: { qty: number; tp: Target }[]; autoBe: boolean; src: string | null; /** v3.55 kademeli alış (fiyat null = piyasa); type limit, limit = en yüksek kademe */ buys?: { qty: number; limit: number | null }[] }
   | { a: "cancelBuy"; id: string }
   | { a: "reprice"; id: string; price: number | null }
   | { a: "sell"; id: string; qty: number; be?: boolean }

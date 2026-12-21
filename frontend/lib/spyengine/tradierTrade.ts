@@ -7,7 +7,7 @@
  * Belgeler: docs.tradier.com — sandbox verisi 15 dk gecikmeli, dolumlar bu veriye göre.
  */
 
-import type { Broker, DeskQuote, FillWhy, LegSpec, OrdStatus, OrdView, PlaceResult, Ticket } from "./orderDesk";
+import type { Broker, DeskQuote, FillWhy, LegSpec, OrdStatus, OrdView, PlaceResult, Rung, Ticket } from "./orderDesk";
 
 const HOST = "https://sandbox.tradier.com";
 
@@ -110,6 +110,12 @@ async function place(form: Record<string, string>): Promise<PlaceResult> {
 export const placeBuy = (t: Ticket): Promise<PlaceResult> => place({
   class: "option", symbol: t.sym, option_symbol: t.occ, side: "buy_to_open", quantity: String(t.qty), type: t.type, duration: "day",
   ...(t.type === "limit" ? { price: (t.limit as number).toFixed(2) } : {}), tag: t.buy.tag,
+});
+
+/** v3.55: tek alış kademesi */
+export const placeRung = (t: Ticket, r: Rung): Promise<PlaceResult> => place({
+  class: "option", symbol: t.sym, option_symbol: t.occ, side: "buy_to_open", quantity: String(r.qty), type: r.limit != null ? "limit" : "market", duration: "day",
+  ...(r.limit != null ? { price: r.limit.toFixed(2) } : {}), tag: r.tag,
 });
 
 /** Bekleyen alışın fiyatını değiştirir; price null → piyasa */

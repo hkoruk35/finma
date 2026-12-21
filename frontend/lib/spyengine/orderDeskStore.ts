@@ -7,14 +7,14 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, isFinal, leftOf, legsFor, sellN, stepTicket,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, isFinal, leftOf, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket,
   type AutoState, type DeskAction, type DeskState, type LiveSim, type Target, type Ticket,
 } from "./orderDesk";
 import { liveSim } from "./orderDeskLive";
 import type { OptSide } from "./optionPick";
-import { entryCheck, OPT_CARRY_PCT, usesCarry, usesCheck } from "./optionTrack";
+import { OPT_CARRY_PCT, usesCarry } from "./optionTrack";
 import { occSymbol, tradierBars } from "./tradier";
-import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, repriceBuy } from "./tradierTrade";
+import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
 const KEEP = 100;
@@ -69,7 +69,7 @@ async function sync(): Promise<void> {
   const active = (await load()).filter((t) => !t.done);
   mem.syncedAt = Date.now();
   if (!active.length) return;
-  const ids = active.flatMap((t) => [isFinal(t.buy.st) ? null : t.buy.id, ...t.legs.map((l) => l.ord?.id ?? null)]).filter((x): x is string => !!x);
+  const ids = active.flatMap((t) => [isFinal(t.buy.st) ? null : t.buy.id, ...pendingRungs(t).map((r) => r.id), ...t.legs.map((l) => l.ord?.id ?? null)]).filter((x): x is string => !!x);
   const orders = await deskOrders(ids);
   const s = session();
   let changed = false;
@@ -88,44 +88,25 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   const a = t.auto, b = t.buy, now = nowSec();
   if (!a) return false;
   if (a.eod && s.rth && s.min >= autoEodMin(s.ymd)) { a.eod = false; a.wait = null; t.log.push({ t: now, text: "Gün sonu: kalan pozisyon kapatılıyor" }); closeOne(t, now); return true; }
-  if (a.wait == null || isFinal(b.st) || b.cancel || !b.id || now - b.at < a.wait * 60) return false;
-  const min = a.wait;
-  // v3.52 (kullanıcı kuralı, 21 Ara'dan): piyasadan almadan önce 3. dakika teyidi — düşene giriş yok
-  let ok = "";
-  if (a.after === "market" && s.rth && a.t0 != null && usesCheck(t.sym, s.ymd, t.expiry === s.ymd ? 0 : 1)) {
-    const c = await m1Check(t.side, a.t0, s.ymd, now);
-    if (c === "wait") return false; // son 1m mumu Tradier'de henüz yok — birkaç saniye sonra yeniden
-    if (!c || !c.ok) {
-      a.wait = null; b.cancel = true;
-      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı; ${c ? `kontrol geçmedi (${c.why})` : "1m verisi okunamadı"}, alış iptal ediliyor` });
-      return true;
-    }
-    ok = ", 1m/5m/15m kontrolü geçti";
-  }
+  const pend = pendingRungs(t);
+  if (a.wait == null || isFinal(b.st) || b.cancel || (t.rungs ? !pend.length || pend.some((r) => !r.id) : !b.id) || now - b.at < a.wait * 60) return false;
+  const min = a.wait, lim = t.rungs ? `${pend.reduce((x, r) => x + r.qty - r.filled, 0)} kontratlık alış kademesi` : "Limit";
+  // v3.55 (kullanıcı kararı 2026-12-21): emir masasında 3. dakika grafik kontrolü yok, süre dolunca doğrudan piyasadan
   a.wait = null;
   let why = "";
   if (a.after === "market" && s.rth) {
     const ask = (await deskQuotes([t.occ]))[t.occ]?.ask ?? null;
-    if (ask != null && ask * t.qty * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
+    if (ask != null && (t.rungs ? (b.avg ?? 0) * b.filled + ask * (t.qty - b.filled) : ask * t.qty) * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
     else try {
-      await repriceBuy(b.id, null);
-      t.type = "market";
-      t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${ok}, piyasadan alınıyor` });
+      if (t.rungs) for (const r of pend) { await repriceBuy(r.id as string, null); r.limit = null; }
+      else { await repriceBuy(b.id as string, null); t.type = "market"; }
+      t.log.push({ t: now, text: `${lim} ${min} dakikada dolmadı, piyasadan alınıyor` });
       return true;
     } catch (e) { why = `, piyasaya çevrilemedi (${e instanceof Error ? e.message : String(e)})`; }
   }
   b.cancel = true;
-  t.log.push({ t: now, text: `Limit ${min} dakikada dolmadı${why}, alış iptal ediliyor` });
+  t.log.push({ t: now, text: `${lim} ${min} dakikada dolmadı${why}, alış iptal ediliyor` });
   return true;
-}
-
-/** v3.52 3. dakika teyidi (Tradier SPY 1m): son kapanmış 1m mum + oluşan 5m/15m açılışı. "wait" = son mum henüz gelmedi (en çok 45 sn) */
-async function m1Check(side: OptSide, t0: number, ymd: string, now: number): Promise<ReturnType<typeof entryCheck> | "wait"> {
-  const last = Math.floor(now / 60) * 60 - 60;
-  const bars = await tradierBars("SPY", "SPY", ymd, 2000).catch(() => null);
-  const m = new Map((bars ?? []).map((x) => [x[0], { open: x[1], close: x[4] }]));
-  if (!m.has(last) && now - (last + 60) < 45) return "wait";
-  return entryCheck(side, (t) => m.get(t), t0, m.has(last) ? last : last - 60);
 }
 
 /** v3.52 taşıma kapısı: açık otomatik fiş +%30'a (alışa göre, gerçek 1m işlem fiyatı ya da kâr al dolumu) değdi mi; alış dolmadıysa false */
@@ -143,7 +124,7 @@ export async function autoPending(): Promise<{ onAt: number; seen: string[]; nee
   if (!deskToken()) return null;
   if (!mem.tickets) await lock(load);
   const a = auto();
-  return a.on ? { onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type === "limit" } : null;
+  return a.on ? { onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market" } : null;
 }
 
 export function autoFeed(error: string | null): void {
@@ -169,13 +150,15 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
         }
       } else if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
-      if (c.type === "limit" && g.prem == null) fail("kontratın primi okunamadı");
+      if (c.type !== "market" && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
-      const { n, cut } = autoQty(c, g.contracts, g.prem), legs = c.qty == null ? legsFor(c.legs, n) : c.legs;
+      const { n, cut } = autoQty(c, g.contracts, g.prem), legs = n !== c.qty ? legsFor(c.legs, n) : c.legs;
+      const buys = c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
-        type: c.type, limit: c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, auto: { wait: c.type === "limit" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at, wait0: c.type === "limit" ? c.wait : null, eod0: c.eod } });
+        ...(buys ? { buys } : {}),
+        type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
+      }, all, s, now, { sl: c.sl, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at, wait0: c.type !== "market" ? c.wait : null, eod0: c.eod } });
       autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
@@ -207,9 +190,8 @@ async function liveOf(tickets: Ticket[], ymd: string): Promise<Record<string, Li
   const todo = want.filter((t) => { const d = liveDone.get(t.id); if (d) out[t.id] = d; return !d; });
   if (!todo.length) return out;
   const calc = (async () => {
-    const u = new Map(((await tradierBars("SPY", "SPY", ymd, 20_000)) ?? []).map((x) => [x[0], { open: x[1], close: x[4] }]));
     await Promise.all(todo.map(async (t) => {
-      const now = nowSec(), r = liveSim(t, (await tradierBars("SPY", t.occ, ymd, 20_000)) ?? [], (s) => u.get(s), now);
+      const now = nowSec(), r = liveSim(t, (await tradierBars("SPY", t.occ, ymd, 20_000)) ?? [], now);
       if (!r) return;
       out[t.id] = r;
       // son dakika mumu kesinleşsin diye kapanıştan 2 dk sonra saklanır
@@ -258,10 +240,12 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
         if (x.on) {
           const bad = autoCfgError(x.cfg);
           if (bad) fail(bad);
-          const { qty, type, below, wait, after, legs, sl, autoBe, eod } = x.cfg;
-          a.cfg = { qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
-          a.on = true; a.onAt = now; mem.feed = null;
-          autoNote(`Otomasyon açıldı: ${autoText(a.cfg)}`);
+          const { qty, type, below, wait, after, legs, sl, autoBe, eod, buys, one } = x.cfg;
+          a.cfg = { ...(type === "ladder" && buys ? { buys: buys.map((r) => ({ qty: r.qty, off: r.off })) } : {}), ...(one ? { one: true } : {}), qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
+          // açıkken ayar değişirse açılış anı korunur: o sırada gelen tetik kaçmaz
+          const was = a.on;
+          if (!was) { a.on = true; a.onAt = now; mem.feed = null; }
+          autoNote(`${was ? "Otomasyon ayarı değişti" : "Otomasyon açıldı"}: ${autoText(a.cfg)}`);
         } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }
       } else if (x.a === "closeAll") { for (const t of all) if (!t.done) closeOne(t, now); }
       else {
@@ -276,8 +260,9 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
         switch (x.a) {
           case "cancelBuy":
             if (isFinal(t.buy.st)) fail("Alış emri zaten kapanmış");
-            t.buy.cancel = true; say("Alış iptali istendi"); break;
+            t.buy.cancel = true; if (t.rungs) t.buy.cancelAt = now; say(t.rungs ? "Bekleyen alış kademelerinin iptali istendi" : "Alış iptali istendi"); break;
           case "reprice": {
+            if (t.rungs) fail("Kademeli alışın fiyatı değiştirilemez; bekleyenleri iptal edebilirsin");
             if (isFinal(t.buy.st) || !t.buy.id) fail("Alış emri değiştirilemez durumda");
             if (x.price != null && !okPrice(x.price)) fail("Geçersiz fiyat");
             if (!s.rth) fail("Seans kapalı");
@@ -296,6 +281,7 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
             const n = sellN(t, x.qty);
             if (!n) fail("Satılacak kontrat kalmadı");
             t.man ??= "çıkış";
+            if (pendingRungs(t).length) t.buy.cancel = true; // satarken yeni alış dolmasın
             if (stop != null) for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { l.stop = stop; l.soft = null; }
             say(`${n} kontrat için piyasadan satış istendi${stop != null ? `, kalanın stopu alışa ($${stop.toFixed(2)})` : ""}`); break;
           }
@@ -325,6 +311,7 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
 
 function closeOne(t: Ticket, now: number) {
   if (!isFinal(t.buy.st)) t.buy.cancel = true;
+  if (t.rungs) t.closing = true;
   for (const l of t.legs) { l.mkt = true; l.err = null; }
   t.log.push({ t: now, text: "Tümünü kapat istendi" });
 }
@@ -340,6 +327,7 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
   if (!s.rth || s.min >= s.close - 5) fail(s.close < 960 ? "Erken kapanış günü: alış emri yalnız 09:30–12:55 ET arasında gönderilir" : "Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
   if (all.filter((t) => !t.done).length >= DESK_MAX_OPEN) fail(`En çok ${DESK_MAX_OPEN} açık emir olabilir`);
+  if (x.buys && (x.type !== "limit" || !Array.isArray(x.buys) || !x.buys.length || x.buys.length > DESK_MAX_RUNGS || !x.buys.every((r) => Number.isInteger(r?.qty) && r.qty > 0 && (r.limit === null || okPrice(r.limit))) || x.buys.reduce((a, r) => a + r.qty, 0) !== x.qty)) fail("Alış kademeleri kontrat sayısına uymuyor");
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);
   const limit = x.type === "limit" ? Math.round((x.limit as number) * 100) / 100 : null;
   const est = limit ?? (await deskQuotes([occ]))[occ]?.ask ?? null;
@@ -349,12 +337,28 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
     id: x.id, sym, side: x.side, strike: x.strike, expiry: x.expiry, occ, createdAt: now, src: typeof x.src === "string" ? x.src.slice(0, 80) : null,
     qty: x.qty, type: x.type, limit, autoBe: !!x.autoBe, ...extra,
     buy: { id: null, tag: `${x.id}-b`, at: now, st: "pending", filled: 0, avg: null, err: null, cancel: false, cancelAt: null, settled: false },
-    legs: x.legs.map((l, i) => ({ id: i + 1, qty: l.qty, tp: l.tp, stop: null, mkt: false, ord: null, fills: [], err: null, n: 0 })),
-    log: [{ t: now, text: `${extra.auto ? "Otomatik alış" : "Alış"} gönderildi: ${x.qty} kontrat ${limit != null ? `limit $${limit.toFixed(2)}` : "piyasa"}` }], done: false,
+    ...(x.buys ? { plan: x.legs.map((l) => ({ qty: l.qty, tp: l.tp })), rungs: x.buys.map((r, i) => { const px = r.limit == null ? null : Math.round(r.limit * 100) / 100; return { qty: r.qty, limit: px, limit0: px, id: null, tag: `${x.id}-b${i + 1}`, at: now, st: "pending" as const, filled: 0, avg: null, err: null, cancelAt: null }; }) } : {}),
+    legs: x.buys ? [] : x.legs.map((l, i) => ({ id: i + 1, qty: l.qty, tp: l.tp, stop: null, mkt: false, ord: null, fills: [], err: null, n: 0 })),
+    log: [{ t: now, text: `${extra.auto ? "Otomatik alış" : "Alış"} gönderildi: ${x.qty} kontrat ${x.buys ? `kademeli (${x.buys.map((r) => `${r.qty}× ${r.limit != null ? `$${r.limit.toFixed(2)}` : "piyasa"}`).join(", ")})` : limit != null ? `limit $${limit.toFixed(2)}` : "piyasa"}` }], done: false,
   };
   all.push(t);
   // önce kayıt, sonra emir: kayıt yazılamazsa emir gönderilmez
   try { await save(); } catch (e) { mem.tickets = (mem.tickets ?? []).filter((y) => y !== t); throw e; }
+  if (t.rungs) {
+    // kademeler ayrı emir; biri reddedilirse diğerleri sürer, hiçbiri kabul edilmezse fiş kapanır
+    for (const g of t.rungs) {
+      const r = await placeRung(t, g);
+      if ("id" in r) g.id = r.id;
+      else if (!("unknown" in r)) { g.st = "rejected"; g.err = "rejected" in r ? r.rejected : r.retry; t.log.push({ t: now, text: `Alış kademesi reddedildi (${g.limit != null ? `$${g.limit.toFixed(2)}` : "piyasa"}): ${g.err}` }); }
+    }
+    if (t.rungs.every((g) => g.st === "rejected")) {
+      t.buy.st = "rejected"; t.buy.err = t.rungs[0].err; t.buy.settled = true; t.done = true;
+      await save();
+      throw new Error(`Tradier reddetti: ${t.buy.err}`);
+    }
+    await save();
+    return;
+  }
   const r = await placeBuy(t);
   if ("id" in r) t.buy.id = r.id;
   else if (!("unknown" in r)) {
