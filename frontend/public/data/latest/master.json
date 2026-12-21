@@ -1,46 +1,35 @@
 {
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T17:01:38.016682-05:00",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T14:02:43.368621-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 44,
+  "active_scores_count": 20,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "SHOP",
-        "BOBS",
-        "FTNT",
-        "NTSK",
-        "CSL",
-        "AMZN",
-        "FWONA",
-        "CCI",
-        "META",
-        "SSNC"
+        "SPGI",
+        "W",
+        "VEEV",
+        "SBAC",
+        "OMC",
+        "VNO",
+        "CDW",
+        "PGNY",
+        "AMRX",
+        "TDG"
       ]
     },
     "breakout": {
-      "count": 18,
+      "count": 7,
       "tickers": [
-        "BOBS",
-        "NTSK",
-        "CSL",
-        "CCI",
-        "META",
-        "TRUP",
-        "TKO",
-        "MMYT",
-        "IBM",
-        "MAIR",
-        "HAE",
         "SPGI",
-        "LIFE",
-        "SNDA",
-        "MTCH",
-        "DPZ",
-        "SARO",
-        "YOU"
+        "SBAC",
+        "OMC",
+        "CDW",
+        "PGNY",
+        "AMRX",
+        "TDG"
       ]
     },
     "value": {
@@ -62,18 +51,18 @@
   },
   "top_3_overall": [
     {
-      "ticker": "SHOP",
-      "score": 61.0,
+      "ticker": "SPGI",
+      "score": 60.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "BOBS",
-      "score": 49.5,
+      "ticker": "W",
+      "score": 58.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "FTNT",
-      "score": 43.0,
+      "ticker": "VEEV",
+      "score": 56.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
