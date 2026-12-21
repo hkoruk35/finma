@@ -16,23 +16,23 @@
       "ticker": "W",
       "company": "W",
       "sector": "Consumer Cyclical",
-      "master_score": 58.0,
+      "master_score": 64.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 97.3499984741211,
-      "change_pct": 3.0,
+      "price": 100.93000030517578,
+      "change_pct": 3.68,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 58.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 64.0 | System: TREND_CONT"
     },
     {
       "ticker": "VEEV",
       "company": "VEEV",
       "sector": "Healthcare",
-      "master_score": 56.0,
+      "master_score": 53.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 270.5299987792969,
-      "change_pct": 1.93,
+      "price": 268.9200134277344,
+      "change_pct": -0.6,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 56.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 53.0 | System: TREND_CONT"
     },
     {
       "ticker": "SBAC",
@@ -220,6 +220,94 @@
       "change_pct": 0.09,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 44.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ZBRA",
+      "company": "ZBRA",
+      "sector": "Technology",
+      "master_score": 58.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 327.5299987792969,
+      "change_pct": -0.39,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 58.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ENSG",
+      "company": "ENSG",
+      "sector": "Healthcare",
+      "master_score": 57.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 197.35000610351562,
+      "change_pct": 0.22,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 57.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "SUNC",
+      "company": "SUNC",
+      "sector": "Energy",
+      "master_score": 56.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 68.48999786376953,
+      "change_pct": 2.98,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 56.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "JCI",
+      "company": "JCI",
+      "sector": "Industrials",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 141.57000732421875,
+      "change_pct": -0.58,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "TEL",
+      "company": "TEL",
+      "sector": "Technology",
+      "master_score": 54.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 217.94000244140625,
+      "change_pct": 1.65,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 54.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ADI",
+      "company": "ADI",
+      "sector": "Technology",
+      "master_score": 53.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 368.2200012207031,
+      "change_pct": 0.29,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 53.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CCL",
+      "company": "CCL",
+      "sector": "Consumer Cyclical",
+      "master_score": 52.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 31.09000015258789,
+      "change_pct": -0.51,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 52.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "FWONK",
+      "company": "FWONK",
+      "sector": "Communication Services",
+      "master_score": 49.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 111.08999633789062,
+      "change_pct": 1.11,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.5 | System: TREND_CONT"
     }
   ]
 }
