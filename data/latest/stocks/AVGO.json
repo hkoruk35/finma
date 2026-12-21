@@ -1,8 +1,8 @@
 {
   "ticker": "AVGO",
   "company": "Broadcom Inc.",
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T22:09:09.682Z",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T04:25:43.936Z",
   "sector": "Technology",
   "industry": "Semiconductors",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 11.473774629591578,
     "change_pct_1m": 26.055697973761493,
     "change_pct_1y": 18.54310112911707,
-    "volume": 99068580,
-    "avg_volume_30d": 1070453680.0000001
+    "volume": 100285300,
+    "avg_volume_30d": 1071670399.9999999
   },
   "scores": {
     "master_score": 74,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 18.35,
     "atr_pct": 4.69,
-    "rvol": 1.39495627685637,
+    "rvol": 1.400184608999185,
     "52w_high": 495,
     "52w_low": 278
   },

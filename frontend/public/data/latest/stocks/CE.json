@@ -1,8 +1,8 @@
 {
   "ticker": "CE",
   "company": "Celanese Corporation",
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T22:23:31.096Z",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T15:54:53.781Z",
   "sector": "Basic Materials",
   "industry": "Chemicals",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 3.771317930680272,
     "change_pct_1m": -5.635644572197272,
     "change_pct_1y": 0.6758352751307074,
-    "volume": 2609869,
-    "avg_volume_30d": 52643169
+    "volume": 2609900,
+    "avg_volume_30d": 52643200
   },
   "scores": {
     "master_score": 46,
@@ -47,12 +47,12 @@
     "bb_width": 10,
     "atr": 2.17,
     "atr_pct": 5.01,
-    "rvol": 1.3969640391519742,
+    "rvol": 1.3969667497416571,
     "52w_high": 70.69999694824219,
     "52w_low": 40.38999938964844
   },
   "fundamental": {
-    "pe_ratio": 17.489878,
+    "pe_ratio": 17.85124,
     "pb_ratio": 1.1245899,
     "gross_margin": 0.21444,
     "operating_margin": 0.09666,
@@ -60,7 +60,7 @@
     "market_cap": 4741319168,
     "revenue_growth_ttm": 0.057,
     "fcf_yield": 0.34513074990694237,
-    "institutional_ownership_pct": 1.10133,
+    "institutional_ownership_pct": 1.1013,
     "dividend_rate": 0.12,
     "dividend_yield": 0.0027
   },

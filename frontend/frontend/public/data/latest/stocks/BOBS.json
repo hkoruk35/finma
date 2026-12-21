@@ -1,0 +1,89 @@
+{
+  "ticker": "BOBS",
+  "company": "Bob's Discount Furniture, Inc.",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T18:36:44.233Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Specialty Retail",
+  "price": {
+    "current": 18.989999771118164,
+    "open": 19.010000228881836,
+    "high": 19.440000534057617,
+    "low": 18.889999389648438,
+    "prev_close": 19,
+    "change_pct": -0.052632783588610205,
+    "change_pct_1w": -2.4152072737223804,
+    "change_pct_1m": -4.236006837214863,
+    "change_pct_1y": 11.57461375070573,
+    "volume": 1504000,
+    "avg_volume_30d": 31788099.999999996
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 85,
+    "fundamental_score": 66.5,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 46.159182816979005,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 19.52596696249916,
+    "ema_50": 18.6999572144807,
+    "ema_200": 16.74383948894987,
+    "ema_stack_bullish": true,
+    "bb_upper": 19.939499759674074,
+    "bb_middle": 18.989999771118164,
+    "bb_lower": 18.040499782562254,
+    "bb_width": 10,
+    "atr": 0.95,
+    "atr_pct": 5.01,
+    "rvol": 1.0950512927793734,
+    "52w_high": 23.489999771118164,
+    "52w_low": 9.739999771118164
+  },
+  "fundamental": {
+    "pe_ratio": 17.747662,
+    "pb_ratio": 4.326726,
+    "gross_margin": 0.45327,
+    "operating_margin": 0.06627,
+    "net_margin": 0.05659,
+    "market_cap": 2483368192,
+    "revenue_growth_ttm": 0.103,
+    "fcf_yield": 0.021151967786821036,
+    "institutional_ownership_pct": 0.99315,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 18.5,
+    "entry_range_high": 19.09,
+    "target_range_low": 19.73,
+    "target_range_high": 21.89,
+    "target_1": 19.73,
+    "target_2": 21.46,
+    "target_3": 21.89,
+    "stop_loss": 17.83,
+    "risk_reward_ratio": 2.78,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $18.50 – $19.09 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $19.53 direnci veya $18.31 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $17.83 olarak belirlenmiştir. Fiyatın EMA50 ($18.70) veya günlük VWAP ($19.23) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($18.70) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($19.23) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 46 ile dengeli/nötr bir görünümde."
+  }
+}

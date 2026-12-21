@@ -1,22 +1,22 @@
 {
   "ticker": "UAL",
   "company": "United Airlines Holdings, Inc.",
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T21:17:19.960Z",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T21:11:16.492Z",
   "sector": "Industrials",
   "industry": "Airlines",
   "price": {
     "current": 106.81999969482422,
     "open": 105,
-    "high": 107.87999725341797,
-    "low": 104.4800033569336,
+    "high": 107.88999938964844,
+    "low": 104.47000122070312,
     "prev_close": 105.19999694824219,
     "change_pct": 1.539926609863937,
     "change_pct_1w": -5.627707932844613,
     "change_pct_1m": 4.725489896886489,
     "change_pct_1y": -5.34337515359354,
-    "volume": 5752770,
-    "avg_volume_30d": 138143270
+    "volume": 5817000,
+    "avg_volume_30d": 138207500
   },
   "scores": {
     "master_score": 56,
@@ -47,12 +47,12 @@
     "bb_width": 10,
     "atr": 4.53,
     "atr_pct": 4.24,
-    "rvol": 0.8510890179449204,
+    "rvol": 0.8534819022122533,
     "52w_high": 138.77000427246094,
     "52w_low": 84.63999938964844
   },
   "fundamental": {
-    "pe_ratio": 9.782051,
+    "pe_ratio": 9.632101,
     "pb_ratio": 1.9547634,
     "gross_margin": 0.30868,
     "operating_margin": 0.06526,
@@ -79,7 +79,7 @@
       "type": "WAITING_FOR_VOLUME_OR_SWEEP",
       "confidence": 0
     },
-    "entry_condition": "Hesaplanan giriş aralığı $104.10 – $107.27 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $109.33 direnci veya $103.20 desteği üzerindeki seyri takip edilebilir.",
+    "entry_condition": "Hesaplanan giriş aralığı $104.10 – $107.27 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $109.33 direnci veya $103.19 desteği üzerindeki seyri takip edilebilir.",
     "stop_rationale": "Hesaplanan stop-loss seviyesi $100.93 olarak belirlenmiştir. Fiyatın EMA20 ($106.76) veya günlük VWAP ($106.88) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat 50 günlük EMA'nın ($107.66) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
     "rationale_vwap": "Fiyat gün içi VWAP'ın ($106.88) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",

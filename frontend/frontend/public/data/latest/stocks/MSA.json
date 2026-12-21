@@ -1,0 +1,89 @@
+{
+  "ticker": "MSA",
+  "company": "MSA Safety Incorporated",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T00:53:57.666Z",
+  "sector": "Industrials",
+  "industry": "Security & Protection Services",
+  "price": {
+    "current": 182.02000427246094,
+    "open": 182.52000427246094,
+    "high": 184.7100067138672,
+    "low": 181.8699951171875,
+    "prev_close": 181.8300018310547,
+    "change_pct": 0.10449454957537131,
+    "change_pct_1w": -1.8283799809563468,
+    "change_pct_1m": -0.9522772810112233,
+    "change_pct_1y": 13.365724364834838,
+    "volume": 593135,
+    "avg_volume_30d": 10139235
+  },
+  "scores": {
+    "master_score": 79,
+    "technical_score": 100,
+    "fundamental_score": 86.3,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 51.1531524324254,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 181.9501534268549,
+    "ema_50": 180.54500411803855,
+    "ema_200": 177.2391868234759,
+    "ema_stack_bullish": true,
+    "bb_upper": 191.121004486084,
+    "bb_middle": 182.02000427246094,
+    "bb_lower": 172.91900405883788,
+    "bb_width": 10,
+    "atr": 4.77,
+    "atr_pct": 2.62,
+    "rvol": 0.985538849824469,
+    "52w_high": 208.9199981689453,
+    "52w_low": 155.77999877929688
+  },
+  "fundamental": {
+    "pe_ratio": 22.924433,
+    "pb_ratio": 4.9040847,
+    "gross_margin": 0.47287,
+    "operating_margin": 0.23021999,
+    "net_margin": 0.15032,
+    "market_cap": 7011697664,
+    "revenue_growth_ttm": 0.145,
+    "fcf_yield": 0.042032580142919294,
+    "institutional_ownership_pct": 0.95671,
+    "dividend_rate": 2.16,
+    "dividend_yield": 0.0119
+  },
+  "scores_detail": {
+    "entry_range_low": 178.97,
+    "entry_range_high": 182.5,
+    "target_range_low": 189.77,
+    "target_range_high": 207.85,
+    "target_1": 189.77,
+    "target_2": 198.81,
+    "target_3": 207.85,
+    "stop_loss": 172.92,
+    "risk_reward_ratio": 2.31,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $178.97 – $182.50 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $184.71 direnci veya $178.02 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $172.92 olarak belirlenmiştir. Fiyatın EMA200 ($177.24) veya günlük VWAP ($183.38) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($183.38) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 51 ile dengeli/nötr bir görünümde."
+  }
+}

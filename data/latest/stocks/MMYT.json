@@ -1,0 +1,89 @@
+{
+  "ticker": "MMYT",
+  "company": "MakeMyTrip Limited",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T11:32:12.867Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Travel Services",
+  "price": {
+    "current": 56.45000076293945,
+    "open": 56.2400016784668,
+    "high": 57.34000015258789,
+    "low": 55.970001220703125,
+    "prev_close": 56.40999984741211,
+    "change_pct": 0.07091103640408687,
+    "change_pct_1w": -6.229235801452994,
+    "change_pct_1m": 7.831905269004298,
+    "change_pct_1y": -32.605062890128615,
+    "volume": 638100,
+    "avg_volume_30d": 20137800
+  },
+  "scores": {
+    "master_score": 79,
+    "technical_score": 85,
+    "fundamental_score": 63.2,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 61.22685219687451,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 53.70612278813374,
+    "ema_50": 51.44164891268477,
+    "ema_200": 53.86840314183471,
+    "ema_stack_bullish": false,
+    "bb_upper": 59.27250080108643,
+    "bb_middle": 56.45000076293945,
+    "bb_lower": 53.627500724792476,
+    "bb_width": 10,
+    "atr": 2.39,
+    "atr_pct": 4.22,
+    "rvol": 0.998331495992611,
+    "52w_high": 86.94000244140625,
+    "52w_low": 32.66999816894531
+  },
+  "fundamental": {
+    "pe_ratio": 209.07407,
+    "pb_ratio": 0,
+    "gross_margin": 0.59236,
+    "operating_margin": 0.15165,
+    "net_margin": 0.03909,
+    "market_cap": 5309611520,
+    "revenue_growth_ttm": 0.025,
+    "fcf_yield": 0.006776201962135264,
+    "institutional_ownership_pct": 1.02607,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 55.02,
+    "entry_range_high": 56.69,
+    "target_range_low": 60.67,
+    "target_range_high": 65,
+    "target_1": 60.67,
+    "target_2": 63.2,
+    "target_3": 65,
+    "stop_loss": 53.35,
+    "risk_reward_ratio": 2.93,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $55.02 – $56.69 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $58.13 direnci veya $54.54 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $53.35 olarak belirlenmiştir. Fiyatın EMA20 ($53.71) veya günlük VWAP ($56.57) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($51.44) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($56.57) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 61 seviyesinde pozitif momentumu destekliyor."
+  }
+}

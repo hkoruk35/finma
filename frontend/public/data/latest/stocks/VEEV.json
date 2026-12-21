@@ -1,0 +1,89 @@
+{
+  "ticker": "VEEV",
+  "company": "Veeva Systems Inc.",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T11:25:34.343Z",
+  "sector": "Healthcare",
+  "industry": "Health Information Services",
+  "price": {
+    "current": 270.5299987792969,
+    "open": 264.2300109863281,
+    "high": 273.3500061035156,
+    "low": 264.2300109863281,
+    "prev_close": 265.4200134277344,
+    "change_pct": 1.9252449299396144,
+    "change_pct_1w": 2.2333927031825835,
+    "change_pct_1m": -3.698566905810822,
+    "change_pct_1y": 24.039427422526842,
+    "volume": 2658200,
+    "avg_volume_30d": 46132500
+  },
+  "scores": {
+    "master_score": 60,
+    "technical_score": 45,
+    "fundamental_score": 79.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 44.91035223698242,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 273.04944182455284,
+    "ema_50": 278.34853383507067,
+    "ema_200": 245.18654622137296,
+    "ema_stack_bullish": false,
+    "bb_upper": 284.0564987182617,
+    "bb_middle": 270.5299987792969,
+    "bb_lower": 257.00349884033204,
+    "bb_width": 10,
+    "atr": 10.06,
+    "atr_pct": 3.72,
+    "rvol": 1.0033230369045683,
+    "52w_high": 325.989990234375,
+    "52w_low": 148.0500030517578
+  },
+  "fundamental": {
+    "pe_ratio": 40.989395,
+    "pb_ratio": 5.4485216,
+    "gross_margin": 0.74968004,
+    "operating_margin": 0.30446,
+    "net_margin": 0.30083,
+    "market_cap": 44304429056,
+    "revenue_growth_ttm": 0.175,
+    "fcf_yield": 0.028433325219194987,
+    "institutional_ownership_pct": 0.90246004,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 266.33,
+    "entry_range_high": 271.54,
+    "target_range_low": 286.5,
+    "target_range_high": 325.99,
+    "target_1": 286.5,
+    "target_2": 296.24,
+    "target_3": 325.99,
+    "stop_loss": 257,
+    "risk_reward_ratio": 2.29,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $266.33 – $271.54 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $277.10 direnci veya $264.32 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $257.00 olarak belirlenmiştir. Fiyatın EMA200 ($245.19) veya günlük VWAP ($270.71) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($278.35) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($270.71) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 45 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

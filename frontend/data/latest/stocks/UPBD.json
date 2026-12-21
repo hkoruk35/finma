@@ -1,0 +1,89 @@
+{
+  "ticker": "UPBD",
+  "company": "Upbound Group, Inc.",
+  "date": "2026-12-19",
+  "generated_at": "2026-12-19T00:39:41.345Z",
+  "sector": "Technology",
+  "industry": "Software - Application",
+  "price": {
+    "current": 31.190000534057617,
+    "open": 32.790000915527344,
+    "high": 33.185001373291016,
+    "low": 30.501800537109375,
+    "prev_close": 33.720001220703125,
+    "change_pct": -7.50296736375015,
+    "change_pct_1w": -1.856513970548209,
+    "change_pct_1m": 2.937298083851077,
+    "change_pct_1y": 75.42181850130247,
+    "volume": 3530299,
+    "avg_volume_30d": 46087699
+  },
+  "scores": {
+    "master_score": 35,
+    "technical_score": 100,
+    "fundamental_score": 63.2,
+    "momentum_score": 84,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_SELL",
+    "score_type": "UNDERPERFORM",
+    "micro_15m": {
+      "is_valid": false,
+      "score_bonus": -10,
+      "msg": "🚨 15m KANAMA: Son 2 saatte yoğun dağıtım (İptal)"
+    }
+  },
+  "technical": {
+    "rsi_14": 61.08206360704686,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 29.46109613846513,
+    "ema_50": 25.702487978737537,
+    "ema_200": 21.065336560425155,
+    "ema_stack_bullish": true,
+    "bb_upper": 32.7495005607605,
+    "bb_middle": 31.190000534057617,
+    "bb_lower": 29.630500507354736,
+    "bb_width": 10,
+    "atr": 1.66,
+    "atr_pct": 5.33,
+    "rvol": 1.2920886764166726,
+    "52w_high": 34.04999923706055,
+    "52w_low": 14.979999542236328
+  },
+  "fundamental": {
+    "pe_ratio": 16.41579,
+    "pb_ratio": 2.424219,
+    "gross_margin": 0.49688998,
+    "operating_margin": 0.07153,
+    "net_margin": 0.023570001,
+    "market_cap": 1818451200,
+    "revenue_growth_ttm": -0.016,
+    "fcf_yield": 0.9347020585430063,
+    "institutional_ownership_pct": 1.05962,
+    "dividend_rate": 1.56,
+    "dividend_yield": 0.0463
+  },
+  "scores_detail": {
+    "entry_range_low": 30.19,
+    "entry_range_high": 31.36,
+    "target_range_low": 32.31,
+    "target_range_high": 35.39,
+    "target_1": 32.31,
+    "target_2": 33.85,
+    "target_3": 35.39,
+    "stop_loss": 29.03,
+    "risk_reward_ratio": 1.76,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $30.19 – $31.36 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $32.10 direnci veya $29.86 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $29.03 olarak belirlenmiştir. Fiyatın EMA20 ($29.46) veya günlük VWAP ($31.91) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($31.91) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 61 seviyesinde pozitif momentumu destekliyor."
+  }
+}

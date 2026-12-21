@@ -1,22 +1,22 @@
 {
   "ticker": "NKE",
   "company": "NIKE, Inc.",
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T21:42:36.147Z",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T18:17:55.297Z",
   "sector": "Consumer Cyclical",
   "industry": "Footwear & Accessories",
   "price": {
     "current": 31.75,
     "open": 33.02000045776367,
-    "high": 33.439998626708984,
-    "low": 31.71500015258789,
+    "high": 33.45000076293945,
+    "low": 31.709999084472656,
     "prev_close": 34.0099983215332,
     "change_pct": -6.645099773798872,
     "change_pct_1w": -7.055034713633601,
     "change_pct_1m": -7.136585916101426,
     "change_pct_1y": -51.62273148145458,
-    "volume": 72834849,
-    "avg_volume_30d": 782658749
+    "volume": 73597000,
+    "avg_volume_30d": 783420900
   },
   "scores": {
     "master_score": 35,
@@ -47,19 +47,19 @@
     "bb_width": 10,
     "atr": 1.14,
     "atr_pct": 3.58,
-    "rvol": 1.4146046350527668,
+    "rvol": 1.4190655368014817,
     "52w_high": 68.48999786376953,
-    "52w_low": 31.71500015258789
+    "52w_low": 31.709999084472656
   },
   "fundamental": {
-    "pe_ratio": 16.623037,
-    "pb_ratio": 3.0936375,
-    "gross_margin": 0.43407002,
-    "operating_margin": 0.09028,
-    "net_margin": 0.0674,
+    "pe_ratio": 17.837078,
+    "pb_ratio": 3.0345025,
+    "gross_margin": 0.4355,
+    "operating_margin": 0.08895001,
+    "net_margin": 0.063930005,
     "market_cap": 47158554624,
-    "revenue_growth_ttm": -0.043,
-    "fcf_yield": 0.0374666912946649,
+    "revenue_growth_ttm": -0.113,
+    "fcf_yield": 0.04,
     "institutional_ownership_pct": 0.83626,
     "dividend_rate": 1.64,
     "dividend_yield": 0.0482

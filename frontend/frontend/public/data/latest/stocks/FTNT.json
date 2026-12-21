@@ -1,22 +1,22 @@
 {
   "ticker": "FTNT",
   "company": "Fortinet, Inc.",
-  "date": "2026-12-18",
-  "generated_at": "2026-12-18T22:27:57.093Z",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T02:23:51.588Z",
   "sector": "Technology",
   "industry": "Software - Infrastructure",
   "price": {
     "current": 189.82000732421875,
     "open": 183.72000122070312,
-    "high": 196.57000732421875,
+    "high": 196.5800018310547,
     "low": 183.52999877929688,
     "prev_close": 179.47999572753906,
     "change_pct": 5.761094184767209,
     "change_pct_1w": 9.652825749495127,
     "change_pct_1m": 12.726413689795224,
     "change_pct_1y": 138.01881796140282,
-    "volume": 19023856,
-    "avg_volume_30d": 188097756
+    "volume": 19067500,
+    "avg_volume_30d": 188141400
   },
   "scores": {
     "master_score": 87,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 11.72,
     "atr_pct": 6.17,
-    "rvol": 1.263254496241837,
+    "rvol": 1.2643533002305714,
     "52w_high": 197.1300048828125,
     "52w_low": 73.55000305175781
   },

@@ -1,0 +1,89 @@
+{
+  "ticker": "HAE",
+  "company": "Haemonetics Corporation",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T10:55:35.544Z",
+  "sector": "Healthcare",
+  "industry": "Medical Devices",
+  "price": {
+    "current": 133.0399932861328,
+    "open": 133.75,
+    "high": 134.94000244140625,
+    "low": 132.05999755859375,
+    "prev_close": 133.6699981689453,
+    "change_pct": -0.4713136017374952,
+    "change_pct_1w": 6.024856333239395,
+    "change_pct_1m": 3.986236319686056,
+    "change_pct_1y": 66.50812358625842,
+    "volume": 1105900,
+    "avg_volume_30d": 16898300
+  },
+  "scores": {
+    "master_score": 84,
+    "technical_score": 90,
+    "fundamental_score": 74.75,
+    "momentum_score": 99,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 69.81769168827108,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 126.3852050107688,
+    "ema_50": 120.85223886048242,
+    "ema_200": 98.6499279999312,
+    "ema_stack_bullish": true,
+    "bb_upper": 139.69199295043947,
+    "bb_middle": 133.0399932861328,
+    "bb_lower": 126.38799362182617,
+    "bb_width": 10,
+    "atr": 3.34,
+    "atr_pct": 2.51,
+    "rvol": 1.2559014812140867,
+    "52w_high": 134.94000244140625,
+    "52w_low": 51
+  },
+  "fundamental": {
+    "pe_ratio": 58.867252,
+    "pb_ratio": 6.740639,
+    "gross_margin": 0.59763,
+    "operating_margin": 0.18834999,
+    "net_margin": 0.07516,
+    "market_cap": 6058310144,
+    "revenue_growth_ttm": 0.093,
+    "fcf_yield": 0.049095660164340374,
+    "institutional_ownership_pct": 1.11736,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 131.45,
+    "entry_range_high": 133.37,
+    "target_range_low": 139.03,
+    "target_range_high": 152.27,
+    "target_1": 139.03,
+    "target_2": 145.65,
+    "target_3": 152.27,
+    "stop_loss": 126.39,
+    "risk_reward_ratio": 2.2,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $131.45 – $133.37 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $134.79 direnci veya $130.79 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $126.39 olarak belirlenmiştir. Fiyatın EMA20 ($126.39) veya günlük VWAP ($133.70) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($133.70) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 70 seviyesinde pozitif momentumu destekliyor."
+  }
+}

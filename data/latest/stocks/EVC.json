@@ -1,0 +1,89 @@
+{
+  "ticker": "EVC",
+  "company": "Entravision Communications Corporation",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T18:02:29.165Z",
+  "sector": "Communication Services",
+  "industry": "Advertising Agencies",
+  "price": {
+    "current": 10.300000190734863,
+    "open": 9.609999656677246,
+    "high": 10.369999885559082,
+    "low": 9.460000038146973,
+    "prev_close": 9.739999771118164,
+    "change_pct": 5.749491096265298,
+    "change_pct_1w": 5.85817754691823,
+    "change_pct_1m": 11.713664776867628,
+    "change_pct_1y": 225.94936427121138,
+    "volume": 2096800,
+    "avg_volume_30d": 40249400
+  },
+  "scores": {
+    "master_score": 80,
+    "technical_score": 90,
+    "fundamental_score": 66.5,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+2.90%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 66.99663432009424,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 9.401223795894468,
+    "ema_50": 8.79455267742367,
+    "ema_200": 7.631869931557925,
+    "ema_stack_bullish": true,
+    "bb_upper": 10.815000200271607,
+    "bb_middle": 10.300000190734863,
+    "bb_lower": 9.78500018119812,
+    "bb_width": 10,
+    "atr": 0.5,
+    "atr_pct": 4.83,
+    "rvol": 0.8742987473105188,
+    "52w_high": 13.739999771118164,
+    "52w_low": 2.8399999141693115
+  },
+  "fundamental": {
+    "pe_ratio": 31.21212,
+    "pb_ratio": 9.338168,
+    "gross_margin": 0.26112,
+    "operating_margin": 0.10975,
+    "net_margin": 0.041840002,
+    "market_cap": 950569536,
+    "revenue_growth_ttm": 0.876,
+    "fcf_yield": 0.07064422481134511,
+    "institutional_ownership_pct": 0.76037,
+    "dividend_rate": 0.2,
+    "dividend_yield": 0.020499999
+  },
+  "scores_detail": {
+    "entry_range_low": 9.76,
+    "entry_range_high": 10.35,
+    "target_range_low": 12.17,
+    "target_range_high": 14.01,
+    "target_1": 12.17,
+    "target_2": 13.74,
+    "target_3": 14.01,
+    "stop_loss": 9.42,
+    "risk_reward_ratio": 5.75,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $9.76 – $10.35 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $10.37 direnci veya $9.66 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $9.42 olarak belirlenmiştir. Fiyatın EMA20 ($9.40) veya günlük VWAP ($9.92) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($9.92) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 67 seviyesinde pozitif momentumu destekliyor."
+  }
+}
