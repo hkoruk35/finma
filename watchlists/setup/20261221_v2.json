@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "BB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 13.32,
+        "entry_zone": "12.94 - 13.70",
+        "SL": 11.79,
+        "TP": 16.37
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "VCYT",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 36.64,
+        "entry_zone": "35.88 - 37.40",
+        "SL": 33.59,
+        "TP": 42.74
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "PANW",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 496.51,
+        "entry_zone": "482.77 - 510.25",
+        "SL": 441.55,
+        "TP": 606.42
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "RBLX",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 79.1,
+        "entry_zone": "77.10 - 81.10",
+        "SL": 71.11,
+        "TP": 95.08
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "CDNA",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 93.31,
+        "entry_zone": "90.85 - 95.77",
+        "SL": 83.45,
+        "TP": 113.03
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "SONO",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 20.72,
+        "entry_zone": "20.24 - 21.19",
+        "SL": 18.8,
+        "TP": 24.55
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "CORT",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 83.99,
+        "entry_zone": "81.80 - 86.18",
+        "SL": 75.22,
+        "TP": 101.52
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "YOU",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 56.86,
+        "entry_zone": "55.14 - 58.58",
+        "SL": 49.98,
+        "TP": 70.62
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "GM",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 91.11,
+        "entry_zone": "89.56 - 92.66",
+        "SL": 84.9,
+        "TP": 103.52
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "GTLB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 54.1,
+        "entry_zone": "52.32 - 55.89",
+        "SL": 46.95,
+        "TP": 68.41
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "MOS",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 22.08,
+        "entry_zone": "21.64 - 22.51",
+        "SL": 20.34,
+        "TP": 25.54
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "GTN",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 7.57,
+        "entry_zone": "7.41 - 7.74",
+        "SL": 6.92,
+        "TP": 8.88
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "NET",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 396.61,
+        "entry_zone": "382.61 - 410.62",
+        "SL": 340.6,
+        "TP": 508.64
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "CAR",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 145.11,
+        "entry_zone": "141.77 - 148.45",
+        "SL": 131.74,
+        "TP": 171.85
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "RIVN",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 13.84,
+        "entry_zone": "13.48 - 14.20",
+        "SL": 12.41,
+        "TP": 16.69
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "F",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 12.47,
+        "entry_zone": "12.25 - 12.68",
+        "SL": 11.6,
+        "TP": 14.2
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "NYT",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 76.9,
+        "entry_zone": "75.80 - 78.01",
+        "SL": 72.47,
+        "TP": 83.56
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "FOXA",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 71.96,
+        "entry_zone": "70.94 - 72.97",
+        "SL": 67.9,
+        "TP": 80.06
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "SEDG",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 22.02,
+        "entry_zone": "21.34 - 22.70",
+        "SL": 19.29,
+        "TP": 27.47
+    },
+    {
+        "date": "2026-12-21 20:30",
+        "symbol": "ADNT",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 14.65,
+        "entry_zone": "14.27 - 15.03",
+        "SL": 13.13,
+        "TP": 17.69
+    }
+]
