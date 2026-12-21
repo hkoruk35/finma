@@ -1,24 +1,6 @@
 {
-  "generated_at": "2026-12-21T14:02:45.568390-05:00",
+  "generated_at": "2026-12-21T17:01:43.934835-05:00",
   "picks": [
-    {
-      "ticker": "HONA",
-      "sector": "Industrials",
-      "date_added": "2026-12-21",
-      "score": 49.5
-    },
-    {
-      "ticker": "JCI",
-      "sector": "Industrials",
-      "date_added": "2026-12-21",
-      "score": 49.0
-    },
-    {
-      "ticker": "PTGX",
-      "sector": "Healthcare",
-      "date_added": "2026-12-21",
-      "score": 48.0
-    },
     {
       "ticker": "SLG",
       "sector": "Real Estate",
@@ -38,22 +20,70 @@
       "score": 41.0
     },
     {
-      "ticker": "CTAS",
-      "sector": "Industrials",
-      "date_added": "2026-12-21",
-      "score": 42.5
-    },
-    {
       "ticker": "PD",
       "sector": "Technology",
       "date_added": "2026-12-21",
       "score": 37.5
     },
     {
-      "ticker": "MPWR",
+      "ticker": "JBL",
       "sector": "Technology",
       "date_added": "2026-12-21",
-      "score": 29.5
+      "score": 48.5
+    },
+    {
+      "ticker": "RMD",
+      "sector": "Healthcare",
+      "date_added": "2026-12-21",
+      "score": 48.5
+    },
+    {
+      "ticker": "CARG",
+      "sector": "Communication Services",
+      "date_added": "2026-12-21",
+      "score": 48.0
+    },
+    {
+      "ticker": "PACS",
+      "sector": "Healthcare",
+      "date_added": "2026-12-21",
+      "score": 47.0
+    },
+    {
+      "ticker": "MBGL",
+      "sector": "Technology",
+      "date_added": "2026-12-21",
+      "score": 47.0
+    },
+    {
+      "ticker": "UNFI",
+      "sector": "Consumer Defensive",
+      "date_added": "2026-12-21",
+      "score": 46.5
+    },
+    {
+      "ticker": "EQIX",
+      "sector": "Real Estate",
+      "date_added": "2026-12-21",
+      "score": 46.5
+    },
+    {
+      "ticker": "SBAC",
+      "sector": "Real Estate",
+      "date_added": "2026-12-21",
+      "score": 45.0
+    },
+    {
+      "ticker": "TDG",
+      "sector": "Industrials",
+      "date_added": "2026-12-21",
+      "score": 44.0
+    },
+    {
+      "ticker": "PHIN",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-21",
+      "score": 43.5
     }
   ]
 }
