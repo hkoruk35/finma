@@ -13,7 +13,7 @@ import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, DESK_MAX_COST, DESK_MAX_QTY, fitRows, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
-  type AutoCfg, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
+  type AutoCfg, type DeskAction, type DeskState, type Leg, type LiveSim, type Target, type Ticket,
 } from "@/lib/spyengine/orderDesk";
 
 const f2 = (v: number) => v.toFixed(2);
@@ -264,6 +264,24 @@ function LegRow({ t, l, desk, entry }: { t: Ticket; l: Leg; desk: Desk; entry: n
   );
 }
 
+/** v3.54: aynı emir canlı fiyatla (sandbox 15 dk gecikmeli doldurur) */
+function LiveRow({ v }: { v: LiveSim }) {
+  const b = v.buy;
+  return (
+    <div className="rounded border border-sky-400/40 bg-sky-500/[0.07] px-2 py-1.5 text-[12.5px] leading-snug text-slate-300" title="Kontratın canlı 1 dakikalık işlem fiyatlarıyla hesaplandı. Alış/satış farkı ve komisyon hariç.">
+      <b className="text-sky-200">Canlı fiyatla tahmini:</b>{" "}
+      {!b ? (v.st === "bekliyor" ? "alış bekliyor" : `alınmazdı${v.why ? `, ${v.why}` : ""}`) : (
+        <>
+          alış <b className="font-mono text-slate-100">${f2(b.px)}</b> {nyClock(b.t)} ({b.how}{b.touch ? ", fiyat limite ancak dokundu, dolmayabilirdi" : ""})
+          {v.sells.map((s, i) => <span key={i}> · {s.qty} satış <b className="font-mono text-slate-100">${f2(s.px)}</b> {nyClock(s.t)} ({s.why})</span>)}
+          {v.left > 0 && v.st === "açık" && ` · ${v.left} kontrat açık`}{v.why && ` · ${v.why}`}
+          {v.pnl != null && <> · {v.st === "açık" ? "şu an" : "sonuç"} <b className={`font-mono ${tone(v.pnl)}`}>{usdS(v.pnl)} ({pct(v.pnl / v.put)})</b></>}
+        </>
+      )}
+    </div>
+  );
+}
+
 function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
   const [showLog, setShowLog] = useState(false);
   const q = desk.state?.quotes[t.occ] ?? null, entry = t.buy.avg ?? t.limit ?? 0, held = heldOf(t);
@@ -284,6 +302,7 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
         {openPnl != null && !t.done && <b className={`font-mono text-[16px] ${tone(openPnl)}`}>{usdS(openPnl)} {pct((bid as number) / entry - 1)}</b>}
         {t.legs.some((l) => soldOf(l) > 0) && <span className="text-[12.5px] text-slate-400">alınan sonuç <b className={`font-mono ${tone(real)}`}>{usdS(real)}</b></span>}
       </div>
+      {desk.state?.live?.[t.id] && <LiveRow v={desk.state.live[t.id]} />}
       {!t.done && waiting && (
         <div className="flex flex-wrap gap-1.5">
           {q?.ask != null && <button type="button" disabled={b || t.buy.cancel} onClick={() => go({ a: "reprice", id: t.id, price: q.ask })} className={`${BTN} ${PLAIN}`}>Limiti satış fiyatına çek (${f2(q.ask)})</button>}
@@ -316,6 +335,8 @@ export function DeskPositions({ desk }: { desk: Desk }) {
   if (!s?.configured || (!s.tickets.length && !s.error)) return null;
   const act = s.tickets.filter((t) => !t.done), done = s.tickets.filter((t) => t.done).reverse();
   const cap = capitalOf(s.tickets, (t) => s.quotes[t.occ]?.bid ?? null), money = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
+  const sims = s.tickets.map((t) => s.live?.[t.id]).filter((v): v is LiveSim => v?.pnl != null), simPut = sims.reduce((a, v) => a + v.put, 0), simPnl = sims.reduce((a, v) => a + (v.pnl as number), 0);
+  const nBuy = s.tickets.filter((t) => t.buy.filled > 0).length;
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -333,7 +354,8 @@ export function DeskPositions({ desk }: { desk: Desk }) {
               <div key={k}><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[16px] font-bold ${c}`}>{v}</div></div>
             ))}
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {s.tickets.filter((t) => t.buy.filled > 0).length} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; canlı piyasada sonuç farklı olur.</div>
+          {sims.length > 0 && <div className="text-[12.5px] text-slate-300"><b className="text-sky-200">Canlı fiyatla tahmini sonuç:</b> <b className={`font-mono ${tone(simPnl)}`}>{usdS(simPnl)} ({pct(simPnl / simPut)})</b>{sims.length !== nBuy && ` (${sims.length} alış; sandbox ${nBuy})`}</div>}
+          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {nBuy} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; canlı piyasada sonuç farklı olur.</div>
         </div>
       )}
       {act.slice().reverse().map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}

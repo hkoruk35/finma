@@ -60,7 +60,9 @@ export interface Ticket {
   /** alış dolunca konacak stop (alışın altında oran, 0.3 = −%30) */
   sl?: number | null;
   /** otomasyon aldı: limit kaç dk beklenir, dolmazsa ne yapılır, gün sonunda satılır mı */
-  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** v3.52: tetik anı (5m kapanışı) — 3. dakika teyidi için */ t0?: number } | null;
+  auto?: { wait: number | null; after: AutoCfg["after"]; eod: boolean; /** v3.52: tetik anı (5m kapanışı) — 3. dakika teyidi için */ t0?: number; /** v3.54: baştaki ayar (wait/eod işlendikçe değişir) */ wait0?: number | null; eod0?: boolean } | null;
+  /** v3.54: kullanıcı elle değiştirdi — canlı karşılık o bölüm için hesaplanmaz */
+  man?: "alış" | "çıkış";
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
@@ -323,6 +325,18 @@ export const autoText = (c: AutoCfg) => [
   ...(c.eod ? ["15:50'de (erken kapanış günü 12:50) kalanı sat"] : []),
 ].join(" · ");
 
+/** v3.54: aynı emrin canlı 1m fiyatlarla tahmini karşılığı (orderDeskLive.ts) */
+export interface LiveSim {
+  st: "bekliyor" | "alınmadı" | "açık" | "kapandı" | "yalnız alış";
+  why: string | null;
+  /** `touch`: fiyat limite yalnız dokundu, altına inmedi (gerçekte dolmayabilirdi) */
+  buy: { t: number; px: number; how: "limit" | "piyasa"; touch: boolean } | null;
+  sells: { t: number; px: number; qty: number; why: string }[];
+  left: number;
+  put: number;
+  /** $ — açık kısım son işlem fiyatıyla */
+  pnl: number | null;
+}
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
   env: "sandbox";
@@ -334,6 +348,8 @@ export interface DeskState {
   auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null };
   /** sandbox fiyatları (Tradier: 15 dk gecikmeli) — OCC sembolüne göre */
   quotes: Record<string, DeskQuote>;
+  /** v3.54: bugünkü fişlerin canlı karşılığı (fiş kimliğine göre) */
+  live?: Record<string, LiveSim>;
 }
 
 export type DeskAction =
