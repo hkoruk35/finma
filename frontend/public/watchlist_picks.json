@@ -1,83 +1,59 @@
 {
-  "generated_at": "2026-12-18T17:01:38.568709-05:00",
+  "generated_at": "2026-12-21T14:02:45.568390-05:00",
   "picks": [
     {
-      "ticker": "QMCO",
-      "sector": "Technology",
-      "date_added": "2026-12-16",
-      "score": 33.0
-    },
-    {
-      "ticker": "PANW",
-      "sector": "Technology",
-      "date_added": "2026-12-16",
-      "score": 33.0
-    },
-    {
-      "ticker": "ANET",
-      "sector": "Technology",
-      "date_added": "2026-12-16",
-      "score": 18.5
-    },
-    {
-      "ticker": "GM",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-17",
-      "score": 30.5
-    },
-    {
-      "ticker": "WOR",
+      "ticker": "HONA",
       "sector": "Industrials",
-      "date_added": "2026-12-17",
-      "score": 27.8
+      "date_added": "2026-12-21",
+      "score": 49.5
     },
     {
-      "ticker": "NTAP",
-      "sector": "Technology",
-      "date_added": "2026-12-17",
-      "score": 24.8
+      "ticker": "JCI",
+      "sector": "Industrials",
+      "date_added": "2026-12-21",
+      "score": 49.0
     },
     {
-      "ticker": "KD",
-      "sector": "Technology",
-      "date_added": "2026-12-18",
-      "score": 36.5
+      "ticker": "PTGX",
+      "sector": "Healthcare",
+      "date_added": "2026-12-21",
+      "score": 48.0
+    },
+    {
+      "ticker": "SLG",
+      "sector": "Real Estate",
+      "date_added": "2026-12-21",
+      "score": 48.0
+    },
+    {
+      "ticker": "TPC",
+      "sector": "Industrials",
+      "date_added": "2026-12-21",
+      "score": 46.5
     },
     {
       "ticker": "NET",
       "sector": "Technology",
-      "date_added": "2026-12-18",
+      "date_added": "2026-12-21",
       "score": 41.0
     },
     {
-      "ticker": "BCO",
+      "ticker": "CTAS",
       "sector": "Industrials",
-      "date_added": "2026-12-18",
-      "score": 39.0
+      "date_added": "2026-12-21",
+      "score": 42.5
     },
     {
-      "ticker": "DOCU",
+      "ticker": "PD",
       "sector": "Technology",
-      "date_added": "2026-12-18",
-      "score": 50.0
+      "date_added": "2026-12-21",
+      "score": 37.5
     },
     {
-      "ticker": "DLTR",
-      "sector": "Consumer Defensive",
-      "date_added": "2026-12-18",
-      "score": 48.0
-    },
-    {
-      "ticker": "META",
-      "sector": "Communication Services",
-      "date_added": "2026-12-18",
-      "score": 46.0
-    },
-    {
-      "ticker": "ZS",
+      "ticker": "MPWR",
       "sector": "Technology",
-      "date_added": "2026-12-18",
-      "score": 41.5
+      "date_added": "2026-12-21",
+      "score": 29.5
     }
   ]
 }
