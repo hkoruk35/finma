@@ -1,0 +1,89 @@
+{
+  "ticker": "HLF",
+  "company": "Herbalife Ltd.",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T20:51:08.629Z",
+  "sector": "Consumer Defensive",
+  "industry": "Packaged Foods",
+  "price": {
+    "current": 18.328800201416016,
+    "open": 17.8700008392334,
+    "high": 18.334999084472656,
+    "low": 17.739999771118164,
+    "prev_close": 17.850000381469727,
+    "change_pct": 2.68235187514806,
+    "change_pct_1w": 4.556756893792021,
+    "change_pct_1m": -2.5063779508865824,
+    "change_pct_1y": 31.01358471252547,
+    "volume": 1366252,
+    "avg_volume_30d": 52682152
+  },
+  "scores": {
+    "master_score": 80,
+    "technical_score": 100,
+    "fundamental_score": 68.15,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 62.85671195722253,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 17.570786161405216,
+    "ema_50": 16.183625334207605,
+    "ema_200": 14.405839044703333,
+    "ema_stack_bullish": true,
+    "bb_upper": 19.245240211486816,
+    "bb_middle": 18.328800201416016,
+    "bb_lower": 17.412360191345215,
+    "bb_width": 10,
+    "atr": 0.64,
+    "atr_pct": 3.52,
+    "rvol": 1.1057124621636565,
+    "52w_high": 20.399999618530273,
+    "52w_low": 10.40999984741211
+  },
+  "fundamental": {
+    "pe_ratio": 10.65407,
+    "pb_ratio": 0,
+    "gross_margin": 0.77606004,
+    "operating_margin": 0.097849995,
+    "net_margin": 0.03407,
+    "market_cap": 1922215296,
+    "revenue_growth_ttm": 0.06,
+    "fcf_yield": 0.17537708325467408,
+    "institutional_ownership_pct": 1.0011699,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 17.94,
+    "entry_range_high": 18.39,
+    "target_range_low": 19.1,
+    "target_range_high": 20.89,
+    "target_1": 19.1,
+    "target_2": 20.4,
+    "target_3": 20.89,
+    "stop_loss": 17.41,
+    "risk_reward_ratio": 2.96,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $17.94 – $18.39 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $18.85 direnci veya $17.81 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $17.41 olarak belirlenmiştir. Fiyatın EMA20 ($17.57) veya günlük VWAP ($18.13) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($18.13) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 63 seviyesinde pozitif momentumu destekliyor."
+  }
+}

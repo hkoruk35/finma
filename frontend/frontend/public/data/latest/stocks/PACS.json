@@ -1,0 +1,89 @@
+{
+  "ticker": "PACS",
+  "company": "PACS Group, Inc.",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T20:40:38.330Z",
+  "sector": "Healthcare",
+  "industry": "Medical Care Facilities",
+  "price": {
+    "current": 51.790000915527344,
+    "open": 50.5099983215332,
+    "high": 51.857398986816406,
+    "low": 50.42499923706055,
+    "prev_close": 50.29999923706055,
+    "change_pct": 2.962230022001627,
+    "change_pct_1w": 9.701338529703653,
+    "change_pct_1m": 3.8708389120538618,
+    "change_pct_1y": 42.31932339701994,
+    "volume": 457769,
+    "avg_volume_30d": 21743469
+  },
+  "scores": {
+    "master_score": 90,
+    "technical_score": 100,
+    "fundamental_score": 66.5,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.97%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.45531253690567,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 48.045090055743245,
+    "ema_50": 47.01476850693989,
+    "ema_200": 43.06018328293472,
+    "ema_stack_bullish": true,
+    "bb_upper": 54.37950096130371,
+    "bb_middle": 51.790000915527344,
+    "bb_lower": 49.200500869750975,
+    "bb_width": 10,
+    "atr": 1.93,
+    "atr_pct": 3.73,
+    "rvol": 0.871039207221258,
+    "52w_high": 51.857398986816406,
+    "52w_low": 29.354999542236328
+  },
+  "fundamental": {
+    "pe_ratio": 28.61326,
+    "pb_ratio": 6.7699347,
+    "gross_margin": 0.17844999,
+    "operating_margin": 0.07428,
+    "net_margin": 0.048660003,
+    "market_cap": 8220292096,
+    "revenue_growth_ttm": 0.115,
+    "fcf_yield": 0.04050569445847585,
+    "institutional_ownership_pct": 0.33286,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 50.81,
+    "entry_range_high": 51.98,
+    "target_range_low": 53.97,
+    "target_range_high": 59.11,
+    "target_1": 53.97,
+    "target_2": 56.54,
+    "target_3": 59.11,
+    "stop_loss": 49.2,
+    "risk_reward_ratio": 2.34,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $50.81 – $51.98 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $51.86 direnci veya $50.42 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $49.20 olarak belirlenmiştir. Fiyatın EMA20 ($48.05) veya günlük VWAP ($51.08) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($51.08) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 64 seviyesinde pozitif momentumu destekliyor."
+  }
+}
