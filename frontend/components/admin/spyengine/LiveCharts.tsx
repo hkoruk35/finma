@@ -1,0 +1,186 @@
+"use client";
+
+/**
+ * v3.57 (2026-12-22, kullanıcı talebi) — CANLI 1m + 5m GRAFİK (Piyasa durumunun altında).
+ * Her grafikte: mumlar, hacim çubukları, VWAP (seans, RTH), EMA8, EMA20, alt bölmede RSI(14).
+ * İşaretler: mum formasyonları (kapanmış mumda, candlePatterns.ts — motorun kullandığı tarama), erken uyarı (⚡), giriş (CALL/PUT),
+ * çıkış (motor) ve opsiyon kâr al (+%20). Göstergeler core.ts'ten — motorun kendi fonksiyonları. Yalnız gösterim, karar üretmez.
+ * Zaman damgaları gerçek unix saniyesi; eksen New York saatine çevrilir.
+ */
+
+import { useEffect, useMemo, useRef } from "react";
+import {
+  createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
+  type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
+} from "lightweight-charts";
+import { ema, isRthBar, nyClock, nyParts, rsi, type Bar } from "@/lib/spyengine/core";
+import { detectCandlePatterns } from "@/lib/spyengine/candlePatterns";
+
+export interface ChartMark {
+  /** olay anı (sn) — işaret bu anı içeren mumda durur */
+  t: number;
+  kind: "warn" | "entry" | "exit" | "tp";
+  side: "CALL" | "PUT" | null;
+  text: string;
+}
+
+const C = { bg: "#0a0e17", grid: "#151c28", border: "#1c2635", text: "#8b949e", up: "#22c55e", down: "#ef4444", vwap: "#facc15", e8: "#38bdf8", e20: "#f472b6", rsi: "#a78bfa" };
+const SHORT: Record<string, string> = {
+  bullish_engulfing: "Yutan", bearish_engulfing: "Yutan", hammer: "Çekiç", shooting_star: "Yıldız", doji: "Doji", inside_bar: "İç mum",
+  breakout_retest: "Retest", failed_breakout: "Tuzak", volume_climax: "Hacim doruğu", low_vol_break: "Sıkışma kırılımı",
+};
+const T = (s: number) => s as unknown as Time;
+const f2 = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
+
+interface Calc {
+  bars: Bar[];
+  vwap: (number | null)[];
+  e8: (number | null)[];
+  e20: (number | null)[];
+  rsi: (number | null)[];
+  pats: { i: number; label: string; long: boolean; strength: number }[];
+}
+
+/** bugünün mumları (RTH; seans açılmadıysa bugünün tüm mumları) + göstergeler. EMA/RSI önceki günlerle ısınır. */
+function calc(all: Bar[], date: string, step: number, minStrength: number, closedBefore: number): Calc {
+  const closes = all.map((b) => b.close);
+  const E8 = ema(closes, 8), E20 = ema(closes, 20), R = rsi(closes, 14);
+  const idx: number[] = [];
+  all.forEach((b, i) => { if (nyParts(b.time).ymd === date && isRthBar(b)) idx.push(i); });
+  if (!idx.length) all.forEach((b, i) => { if (nyParts(b.time).ymd === date) idx.push(i); });
+  const bars = idx.map((i) => all[i]);
+  let pv = 0, vol = 0;
+  const vwap = bars.map((b) => { const v = b.volume || 0; pv += ((b.high + b.low + b.close) / 3) * v; vol += v; return vol > 0 ? pv / vol : null; });
+  const pats: Calc["pats"] = [];
+  bars.forEach((b, i) => {
+    if (b.time + step > closedBefore) return; // oluşan mumda formasyon yok
+    const hits = detectCandlePatterns(bars, i).filter((h) => h.strength >= minStrength && (step > 60 || h.key !== "doji"));
+    if (!hits.length) return;
+    const h = hits.reduce((a, x) => (x.strength > a.strength ? x : a));
+    pats.push({ i, label: SHORT[h.key] ?? h.label, long: h.direction === "LONG", strength: h.strength });
+  });
+  return { bars, vwap, e8: idx.map((i) => E8[i]), e20: idx.map((i) => E20[i]), rsi: idx.map((i) => R[i]), pats };
+}
+
+const rsiText = (v: number | null, prev: number | null) => {
+  if (v == null) return "RSI —";
+  const dir = prev == null ? "" : v > prev + 0.2 ? " ▲" : v < prev - 0.2 ? " ▼" : " ▶";
+  const zone = v >= 70 ? "aşırı alım" : v <= 30 ? "aşırı satım" : v >= 55 ? "alıcılar güçlü" : v <= 45 ? "satıcılar güçlü" : "dengede";
+  return `RSI ${v.toFixed(0)}${dir} · ${zone}`;
+};
+
+function OneChart({ tf, all, date, marks, nowSec, height }: { tf: "1m" | "5m"; all: Bar[]; date: string; marks: ChartMark[]; nowSec: number; height: number }) {
+  const step = tf === "1m" ? 60 : 300;
+  const host = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<{ chart: IChartApi; candle: ISeriesApi<"Candlestick">; vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; rsi: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> } | null>(null);
+  const fitted = useRef<string | null>(null);
+  const closedSlot = Math.floor(nowSec / step);
+  const last = all.at(-1);
+  const c = useMemo(() => calc(all, date, step, tf === "1m" ? 0.75 : 0.7, closedSlot * step),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [all.length, last?.time, last?.close, last?.volume, date, step, closedSlot]);
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const chart = createChart(el, {
+      autoSize: true,
+      layout: { background: { color: C.bg }, textColor: C.text, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 11, attributionLogo: false, panes: { separatorColor: C.border, separatorHoverColor: "#26334a", enableResize: true } },
+      grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
+      crosshair: { mode: CrosshairMode.Normal },
+      rightPriceScale: { borderColor: C.border, scaleMargins: { top: 0.12, bottom: 0.08 } },
+      timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: tf === "1m" ? 6 : 8, tickMarkFormatter: (t: Time) => nyClock(t as number) },
+      localization: { timeFormatter: (t: Time) => `${nyClock(t as number)} ET`, priceFormatter: (p: number) => p.toFixed(2) },
+    });
+    const noAuto = () => null;
+    const vol = chart.addSeries(HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    // VWAP ölçeğe katılır: fiyattan uzaklaşsa da grafikte görünür kalır
+    const vwap = chart.addSeries(LineSeries, { color: C.vwap, lineWidth: 2, lastValueVisible: false, priceLineVisible: false });
+    const e20 = chart.addSeries(LineSeries, { color: C.e20, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, autoscaleInfoProvider: noAuto });
+    const e8 = chart.addSeries(LineSeries, { color: C.e8, lineWidth: 1, lastValueVisible: false, priceLineVisible: false, autoscaleInfoProvider: noAuto });
+    const candle = chart.addSeries(CandlestickSeries, { upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down, priceLineVisible: true });
+    const r = chart.addSeries(LineSeries, { color: C.rsi, lineWidth: 1, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 0, minMove: 1 } }, 1);
+    r.createPriceLine({ price: 70, color: "#ef444480", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
+    r.createPriceLine({ price: 50, color: "#64748b80", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
+    r.createPriceLine({ price: 30, color: "#22c55e80", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
+    try { chart.panes()[1]?.setHeight(Math.round(height * 0.22)); } catch { /* bölme sonra oturur */ }
+    ref.current = { chart, candle, vol, vwap, e8, e20, rsi: r, mk: createSeriesMarkers(candle, []) };
+    return () => { ref.current = null; fitted.current = null; chart.remove(); };
+  }, [tf, height]);
+
+  useEffect(() => {
+    const g = ref.current;
+    if (!g) return;
+    const { bars } = c;
+    g.candle.setData(bars.map((b) => ({ time: T(b.time), open: b.open, high: b.high, low: b.low, close: b.close })));
+    g.vol.setData(bars.map((b) => ({ time: T(b.time), value: b.volume || 0, color: b.close >= b.open ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)" })));
+    const line = (s: (number | null)[]) => bars.flatMap((b, i) => (s[i] == null ? [] : [{ time: T(b.time), value: s[i] as number }]));
+    g.vwap.setData(line(c.vwap));
+    g.e8.setData(line(c.e8));
+    g.e20.setData(line(c.e20));
+    g.rsi.setData(line(c.rsi));
+    // işaretler: formasyon + olaylar, mum başına zaman sıralı
+    const times = new Set(bars.map((b) => b.time));
+    const ms: SeriesMarker<Time>[] = c.pats.map((p) => ({
+      time: T(bars[p.i].time), position: p.long ? "belowBar" : "aboveBar", shape: p.long ? "arrowUp" : "arrowDown", size: 0.6,
+      color: p.long ? "#93c5fd" : "#fda4af", text: p.label,
+    }));
+    for (const m of marks) {
+      const bt = Math.floor(m.t / step) * step;
+      if (!times.has(bt)) continue;
+      const call = m.side === "CALL";
+      ms.push(m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: "⚡" }
+        : m.kind === "entry" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: call ? "arrowUp" : "arrowDown", color: call ? "#22c55e" : "#ef4444", size: 1.6, text: m.side ?? "GİRİŞ" }
+        : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1.2, text: "ÇIKIŞ" }
+        : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1.2, text: m.text });
+    }
+    ms.sort((a, b) => (a.time as number) - (b.time as number));
+    g.mk.setMarkers(ms);
+    const key = `${date}|${tf}`;
+    if (bars.length && fitted.current !== key) {
+      const lastT = bars[bars.length - 1].time;
+      if (tf === "1m") g.chart.timeScale().setVisibleRange({ from: T(lastT - 90 * 60), to: T(lastT) });
+      else g.chart.timeScale().fitContent();
+      fitted.current = key;
+    }
+  }, [c, marks, step, tf, date]);
+
+  const n = c.bars.length, lb = c.bars[n - 1];
+  const lastPat = c.pats.at(-1);
+  return (
+    <div className="flex min-w-0 flex-col rounded-md border border-[#1c2635] bg-[#0a0e17]">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-[#1c2635] px-2.5 py-1 font-mono text-[11.5px] text-slate-400">
+        <b className="font-sans text-[12.5px] text-slate-100">{tf} canlı</b>
+        {lb && <span>{nyClock(lb.time)} · K {f2(lb.close)}</span>}
+        <span style={{ color: C.vwap }}>VWAP {f2(c.vwap[n - 1])}</span>
+        <span style={{ color: C.e8 }}>EMA8 {f2(c.e8[n - 1])}</span>
+        <span style={{ color: C.e20 }}>EMA20 {f2(c.e20[n - 1])}</span>
+        <span style={{ color: C.rsi }}>{rsiText(c.rsi[n - 1] ?? null, c.rsi[n - 2] ?? null)}</span>
+        {lastPat && <span className={lastPat.long ? "text-sky-300" : "text-rose-300"}>son formasyon {lastPat.label} {lastPat.long ? "▲" : "▼"} ({nyClock(c.bars[lastPat.i].time)})</span>}
+      </div>
+      <div ref={host} style={{ height }} className="w-full" />
+      {n === 0 && <div className="px-2.5 py-1 text-[11.5px] text-slate-500">Bugünün mumu henüz yok.</div>}
+    </div>
+  );
+}
+
+export default function LiveCharts({ m1, m5, date, marks, nowSec }: { m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number }) {
+  if (!date || (!m1.length && !m5.length)) return null;
+  return (
+    <section className="flex flex-col gap-1">
+      <div className="grid grid-cols-1 gap-1.5 xl:grid-cols-2">
+        <OneChart tf="1m" all={m1} date={date} marks={marks} nowSec={nowSec} height={340} />
+        <OneChart tf="5m" all={m5} date={date} marks={marks} nowSec={nowSec} height={340} />
+      </div>
+      <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
+        <span><b className="text-[#facc15]">⚡</b> erken uyarı</span>
+        <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> giriş: motor tetiği (5m kapanışı)</span>
+        <span><b className="text-amber-400">■ ÇIKIŞ</b> motorun çıkışı</span>
+        <span><b className="text-green-400">● +%20</b> opsiyon kâr al</span>
+        <span><b className="text-sky-300">▲</b>/<b className="text-rose-300">▼</b> mum formasyonu (kapanmış mum)</span>
+        <span>Hacim çubukları mumun renginde; RSI alt bölmede (70 / 50 / 30)</span>
+      </div>
+    </section>
+  );
+}

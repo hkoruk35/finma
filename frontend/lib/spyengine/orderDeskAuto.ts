@@ -18,7 +18,8 @@ import { liveTrackSpy } from "./liveTrack";
 import { dayIv } from "./optArchiveStore";
 import { modelPick } from "./optionTrack";
 import type { OptSide } from "./optionPick";
-import { autoBuy, autoFeed, autoPending } from "./orderDeskStore";
+import { armBuy, armDrop, autoBuy, autoFeed, autoPending } from "./orderDeskStore";
+import { ARM_GRACE_SEC } from "./orderDesk";
 import { occSymbol, tradierBars, tradierOptionQuotes } from "./tradier";
 
 const LATE_SEC = 120;
@@ -46,17 +47,30 @@ export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<voi
   if (!a) return;
   getLiveTick("SPY", now); // canlı akış açık kalsın
   const s = now % 300;
+  if (a.arm && now > a.arm.bar + 300 + LATE_SEC + 60) { await armDrop(a.arm.bar); a.arm = null; }
   if (s > LATE_SEC + 15 && s < 270) return;
   try {
     const { read, date, lastM1 } = await liveTrackSpy(now);
     autoFeed(np.minutes >= 572 && (lastM1 == null || now - lastM1 > 180) ? "Canlı SPY verisi gecikiyor, tetik aranamıyor" : null);
     for (const t of read?.trades ?? []) {
       const t0 = t.entryTime + 300, id = `${date}|${t0}`;
-      if (date !== np.ymd || t0 < a.onAt || now - t0 > LATE_SEC + 60 || a.seen.includes(id)) continue;
+      // v3.57 tetikte al: kurulan mum aynı yönde tetik verdi (otomasyon kapalı da olabilir)
+      const armHit = !!a.arm && a.arm.bar === t.entryTime && a.arm.side === t.side;
+      if (date !== np.ymd || now - t0 > LATE_SEC + 60 || a.seen.includes(id)) continue;
+      if (!armHit && (!a.on || t0 < a.onAt)) continue;
       const seen = firstSeen.get(id);
       if (seen == null) { firstSeen.set(id, now); if (now - t0 <= LATE_SEC) continue; }
       else if (now - seen < 3) continue;
       const late = now - t0 > LATE_SEC;
+      if (armHit) {
+        if (!late) {
+          const gap = await srcGap(date, t0, t.entry);
+          if (gap != null && gap > SRC_MAX_GAP) { autoFeed(`Tetik fiyatı Tradier'den %${(gap * 100).toFixed(2)} ayrı — veri teyidi bekleniyor, emir gönderilmedi`); continue; }
+        }
+        await armBuy({ id, tradeId: t.id, at: t0, late });
+        a.arm = null;
+        continue;
+      }
       const iv = late ? null : await dayIv("SPY", date);
       if (iv == null && !late) continue;
       if (!late) {
@@ -68,6 +82,8 @@ export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<voi
       if (pick && prem == null && a.needPrem) continue; // süre içinde yeniden denenir
       await autoBuy({ id, tradeId: t.id, side: t.side as OptSide, at: t0, pick: pick ? { strike: pick.strike, expiry: pick.expiry } : null, prem, contracts: t.contracts ?? null });
     }
+    // kurulan mum kapandı, iki okumada da tetik yok → düşer
+    if (a.arm && date === np.ymd && now - (a.arm.bar + 300) > ARM_GRACE_SEC && !(read?.trades ?? []).some((t) => t.entryTime === a.arm!.bar && t.side === a.arm!.side)) await armDrop(a.arm.bar);
     if (firstSeen.size > 50) firstSeen.clear();
   } catch (e) { autoFeed(`Motor okunamadı: ${e instanceof Error ? e.message : String(e)}`); }
 }

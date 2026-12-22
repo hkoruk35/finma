@@ -8,13 +8,13 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
   AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, isFinal, leftOf, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket,
-  type AutoState, type DeskAction, type DeskState, type LiveSim, type Target, type Ticket,
+  type Arm, type AutoState, type DeskAction, type DeskState, type LiveSim, type Target, type Ticket,
 } from "./orderDesk";
 import { liveSim } from "./orderDeskLive";
 import type { OptSide } from "./optionPick";
 import { OPT_CARRY_PCT, usesCarry } from "./optionTrack";
-import { occSymbol, tradierBars } from "./tradier";
-import { broker, deskAccount, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
+import { occSymbol, tradierBars, tradierFeedStatus } from "./tradier";
+import { broker, deskAccount, deskCallStats, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
 const KEEP = 100;
@@ -22,11 +22,13 @@ const KEEP = 100;
 const SYNC_MS = 3500;
 export const DESK_SYMBOLS: ReadonlySet<string> = new Set(["SPY"]);
 
-interface Mem { tickets: Ticket[] | null; auto?: AutoState; feed?: string | null; chain: Promise<unknown>; syncedAt: number; error: string | null }
+interface Mem { tickets: Ticket[] | null; auto?: AutoState; feed?: string | null; chain: Promise<unknown>; syncedAt: number; error: string | null; /** v3.57 son hatalar (sağlık satırı) */ errs?: { t: number; text: string }[] }
 const G = globalThis as typeof globalThis & { __orderDesk?: Mem };
 const mem = (G.__orderDesk ??= { tickets: null, chain: Promise.resolve(), syncedAt: 0, error: null });
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** v3.57: hata sağlık satırına düşer (aynı hata art arda yazılmaz) */
+const errNote = (text: string) => { const e = (mem.errs ??= []); if (e.at(-1)?.text !== text) e.push({ t: Math.floor(Date.now() / 1000), text: text.slice(0, 200) }); if (e.length > 12) e.splice(0, e.length - 12); };
 const nowSec = () => Math.floor(Date.now() / 1000);
 
 function lock<T>(fn: () => Promise<T>): Promise<T> {
@@ -120,15 +122,50 @@ async function carryReached(t: Ticket, ymd: string): Promise<boolean> {
 }
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
-export async function autoPending(): Promise<{ onAt: number; seen: string[]; needPrem: boolean } | null> {
+export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; needPrem: boolean; arm: Arm | null } | null> {
   if (!deskToken()) return null;
   if (!mem.tickets) await lock(load);
   const a = auto();
-  return a.on ? { onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market" } : null;
+  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market", arm: a.arm ?? null } : null;
+}
+
+/** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
+export function armBuy(g: { id: string; tradeId: string; at: number; late: boolean }): Promise<void> {
+  return lock(async () => {
+    const all = await load(), a = auto(), x = a.arm, s = session(), now = nowSec();
+    if (!x || a.seen.includes(g.id)) return;
+    a.seen = [...a.seen, g.id].slice(-60);
+    a.arm = null;
+    const name = `${nyClock(g.at)} ${x.side} ${x.strike} (${x.expiry.slice(8)}.${x.expiry.slice(5, 7)})`;
+    try {
+      if (g.late) fail("tetik geç göründü, fiyat kaçmış olabilir");
+      await open("SPY", { a: "open", id: `m${g.tradeId.replace(/\D/g, "").slice(0, 12)}${x.side === "CALL" ? "c" : "p"}`, side: x.side, strike: x.strike, expiry: x.expiry, qty: x.qty, type: "market", limit: null, legs: x.legs, autoBe: false, src: g.tradeId }, all, s, now);
+      autoNote(`Tetikte al · ${name}: tetik geldi, ${x.qty} kontrat piyasadan alış gönderildi (${now - g.at} sn sonra)`);
+      console.log(`[orderdesk] tetikte al ${name}: alış gönderildi`);
+    } catch (e) {
+      const m = e instanceof Error ? e.message : String(e);
+      autoNote(`Tetikte al · ${name}: alınmadı, ${m}`);
+      errNote(`Tetikte al ${name}: ${m}`);
+      console.error(`[orderdesk] tetikte al ${name}: ${m}`);
+    }
+    try { await save(); for (let i = 0; i < 3; i++) { await sync(); await sleep(500); } mem.error = null; } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
+  });
+}
+
+/** kurulan mum tetik vermeden kapandı: kurulum düşer, emir gitmez */
+export function armDrop(bar: number): Promise<void> {
+  return lock(async () => {
+    await load();
+    const a = auto();
+    if (!a.arm || a.arm.bar !== bar) return;
+    autoNote(`Tetikte al · ${nyClock(bar + 300)} ${a.arm.side} ${a.arm.strike}: 5m kapanışında tetik gelmedi, emir gönderilmedi`);
+    a.arm = null;
+    await save();
+  });
 }
 
 export function autoFeed(error: string | null): void {
-  if (error && error !== mem.feed) console.error(`[orderdesk] otomasyon: ${error}`);
+  if (error && error !== mem.feed) { console.error(`[orderdesk] otomasyon: ${error}`); errNote(error); }
   mem.feed = error;
 }
 
@@ -176,7 +213,7 @@ export function deskTick(): Promise<void> {
     if (!deskToken() || Date.now() - mem.syncedAt < SYNC_MS) return;
     try { await sync(); mem.error = null; } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
-      if (m !== mem.error) console.error(`[orderdesk] ${m}`);
+      if (m !== mem.error) { console.error(`[orderdesk] ${m}`); errNote(m); }
       mem.error = m;
     }
   });
@@ -213,7 +250,11 @@ export async function deskState(): Promise<DeskState> {
   const tickets = (mem.tickets ?? []).filter((t) => !t.done || nyParts(t.createdAt).ymd === today).slice(-30);
   return {
     env: "sandbox", configured: true, account: account ? `…${account.slice(-4)}` : null, error: mem.error, tickets,
-    auto: { on: a.on, cfg: a.cfg, onAt: a.onAt, log: a.log, feed: a.on ? mem.feed ?? null : null },
+    auto: { on: a.on, cfg: a.cfg, onAt: a.onAt, log: a.log, feed: a.on || a.arm ? mem.feed ?? null : null, arm: a.arm ?? null },
+    health: (() => {
+      const c = deskCallStats(), errs = [...(mem.errs ?? []), ...(c.lastErr ? [c.lastErr] : [])].sort((x, y) => y.t - x.t);
+      return { at: nowSec(), syncedAt: Math.floor(mem.syncedAt / 1000), calls: { n: c.n, ok: c.ok, avgMs: c.avgMs, maxMs: c.maxMs, lastOkAt: c.lastOkAt }, feed: tradierFeedStatus(), errors: errs.filter((e, i) => errs.findIndex((y) => y.text === e.text) === i).slice(0, 6) };
+    })(),
     quotes: await deskQuotes(tickets.filter((t) => !t.done).map((t) => t.occ)),
     live: await liveOf(tickets, today),
   };
@@ -248,6 +289,20 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
           autoNote(`${was ? "Otomasyon ayarı değişti" : "Otomasyon açıldı"}: ${autoText(a.cfg)}`);
         } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }
       } else if (x.a === "closeAll") { for (const t of all) if (!t.done) closeOne(t, now); }
+      else if (x.a === "arm") {
+        if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
+        if (!(typeof x.strike === "number" && x.strike > 0 && x.strike < 10000) || !/^\d{4}-\d{2}-\d{2}$/.test(x.expiry) || x.expiry < s.ymd) fail("Geçersiz kontrat");
+        if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > DESK_MAX_QTY) fail(`Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`);
+        if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((q, l) => q + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
+        if (!Number.isInteger(x.bar) || x.bar % 300 !== 0 || now < x.bar || now >= x.bar + 300) fail("Erken uyarının 5m mumu kapandı; kurulum yalnız uyarı sürerken yapılır");
+        if (!s.rth || s.min >= s.close - 5) fail("Alış emri yalnız seans içinde gönderilir");
+        const a = auto();
+        a.arm = { side: x.side, strike: x.strike, expiry: x.expiry, qty: x.qty, legs: x.legs.map((l) => ({ qty: l.qty, tp: l.tp })), bar: x.bar, at: now };
+        autoNote(`Tetikte al kuruldu · ${nyClock(x.bar + 300)} ${x.side} ${x.strike} (${x.expiry.slice(8)}.${x.expiry.slice(5, 7)}), ${x.qty} kontrat: 5m kapanışında tetik gelirse piyasadan alınır`);
+      } else if (x.a === "disarm") {
+        const a = auto();
+        if (a.arm) { autoNote(`Tetikte al iptal edildi · ${nyClock(a.arm.bar + 300)} ${a.arm.side} ${a.arm.strike}`); a.arm = null; }
+      }
       else {
         const t = all.find((y) => y.id === x.id && !y.done) ?? fail("Açık emir bulunamadı");
         const say = (text: string) => t.log.push({ t: now, text });

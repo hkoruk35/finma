@@ -400,7 +400,27 @@ export function autoQty(c: AutoCfg, suggested: number | null, prem: number | nul
 export const AUTO_MAX_DAY = 5;
 /** gün sonu satışı: kapanıştan 10 dk önce — 15:50 (v3.51: erken kapanış günü 12:50) */
 export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
-export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[] }
+/**
+ * v3.57 (2026-12-22, kullanıcı talebi) — TETİKTE AL: erken uyarıda kontrat sabitlenir, tek dokunuşla kurulur; o 5m mum aynı yönde
+ * TETİK verirse sunucu anında piyasadan alır (otomasyon kapalıyken de). Tetik gelmezse kendiliğinden düşer, emir gitmez.
+ */
+export interface Arm { side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; /** uyarının 5m mumu (başlangıç anı) */ bar: number; at: number }
+/** kurulumun beklediği en geç an: mum kapanışından bu kadar sn sonra tetik görülmediyse düşer */
+export const ARM_GRACE_SEC = 90;
+export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null }
+/** v3.57 emir iletimi sağlığı (yalnız gösterim) */
+export interface DeskHealth {
+  /** sunucu saati */
+  at: number;
+  /** son Tradier eşitlemesi */
+  syncedAt: number;
+  /** sandbox emir API'si: son çağrılar */
+  calls: { n: number; ok: number; avgMs: number | null; maxMs: number | null; lastOkAt: number | null };
+  /** canlı piyasa verisi (Tradier, SPY): duraklatıldıysa neden */
+  feed: { paused: boolean; last: { at: number; why: string } | null };
+  /** son hatalar (yeniden eskiye) */
+  errors: { t: number; text: string }[];
+}
 const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as number) >= a && (v as number) <= b;
 const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
 /** gelen ayarı doğrular; geçersizse hata metni */
@@ -445,7 +465,8 @@ export interface DeskState {
   account: string | null;
   error: string | null;
   tickets: Ticket[];
-  auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null };
+  auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null; arm?: Arm | null };
+  health?: DeskHealth;
   /** sandbox fiyatları (Tradier: 15 dk gecikmeli) — OCC sembolüne göre */
   quotes: Record<string, DeskQuote>;
   /** v3.54: bugünkü fişlerin canlı karşılığı (fiş kimliğine göre) */
@@ -463,5 +484,7 @@ export type DeskAction =
   | { a: "retry"; id: string }
   | { a: "close"; id: string }
   | { a: "closeAll" }
+  | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
+  | { a: "disarm" }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };

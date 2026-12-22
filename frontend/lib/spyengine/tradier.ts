@@ -21,7 +21,11 @@ export const usesTradier = (symbol: string) => TRADIER_SYMBOLS.has(symbol);
 let pausedUntil = 0;
 /** art arda ağ hatası: tek hata yalnız o okumayı düşürür, ikincisi kısa duraklatma */
 let netFails = 0;
+let lastPause: { at: number; why: string } | null = null;
+/** v3.57: emir masasının sağlık satırı için — veri akışı duraklatıldı mı, son neden */
+export const tradierFeedStatus = () => ({ paused: Date.now() < pausedUntil, last: lastPause });
 const pause = (ms: number, why: string) => {
+  lastPause = { at: Math.floor(Date.now() / 1000), why };
   if (Date.now() >= pausedUntil) console.warn(`[tradier] ${Math.round(ms / 1000)} sn duraklatıldı: ${why}`);
   pausedUntil = Date.now() + ms;
 };

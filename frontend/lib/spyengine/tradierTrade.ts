@@ -18,7 +18,32 @@ export const deskToken = () => process.env.TRADIER_SANDBOX_TOKEN?.trim() || null
 
 interface Reply { ok: boolean; status: number; body: Record<string, unknown> | null; text: string }
 
+/** v3.57: son çağrıların süresi ve sonucu (emir iletimi sağlığı) */
+const calls: { at: number; ms: number; ok: boolean }[] = [];
+let callErr: { t: number; text: string } | null = null;
+export function deskCallStats() {
+  const ok = calls.filter((c) => c.ok), ms = ok.map((c) => c.ms);
+  return {
+    n: calls.length, ok: ok.length, avgMs: ms.length ? Math.round(ms.reduce((a, b) => a + b, 0) / ms.length) : null,
+    maxMs: ms.length ? Math.max(...ms) : null, lastOkAt: ok.at(-1)?.at ?? null, lastErr: callErr,
+  };
+}
+const track = (t0: number, ok: boolean, text?: string) => {
+  calls.push({ at: Math.floor(Date.now() / 1000), ms: Date.now() - t0, ok });
+  if (calls.length > 40) calls.splice(0, calls.length - 40);
+  if (!ok && text) callErr = { t: Math.floor(Date.now() / 1000), text: text.slice(0, 200) };
+};
+
 async function call(method: "GET" | "POST" | "PUT" | "DELETE", path: string, form?: Record<string, string>): Promise<Reply> {
+  const t0 = Date.now(), where = `${method} ${path.split("?")[0].replace(/\/accounts\/[^/]+/, "/accounts/…").replace(/\/\d+/g, "/…")}`;
+  let r: Reply;
+  try { r = await callRaw(method, path, form); } catch (e) { track(t0, false, `${where}: ${e instanceof Error ? e.message : String(e)}`); throw e; }
+  const err = errorOf(r);
+  track(t0, r.ok, err ? `${where}: ${err}` : undefined);
+  return r;
+}
+
+async function callRaw(method: "GET" | "POST" | "PUT" | "DELETE", path: string, form?: Record<string, string>): Promise<Reply> {
   const token = deskToken();
   if (!token) throw new Error("Sandbox anahtarı tanımlı değil");
   const res = await fetch(`${HOST}${path}`, {

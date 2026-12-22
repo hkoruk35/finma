@@ -21,7 +21,7 @@ import { nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
 import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
-import { AutoPanel, BuyTicket, DeskPositions, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
+import { ArmCard, AutoPanel, BuyTicket, DeskBoard, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
@@ -681,7 +681,7 @@ export default function ContractPanel({
               </div>
             </div>
           ))}
-          <DeskPositions desk={desk} />
+          <DeskBoard desk={desk} dir={stage} />
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />
@@ -735,6 +735,8 @@ export default function ContractPanel({
                           )}
                           <div className="min-w-[200px] flex-1 text-[13px] font-semibold leading-snug">{order.text}</div>
                         </div>
+                        {planC && !replay && <ArmCard desk={desk} seed={{ ...planC, qty: (plan.rec && ctrOf.get(plan.rec.tradeId)) || cur?.pos?.contracts || 2, ask: planAsk }} prewarn={prewarn ? { t: prewarn.t, side: prewarn.side, clock: prewarn.clock } : null}
+                          trig={plan.rec ? { tradeId: plan.rec.tradeId, t0: (plan.rec.trig ?? plan.rec.buy).t } : null} nowSec={nowSec} block={deskHours} />}
                         {planC && <BuyTicket desk={desk} seed={{ ...planC, limit: Math.max(0.01, plan.buy), qty: (plan.rec && ctrOf.get(plan.rec.tradeId)) || cur?.pos?.contracts || 2, ask: planAsk, src: plan.rec?.tradeId ?? null }} block={deskHours} />}
                         <PremChart bars={planBars} levels={planLevels} quote={planQuote} trigT={plan.trigT} until={plan.until} buy={plan.rec && !waiting ? { t: plan.rec.buy.t, prem: plan.buy } : null} cutAt={plan.rec && !waiting && !plan.rec.tp ? plan.rec.cutAt : null} cut={plan.rec?.src === "tradier" ? plan.rec.cut : null} title={`${plan.name} primi, 1 dakikalık`} />
                         <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">

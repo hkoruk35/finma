@@ -48,7 +48,7 @@ import {
   type SpotStats,
 } from "@/components/admin/spyengine/panels";
 import {
-  fromCompact, nyClock, nyParts, isRthBar, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
+  fromCompact, nyClock, nyParts, nyDateTimeToEpoch, isRthBar, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
   type Bar, type SessionInfo, type CompactBar,
 } from "@/lib/spyengine/core";
 import {
@@ -61,6 +61,7 @@ import { optionLevelList, type OptionLevels } from "@/lib/spyengine/optionLevels
 import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
+import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCharts";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
 
@@ -1616,6 +1617,44 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   // Cuma notu: yalnız NY saatiyle Cuma günleri (canlıda bugün, replay'de seçilen seans)
   const isFriday = evalNow > 0 && new Date(`${nyParts(evalNow).ymd}T12:00:00Z`).getUTCDay() === 5;
 
+  // ── v3.57 canlı 1m/5m grafik işaretleri: erken uyarı · giriş · çıkış · opsiyon +%20 ──
+  /** bu sayfada görülen erken uyarılar (ilk görüldüğü an) */
+  const [warnSeen, setWarnSeen] = useState<(ChartMark & { key: string })[]>([]);
+  if (prewarn && !replayDate && nowSec && !warnSeen.some((x) => x.key === prewarn.key)) {
+    const side = prewarn.side === "CALL" || prewarn.side === "PUT" ? prewarn.side : null;
+    setWarnSeen([...warnSeen, { key: prewarn.key, t: nowSec, kind: "warn" as const, side, text: prewarn.text }].slice(-80));
+  }
+  const chartMarks = useMemo<ChartMark[]>(() => {
+    if (!date) return [];
+    const sd = (s: string | null | undefined) => (s === "CALL" || s === "PUT" ? s : null);
+    const out: ChartMark[] = [];
+    const warnAt = new Set<string>();
+    const addWarn = (t: number, side: "CALL" | "PUT" | null, text: string) => {
+      const k = `${side}|${Math.floor(t / 300)}`;
+      if (warnAt.has(k)) return;
+      warnAt.add(k);
+      out.push({ t, kind: "warn", side, text });
+    };
+    for (const w of warnSeen) if (nyParts(w.t).ymd === date) addWarn(w.t, w.side, w.text);
+    // sunucuya kaydedilen canlı erken uyarılar (sayfa yeniden açıldıysa): kapanışa kalan saniyeden uyarı anı
+    for (const a of trackHist?.alertLog ?? []) {
+      if (a.date !== date || a.level !== "HAZIRLAN") continue;
+      const [hh, mm] = a.clock.split(":").map(Number);
+      if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
+      const close = nyDateTimeToEpoch(date, hh * 60 + mm), left = Number(/(\d+) sn kaldı/.exec(a.text)?.[1] ?? 60);
+      addWarn(close - Math.min(299, Math.max(1, left)), sd(a.side), a.text);
+    }
+    for (const a of track?.alerts ?? []) if (a.level === "HAZIRLAN") addWarn(a.t + 300, sd(a.side), a.text);
+    if (prewarn && nowSec) addWarn(nowSec, sd(prewarn.side), prewarn.text);
+    for (const t of track?.trades ?? []) {
+      out.push({ t: t.entryTime + 299, kind: "entry", side: t.side, text: `${t.tag} giriş ${t.entry.toFixed(2)}` });
+      if (t.exitTime != null) out.push({ t: t.exitTime + 299, kind: "exit", side: t.side, text: `çıkış ${t.exit?.toFixed(2) ?? ""} ${t.exitReason ?? ""}` });
+    }
+    for (const r of todayOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key]);
+
   const brief = useMemo(() => marketBrief({
     steps: track?.steps ?? [],
     prewarn,
@@ -1638,6 +1677,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "karar": return (
         <Fragment key={k}>
           <MarketBriefPanel brief={brief} />
+          <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} />
           <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
@@ -1784,6 +1824,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       <div className="flex flex-col gap-1.5">
         {panes ? panes.map(renderPane) : <>
         <MarketBriefPanel brief={brief} />
+        {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
+        <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
         <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
         {prewarn && (
