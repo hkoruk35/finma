@@ -1,8 +1,8 @@
 {
   "ticker": "ATEN",
   "company": "A10 Networks, Inc.",
-  "date": "2026-12-20",
-  "generated_at": "2026-12-20T02:42:17.164Z",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T01:43:39.306Z",
   "sector": "Technology",
   "industry": "Software - Infrastructure",
   "price": {
@@ -14,12 +14,12 @@
     "change_pct": 9.08417787620511,
     "change_pct_1w": 16.35070868699384,
     "change_pct_1m": 20.54009495536981,
-    "change_pct_1y": 141.47541239901736,
+    "change_pct_1y": 146.04677549740808,
     "volume": 7416000,
     "avg_volume_30d": 57678200
   },
   "scores": {
-    "master_score": 82,
+    "master_score": 88,
     "technical_score": 95,
     "fundamental_score": 79.7,
     "momentum_score": 63,
@@ -28,18 +28,18 @@
     "score_type": "HIGH_CONVICTION",
     "micro_15m": {
       "is_valid": true,
-      "score_bonus": -2,
-      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.82%)"
     }
   },
   "technical": {
-    "rsi_14": 77.04076662429935,
+    "rsi_14": 77.04076664955008,
     "macd": 0.1,
     "macd_signal": 0.1,
     "macd_histogram": 0,
-    "ema_20": 36.39076606056693,
-    "ema_50": 32.417550460836516,
-    "ema_200": 28.159307747221245,
+    "ema_20": 36.39076606056274,
+    "ema_50": 32.4175356499519,
+    "ema_200": 28.131677111434296,
     "ema_stack_bullish": true,
     "bb_upper": 46.399498558044435,
     "bb_middle": 44.189998626708984,
@@ -52,14 +52,14 @@
     "52w_low": 16.799999237060547
   },
   "fundamental": {
-    "pe_ratio": 63.12857,
-    "pb_ratio": 13.668419,
+    "pe_ratio": 65.27143,
+    "pb_ratio": 14.132384,
     "gross_margin": 0.79016995,
     "operating_margin": 0.1733,
     "net_margin": 0.14659001,
-    "market_cap": 3534012160,
+    "market_cap": 3653971712,
     "revenue_growth_ttm": 0.226,
-    "fcf_yield": 0.013560967486880408,
+    "fcf_yield": 0.013115762183546976,
     "institutional_ownership_pct": 0.99603,
     "dividend_rate": 0.24,
     "dividend_yield": 0.0058999998
@@ -80,9 +80,9 @@
       "confidence": 0
     },
     "entry_condition": "Hesaplanan giriş aralığı $40.97 – $44.45 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $44.73 direnci veya $40.45 desteği üzerindeki seyri takip edilebilir.",
-    "stop_rationale": "Hesaplanan stop-loss seviyesi $39.15 olarak belirlenmiştir. Fiyatın EMA20 ($36.39) veya günlük VWAP ($44.14) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $39.15 olarak belirlenmiştir. Fiyatın EMA20 ($36.39) veya günlük VWAP ($45.15) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
-    "rationale_vwap": "Fiyat gün içi VWAP'ın ($44.14) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($45.15) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
     "rationale_volume": "Hacim 30 günlük ortalamanın 1.6 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
     "rationale_rsi": "RSI 77 seviyesi ile aşırı alım bölgesinde — kısa vadede konsolidasyon veya momentum duraklaması gözlenebilir."
   }

@@ -1,0 +1,89 @@
+{
+  "ticker": "TGLS",
+  "company": "Tecnoglass Holdings Inc.",
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T23:22:00.950Z",
+  "sector": "Basic Materials",
+  "industry": "Building Materials",
+  "price": {
+    "current": 55.939998626708984,
+    "open": 55.40999984741211,
+    "high": 56.02000045776367,
+    "low": 54.85089874267578,
+    "prev_close": 55.400001525878906,
+    "change_pct": 0.974723981871788,
+    "change_pct_1w": 2.136202591138494,
+    "change_pct_1m": -2.645319321236153,
+    "change_pct_1y": 10.750347427473358,
+    "volume": 180802,
+    "avg_volume_30d": 21184402
+  },
+  "scores": {
+    "master_score": 73,
+    "technical_score": 100,
+    "fundamental_score": 53.3,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 57.841034527101286,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 54.27247807678971,
+    "ema_50": 49.43939876601141,
+    "ema_200": 45.25957784450469,
+    "ema_stack_bullish": true,
+    "bb_upper": 58.736998558044434,
+    "bb_middle": 55.939998626708984,
+    "bb_lower": 53.142998695373535,
+    "bb_width": 10,
+    "atr": 2.43,
+    "atr_pct": 4.35,
+    "rvol": 0.6832863160357324,
+    "52w_high": 59.900001525878906,
+    "52w_low": 34.04999923706055
+  },
+  "fundamental": {
+    "pe_ratio": 24.86222,
+    "pb_ratio": 3.0436912,
+    "gross_margin": 0.37273,
+    "operating_margin": 0.13924,
+    "net_margin": 0.090220004,
+    "market_cap": 2481751040,
+    "revenue_growth_ttm": 0.192,
+    "fcf_yield": -0.027737673477513682,
+    "institutional_ownership_pct": 0.5312,
+    "dividend_rate": 0.6,
+    "dividend_yield": 0.0109
+  },
+  "scores_detail": {
+    "entry_range_low": 54.48,
+    "entry_range_high": 56.18,
+    "target_range_low": 59.9,
+    "target_range_high": 63.63,
+    "target_1": 59.9,
+    "target_2": 61.1,
+    "target_3": 63.63,
+    "stop_loss": 52.78,
+    "risk_reward_ratio": 2.26,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $54.48 – $56.18 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $57.48 direnci veya $53.99 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $52.78 olarak belirlenmiştir. Fiyatın EMA20 ($54.27) veya günlük VWAP ($55.64) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($55.64) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 58 seviyesinde pozitif momentumu destekliyor."
+  }
+}

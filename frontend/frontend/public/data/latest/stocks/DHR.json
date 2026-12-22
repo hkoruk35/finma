@@ -1,8 +1,8 @@
 {
   "ticker": "DHR",
   "company": "Danaher Corporation",
-  "date": "2026-12-21",
-  "generated_at": "2026-12-21T22:06:41.397Z",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T03:07:34.674Z",
   "sector": "Healthcare",
   "industry": "Diagnostics & Research",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 6.668457402529442,
     "change_pct_1m": 1.222309202315409,
     "change_pct_1y": 6.07543314561394,
-    "volume": 3547359,
-    "avg_volume_30d": 99056859
+    "volume": 3561700,
+    "avg_volume_30d": 99071200
   },
   "scores": {
     "master_score": 88,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 5.66,
     "atr_pct": 2.37,
-    "rvol": 1.2681661347650848,
+    "rvol": 1.2688510889138316,
     "52w_high": 242.8000030517578,
     "52w_low": 160.92999267578125
   },

@@ -1,0 +1,89 @@
+{
+  "ticker": "R",
+  "company": "Ryder System, Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T03:07:28.729Z",
+  "sector": "Industrials",
+  "industry": "Rental & Leasing Services",
+  "price": {
+    "current": 270.6300048828125,
+    "open": 268.7099914550781,
+    "high": 271.05999755859375,
+    "low": 267.30999755859375,
+    "prev_close": 269.1099853515625,
+    "change_pct": 0.5648320813009826,
+    "change_pct_1w": -2.6755860917900067,
+    "change_pct_1m": -8.161391472352014,
+    "change_pct_1y": 41.276888876568854,
+    "volume": 204800,
+    "avg_volume_30d": 9192000
+  },
+  "scores": {
+    "master_score": 60,
+    "technical_score": 60,
+    "fundamental_score": 61.55,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 42.876920349193526,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 278.4687221534569,
+    "ema_50": 273.8472178977456,
+    "ema_200": 251.18793953208797,
+    "ema_stack_bullish": true,
+    "bb_upper": 284.16150512695316,
+    "bb_middle": 270.6300048828125,
+    "bb_lower": 257.09850463867184,
+    "bb_width": 10,
+    "atr": 8.32,
+    "atr_pct": 3.07,
+    "rvol": 1.0159921671018277,
+    "52w_high": 307.0400085449219,
+    "52w_low": 185.02000427246094
+  },
+  "fundamental": {
+    "pe_ratio": 20.409502,
+    "pb_ratio": 3.474337,
+    "gross_margin": 0.19601,
+    "operating_margin": 0.08019,
+    "net_margin": 0.03975,
+    "market_cap": 10343131136,
+    "revenue_growth_ttm": 0.083,
+    "fcf_yield": 0.14839558619321366,
+    "institutional_ownership_pct": 0.97857004,
+    "dividend_rate": 4.04,
+    "dividend_yield": 0.0152
+  },
+  "scores_detail": {
+    "entry_range_low": 266.82,
+    "entry_range_high": 271.46,
+    "target_range_low": 282.6,
+    "target_range_high": 309.51,
+    "target_1": 282.6,
+    "target_2": 296.05,
+    "target_3": 309.51,
+    "stop_loss": 257.1,
+    "risk_reward_ratio": 2.24,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $266.82 – $271.46 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $281.00 direnci veya $265.15 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $257.10 olarak belirlenmiştir. Fiyatın EMA200 ($251.19) veya günlük VWAP ($269.16) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($273.85) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($269.16) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 43 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

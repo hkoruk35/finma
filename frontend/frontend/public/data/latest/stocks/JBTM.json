@@ -1,0 +1,89 @@
+{
+  "ticker": "JBTM",
+  "company": "JBT Marel Corporation",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T01:43:56.936Z",
+  "sector": "Industrials",
+  "industry": "Specialty Industrial Machinery",
+  "price": {
+    "current": 128.14999389648438,
+    "open": 127.11000061035156,
+    "high": 130.2100067138672,
+    "low": 124.19000244140625,
+    "prev_close": 127.62999725341797,
+    "change_pct": 0.4074250993157337,
+    "change_pct_1w": 4.034740687608006,
+    "change_pct_1m": 3.5974107178871866,
+    "change_pct_1y": -16.995923050002553,
+    "volume": 1318900,
+    "avg_volume_30d": 13688400
+  },
+  "scores": {
+    "master_score": 84,
+    "technical_score": 90,
+    "fundamental_score": 63.2,
+    "momentum_score": 99,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 62.182859175135036,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 124.30297220246324,
+    "ema_50": 121.3346296558334,
+    "ema_200": 126.65913638880423,
+    "ema_stack_bullish": false,
+    "bb_upper": 134.5574935913086,
+    "bb_middle": 128.14999389648438,
+    "bb_lower": 121.74249420166015,
+    "bb_width": 10,
+    "atr": 3.92,
+    "atr_pct": 3.06,
+    "rvol": 1.645656176032261,
+    "52w_high": 170.19000244140625,
+    "52w_low": 102.97000122070312
+  },
+  "fundamental": {
+    "pe_ratio": 34.45479,
+    "pb_ratio": 1.5202724,
+    "gross_margin": 0.35461,
+    "operating_margin": 0.103360005,
+    "net_margin": 0.05014,
+    "market_cap": 6617139712,
+    "revenue_growth_ttm": -0.007,
+    "fcf_yield": 0.04641922482654693,
+    "institutional_ownership_pct": 1.1371701,
+    "dividend_rate": 0.4,
+    "dividend_yield": 0.0031
+  },
+  "scores_detail": {
+    "entry_range_low": 124.98,
+    "entry_range_high": 128.54,
+    "target_range_low": 133.1,
+    "target_range_high": 145.78,
+    "target_1": 133.1,
+    "target_2": 139.44,
+    "target_3": 145.78,
+    "stop_loss": 121.74,
+    "risk_reward_ratio": 2.52,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $124.98 – $128.54 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $130.21 direnci veya $124.20 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $121.74 olarak belirlenmiştir. Fiyatın EMA50 ($121.33) veya günlük VWAP ($129.16) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($121.33) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($129.16) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 1.6 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
+    "rationale_rsi": "RSI 62 seviyesinde pozitif momentumu destekliyor."
+  }
+}

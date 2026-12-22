@@ -1,8 +1,8 @@
 {
   "ticker": "VOD",
   "company": "Vodafone Group Public Limited Company",
-  "date": "2026-12-20",
-  "generated_at": "2026-12-20T19:48:55.291Z",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T01:15:10.378Z",
   "sector": "Communication Services",
   "industry": "Telecom Services",
   "price": {
@@ -14,7 +14,7 @@
     "change_pct": 1.1457689671464357,
     "change_pct_1w": 7.437460340141261,
     "change_pct_1m": 13.176640929460229,
-    "change_pct_1y": 24.14062583236954,
+    "change_pct_1y": 23.753895284184544,
     "volume": 4354500,
     "avg_volume_30d": 146094100
   },
@@ -33,13 +33,13 @@
     }
   },
   "technical": {
-    "rsi_14": 67.69849665905355,
+    "rsi_14": 67.69849665100892,
     "macd": 0.1,
     "macd_signal": 0.1,
     "macd_histogram": 0,
-    "ema_20": 14.823035521047284,
-    "ema_50": 15.060507353908312,
-    "ema_200": 15.141537922262387,
+    "ema_20": 14.823035521047778,
+    "ema_50": 15.060509096362882,
+    "ema_200": 15.144788580737213,
     "ema_stack_bullish": false,
     "bb_upper": 16.684500360488894,
     "bb_middle": 15.890000343322754,
@@ -49,17 +49,17 @@
     "atr_pct": 2.29,
     "rvol": 1.2282795814478478,
     "52w_high": 17.709999084472656,
-    "52w_low": 12.789999961853027
+    "52w_low": 12.819999694824219
   },
   "fundamental": {
     "pe_ratio": 0,
-    "pb_ratio": 1.5274632,
+    "pb_ratio": 1.5447661,
     "gross_margin": 0.31741,
     "operating_margin": 0.07533,
     "net_margin": -0.14085001,
-    "market_cap": 36818202624,
+    "market_cap": 37235273728,
     "revenue_growth_ttm": 0.114,
-    "fcf_yield": 0.17370144787652306,
+    "fcf_yield": 0.1717558235429551,
     "institutional_ownership_pct": 0.08219,
     "dividend_rate": 0.53,
     "dividend_yield": 0.0336
@@ -80,9 +80,9 @@
       "confidence": 0
     },
     "entry_condition": "Hesaplanan giriş aralığı $15.67 – $15.93 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $15.97 direnci veya $15.60 desteği üzerindeki seyri takip edilebilir.",
-    "stop_rationale": "Hesaplanan stop-loss seviyesi $15.10 olarak belirlenmiştir. Fiyatın EMA50 ($15.06) veya günlük VWAP ($15.88) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $15.10 olarak belirlenmiştir. Fiyatın EMA50 ($15.06) veya günlük VWAP ($16.02) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat 50 günlük EMA'nın ($15.06) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
-    "rationale_vwap": "Fiyat gün içi VWAP'ın ($15.88) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($16.02) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
     "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
     "rationale_rsi": "RSI 68 seviyesinde pozitif momentumu destekliyor."
   }
