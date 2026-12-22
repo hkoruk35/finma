@@ -396,6 +396,116 @@
       "change_pct": 5.75,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 44.0 | System: BREAKOUT"
+    },
+    {
+      "ticker": "ABG",
+      "company": "ABG",
+      "sector": "Consumer Cyclical",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 209.16000366210938,
+      "change_pct": 1.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "IDXX",
+      "company": "IDXX",
+      "sector": "Healthcare",
+      "master_score": 48.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 725.1649780273438,
+      "change_pct": 0.82,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "WSE",
+      "company": "WSE",
+      "sector": "Technology",
+      "master_score": 48.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 12.234999656677246,
+      "change_pct": -0.29,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "PLTR",
+      "company": "PLTR",
+      "sector": "Technology",
+      "master_score": 47.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 205.72999572753906,
+      "change_pct": -0.63,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 47.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "DAL",
+      "company": "DAL",
+      "sector": "Industrials",
+      "master_score": 47.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 82.4800033569336,
+      "change_pct": 0.33,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 47.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "FCN",
+      "company": "FCN",
+      "sector": "Industrials",
+      "master_score": 46.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 207.50750732421875,
+      "change_pct": 0.41,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 46.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "SIRI",
+      "company": "SIRI",
+      "sector": "Communication Services",
+      "master_score": 45.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 32.59000015258789,
+      "change_pct": 0.74,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 45.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "SVV",
+      "company": "SVV",
+      "sector": "Consumer Cyclical",
+      "master_score": 33.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 9.729999542236328,
+      "change_pct": 1.14,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 33.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "ANF",
+      "company": "ANF",
+      "sector": "Consumer Cyclical",
+      "master_score": 32.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 182.50999450683594,
+      "change_pct": 1.67,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 32.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "GDDY",
+      "company": "GDDY",
+      "sector": "Technology",
+      "master_score": 32.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 104.15499877929688,
+      "change_pct": 2.85,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 32.5 | System: DEFAULT"
     }
   ]
 }
