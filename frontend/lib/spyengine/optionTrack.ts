@@ -81,7 +81,13 @@ export const OPT_LIMIT_PCT = 0.12;
 export const OPT_LIMIT_MIN = 3;
 export const OPT_LIMIT_FROM = "2026-12-17";
 export const OPT_LIMIT_SYMS: ReadonlySet<string> = new Set(["SPY", "QQQ", "IWM"]);
-export const usesLimit = (sym: string, date: string, dte: number) => dte === 0 && OPT_LIMIT_SYMS.has(sym) && date >= OPT_LIMIT_FROM;
+/**
+ * v3.60 (2026-12-22, KULLANICI KARARI: "tetikte al") — SPY'da limit/3 dk bekleme ve 3. dakika teyidi YOK: alış tetik anında, o anki primle.
+ *   Kural 17 Ara'da başlayınca 20 işlemin 16'sı 3 dk geç alınmıştı; 17–22 Ara SPY kayıtları da tetik alışıyla yeniden hesaplandı.
+ *   ÖLÇÜM: gerçek 20 işlem iki yolda da ort. +%15,2 (19'u +%20) · model 221 işlem (SPY+QQQ+IWM) tetikte −%8,2, limit −%2,3, limit+teyit +%4,1.
+ */
+export const OPT_TRIGGER_SYMS: ReadonlySet<string> = new Set(["SPY"]);
+export const usesLimit = (sym: string, date: string, dte: number) => dte === 0 && OPT_LIMIT_SYMS.has(sym) && !OPT_TRIGGER_SYMS.has(sym) && date >= OPT_LIMIT_FROM;
 /** v3.52: 3. dakika teyidi (kayıtlarda bu günden) */
 export const OPT_CHECK_FROM = "2026-12-21";
 export const usesCheck = (sym: string, date: string, dte: number) => usesLimit(sym, date, dte) && date >= OPT_CHECK_FROM;
@@ -99,42 +105,6 @@ export const OPT_SQ_MIN = 12;
 export const OPT_SQ_ATR = 1.1;
 export const OPT_CUT_FROM = "2026-12-17";
 export const usesCut = (sym: string, date: string, dte: number) => dte === 0 && OPT_LIMIT_SYMS.has(sym) && date >= OPT_CUT_FROM;
-/**
- * v3.59 (2026-12-22, KULLANICI KURALI: "momentum kaybolduğu anda kapanması gerekir, taşınması gerekmiyor, testereye düşmüş işlemi
- *   taşımanın anlamı yok") — MOMENTUM ÇIKIŞI, OPT_MOM_FROM gününden, 0DTE SPY/QQQ/IWM. Pozisyon üç şeyden ilkiyle KAPANIR:
- *   · KÂR AL: prim alışın %20 üstüne değdi (sonrası taşınmaz).
- *   · KÂR KİLİDİ: prim alışın %10 üstünü gördükten sonra %5 üstüne döndü.
- *   · MOMENTUM: alış dakikasından sonraki iki dayanak 1m mumu art arda EMA8'in ters tarafında kapandı (ve sonraki her böyle çift).
- *   ÖLÇÜM (işlem başına ort., sona kadar tutma → bu kural): model primli 221 işlem (19 Kas–15 Ara) −1,8 → +2,2 · en kötü −100 → −41.
- *     Gerçek primli 21 işlem (16–22 Ara) +15,4 → +5,0 · en kötü −76 → −30 (bu hafta taşınanlar toparlamıştı).
- *     Elenen: 5m EMA8 kapanışı — geç kalıyor (en kötü −61; 22 Ara 10:10'daki +%20'lik işlemi −%52'ye çeviriyordu).
- */
-export const OPT_MOM_FROM = "2026-12-22";
-export const OPT_LOCK_ARM = 0.1;
-export const OPT_LOCK_PCT = 0.05;
-export const usesMom = (sym: string, date: string, dte: number) => dte === 0 && OPT_LIMIT_SYMS.has(sym) && date >= OPT_MOM_FROM;
-export type ExitWhy = "kâr al" | "kâr kilidi" | "momentum";
-export const EXIT_TEXT: Record<ExitWhy, string> = {
-  "kâr al": "kâr alındı",
-  "kâr kilidi": `kâr kilidi: +%${Math.round(OPT_LOCK_ARM * 100)} sonrası +%${Math.round(OPT_LOCK_PCT * 100)}'e döndü`,
-  momentum: "momentum kayboldu: 1 dakikalıkta art arda 2 kapanış EMA8'in tersinde",
-};
-/** ters kapanışın mumu (başlangıç, sn) ve ondan önceki ters kapanışlı mum */
-export interface WeakMin { t: number; prev: number }
-/** v3.59 momentum sinyali: dayanağın normal seanstaki kapanmış 1m mumlarında ([başlangıç, kapanış], eskiden yeniye) EMA8'in tersinde art arda kapanışlar */
-export function weakMinutes(side: OptSide, rows: [number, number][]): WeakMin[] {
-  const out: WeakMin[] = [];
-  let ema: number | null = null, prev: number | null = null;
-  for (const [t, c] of rows) {
-    const m = nyParts(t).minutes;
-    if (m < 570 || m >= 960) continue;
-    ema = ema == null ? c : ema + ((c - ema) * 2) / 9;
-    const bad = side === "CALL" ? c < ema : c > ema;
-    if (bad && prev != null) out.push({ t, prev });
-    prev = bad ? t : null;
-  }
-  return out;
-}
 /** gerçek (Tradier) prim kaynağı olan motorlar — KULLANICI KURALI 2026-12-16: yalnız SPY (tradier.ts ile aynı) */
 export const usesRealPrem = (sym: string) => sym === "SPY";
 export const limitOf = (prem: number) => Math.max(0.01, Math.round(prem * (1 - OPT_LIMIT_PCT) * 100) / 100);
@@ -209,10 +179,6 @@ export interface OptRec {
   status: OptStatus;
   /** kaynak: "page" = canlı sayfanın motor işlemi (asıl kayıt) · "server" = sunucuda Yahoo 5m ile yeniden oynatma (sayfa verisi olmayan gün) */
   by?: "page" | "server";
-  /** v3.59 momentum çıkışı: pozisyonu kapatan neden (kural uygulanan kayıtta; açıkken null) */
-  exit?: ExitWhy | null;
-  /** v3.59: motorun takip sonu (15m dönüş / seans) — çıkış daha erken olsa da gerçek primle yeniden hesap bunu kullanır */
-  horizon?: { t: number; reason: string; under: number } | null;
   /** sonuç (alış primine göre) — takip içinde TP: +0,20 · süre sınırında kapanış primi · yoksa takip sonu primi; açıkken null */
   resultPct: number | null;
   updatedAt: number;
@@ -265,8 +231,8 @@ export function modelPick(t: TrackTrade, cfg: TrackCfg, date: string, iv: number
 }
 
 /** prim yolunun bir parçası (1m; 1m yoksa 5m): lehte/aleyhte uç ve kapanış primi + dayanak */
-interface PremSub { /** dilimin açılış primi (kilit boşlukla geçilirse) */ open?: number; t: number; len: number; fav: number; adv: number; close: number; ufav: number; uadv: number; uclose: number; /** dayanak fiyatı biliniyor */ u: boolean }
-type RecBase = Omit<OptRec, "buy" | "trig" | "limit" | "fill" | "pending" | "chaseMax" | "tpPrem" | "tp" | "tps" | "cutAt" | "cut" | "m5x" | "peak" | "low" | "end" | "status" | "resultPct" | "stopPrem" | "stop" | "exit" | "horizon">;
+interface PremSub { t: number; len: number; fav: number; adv: number; close: number; ufav: number; uadv: number; uclose: number; /** dayanak fiyatı biliniyor */ u: boolean }
+type RecBase = Omit<OptRec, "buy" | "trig" | "limit" | "fill" | "pending" | "chaseMax" | "tpPrem" | "tp" | "tps" | "cutAt" | "cut" | "m5x" | "peak" | "low" | "end" | "status" | "resultPct" | "stopPrem" | "stop">;
 
 /** `te` anında bilinen son kapanmış 5m mum; mum henüz gelmediyse "wait" (90 sn'den uzun süre gelmezse eldeki sonuncu) */
 function m5xAt(m5x: OptRec["m5x"], te: number, nowSec: number): [number, number, number, number] | "wait" | null {
@@ -300,7 +266,7 @@ export function entryCheck(side: OptSide, u1: U1, t0: number, last: number): Ent
 function asSkip(r: OptRec, skip: NonNullable<OptRec["skip"]>): OptRec {
   const trig = r.trig ?? r.buy;
   const out: OptRec = { ...r, buy: trig, trig, tp: null, tps: { "30": null, "40": null, "50": null }, peak: null, low: null, end: null, status: "AÇIK", resultPct: null, skip };
-  delete out.fill; delete out.exit; delete out.horizon; delete out.cut; delete out.cutAt; delete out.m5x; delete out.pending;
+  delete out.fill; delete out.cut; delete out.cutAt; delete out.m5x; delete out.pending;
   return out;
 }
 
@@ -330,7 +296,7 @@ export function carryGate(recs: OptRec[]): OptRec[] {
 /** sayfada bir kez verilen çıkış önerisi — veri sonradan düzeltilse de geri alınmaz */
 export interface CutLock { t: number; why: CutWhy }
 
-function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t: number; reason: string; prem: number; under: number } | null; stopPrem: number; useLimit: boolean; useCut: boolean; m5x: NonNullable<OptRec["m5x"]>; lock?: CutLock | null; /** v3.52 3. dakika teyidi (dayanak 1m) */ u1?: U1 | null; /** v3.59 momentum çıkışı · dayanağın ters 1m kapanışları */ useMom?: boolean; weak?: WeakMin[] }): OptRec {
+function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t: number; reason: string; prem: number; under: number } | null; stopPrem: number; useLimit: boolean; useCut: boolean; m5x: NonNullable<OptRec["m5x"]>; lock?: CutLock | null; /** v3.52 3. dakika teyidi (dayanak 1m) */ u1?: U1 | null }): OptRec {
   const { trig, subs } = p;
   let buy = trig, from = 0, fill: OptRec["fill"], limit: number | undefined, pending = false, skip: OptRec["skip"] = null;
   // limit yalnız 1m yol varken uygulanabilir (5m mumda sıra bilinmez)
@@ -382,9 +348,6 @@ function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t:
     }
     return m >= OPT_CUT_MIN && !favM5(base.side, c) ? "süre" : null;
   };
-  // v3.59: kapanış olayı · kilit kuruldu mu (kurulduğu dakikada çıkış sayılmaz: sıra bilinmez)
-  let out: (OptEvent & { why: ExitWhy }) | null = null, armed = false;
-  const armPrem = buy.prem * (1 + OPT_LOCK_ARM), lockPrem = r2(buy.prem * (1 + OPT_LOCK_PCT));
   if (!pending) for (const x of subs.slice(from)) {
     const tm = x.t + x.len / 2;
     if (x.fav >= tpPrem) tp ??= ev(tm, tpPrem, x.ufav);
@@ -400,20 +363,10 @@ function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t:
       const why = whyCut(x);
       if (why) cut = { ...ev(x.t + x.len, x.close, x.uclose), pct: pct(x.close), why };
     }
-    if (p.useMom) {
-      const te = x.t + x.len;
-      if (tp) out = { ...tp, why: "kâr al" };
-      else if (armed && x.adv <= lockPrem) out = { ...ev(tm, Math.min(lockPrem, x.open ?? lockPrem), x.uadv), why: "kâr kilidi" };
-      else if (p.weak?.some((w) => w.t >= x.t && w.t < te && w.prev > Math.floor(buy.t / 60) * 60)) out = { ...ev(te, x.close, x.uclose), why: "momentum" };
-      if (x.fav >= armPrem) armed = true;
-      if (out) break; // pozisyon kapandı: sonrası izlenmez
-    }
   }
   const rp = (v: number) => Math.round(v * 1000) / 1000;
   if (cut) cut.pct = rp(cut.pct);
-  const end = out ? { t: out.t, clock: out.clock, prem: out.prem, under: out.under, reason: EXIT_TEXT[out.why], pct: rp(pct(out.prem)) }
-    : p.end && !pending ? { ...ev(p.end.t, p.end.prem, p.end.under), reason: p.end.reason, pct: rp(pct(p.end.prem)) } : null;
-  const horizon = p.end && !pending ? { t: p.end.t, reason: p.end.reason, under: p.end.under } : null;
+  const end = p.end && !pending ? { ...ev(p.end.t, p.end.prem, p.end.under), reason: p.end.reason, pct: rp(pct(p.end.prem)) } : null;
   let status: OptStatus = "AÇIK";
   let resultPct: number | null = null;
   if (tp) { status = "TP ALINDI"; resultPct = OPT_TP_PCT; }
@@ -422,7 +375,6 @@ function buildRec(base: RecBase, p: { trig: OptEvent; subs: PremSub[]; end: { t:
     ...base, buy, chaseMax: r2(buy.prem * (1 + OPT_CHASE_PCT)), tpPrem, tp, stopPrem: p.stopPrem, stop: null,
     peak: peak ? { ...peak, pct: rp(peak.pct) } : null, low: low ? { ...low, pct: rp(low.pct) } : null,
     end, status, resultPct, trig, tps, ...(limit != null ? { limit } : {}), ...(fill ? { fill } : {}), ...(cutAt != null ? { cutAt, cut, m5x: p.m5x } : {}), ...(pending ? { pending } : {}),
-    ...(p.useMom && !pending ? { exit: out?.why ?? null, horizon } : {}),
   };
 }
 
@@ -452,19 +404,18 @@ export function trackOption(p: {
     const k = f.time - (f.time % 300);
     (fineBy.get(k) ?? fineBy.set(k, []).get(k)!).push(f);
   }
-  const mom = usesMom(p.sym, p.date, pick.dte);
-  const mk = (t: number, len: number, h: number, l: number, c: number, o: number): PremSub => {
+  const mk = (t: number, len: number, h: number, l: number, c: number): PremSub => {
     const tm = t + len / 2, fav = d > 0 ? h : l, adv = d > 0 ? l : h;
-    return { open: pr(o, t), t, len, fav: pr(fav, tm), adv: pr(adv, tm), close: pr(c, t + len), ufav: fav, uadv: adv, uclose: c, u: true };
+    return { t, len, fav: pr(fav, tm), adv: pr(adv, tm), close: pr(c, t + len), ufav: fav, uadv: adv, uclose: c, u: true };
   };
-  const fineSubs = (k: number) => (fineBy.get(k) ?? []).sort((a, c) => a.time - c.time).map((f) => mk(f.time, 60, f.high, f.low, f.close, f.open));
+  const fineSubs = (k: number) => (fineBy.get(k) ?? []).sort((a, c) => a.time - c.time).map((f) => mk(f.time, 60, f.high, f.low, f.close));
   const subs: PremSub[] = [];
   let end: { t: number; reason: string; prem: number; under: number } | null = null;
   const bars = p.steps.filter((s) => !s.pre && s.t >= buyT && s.t + 300 <= p.nowSec);
   for (const b of bars) {
     const tc = b.t + 300;
     const fs = fineSubs(b.t);
-    subs.push(...(fs.length >= 3 ? fs : [mk(b.t, 300, b.high, b.low, b.price, b.open)]));
+    subs.push(...(fs.length >= 3 ? fs : [mk(b.t, 300, b.high, b.low, b.price)]));
     if (b.side15 === -d) { end = { t: tc, reason: `15m yön ${d > 0 ? "aşağı" : "yukarı"} döndü`, prem: pr(b.price, tc), under: b.price }; break; }
     if (b.min + 5 >= trackEndMin(p.date) || (pick.dte === 0 && nyParts(tc).minutes >= rthCloseMinOf(p.date))) { end = { t: tc, reason: "seans sonu", prem: pr(b.price, tc), under: b.price }; break; }
   }
@@ -478,8 +429,7 @@ export function trackOption(p: {
   };
   const u1m = usesCheck(p.sym, p.date, pick.dte) && p.fine?.length ? new Map(p.fine.filter((f) => f.time + 60 <= p.nowSec).map((f) => [f.time, f])) : null;
   return buildRec(base, { trig: ev(buyT, pr(trade.entry, buyT), trade.entry), subs, end, stopPrem: r2(pr(trade.stop0, buyT)), useLimit, useCut: usesCut(p.sym, p.date, pick.dte), lock: p.lock,
-    u1: u1m ? (t) => u1m.get(t) : null, useMom: mom,
-    weak: mom && p.fine ? weakMinutes(side, p.fine.filter((f) => f.time + 60 <= p.nowSec).map((f) => [f.time, f.close])) : undefined,
+    u1: u1m ? (t) => u1m.get(t) : null,
     m5x: p.steps.filter((s) => !s.pre && s.t >= trade.entryTime && s.t <= buyT + 3000 && s.t + 300 <= p.nowSec && s.ema8 != null && s.atr5 != null).map((s) => [s.t, s.price, s.ema8 as number, s.atr5 as number]),
   });
 }
@@ -495,18 +445,16 @@ export function applyReal(rec: OptRec, bars: PremBar[], nowSec: number, under?: 
   const t0 = (rec.trig ?? rec.buy).t, S0 = (rec.trig ?? rec.buy).under;
   const prev = bars.filter((b) => b[0] < t0).at(-1);
   if (!prev || t0 - prev[0] > 300) return null;
-  // v3.59: kayıt momentum çıkışıyla erken kapanmış olabilir — gerçek primle hesap motorun takip sonuna kadar bakar
-  const hz = rec.exit !== undefined ? rec.horizon ?? null : rec.end;
-  const endT = hz?.t ?? Infinity;
+  const endT = rec.end?.t ?? Infinity;
   const up = rec.side === "CALL";
   const subs: PremSub[] = [];
-  for (const [t, o, h, l, c] of bars) {
+  for (const [t, , h, l, c] of bars) {
     if (t < t0 || t >= endT || t + 60 > nowSec) continue;
     const u = under?.get(t);
-    subs.push({ open: o, t, len: 60, fav: h, adv: l, close: c, ufav: u ? (up ? u.high : u.low) : S0, uadv: u ? (up ? u.low : u.high) : S0, uclose: u?.close ?? S0, u: !!u });
+    subs.push({ t, len: 60, fav: h, adv: l, close: c, ufav: u ? (up ? u.high : u.low) : S0, uadv: u ? (up ? u.low : u.high) : S0, uclose: u?.close ?? S0, u: !!u });
   }
   const last = subs.at(-1);
-  if (hz && (!last || endT - last.t > 600)) return null;
+  if (rec.end && (!last || endT - last.t > 600)) return null;
   const T0 = yearsToExpiry(rec.expiry, t0);
   const iv = impliedVol(rec.side, prev[4], S0, rec.strike, T0) ?? rec.iv;
   // eski olay alanları taşınmaz
@@ -515,9 +463,8 @@ export function applyReal(rec: OptRec, bars: PremBar[], nowSec: number, under?: 
     { v, id, date, sym, tradeId, tag, side, dte, strike, expiry, label, iv: rec.iv, offset: 0, src: "tradier", stopUnder, by, updatedAt: nowSec },
     {
       trig: ev(t0, prev[4], S0), subs,
-      end: hz ? { t: hz.t, reason: hz.reason, prem: last!.close, under: hz.under } : null,
-      stopPrem: r2(bs(side, stopUnder, strike, T0, iv).price), useLimit: usesLimit(sym, date, dte), useCut: usesCut(sym, date, dte), m5x: rec.m5x ?? [], lock, useMom: usesMom(sym, date, dte),
-      weak: usesMom(sym, date, dte) && under?.size ? weakMinutes(side, [...under.values()].filter((u) => u.time + 60 <= nowSec).sort((a, b) => a.time - b.time).map((u) => [u.time, u.close])) : undefined,
+      end: rec.end ? { t: rec.end.t, reason: rec.end.reason, prem: last!.close, under: rec.end.under } : null,
+      stopPrem: r2(bs(side, stopUnder, strike, T0, iv).price), useLimit: usesLimit(sym, date, dte), useCut: usesCut(sym, date, dte), m5x: rec.m5x ?? [], lock,
       u1: usesCheck(sym, date, dte) && under?.size ? (t) => { const u = under.get(t); return u && u.time + 60 <= nowSec ? u : undefined; } : null,
     },
   );

@@ -48,7 +48,7 @@ export default function ContractTabs({ symbol, today, recs, feed, liveOf, nameOf
   m1: Bar[];
   m5: Bar[];
 }) {
-  const open = recs.filter((r) => !r.end);
+  const open = recs.filter((r) => !r.end && !r.tp);
   /** null = otomatik: açık kontrat varsa Takipte, yoksa Arşiv */
   const [view, setView] = useState<"open" | "arch" | null>(null);
   const v = view ?? (open.length ? "open" : "arch");
@@ -98,9 +98,10 @@ export default function ContractTabs({ symbol, today, recs, feed, liveOf, nameOf
   })();
   const under = useMemo(() => new Map<number, number>([...(doc?.under ?? []).map((b): [number, number] => [b[0], b[4]]), ...(isToday ? m1.map((b): [number, number] => [b.time, b.close]) : [])]), [doc, isToday, m1]);
 
-  /** sekmedeki sonuç: açıkken canlı (taşınan dahil), bitince kâr alındıysa +%20, yoksa takip sonu */
+  /** sekmedeki sonuç: kâr alındıysa +%20, açıkken canlı, bitince takip sonu */
   const resOf = (x: OptRec) => {
-    if (x.end) return x.tp ? OPT_TP_PCT : x.end.pct;
+    if (x.tp) return OPT_TP_PCT;
+    if (x.end) return x.end.pct;
     const p = isToday ? liveOf(x)?.now : null;
     return p != null ? p / x.buy.prem - 1 : null;
   };
@@ -128,7 +129,7 @@ export default function ContractTabs({ symbol, today, recs, feed, liveOf, nameOf
             return (
               <button key={x.id} type="button" role="tab" aria-selected={on} onClick={() => setSel(x.id)} className={`whitespace-nowrap rounded-md border px-2.5 py-1.5 text-left ${tabCls(on)}`}>
                 <span className="block font-mono text-[13px] font-bold">{(x.trig ?? x.buy).clock} <span className={x.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{x.strike}{x.side === "CALL" ? "C" : "P"}</span></span>
-                <span className="block text-[11.5px]">{!x.end && !isToday ? "yarım kayıt" : !x.end ? (x.tp ? "kâr alındı, taşınıyor" : "takipte") : x.tp ? "kâr alındı" : x.exit === "kâr kilidi" ? "kâr kilidi" : x.exit === "momentum" ? "momentum çıkışı" : "bitti"}{res != null && <b className={`ml-1 ${res >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{pct(res)}</b>}</span>
+                <span className="block text-[11.5px]">{x.tp ? "kâr alındı" : x.end ? "bitti" : isToday ? "takipte" : "yarım kayıt"}{res != null && <b className={`ml-1 ${res >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{pct(res)}</b>}</span>
               </button>
             );
           })}

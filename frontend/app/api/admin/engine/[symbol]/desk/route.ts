@@ -14,7 +14,7 @@ export const revalidate = 0;
 export const maxDuration = 60;
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
-const ACTIONS = new Set(["open", "cancelBuy", "reprice", "sell", "be", "stop", "target", "retry", "close", "closeAll", "auto", "arm", "disarm", "liveClose"]);
+const ACTIONS = new Set(["open", "cancelBuy", "reprice", "sell", "be", "stop", "target", "retry", "close", "closeAll", "auto", "arm", "disarm"]);
 
 async function guard(req: NextRequest, params: Promise<{ symbol: string }>): Promise<string | NextResponse> {
   if (!isStaffWriteAuthed(req)) return NextResponse.json({ ok: false, error: "Yetkisiz" }, { status: 401 });

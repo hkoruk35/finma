@@ -27,7 +27,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
-import { applyReal, carryGate, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, usesMom, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
+import { applyReal, carryGate, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
 import type { TrackStep, TrackTrade } from "./tracker";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
@@ -82,10 +82,8 @@ export function cleanRec(x: unknown, sym: string): OptRec | null {
   if (r.cutAt != null && !num(r.cutAt)) return null;
   if (r.cut && (!["sıkışma", "süre"].includes(r.cut.why) || !num(r.cut.pct))) return null;
   if (r.m5x != null && !(Array.isArray(r.m5x) && r.m5x.length <= 14 && r.m5x.every((b) => Array.isArray(b) && b.length === 4 && b.every(num)))) return null;
-  if (r.exit != null && !["kâr al", "kâr kilidi", "momentum"].includes(r.exit)) return null;
-  if (r.horizon != null && !(num(r.horizon.t) && num(r.horizon.under) && typeof r.horizon.reason === "string" && r.horizon.reason.length <= 80)) return null;
   const s = JSON.stringify(r);
-  if (s.length > 6000) return null;
+  if (s.length > 3000) return null;
   const c = JSON.parse(s) as OptRec;
   if (c.end) c.end.reason = String(c.end.reason).slice(0, 80);
   c.tag = String(c.tag).slice(0, 16);
@@ -149,8 +147,6 @@ interface DayCtx { sym: string; date: string; steps: TrackStep[]; fine: Bar[]; n
 function completeRec(x: OptRec, c: DayCtx): OptRec {
   const m = followRec(x, c);
   if (!m?.end) return x;
-  // v3.59 momentum çıkışlı kayıt: kapanış yeniden izlemeden aynen gelir (eski olaylarla birleştirilmez)
-  if (usesMom(x.sym, x.date, x.dte)) return { ...m, by: "page", updatedAt: c.nowSec };
   // canlıda yazılan kısım korunur; yeniden izlemeden yalnız kaydın son güncellemesinden sonrası alınır
   const r2 = (v: number) => Math.round(v * 100) / 100, rp = (v: number) => Math.round(v * 1000) / 1000;
   const pctOf = (v: number) => rp(v / x.buy.prem - 1);

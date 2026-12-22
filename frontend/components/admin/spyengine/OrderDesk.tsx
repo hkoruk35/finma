@@ -7,20 +7,18 @@
  *  · AutoPanel (v3.44): otomasyon ayarı ve aç/kapa düğmesi; alımı sunucu yapar (lib/spyengine/orderDeskAuto.ts).
  *  · DeskPositions: bekleyen alış ve açık pozisyon düğmeleri.
  *  · v3.57 ArmCard: erken uyarıda tek dokunuşla TETİKTE AL (tetik gelince sunucu piyasadan alır) · tetikten sonra ŞİMDİ PİYASADAN AL.
- *  · v3.57 DeskBoard: Emirlerim | Tradier sekmesi (motor yönü, emir iletimi sağlığı, canlı fiyatla sonuç).
- *  · v3.58 LiveBoard: Canlı takip — sandbox'taki aynı işlemler gerçek canlı fiyatla sanal hesapta (emir göndermez).
+ *  · DeskBoard: Emirlerim (sandbox) | Emir iletimi (motor yönü, iletim sağlığı) | Canlı takip.
+ *  · v3.60 LiveBoard: sistem tablosundaki kaydın AYNISI (alış, +%20 kâr al, sonuç). Ayrı fiyat hesabı YAPMAZ — kullanıcı kuralı 2026-12-22.
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { nyClock, nyParts } from "@/lib/spyengine/core";
-import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
-  type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type LiveSim, type Target, type Ticket,
+  type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC,
 } from "@/lib/spyengine/orderDesk";
-import { OPT_LOCK_ARM, OPT_LOCK_PCT } from "@/lib/spyengine/optionTrack";
 
 const f2 = (v: number) => v.toFixed(2);
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -43,8 +41,7 @@ export function useOrderDesk(symbol: string, enabled: boolean): Desk {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const url = `/api/admin/engine/${symbol}/desk`;
-  // sandbox'ta kapanan emir canlı takipte hâlâ açık olabilir
-  const live = !!state?.tickets.some((t) => !t.done) || Object.values(state?.live ?? {}).some((v) => v.st === "açık" || v.st === "bekliyor");
+  const live = !!state?.tickets.some((t) => !t.done);
   const denied = useRef(false);
   useEffect(() => {
     if (!enabled) return;
@@ -395,7 +392,6 @@ export function DeskPositions({ desk }: { desk: Desk }) {
   if (!s?.configured || (!s.tickets.length && !s.error)) return null;
   const act = s.tickets.filter((t) => !t.done), done = s.tickets.filter((t) => t.done).reverse();
   const cap = capitalOf(s.tickets, (t) => s.quotes[t.occ]?.bid ?? null), money = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
-  const sims = s.tickets.map((t) => s.live?.[t.id]).filter((v): v is LiveSim => v?.pnl != null);
   const nBuy = s.tickets.filter((t) => t.buy.filled > 0).length;
   return (
     <section className="flex flex-col gap-2">
@@ -414,8 +410,7 @@ export function DeskPositions({ desk }: { desk: Desk }) {
               <div key={k}><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[16px] font-bold ${c}`}>{v}</div></div>
             ))}
           </div>
-          {sims.length > 0 && <div className="text-[12.5px] text-slate-400">Canlı fiyatla karşılığı <b className="text-sky-200">Tradier</b> sekmesinde.</div>}
-          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {nBuy} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; canlı piyasada sonuç farklı olur.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {nBuy} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; gerçek sonuç <b className="text-sky-200">Canlı takip</b> sekmesinde.</div>
         </div>
       )}
       {act.slice().reverse().map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}
@@ -499,19 +494,13 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
   );
 }
 
-/** v3.57 Tradier sekmesi: motor yönü · emir iletimi sağlığı · aynı emirler gerçek canlı fiyatla */
+/** v3.57 Emir iletimi sekmesi: motor yönü · iletim sağlığı */
 function TradierTab({ desk, dir }: { desk: Desk; dir: { text: string; cls: string } | null }) {
   const s = desk.state;
   if (!s) return null;
   const h = s.health, arm = s.auto.arm ?? null, now = h?.at ?? 0;
   const ts = s.tickets.slice().sort((a, b) => a.createdAt - b.createdAt);
-  const rows = ts.map((t) => {
-    const v = s.live?.[t.id] ?? null, bid = s.quotes[t.occ]?.bid ?? null, held = heldOf(t);
-    const sbx = t.buy.avg != null ? realizedOf(t) + (!t.done && held > 0 && bid != null ? (bid - t.buy.avg) * held * 100 : 0) : null;
-    return { t, v, sbx, t0: trigOf(t), fill: fillOf(t) };
-  });
-  const sumS = rows.reduce((a, r) => a + (r.sbx ?? 0), 0), sumL = rows.reduce((a, r) => a + (r.v?.pnl ?? 0), 0);
-  const putS = rows.reduce((a, r) => a + (r.t.buy.avg != null ? r.t.buy.avg * r.t.buy.filled * 100 : 0), 0), putL = rows.reduce((a, r) => a + (r.v?.pnl != null ? r.v.put : 0), 0);
+  const rows = ts.map((t) => ({ t, t0: trigOf(t), fill: fillOf(t) }));
   const syncAge = h && h.syncedAt ? now - h.syncedAt : null;
   const okCls = (ok: boolean | null) => (ok == null ? "text-slate-300" : ok ? "text-emerald-300" : "text-rose-300");
   const th = "px-2 py-1 text-left font-semibold text-slate-400", td = "px-2 py-1 font-mono";
@@ -564,157 +553,74 @@ function TradierTab({ desk, dir }: { desk: Desk; dir: { text: string; cls: strin
         ) : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>}
         <div className="text-[11.5px] leading-snug text-slate-500">Dolum anı sunucunun 4 sn&apos;lik eşitlemesinde görüldüğü andır. Sandbox fiyatı 15 dakika gecikmeli olduğu için dolum fiyatı canlıdan farklıdır; süreler gerçektir.</div>
       </div>
-
-      <div className="flex flex-col gap-1.5">
-        <b className="text-[12.5px] text-slate-300">Gerçek canlı fiyatla işlem yapsaydık</b>
-        {rows.length > 0 ? (
-          <div className="overflow-x-auto rounded-md border border-[#1c2635]">
-            <table className="w-full min-w-[620px] text-[12.5px] text-slate-200">
-              <thead className="bg-[#0f1623]"><tr><th className={th}>Kontrat</th><th className={th}>Sandbox alış</th><th className={th}>Canlı alış</th><th className={th}>Fark</th><th className={th}>Sandbox sonuç</th><th className={th}>Canlı sonuç</th></tr></thead>
-              <tbody>
-                {rows.map(({ t, v, sbx }) => {
-                  const lb = v?.buy?.px ?? null, sb = t.buy.avg;
-                  return (
-                    <tr key={t.id} className="border-t border-[#1c2635] align-top">
-                      <td className={`${td} ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}<div className="font-sans text-[11.5px] text-slate-500">{nyClock(t.createdAt)} · {t.qty} kontrat{t.done ? " · kapandı" : ""}</div></td>
-                      <td className={td}>{sb != null ? `$${f2(sb)}` : "—"}</td>
-                      <td className={td}>{lb != null ? <>${f2(lb)} <span className="font-sans text-slate-500">{nyClock(v!.buy!.t)}</span></> : v ? <span className="font-sans text-slate-400">{v.st === "bekliyor" ? "alış bekliyor" : `alınmazdı${v.why ? `, ${v.why}` : ""}`}</span> : "—"}</td>
-                      <td className={td}>{lb != null && sb != null ? <span className={tone(sb - lb)}>{pct(lb / sb - 1)}</span> : "—"}</td>
-                      <td className={`${td} ${sbx == null ? "" : tone(sbx)}`}>{sbx == null ? "—" : usdS(sbx)}</td>
-                      <td className={`${td} ${v?.pnl == null ? "" : tone(v.pnl)}`}>{v?.pnl == null ? "—" : `${usdS(v.pnl)} (${pct(v.pnl / v.put)})`}{v && v.st === "açık" && <span className="font-sans text-slate-500"> şu an</span>}</td>
-                    </tr>
-                  );
-                })}
-                <tr className="border-t-2 border-[#2a3648] bg-[#0f1623] font-bold">
-                  <td className={`${td} font-sans`}>Toplam</td><td /><td /><td />
-                  <td className={`${td} ${tone(sumS)}`}>{usdS(sumS)}{putS > 0 && ` (${pct(sumS / putS)})`}</td>
-                  <td className={`${td} ${tone(sumL)}`}>{usdS(sumL)}{putL > 0 && ` (${pct(sumL / putL)})`}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        ) : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>}
-        <div className="text-[12.5px] text-slate-400">Her pozisyonun dolum, hedef ve satış ayrıntısı <b className="text-sky-200">Canlı takip</b> sekmesinde.</div>
-        <div className="text-[11.5px] leading-snug text-slate-500">Canlı sütunlar aynı emirlerin kontratın gerçek 1 dakikalık işlem fiyatlarıyla karşılığıdır (alış/satış farkı ve komisyon hariç); elle değiştirilen bölümler hesaplanmaz. Sandbox sütunları Tradier&apos;ın 15 dakika gecikmeli fiyatıyla dolan gerçek sandbox emirleridir.</div>
-      </div>
     </div>
   );
 }
 
-const ST_CLS: Record<LiveSim["st"], string> = { açık: "border-emerald-400 bg-emerald-500/20 text-emerald-100", bekliyor: "border-sky-400 bg-sky-500/20 text-sky-100", kapandı: "border-slate-500/60 bg-slate-500/10 text-slate-300", alınmadı: "border-amber-500/60 bg-amber-500/10 text-amber-200", "yalnız alış": "border-amber-500/60 bg-amber-500/10 text-amber-200" };
-
-/** v3.58: tek sanal pozisyon (canlı fiyat) */
-function LiveCard({ t, v, desk }: { t: Ticket; v: LiveSim; desk: Desk }) {
-  const [chartU, setChart] = useState<boolean | null>(null);
-  const s = desk.state as DeskState;
-  const active = v.st === "açık" || v.st === "bekliyor", showChart = chartU ?? active;
-  const q = s.liveQuotes?.[t.occ] ?? null, bars = s.liveBars?.[t.occ] ?? [];
-  const avg = v.buy?.px ?? null, mark = v.last ?? null;
-  const levels: PremLevel[] = [];
-  if (avg != null) levels.push({ v: avg, label: "canlı alış", color: "#38bdf8", strong: true });
-  // aynı türden birden çok çizgi varsa numaralanır (etiket grafikte anahtar olarak da kullanılır)
-  const uniq = (xs: (number | null)[]) => [...new Set(xs.filter((x): x is number => x != null))].sort((p, r) => p - r);
-  const name = (label: string, i: number, n: number) => (n > 1 ? `${label} ${i + 1}` : label);
-  uniq((v.open ?? []).map((o) => o.tp)).forEach((tp, i, a) => levels.push({ v: tp, label: name("kâr al", i, a.length), color: ["#22c55e", "#4ade80", "#86efac", "#bbf7d0"][i % 4], strong: i === 0 }));
-  uniq((v.open ?? []).map((o) => o.stop)).forEach((st, i, a) => levels.push({ v: st, label: name("stop", i, a.length), color: "#f43f5e", dash: true }));
-  uniq((v.pend ?? []).map((p) => p.limit)).forEach((lim, i, a) => levels.push({ v: lim, label: name("bekleyen alış", i, a.length), color: "#fbbf24", dash: true }));
-  const sbxReal = t.buy.avg != null ? realizedOf(t) : null;
-  return (
-    <div className={`flex flex-col gap-2 rounded-md border px-3 py-2 ${active ? "border-sky-400/50 bg-sky-500/[0.05]" : "border-[#1c2635]"}`}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <b className={`font-mono text-[14px] ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}</b>
-        <span className={`rounded border px-1.5 text-[11.5px] font-bold ${ST_CLS[v.st]}`}>{v.st.toLocaleUpperCase("tr-TR")}</span>
-        {t.auto && <span className="rounded border border-sky-400/50 bg-sky-500/10 px-1.5 text-[11.5px] font-semibold text-sky-200">otomatik</span>}
-        <span className="text-[12.5px] text-slate-400">emir {nyClock(t.createdAt)} · {t.qty} kontrat</span>
-        {v.pnl != null && <b className={`ml-auto font-mono text-[18px] ${tone(v.pnl)}`}>{usdS(v.pnl)} {pct(v.pnl / v.put)}</b>}
-      </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-300">
-        {avg != null ? <span>Ortalama alış <b className="font-mono text-slate-100">${f2(avg)}</b>{v.st === "açık" && <> · elde <b className="font-mono">{v.left}</b></>}</span> : <span className="text-amber-200">{v.why ?? "alış bekliyor"}</span>}
-        {active && mark != null && <span>son <b className="font-mono text-slate-100">${f2(mark)}</b></span>}
-        {active && q && <span className="font-mono">alış {q.bid != null ? `$${f2(q.bid)}` : "—"} · satış {q.ask != null ? `$${f2(q.ask)}` : "—"}</span>}
-        {avg != null && v.why && <span className="text-slate-400">{v.why}</span>}
-      </div>
-      {(v.buys?.length ?? 0) + v.sells.length + (v.pend?.length ?? 0) > 0 && (
-        <div className="flex flex-col gap-0.5 rounded border border-[#1c2635] bg-[#0b1019] px-2 py-1 text-[12.5px]">
-          {[...(v.buys ?? (v.buy ? [{ ...v.buy, qty: t.qty }] : [])).map((x) => ({ t: x.t, k: "ALIŞ", c: "text-sky-200", text: `${x.qty} kontrat $${f2(x.px)} (${x.how})` })),
-            ...v.sells.map((x) => ({ t: x.t, k: "SATIŞ", c: avg != null && x.px >= avg ? "text-emerald-300" : "text-rose-300", text: `${x.qty} kontrat $${f2(x.px)} (${x.why})${avg != null ? ` · ${usdS((x.px - avg) * x.qty * 100)}` : ""}` }))]
-            .sort((a, b) => a.t - b.t).map((x, i) => <div key={i}><span className="font-mono text-slate-500">{nyClock(x.t)}</span> <b className={x.c}>{x.k}</b> <span className="text-slate-200">{x.text}</span></div>)}
-          {(v.open ?? []).map((o, i) => <div key={`o${i}`} className="text-slate-300"><span className="font-mono text-slate-500">açık</span> {o.qty} kontrat · {o.tp != null ? <span className="text-emerald-200">kâr al <b className="font-mono">${f2(o.tp)}</b></span> : "hedefsiz"} · {o.stop != null ? <span className="text-rose-200">stop <b className="font-mono">${f2(o.stop)}</b></span> : <span className="text-slate-500">stop yok</span>}</div>)}
-          {(v.pend ?? []).map((p, i) => <div key={`p${i}`} className="text-amber-200"><span className="font-mono text-slate-500">bekliyor</span> {p.qty} kontrat {p.limit != null ? `limit $${f2(p.limit)}` : "piyasa"}</div>)}
-        </div>
-      )}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <button type="button" onClick={() => setChart(!showChart)} className="text-[11.5px] text-slate-400 hover:text-slate-200">{showChart ? "▾ grafiği gizle" : "▸ 1 dakikalık prim grafiği"}</button>
-        <span className="text-[11.5px] text-slate-500">sandbox: {t.buy.avg != null ? <>alış ${f2(t.buy.avg)} · satılan sonuç <b className={`font-mono ${tone(sbxReal ?? 0)}`}>{usdS(sbxReal ?? 0)}</b>{t.done ? " · kapandı" : " · açık"}</> : "dolmadı"}</span>
-        {active && <span className="ml-auto"><Sure disabled={desk.busy} ask="ONAYLA: canlıda kapat" onGo={() => void desk.act({ a: "liveClose", id: t.id })} cls={PLAIN}>Yalnız canlı takipte kapat</Sure></span>}
-      </div>
-      {showChart && <PremChart bars={bars} levels={levels} quote={active ? q : null} buy={v.buy ? { t: v.buy.t, prem: v.buy.px } : null} height={220} title={`${nameOf(t)} primi, 1 dakikalık`} />}
-    </div>
-  );
+/** v3.60: sistem kaydının (OptRec) canlı takip satırı — bütün değerler kayıttan gelir */
+export interface SysRow {
+  id: string; name: string; side: OptSide; trig: string; n: number;
+  buy: number; buyClock: string; real: boolean;
+  tp: number; tpClock: string | null;
+  /** kâr alındıysa kâr al primi · bittiyse kapanış primi · açıksa şimdiki */
+  now: number | null; nowClock: string | null;
+  res: number | null; st: "AÇIK" | "KÂR ALINDI" | "BİTTİ";
 }
+const ST_CLS: Record<SysRow["st"], string> = { "AÇIK": "border-sky-400 bg-sky-500/20 text-sky-100", "KÂR ALINDI": "border-emerald-400 bg-emerald-500/20 text-emerald-100", "BİTTİ": "border-slate-500/60 bg-slate-500/10 text-slate-300" };
+const usdOf = (r: SysRow) => (r.res == null ? 0 : r.res * r.buy * r.n * 100);
 
-/** v3.58 CANLI TAKİP: sandbox'taki işlemlerin birebir aynısı gerçek canlı fiyatla (sanal hesap) */
-export function LiveBoard({ desk, onPopout }: { desk: Desk; onPopout?: () => void }) {
-  const s = desk.state;
-  if (!s?.configured) return <div className="text-[12.5px] text-slate-500">Emir masası okunuyor…</div>;
-  const rows = s.tickets.slice().sort((a, b) => b.createdAt - a.createdAt).map((t) => ({ t, v: s.live?.[t.id] ?? null }));
-  const sims = rows.map((r) => r.v).filter((v): v is LiveSim => v?.pnl != null);
-  const put = sims.reduce((a, v) => a + v.put, 0), pnl = sims.reduce((a, v) => a + (v.pnl as number), 0);
-  const openVal = sims.reduce((a, v) => a + (v.st === "açık" ? v.left * (v.last ?? 0) * 100 : 0), 0);
-  const nOpen = rows.filter((r) => r.v?.st === "açık" || r.v?.st === "bekliyor").length;
-  const order = (v: LiveSim | null) => (v?.st === "açık" ? 0 : v?.st === "bekliyor" ? 1 : 2);
-  const money = (v: number) => `$${Math.round(v).toLocaleString("en-US")}`;
+/** v3.60 CANLI TAKİP: sistem tablosundaki kayıtların kontrat adediyle dolar karşılığı */
+function LiveBoard({ rows, onPopout }: { rows: SysRow[]; onPopout?: () => void }) {
+  const put = rows.reduce((a, r) => a + r.buy * r.n * 100, 0), pnl = rows.reduce((a, r) => a + usdOf(r), 0);
+  const th = "whitespace-nowrap px-2 py-1 text-left font-semibold text-slate-400", td = "whitespace-nowrap px-2 py-1.5 font-mono";
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded border border-sky-400/60 bg-sky-500/15 px-2 py-0.5 text-[11.5px] font-bold text-sky-200">SANAL HESAP · gerçek canlı fiyat</span>
-        <span className="text-[12.5px] text-slate-400">Sandbox&apos;a gönderdiğin ve otomasyonun aldığı her işlem, aynı ayarlarla. Gerçek emir gönderilmez.</span>
-        {nOpen > 0 && <span className="ml-auto"><Sure disabled={desk.busy} ask="ONAYLA: canlıda hepsini kapat" onGo={() => void desk.act({ a: "liveClose" })} cls={PLAIN}>Canlı takipte hepsini kapat ({nOpen})</Sure></span>}
-        {onPopout && <button type="button" onClick={onPopout} title="Canlı takibi ayrı pencerede aç (çoklu ekran)" className={`${BTN} ${PLAIN} ${nOpen > 0 ? "" : "ml-auto"}`}>⧉ Ayrı pencere</button>}
+      <div className="flex flex-wrap items-center gap-3">
+        {rows.length > 0 ? <b className={`font-mono text-[20px] ${tone(pnl)}`}>{usdS(pnl)} <span className="text-[14px]">({pct(pnl / put)})</span></b> : <span className="text-[12.5px] text-slate-500">Bugün işlem yok.</span>}
+        {rows.length > 0 && <span className="text-[12.5px] text-slate-400">alış toplamı ${Math.round(put).toLocaleString("en-US")}</span>}
+        {onPopout && <button type="button" onClick={onPopout} title="Ayrı pencerede aç (çoklu ekran)" className={`${BTN} ${PLAIN} ml-auto`}>⧉ Ayrı pencere</button>}
       </div>
-      {put > 0 && (
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-[#2a3648] bg-[#0b1019] px-3 py-2 sm:flex sm:flex-wrap">
-          {([["Konulan sermaye", money(put), "text-slate-100"], ["Oluşan sermaye", money(put + pnl), tone(pnl)], ["Canlı sonuç", `${usdS(pnl)} (${pct(pnl / put)})`, tone(pnl)], ...(openVal > 0 ? [["Açık pozisyon değeri", money(openVal), "text-slate-100"]] : [])] as [string, string, string][]).map(([k, val, c]) => (
-            <div key={k}><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[20px] font-bold ${c}`}>{val}</div></div>
-          ))}
+      {rows.length > 0 && (
+        <div className="overflow-x-auto rounded-md border border-[#1c2635]">
+          <table className="w-full min-w-[640px] text-[12.5px] text-slate-200">
+            <thead className="bg-[#0f1623]"><tr><th className={th}>Tetik</th><th className={th}>Kontrat</th><th className={th}>Alış</th><th className={th}>Kâr al (+%20)</th><th className={th}>Şimdi / çıkış</th><th className={th}>Sonuç</th><th className={th}>Durum</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-t border-[#1c2635]">
+                  <td className={td}>{r.trig} <b className={r.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{r.side}</b></td>
+                  <td className={td}>{r.name} <span className="font-sans text-slate-400">× {r.n}</span></td>
+                  <td className={td}>${f2(r.buy)} <span className="text-slate-500">{r.buyClock}</span>{!r.real && <span className="font-sans text-[11.5px] text-slate-500"> model</span>}</td>
+                  <td className={`${td} text-emerald-300`}>${f2(r.tp)}{r.tpClock && <b> ✓ {r.tpClock}</b>}</td>
+                  <td className={td}>{r.now != null ? `$${f2(r.now)}` : "—"}{r.nowClock && <span className="text-slate-500"> {r.nowClock}</span>}</td>
+                  <td className={`${td} font-bold ${r.res == null ? "" : tone(r.res)}`}>{r.res == null ? "—" : `${pct(r.res)} · ${usdS(usdOf(r))}`}</td>
+                  <td className={td}><span className={`rounded border px-1.5 font-sans text-[11.5px] font-bold ${ST_CLS[r.st]}`}>{r.st}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
-      {desk.msg && <div className="rounded border border-rose-500/50 bg-rose-500/10 px-3 py-1.5 text-[12.5px] font-semibold text-rose-200">{desk.msg}</div>}
-      {rows.length === 0 && <div className="text-[12.5px] text-slate-500">Bugün işlem yok. Sandbox&apos;a emir gidince aynısı burada canlı fiyatla açılır.</div>}
-      {rows.slice().sort((a, b) => order(a.v) - order(b.v)).map(({ t, v }) => (v ? <LiveCard key={t.id} t={t} v={v} desk={desk} /> : <div key={t.id} className="rounded-md border border-[#1c2635] px-3 py-2 text-[12.5px] text-slate-500"><b className="font-mono">{nameOf(t)}</b> · {nyClock(t.createdAt)} · canlı karşılık hesaplanamadı (prim verisi bekleniyor ya da eski fişte elle değiştirildi)</div>))}
-      <div className="text-[11.5px] leading-snug text-slate-500">Dolumlar kontratın 1 dakikalık gerçek işlem fiyatlarıyla hesaplanır; alış/satış farkı ve komisyon hariçtir. Limit, o dakikanın dibi limite değdiyse dolmuş sayılır. Elle yaptığın satış, kapatma, hedef ve stop değişiklikleri aynı anda burada da uygulanır. Otomasyon ve tetikte al işlemlerinde momentum çıkışı (kâr kilidi +%{Math.round(OPT_LOCK_ARM * 100)} → +%{Math.round(OPT_LOCK_PCT * 100)} · 1m EMA8 art arda 2 kapanış) uygulanır. Yalnız bugünün işlemleri gösterilir.</div>
+      <div className="text-[11.5px] leading-snug text-slate-500">Alış, kâr al ve sonuç aşağıdaki &quot;Bugünkü opsiyon takibi&quot; tablosunun aynısıdır (gerçek 1 dakikalık prim); burada yalnız kontrat adediyle çarpılır. Komisyon hariç, gerçek emir gönderilmez.</div>
     </div>
   );
 }
 
-/** v3.58: canlı takip ayrı pencerede (çoklu ekran) */
-export function LiveBoardPane({ symbol }: { symbol: string }) {
-  const desk = useOrderDesk(symbol, symbol === "SPY");
-  return (
-    <section className="flex flex-col gap-2 rounded-md border border-[#1c2635] bg-[#0a0e17] p-3">
-      <b className="text-[13px] text-slate-100">Canlı takip</b>
-      {symbol === "SPY" ? <LiveBoard desk={desk} /> : <div className="text-[12.5px] text-slate-500">Canlı takip yalnız SPY için.</div>}
-    </section>
-  );
-}
-
-/** v3.57: Emirlerim | Tradier sekmeleri · v3.58: Canlı takip */
-export function DeskBoard({ desk, dir, onPopout }: { desk: Desk; dir: { text: string; cls: string } | null; onPopout?: () => void }) {
+/** v3.60: Emirlerim (sandbox) | Canlı takip (sistem kaydı) | Emir iletimi */
+export function DeskBoard({ desk, dir, rows, onPopout }: { desk: Desk; dir: { text: string; cls: string } | null; rows: SysRow[]; onPopout?: () => void }) {
   const [tab, setTab] = useState<"orders" | "tradier" | "live">("orders");
   const s = desk.state;
   if (!s?.configured) return null;
   const nOpen = s.tickets.filter((t) => !t.done).length;
   const tc = (on: boolean) => `rounded-t border-x border-t px-3 py-1 text-[12.5px] font-semibold ${on ? "border-violet-400/60 bg-violet-500/15 text-violet-100" : "border-transparent text-slate-400 hover:text-slate-200"}`;
-  const bad = !!s.error || (s.health?.feed.paused ?? false);
-  const lv = Object.values(s.live ?? {}).filter((v) => v.pnl != null), lvPnl = lv.reduce((a, v) => a + (v.pnl as number), 0);
+  const bad = !!s.error || (s.health?.feed.paused ?? false), pnl = rows.reduce((a, r) => a + usdOf(r), 0);
   return (
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-end gap-1 border-b border-[#2a3648]">
-        <button type="button" onClick={() => setTab("orders")} className={tc(tab === "orders")}>Emirlerim{s.tickets.length ? ` (${nOpen} açık · ${s.tickets.length} bugün)` : ""}</button>
-        <button type="button" onClick={() => setTab("tradier")} className={tc(tab === "tradier")}>Tradier: yön · iletim · canlı fiyat {bad ? <b className="text-rose-300">●</b> : <b className="text-emerald-300">●</b>}</button>
-        <button type="button" onClick={() => setTab("live")} className={tc(tab === "live")}>Canlı takip (sanal){lv.length > 0 && <b className={`ml-1.5 font-mono ${tone(lvPnl)}`}>{usdS(lvPnl)}</b>}</button>
+        <button type="button" onClick={() => setTab("orders")} className={tc(tab === "orders")}>Emirlerim (sandbox){s.tickets.length ? ` · ${nOpen} açık · ${s.tickets.length} bugün` : ""}</button>
+        <button type="button" onClick={() => setTab("live")} className={tc(tab === "live")}>Canlı takip{rows.length > 0 && <b className={`ml-1.5 font-mono ${tone(pnl)}`}>{usdS(pnl)}</b>}</button>
+        <button type="button" onClick={() => setTab("tradier")} className={tc(tab === "tradier")}>Emir iletimi {bad ? <b className="text-rose-300">●</b> : <b className="text-emerald-300">●</b>}</button>
       </div>
-      {tab === "orders" ? (s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>) : tab === "tradier" ? <TradierTab desk={desk} dir={dir} /> : <LiveBoard desk={desk} onPopout={onPopout} />}
+      {tab === "orders" ? (s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>) : tab === "tradier" ? <TradierTab desk={desk} dir={dir} /> : <LiveBoard rows={rows} onPopout={onPopout} />}
     </section>
   );
 }
@@ -754,7 +660,6 @@ export function AutoPanel({ desk }: { desk: Desk }) {
         <div className="text-[12.5px] leading-snug">
           {autoText(a.cfg)}
           <div className="mt-0.5 text-slate-400">Motor tetik verince sunucu kendisi alır, sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki tetikten geçerlidir; gönderilmiş alışı değiştirmez.</div>
-          <div className="mt-0.5 text-amber-200">Momentum çıkışı (otomasyon ve tetikte al): canlı prim alışın +%{Math.round(OPT_LOCK_ARM * 100)}&apos;unu gördükten sonra +%{Math.round(OPT_LOCK_PCT * 100)}&apos;e dönerse ya da alıştan sonra SPY 1 dakikalıkta art arda 2 kapanış EMA8&apos;in ters tarafındaysa kalan piyasadan satılır. Kâr al hedeflerin aynen durur.</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t}</button>)}

@@ -62,7 +62,6 @@ import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
-import { LiveBoardPane } from "@/components/admin/spyengine/OrderDesk";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
 
@@ -801,7 +800,7 @@ export type { EngineSymbol };
 /** v3.18 ÇOKLU EKRAN: sayfa bölümleri ayrı pencerelerde (?panes=a,b) açılır — her pencere aynı motoru canlı çalıştırır, başka ekrana sürüklenir */
 const PANES: [string, string][] = [
   ["karar", "Karar satırı + piyasa durumu"], ["livecharts", "Canlı grafikler (1m + 5m)"], ["live1m", "Canlı grafik · yalnız 1m"], ["live5m", "Canlı grafik · yalnız 5m"],
-  ["livedesk", "Canlı takip (sanal hesap · canlı fiyat)"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
+  ["contracts", "Kontrat · canlı takip · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
   ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
   ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"], ["learn", "Öğrenme (gözlem)"],
@@ -1676,7 +1675,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     onPopout: (t: "map" | "wide" | "tech" | "htf") => openPaneWindow(symbol, [t]),
   };
   const popChart = (k: ChartPane) => openPaneWindow(symbol, [k]);
-  const popLive = () => openPaneWindow(symbol, ["livedesk"]);
+  const popLive = () => openPaneWindow(symbol, ["contracts"]);
   const renderPane = (k: string): ReactNode => {
     switch (k) {
       case "karar": return (
@@ -1690,7 +1689,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "livecharts": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} tall />;
       case "live1m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="1m" tall />;
       case "live5m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="5m" tall />;
-      case "livedesk": return <LiveBoardPane key={k} symbol={symbol} />;
+      case "livedesk": // v3.58 penceresi: artık kontrat bölümünün sekmesi
       case "contracts": return (
         <Fragment key={k}>
           <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
