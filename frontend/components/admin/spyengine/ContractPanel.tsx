@@ -598,12 +598,12 @@ export default function ContractPanel({
     );
   };
 
-  /** v3.60: Canlı takip sekmesi = bu tablonun aynı kayıtları; adet emir masasındaki fişten (yoksa motorun önerisi) */
+  /** v3.60: Canlı takip sekmesi = bu tablonun aynı kayıtları; adet de tablodaki motor önerisi (emir masasındaki fişin adedi değil) */
   const sysRows: SysRow[] = replay ? [] : recs.slice().sort((a, b) => (b.trig ?? b.buy).t - (a.trig ?? a.buy).t).map((r) => {
     const out = r.tp ?? r.end, now = out ? out.prem : liveOf(r)?.now ?? null;
     return {
       id: r.id, name: ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg)), side: r.side, trig: (r.trig ?? r.buy).clock,
-      n: desk.state?.tickets.find((t) => t.src === r.tradeId)?.qty ?? ctrOf.get(r.tradeId) ?? 2,
+      n: ctrOf.get(r.tradeId) ?? 2,
       buy: r.buy.prem, buyClock: r.buy.clock, real: r.src === "tradier", tp: r.tpPrem, tpClock: r.tp?.clock ?? null, now, nowClock: out?.clock ?? null,
       res: r.tp ? OPT_TP_PCT : now != null ? now / r.buy.prem - 1 : null, st: r.tp ? "KÂR ALINDI" : r.end ? "BİTTİ" : "AÇIK",
     };
@@ -696,7 +696,7 @@ export default function ContractPanel({
           <DeskBoard desk={desk} dir={stage} rows={sysRows} onPopout={onPopLive} />
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
-            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />
+            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
             <AutoPanel desk={desk} />
             {lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
