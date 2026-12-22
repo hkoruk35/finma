@@ -72,13 +72,27 @@ export interface Ticket {
   noMix?: boolean;
   /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
   closing?: boolean;
-  /** v3.54: kullanıcı elle değiştirdi — canlı karşılık o bölüm için hesaplanmaz */
+  /** v3.54: kullanıcı elle değiştirdi (v3.58 öncesi fişlerde canlı karşılık o bölüm için hesaplanmaz) */
   man?: "alış" | "çıkış";
+  /** v3.58 canlı takip: gönderildiği andaki alış limiti (null = piyasa) ve kâr al planı — sandbox'ta sonradan değişenlerden etkilenmez */
+  limit0?: number | null;
+  plan0?: { qty: number; tp: Target }[];
+  /** v3.58: elle yapılan işlemler; canlı takip aynısını aynı anda canlı fiyatla uygular */
+  acts?: ManAct[];
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
   done: boolean;
 }
+
+/** v3.58: canlı takibe aynen yansıtılan elle işlem */
+export type ManAct =
+  | { t: number; a: "close" }
+  | { t: number; a: "sell"; qty: number; be?: boolean }
+  | { t: number; a: "cancel" }
+  | { t: number; a: "reprice"; price: number | null }
+  | { t: number; a: "stop"; price: number | null; be?: boolean }
+  | { t: number; a: "target"; leg: number; tp: Target };
 
 export const DESK_MAX_QTY = 20;
 export const DESK_MAX_COST = 5000;
@@ -456,6 +470,10 @@ export interface LiveSim {
   put: number;
   /** $ — açık kısım son işlem fiyatıyla */
   pnl: number | null;
+  /** v3.58 canlı takip: son işlem fiyatı · açık parçalar (hedef/stop canlı ortalamaya göre) · bekleyen alışlar */
+  last?: number | null;
+  open?: { qty: number; tp: number | null; stop: number | null }[];
+  pend?: { qty: number; limit: number | null }[];
 }
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
@@ -471,6 +489,9 @@ export interface DeskState {
   quotes: Record<string, DeskQuote>;
   /** v3.54: bugünkü fişlerin canlı karşılığı (fiş kimliğine göre) */
   live?: Record<string, LiveSim>;
+  /** v3.58 canlı takip: gerçek (gecikmesiz) alış/satış ve 1m prim mumları — OCC sembolüne göre */
+  liveQuotes?: Record<string, { bid: number | null; ask: number | null }>;
+  liveBars?: Record<string, [number, number, number, number, number, number][]>;
 }
 
 export type DeskAction =
@@ -486,5 +507,7 @@ export type DeskAction =
   | { a: "closeAll" }
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
+  /** v3.58: yalnız canlı takipteki (sanal) pozisyonu kapatır; id yoksa hepsini. Sandbox'a emir gitmez. */
+  | { a: "liveClose"; id?: string }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };

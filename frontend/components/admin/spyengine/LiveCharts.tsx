@@ -6,9 +6,10 @@
  * İşaretler: mum formasyonları (kapanmış mumda, candlePatterns.ts — motorun kullandığı tarama), erken uyarı (⚡), giriş (CALL/PUT),
  * çıkış (motor) ve opsiyon kâr al (+%20). Göstergeler core.ts'ten — motorun kendi fonksiyonları. Yalnız gösterim, karar üretmez.
  * Zaman damgaları gerçek unix saniyesi; eksen New York saatine çevrilir.
+ * v3.58: her grafik (ve ikisi birlikte) tam ekran olur; ayrı pencerede açılır (çoklu ekran, ?panes=live1m|live5m|livecharts).
  */
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
   type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
@@ -69,8 +70,44 @@ const rsiText = (v: number | null, prev: number | null) => {
   return `RSI ${v.toFixed(0)}${dir} · ${zone}`;
 };
 
-function OneChart({ tf, all, date, marks, nowSec, height }: { tf: "1m" | "5m"; all: Bar[]; date: string; marks: ChartMark[]; nowSec: number; height: number }) {
+/** tam ekran: katman hemen açılır (tarayıcı izin vermese de çalışır), izin verirse ayrıca gerçek tam ekran; Esc ile çıkılır */
+function useFull(ref: RefObject<HTMLElement | null>): [boolean, () => void] {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    if (!full) return;
+    const onFs = () => { if (!document.fullscreenElement) setFull(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.fullscreenElement) setFull(false); };
+    document.addEventListener("fullscreenchange", onFs);
+    window.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("fullscreenchange", onFs); window.removeEventListener("keydown", onKey); };
+  }, [full]);
+  const toggle = useCallback(() => {
+    if (full) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* zaten çıkılmış */ });
+      setFull(false);
+      return;
+    }
+    setFull(true);
+    ref.current?.requestFullscreen?.().catch(() => { /* gömülü pencere / izin yok — katman yeterli */ });
+  }, [full, ref]);
+  return [full, toggle];
+}
+
+const BTN = "rounded border border-[#2a3648] bg-[#111827] px-1.5 py-0.5 font-sans text-[11.5px] font-semibold text-slate-300 hover:bg-[#1c2635]";
+const OVERLAY = "fixed inset-0 z-[60] overflow-hidden rounded-none border-0 bg-[#070b12] p-2";
+
+function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }: {
+  tf: "1m" | "5m"; all: Bar[]; date: string; marks: ChartMark[]; nowSec: number; height: number;
+  /** ayrı pencerede: pencere yüksekliğini doldur */
+  tall?: boolean;
+  /** ikisi birlikte tam ekranken: kalan alanı doldur */
+  fill?: boolean;
+  onPopout?: () => void;
+}) {
   const step = tf === "1m" ? 60 : 300;
+  const box = useRef<HTMLDivElement | null>(null);
+  const [full, toggleFull] = useFull(box);
+  const grow = full || fill;
   const host = useRef<HTMLDivElement | null>(null);
   const ref = useRef<{ chart: IChartApi; candle: ISeriesApi<"Candlestick">; vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; rsi: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> } | null>(null);
   const fitted = useRef<string | null>(null);
@@ -89,7 +126,8 @@ function OneChart({ tf, all, date, marks, nowSec, height }: { tf: "1m" | "5m"; a
       grid: { vertLines: { color: C.grid }, horzLines: { color: C.grid } },
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderColor: C.border, scaleMargins: { top: 0.12, bottom: 0.08 } },
-      timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: tf === "1m" ? 6 : 8, tickMarkFormatter: (t: Time) => nyClock(t as number) },
+      // büyütünce aynı zaman aralığı kalır, mumlar büyür
+      timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: tf === "1m" ? 6 : 8, lockVisibleTimeRangeOnResize: true, tickMarkFormatter: (t: Time) => nyClock(t as number) },
       localization: { timeFormatter: (t: Time) => `${nyClock(t as number)} ET`, priceFormatter: (p: number) => p.toFixed(2) },
     });
     const noAuto = () => null;
@@ -149,7 +187,7 @@ function OneChart({ tf, all, date, marks, nowSec, height }: { tf: "1m" | "5m"; a
   const n = c.bars.length, lb = c.bars[n - 1];
   const lastPat = c.pats.at(-1);
   return (
-    <div className="flex min-w-0 flex-col rounded-md border border-[#1c2635] bg-[#0a0e17]">
+    <div ref={box} className={`flex min-w-0 flex-col ${full ? OVERLAY : `rounded-md border border-[#1c2635] bg-[#0a0e17] ${fill ? "min-h-0 flex-1" : ""}`}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-[#1c2635] px-2.5 py-1 font-mono text-[11.5px] text-slate-400">
         <b className="font-sans text-[12.5px] text-slate-100">{tf} canlı</b>
         {lb && <span>{nyClock(lb.time)} · K {f2(lb.close)}</span>}
@@ -158,20 +196,45 @@ function OneChart({ tf, all, date, marks, nowSec, height }: { tf: "1m" | "5m"; a
         <span style={{ color: C.e20 }}>EMA20 {f2(c.e20[n - 1])}</span>
         <span style={{ color: C.rsi }}>{rsiText(c.rsi[n - 1] ?? null, c.rsi[n - 2] ?? null)}</span>
         {lastPat && <span className={lastPat.long ? "text-sky-300" : "text-rose-300"}>son formasyon {lastPat.label} {lastPat.long ? "▲" : "▼"} ({nyClock(c.bars[lastPat.i].time)})</span>}
+        {!fill && (
+          <span className="ml-auto flex gap-1">
+            <button type="button" onClick={toggleFull} className={BTN} title={full ? "Tam ekrandan çık (Esc)" : `${tf} grafiğini tam ekran yap`}>{full ? "✕ Kapat" : "⛶ Tam ekran"}</button>
+            {onPopout && !full && <button type="button" onClick={onPopout} className={BTN} title={`${tf} grafiğini ayrı pencerede aç (çoklu ekran)`}>⧉</button>}
+          </span>
+        )}
       </div>
-      <div ref={host} style={{ height }} className="w-full" />
+      <div ref={host} style={grow ? undefined : { height: tall ? `max(${height}px, calc(100vh - 230px))` : height }} className={`w-full ${grow ? "min-h-0 flex-1" : ""}`} />
       {n === 0 && <div className="px-2.5 py-1 text-[11.5px] text-slate-500">Bugünün mumu henüz yok.</div>}
     </div>
   );
 }
 
-export default function LiveCharts({ m1, m5, date, marks, nowSec }: { m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number }) {
+export type ChartPane = "livecharts" | "live1m" | "live5m";
+
+export default function LiveCharts({ m1, m5, date, marks, nowSec, only, tall, onPopout }: {
+  m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number;
+  /** çoklu ekran penceresinde yalnız bir grafik */
+  only?: "1m" | "5m";
+  tall?: boolean;
+  onPopout?: (k: ChartPane) => void;
+}) {
+  const box = useRef<HTMLElement | null>(null);
+  const [full, toggleFull] = useFull(box);
   if (!date || (!m1.length && !m5.length)) return null;
+  const chart = (tf: "1m" | "5m") => (
+    <OneChart key={tf} tf={tf} all={tf === "1m" ? m1 : m5} date={date} marks={marks} nowSec={nowSec} height={340} tall={tall} fill={full}
+      onPopout={onPopout ? () => onPopout(tf === "1m" ? "live1m" : "live5m") : undefined} />
+  );
   return (
-    <section className="flex flex-col gap-1">
-      <div className="grid grid-cols-1 gap-1.5 xl:grid-cols-2">
-        <OneChart tf="1m" all={m1} date={date} marks={marks} nowSec={nowSec} height={340} />
-        <OneChart tf="5m" all={m5} date={date} marks={marks} nowSec={nowSec} height={340} />
+    <section ref={box} className={`flex flex-col gap-1 ${full ? OVERLAY : ""}`}>
+      {!only && (
+        <div className="flex items-center justify-end gap-1">
+          <button type="button" onClick={toggleFull} className={BTN} title={full ? "Tam ekrandan çık (Esc)" : "1m ve 5m grafikleri birlikte tam ekran yap"}>{full ? "✕ Kapat (Esc)" : "⛶ İkisi tam ekran"}</button>
+          {onPopout && !full && <button type="button" onClick={() => onPopout("livecharts")} className={BTN} title="İki grafiği ayrı pencerede aç (çoklu ekran)">⧉ Ayrı pencere</button>}
+        </div>
+      )}
+      <div className={only ? "flex flex-col" : `grid grid-cols-1 gap-1.5 xl:grid-cols-2 ${full ? "min-h-0 flex-1 auto-rows-fr" : ""}`}>
+        {only ? chart(only) : <>{chart("1m")}{chart("5m")}</>}
       </div>
       <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
         <span><b className="text-[#facc15]">⚡</b> erken uyarı</span>

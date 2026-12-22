@@ -157,7 +157,7 @@ function TpBoxes({ r }: { r: OptRec }) {
 interface PremFeed { contracts: Record<string, { bars: PremBar[]; quote: { bid: number | null; ask: number | null; last: number | null } | null }> }
 
 export default function ContractPanel({
-  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, onAlarm, onRecs,
+  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, onAlarm, onRecs, onPopLive,
 }: {
   symbol: string;
   track: TrackRead | null;
@@ -170,6 +170,8 @@ export default function ContractPanel({
   replay: boolean;
   /** sayfanın canlı ön okuması (HAZIRLAN · kapanışa ≤ cfg.alertPrewarnSec) */
   prewarn?: TrackAlert | null;
+  /** v3.58: canlı takibi ayrı pencerede aç */
+  onPopLive?: () => void;
   /** sesli uyarı (TP +%20 KAPAT · yön değişti) — ses düğmesinden bağımsız çalar */
   onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void;
   /** bugünün opsiyon takip kayıtları — Önerilen İşlemler aynı kayıtla TP +%20 başarısını gösterir (tek kaynak) */
@@ -681,7 +683,7 @@ export default function ContractPanel({
               </div>
             </div>
           ))}
-          <DeskBoard desk={desk} dir={stage} />
+          <DeskBoard desk={desk} dir={stage} onPopout={onPopLive} />
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — alış limiti tetik mumunun kapanışındaki prim"} />

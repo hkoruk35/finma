@@ -61,7 +61,8 @@ import { optionLevelList, type OptionLevels } from "@/lib/spyengine/optionLevels
 import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
-import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCharts";
+import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
+import { LiveBoardPane } from "@/components/admin/spyengine/OrderDesk";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
 
@@ -799,7 +800,8 @@ export type { EngineSymbol };
 /** Yedi motor arası geçiş çubuğu — tek kayıt: lib/spyengine/engines.ts */
 /** v3.18 ÇOKLU EKRAN: sayfa bölümleri ayrı pencerelerde (?panes=a,b) açılır — her pencere aynı motoru canlı çalıştırır, başka ekrana sürüklenir */
 const PANES: [string, string][] = [
-  ["karar", "Karar satırı + piyasa durumu"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
+  ["karar", "Karar satırı + piyasa durumu"], ["livecharts", "Canlı grafikler (1m + 5m)"], ["live1m", "Canlı grafik · yalnız 1m"], ["live5m", "Canlı grafik · yalnız 5m"],
+  ["livedesk", "Canlı takip (sanal hesap · canlı fiyat)"], ["contracts", "Kontrat · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
   ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
   ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"], ["learn", "Öğrenme (gözlem)"],
@@ -1064,7 +1066,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const [pastOpt, setPastOpt] = useState<OptRec[]>([]);
   /** kullanıcının sildiği işlemler (`tarih|tradeId`, opsiyon arşivi) — Önerilen İşlemler'de gösterilmez, özetlere girmez */
   const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
-  const tradesVisible = showTrades || !!panes?.includes("log");
+  // yalnız grafik penceresinde Kontrat paneli yok: +%20 işaretleri arşivden okunur
+  const tradesVisible = showTrades || !!panes?.some((k) => k === "log" || k === "livecharts" || k === "live1m" || k === "live5m");
   useEffect(() => {
     if (!tradesVisible) return;
     let cancelled = false;
@@ -1650,7 +1653,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       out.push({ t: t.entryTime + 299, kind: "entry", side: t.side, text: `${t.tag} giriş ${t.entry.toFixed(2)}` });
       if (t.exitTime != null) out.push({ t: t.exitTime + 299, kind: "exit", side: t.side, text: `çıkış ${t.exit?.toFixed(2) ?? ""} ${t.exitReason ?? ""}` });
     }
-    for (const r of todayOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
+    for (const r of todayOpt.some((x) => x.date === date) ? todayOpt : pastOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key]);
@@ -1672,19 +1675,25 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     htfSymbol: symbol,
     onPopout: (t: "map" | "wide" | "tech" | "htf") => openPaneWindow(symbol, [t]),
   };
+  const popChart = (k: ChartPane) => openPaneWindow(symbol, [k]);
+  const popLive = () => openPaneWindow(symbol, ["livedesk"]);
   const renderPane = (k: string): ReactNode => {
     switch (k) {
       case "karar": return (
         <Fragment key={k}>
           <MarketBriefPanel brief={brief} />
-          <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} />
+          <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
           <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
+      case "livecharts": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} tall />;
+      case "live1m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="1m" tall />;
+      case "live5m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="5m" tall />;
+      case "livedesk": return <LiveBoardPane key={k} symbol={symbol} />;
       case "contracts": return (
         <Fragment key={k}>
-          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />
+          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
           <OvernightPanel symbol={symbol} />
         </Fragment>
       );
@@ -1825,7 +1834,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {panes ? panes.map(renderPane) : <>
         <MarketBriefPanel brief={brief} />
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
-        <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} />
+        <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
         <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
         {prewarn && (
@@ -1833,7 +1842,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         )}
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
-        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} />
+        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
 
         {/* ── v3.27 Gece gözlemi: 14:00–15:50 CALL + PUT 3DTE kaydı (yön önerisi yok) ── */}
         <OvernightPanel symbol={symbol} />
