@@ -1,0 +1,89 @@
+{
+  "ticker": "LLYVK",
+  "company": "Liberty Live Holdings, Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T20:59:21.833Z",
+  "sector": "Communication Services",
+  "industry": "Entertainment",
+  "price": {
+    "current": 114.55500030517578,
+    "open": 113.69999694824219,
+    "high": 115.12999725341797,
+    "low": 113.12000274658203,
+    "prev_close": 113.5199966430664,
+    "change_pct": 0.9117368681428614,
+    "change_pct_1w": 1.170181850181012,
+    "change_pct_1m": 0.41637312981861335,
+    "change_pct_1y": 35.648317874285276,
+    "volume": 190689,
+    "avg_volume_30d": 11697589
+  },
+  "scores": {
+    "master_score": 79,
+    "technical_score": 100,
+    "fundamental_score": 46.7,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.58%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 63.19301531684502,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 111.91345250971679,
+    "ema_50": 108.3884539475396,
+    "ema_200": 101.17708378886383,
+    "ema_stack_bullish": true,
+    "bb_upper": 120.28275032043457,
+    "bb_middle": 114.55500030517578,
+    "bb_lower": 108.82725028991699,
+    "bb_width": 10,
+    "atr": 2.17,
+    "atr_pct": 1.9,
+    "rvol": 0.8578121525726369,
+    "52w_high": 116.01000213623047,
+    "52w_low": 78.67500305175781
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 0,
+    "gross_margin": 0.19829,
+    "operating_margin": -0.098079994,
+    "net_margin": -0.1117,
+    "market_cap": 10539675648,
+    "revenue_growth_ttm": 0.716,
+    "fcf_yield": 0.005726813045850574,
+    "institutional_ownership_pct": 0.81098,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 113.25,
+    "entry_range_high": 114.77,
+    "target_range_low": 119.71,
+    "target_range_high": 131.11,
+    "target_1": 119.71,
+    "target_2": 125.41,
+    "target_3": 131.11,
+    "stop_loss": 108.83,
+    "risk_reward_ratio": 2.2,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $113.25 – $114.77 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $116.01 direnci veya $112.82 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $108.83 olarak belirlenmiştir. Fiyatın EMA50 ($108.39) veya günlük VWAP ($114.31) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($114.31) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 63 seviyesinde pozitif momentumu destekliyor."
+  }
+}
