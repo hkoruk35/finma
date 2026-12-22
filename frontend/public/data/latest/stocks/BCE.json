@@ -1,0 +1,89 @@
+{
+  "ticker": "BCE",
+  "company": "BCE Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T21:15:02.955Z",
+  "sector": "Communication Services",
+  "industry": "Telecom Services",
+  "price": {
+    "current": 20.905000686645508,
+    "open": 21,
+    "high": 21.040000915527344,
+    "low": 20.8799991607666,
+    "prev_close": 20.8799991607666,
+    "change_pct": 0.11973911342814597,
+    "change_pct_1w": 0.16770410160364418,
+    "change_pct_1m": -2.3130791621890765,
+    "change_pct_1y": -8.029031642520064,
+    "volume": 4287823,
+    "avg_volume_30d": 129201422.99999999
+  },
+  "scores": {
+    "master_score": 51,
+    "technical_score": 40,
+    "fundamental_score": 76.4,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 45.200833002099934,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 21.13110482423565,
+    "ema_50": 21.239042499784073,
+    "ema_200": 22.2092280795277,
+    "ema_stack_bullish": false,
+    "bb_upper": 21.950250720977785,
+    "bb_middle": 20.905000686645508,
+    "bb_lower": 19.85975065231323,
+    "bb_width": 10,
+    "atr": 0.38,
+    "atr_pct": 1.8,
+    "rvol": 1.001437406769119,
+    "52w_high": 26.520000457763672,
+    "52w_low": 18.68000030517578
+  },
+  "fundamental": {
+    "pe_ratio": 11.3,
+    "pb_ratio": 1.3083901,
+    "gross_margin": 0.44918,
+    "operating_margin": 0.21661,
+    "net_margin": 0.102290004,
+    "market_cap": 19494453248,
+    "revenue_growth_ttm": 0.022,
+    "fcf_yield": 0.12396474347121941,
+    "institutional_ownership_pct": 0.55507,
+    "dividend_rate": 1.21,
+    "dividend_yield": 0.0587
+  },
+  "scores_detail": {
+    "entry_range_low": 20.68,
+    "entry_range_high": 20.94,
+    "target_range_low": 22.39,
+    "target_range_high": 24.42,
+    "target_1": 22.39,
+    "target_2": 23.94,
+    "target_3": 24.42,
+    "stop_loss": 19.86,
+    "risk_reward_ratio": 3.29,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $20.68 – $20.94 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $21.32 direnci veya $20.60 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $19.86 olarak belirlenmiştir. Fiyatın EMA20 ($21.13) veya günlük VWAP ($20.96) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($21.24) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($20.96) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 45 ile dengeli/nötr bir görünümde."
+  }
+}
