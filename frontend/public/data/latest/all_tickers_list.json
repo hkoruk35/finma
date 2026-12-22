@@ -60,12 +60,12 @@
       "ticker": "VNO",
       "company": "VNO",
       "sector": "Real Estate",
-      "master_score": 52.5,
+      "master_score": 58.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 37.0099983215332,
-      "change_pct": -0.67,
+      "price": 37.279998779296875,
+      "change_pct": -0.53,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 52.5 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 58.5 | System: TREND_CONT"
     },
     {
       "ticker": "CDW",
@@ -126,23 +126,23 @@
       "ticker": "CVNA",
       "company": "CVNA",
       "sector": "Consumer Cyclical",
-      "master_score": 61.0,
+      "master_score": 57.5,
       "score_type": "POSITIVE_BIAS",
       "price": 81.0199966430664,
-      "change_pct": 1.71,
+      "change_pct": -0.04,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 61.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 57.5 | System: TREND_CONT"
     },
     {
       "ticker": "NYT",
       "company": "NYT",
       "sector": "Communication Services",
-      "master_score": 61.0,
+      "master_score": 59.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 76.875,
-      "change_pct": 3.49,
+      "price": 77.76000213623047,
+      "change_pct": 0.92,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 61.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 59.0 | System: TREND_CONT"
     },
     {
       "ticker": "AME",
@@ -203,12 +203,12 @@
       "ticker": "BP",
       "company": "BP",
       "sector": "Energy",
-      "master_score": 46.0,
+      "master_score": 52.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 42.720001220703125,
-      "change_pct": 2.05,
+      "price": 43.36000061035156,
+      "change_pct": 1.66,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 46.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 52.0 | System: TREND_CONT"
     },
     {
       "ticker": "HCSG",
@@ -324,12 +324,12 @@
       "ticker": "PD",
       "company": "PD",
       "sector": "Technology",
-      "master_score": 51.5,
+      "master_score": 55.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 16.899999618530273,
-      "change_pct": 3.62,
+      "price": 16.8799991607666,
+      "change_pct": -0.12,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 51.5 | System: BREAKOUT"
+      "ai_short_summary": "BOGA AI Score: 55.5 | System: TREND_CONT"
     },
     {
       "ticker": "TNL",
@@ -506,6 +506,61 @@
       "change_pct": 2.85,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 32.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "EVC",
+      "company": "EVC",
+      "sector": "Communication Services",
+      "master_score": 60.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 10.239999771118164,
+      "change_pct": -8.98,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 60.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "SOBO",
+      "company": "SOBO",
+      "sector": "Energy",
+      "master_score": 58.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 36.20000076293945,
+      "change_pct": 0.11,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 58.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "IBM",
+      "company": "IBM",
+      "sector": "Technology",
+      "master_score": 57.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 280.760009765625,
+      "change_pct": -0.24,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 57.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "MAIR",
+      "company": "MAIR",
+      "sector": "Industrials",
+      "master_score": 53.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 27.510000228881836,
+      "change_pct": 0.99,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 53.5 | System: BREAKOUT"
+    },
+    {
+      "ticker": "P",
+      "company": "P",
+      "sector": "Technology",
+      "master_score": 51.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 136.57000732421875,
+      "change_pct": -0.44,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 51.0 | System: TREND_CONT"
     }
   ]
 }

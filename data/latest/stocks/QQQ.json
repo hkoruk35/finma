@@ -2,7 +2,7 @@
   "ticker": "QQQ",
   "company": "Invesco QQQ Trust",
   "date": "2026-12-22",
-  "generated_at": "2026-12-22T21:29:35.847Z",
+  "generated_at": "2026-12-22T22:29:41.065Z",
   "sector": "Unknown",
   "industry": "Unknown",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 6.8089271303414645,
     "change_pct_1m": 2.371154513930225,
     "change_pct_1y": 8.071571630821744,
-    "volume": 36998639,
-    "avg_volume_30d": 1573151939
+    "volume": 37377062,
+    "avg_volume_30d": 1573530362
   },
   "scores": {
     "master_score": 66,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 15.73,
     "atr_pct": 2.35,
-    "rvol": 0.9721560874610471,
+    "rvol": 0.9733652486077672,
     "52w_high": 762.8599853515625,
     "52w_low": 555.5999755859375
   },

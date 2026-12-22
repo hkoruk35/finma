@@ -1,8 +1,8 @@
 {
   "date": "2026-12-22",
-  "generated_at": "2026-12-22T14:03:07.552896-05:00",
+  "generated_at": "2026-12-22T17:02:48.595605-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 46,
+  "active_scores_count": 51,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
@@ -30,9 +30,9 @@
         "PGNY",
         "AMRX",
         "TDG",
-        "PD",
         "ICLR",
-        "VSNT"
+        "VSNT",
+        "MAIR"
       ]
     },
     "value": {
