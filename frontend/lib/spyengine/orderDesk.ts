@@ -79,6 +79,9 @@ export interface Ticket {
   plan0?: { qty: number; tp: Target }[];
   /** v3.58: elle yapılan işlemler; canlı takip aynısını aynı anda canlı fiyatla uygular */
   acts?: ManAct[];
+  /** v3.59: momentum çıkışı uygulanır (otomasyon fişlerinde `auto` yeter; "tetikte al" fişinde bu) · sandbox'ta satışın istendiği an */
+  mom?: boolean;
+  momAt?: number;
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
   legs: Leg[];
   log: { t: number; text: string }[];
@@ -455,6 +458,7 @@ export const autoText = (c: AutoCfg) => [
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
   ...(c.autoBe && c.legs.length > 1 ? ["ilk kârda stop alışa"] : []),
   ...(c.eod ? ["15:50'de (erken kapanış günü 12:50) kalanı sat"] : []),
+  "momentum çıkışı",
 ].join(" · ");
 
 /** v3.54: aynı emrin canlı 1m fiyatlarla tahmini karşılığı (orderDeskLive.ts) */
@@ -466,6 +470,8 @@ export interface LiveSim {
   /** kademeli alışta her dolum; `buy` ortalamadır */
   buys?: { t: number; px: number; qty: number; how: "limit" | "piyasa" }[];
   sells: { t: number; px: number; qty: number; why: string; /** iç hesap */ leg?: number }[];
+  /** v3.59: momentum çıkışı sinyali (canlı fiyat ve SPY 5m'den); elde kontrat kalmasa da verilir — sandbox'ta kalan varsa kapatılır */
+  exit?: { t: number; why: "kâr kilidi" | "momentum" } | null;
   left: number;
   put: number;
   /** $ — açık kısım son işlem fiyatıyla */

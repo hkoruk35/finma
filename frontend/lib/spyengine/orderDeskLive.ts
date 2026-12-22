@@ -8,13 +8,13 @@
  */
 import { nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { autoEodMin, growLegs, tpPrice, type LiveSim, type ManAct, type Target, type Ticket } from "./orderDesk";
-import type { PremBar } from "./optionTrack";
+import { OPT_LOCK_ARM, OPT_LOCK_PCT, usesMom, weakMinutes, type PremBar } from "./optionTrack";
 
 /** bir ana en yakın mum: ilk 30 saniyede o dakika, sonrasında sonraki dakika */
 const minOf = (t: number) => Math.floor((t + 30) / 60) * 60;
 const c2 = (v: number) => Math.round(v * 100) / 100;
 
-export function liveSim(t: Ticket, bars: PremBar[], now: number): LiveSim | null {
+export function liveSim(t: Ticket, bars: PremBar[], now: number, /** dayanağın 1m kapanışları [başlangıç, kapanış] */ u1: [number, number][] = []): LiveSim | null {
   if (!bars.length) return null;
   /** v3.58 ve sonrası fiş: alış anındaki limit ve plan kayıtlı; sandbox'ın dolumları canlı hesabı etkilemez */
   const fresh = !!t.plan0, acts = (t.acts ?? []).slice().sort((a, b) => a.t - b.t);
@@ -35,6 +35,10 @@ export function liveSim(t: Ticket, bars: PremBar[], now: number): LiveSim | null
   const src: { qty: number; tp: Target }[] = t.plan0 ?? t.plan ?? t.legs;
   const plan = (src.length ? src : [{ qty: t.qty, tp: { k: "none" } as Target }]).map((p) => ({ qty: p.qty, tp: p.tp }));
   let why: string | null = null, sold = false, manStop: number | null | undefined;
+  // v3.59 momentum çıkışı (yalnız motorun aldırdığı fişler): kâr kilidi ya da 1m'de art arda 2 kapanış EMA8'in tersinde
+  const mom = !!(t.auto || t.mom) && usesMom("SPY", date, t.expiry === date ? 0 : 1);
+  const weak = mom ? weakMinutes(t.side, u1.filter((r) => r[0] + 60 <= now)) : [];
+  let armed = false, exit: LiveSim["exit"] = null, seen = 0; // seen: sinyali bakılmış son opsiyon mumu (boş dakikalar atlanmasın)
   const buys: NonNullable<LiveSim["buys"]> = [], sells: LiveSim["sells"] = [];
   const legs: { id: number; qty: number; left: number; be: boolean }[] = [];
   const got = () => buys.reduce((a, x) => a + x.qty, 0), avg = () => buys.reduce((a, x) => a + x.qty * x.px, 0) / got();
@@ -100,6 +104,19 @@ export function liveSim(t: Ticket, bars: PremBar[], now: number): LiveSim | null
         else if (tp != null && b[2] >= tp) { sell(l, b[0], tp, l.left, "kâr al"); hit = true; }
       }
       if (hit && t.autoBe) for (const l of legs) if (l.left) l.be = true;
+      if (mom && !exit) {
+        const lock = c2(a * (1 + OPT_LOCK_PCT)), te = b[0] + 60;
+        const sig = armed && b[3] <= lock ? { why: "kâr kilidi" as const, px: Math.min(lock, b[1]) }
+          : te <= now && weak.some((w) => w.t > seen && w.t <= b[0] && w.prev > Math.floor(buys[0].t / 60) * 60) ? { why: "momentum" as const, px: b[4] }
+          : null;
+        if (sig) {
+          exit = { t: b[0], why: sig.why };
+          for (const l of legs) sell(l, b[0], sig.px, l.left, sig.why);
+          dropPend("momentum çıkışı, bekleyen alış iptal");
+        }
+        if (b[2] >= a * (1 + OPT_LOCK_ARM)) armed = true;
+        seen = b[0];
+      }
       if (sold && pend.length) dropPend(`satış başlayınca ${pend.reduce((x, r) => x + r.qty, 0)} kontratlık alış iptal`);
     }
     // alışın olduğu dakikada satış sayılmaz: alışlar satıştan sonra işlenir
@@ -128,7 +145,7 @@ export function liveSim(t: Ticket, bars: PremBar[], now: number): LiveSim | null
   // kâr, satış anındaki değil son ortalamaya göre toplanır (nakit akışı aynıdır)
   const pnl = sells.reduce((a, s) => a + s.px * s.qty * 100, 0) + (last as number) * left * 100 - put;
   return {
-    st: (left || pend.length) && now < close ? "açık" : "kapandı", why: left && now >= close ? "vadeye kaldı" : why, buy, buys,
+    st: (left || pend.length) && now < close ? "açık" : "kapandı", why: left && now >= close ? "vadeye kaldı" : why, buy, buys, exit,
     sells: sells.map(({ leg: _l, ...x }) => (void _l, x)), left, put, pnl, last,
     open: legs.filter((l) => l.left > 0).map((l) => ({ qty: l.left, tp: tpPrice(plan[l.id - 1].tp, px), stop: stopOf(l, px) })),
     pend: pending,

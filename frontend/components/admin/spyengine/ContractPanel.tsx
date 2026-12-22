@@ -25,7 +25,7 @@ import { ArmCard, AutoPanel, BuyTicket, DeskBoard, useOrderDesk } from "@/compon
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
-  applyReal, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
+  applyReal, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TP_MORE, OPT_TP_PCT, OPT_LOCK_ARM, OPT_LOCK_PCT, EXIT_TEXT, usesMom, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
   usesCarry, usesCheck, usesRealPrem, type OptRec, type PremBar, type TpEstimate,
 } from "@/lib/spyengine/optionTrack";
 import { dteLabel, halfDayCfg, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
@@ -358,6 +358,10 @@ export default function ContractPanel({
         seen.add(`${r.id}|CUT`);
         if (nowSec - (r.cut?.t ?? nowSec) < 600) onAlarm("imminent", `ÇIKIŞ ÖNERİSİ (${why === "sıkışma" ? "fiyat sıkıştı" : "süre doldu"}) · ${name} · +%20 gelmedi${r.cut ? ` · prim $${f2(r.cut.prem)} (${pct(r.cut.pct)})` : live ? ` · prim $${f2(live.now)} (${pct(live.now / r.buy.prem - 1)})` : ""}`);
       }
+      if (r.end && (r.exit === "kâr kilidi" || r.exit === "momentum") && !seen.has(`${r.id}|EXIT`)) {
+        seen.add(`${r.id}|EXIT`);
+        if (nowSec - r.end.t < 600) onAlarm("imminent", `KAPAT — ${r.exit === "momentum" ? "MOMENTUM KAYBOLDU" : "KÂR KİLİDİ"} · ${name} · prim $${f2(r.end.prem)} (${pct(r.end.pct)})`);
+      }
       if (r.end && r.end.reason.startsWith("15m") && !seen.has(`${r.id}|END`)) {
         seen.add(`${r.id}|END`);
         if (nowSec - r.end.t < 600) onAlarm("imminent", `YÖN DEĞİŞTİ — ${name} takibi bitti · ${r.end.reason} · prim $${f2(r.end.prem)} (${pct(r.end.pct)})`);
@@ -546,7 +550,7 @@ export default function ContractPanel({
         <th className={`${TH} text-right`}>Kâr al ({tpPctTxt})</th>
         <th className={TH} title="Bilgi: alıştan sonra bu seviyelere değdi mi">+%30 · +%40 · +%50</th>
         <th className={`${TH} text-right`} title={`Başarı: ${tpPctTxt}'ye değdiyse ${tpPctTxt}; değmediyse takip sonu / şimdiki prim`}>Sonuç</th>
-        <th className={`${TH} text-right`} title="Kâr alındıktan sonra da taşınan kontratın şimdiki (ya da takip sonundaki) primi">Şimdi / taşıma</th>
+        <th className={`${TH} text-right`} title="Açık kontratın şimdiki primi ya da pozisyonun kapandığı prim">{usesMom(symbol, today, 0) ? "Şimdi / çıkış" : "Şimdi / taşıma"}</th>
         <th className={`${TH} text-right`}>Zirve</th><th className={`${TH} text-right`}>Dip</th><th className={TH}>Durum</th>
       </tr>
     </thead>
@@ -567,13 +571,15 @@ export default function ContractPanel({
     const est = isLive && !r.tp && !r.end && spot != null && !replay
       ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
       : null;
-    const stLabel = tpLive ? "KAPAT — KÂR AL" : carrying ? "✓ TAŞINIYOR" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
+    const stLabel = tpLive ? "KAPAT — KÂR AL" : r.exit === "kâr kilidi" ? "KÂR KİLİDİ" : r.exit === "momentum" ? "MOMENTUM ÇIKIŞI" : carrying ? "✓ TAŞINIYOR" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
     const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : carrying ? STATUS_CLS["TAŞINIYOR"] : STATUS_CLS[r.status];
-    const note = r.tp && r.end
+    const note = r.exit && r.end
+      ? r.exit === "kâr al" ? `Kâr ${r.end.clock}'de alındı (${tpPctTxt}), pozisyon kapandı.` : `${r.end.clock}'de kapandı (${pct(r.end.pct)}) — ${EXIT_TEXT[r.exit]}.`
+      : r.tp && r.end
       ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}). Taşısaydık ${r.end.clock}'de ${pct(r.end.pct)} olurdu — ${r.end.reason}.`
       : carrying ? `Kâr ${r.tp!.clock}'de alındı (${tpPctTxt}). Kontrat taşınıyor${carry != null ? `, şu an ${pct(carry)}` : ""} — 15m yön dönene kadar izlenir.`
       : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
-      : tpLive ? `Prim kâr al seviyesinde — KAPAT. Sonrası taşıma olarak izlenir.`
+      : tpLive ? `Prim kâr al seviyesinde — KAPAT.${usesMom(r.sym, r.date, r.dte) ? "" : " Sonrası taşıma olarak izlenir."}`
       : est ? `Kâr al için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} gerekli (${est.note ?? ""}).` : "Kâr al seviyesi bekleniyor.";
     return (
       <Fragment key={r.id}>
@@ -785,7 +791,7 @@ export default function ContractPanel({
               <SectionHead
                 n={replay ? 2 : 3}
                 title="Bugünkü opsiyon takibi"
-                sub={`${tpPctTxt}'de kâr alınır ve işaretlenir; kontrat 15m yön dönene kadar taşınır — "taşısaydık" sonucu ayrıca görünür`}
+                sub={usesMom(symbol, today, 0) ? `${tpPctTxt}'de kâr al · momentum kaybında kapanır · taşınmaz` : `${tpPctTxt}'de kâr alınır ve işaretlenir; kontrat 15m yön dönene kadar taşınır — "taşısaydık" sonucu ayrıca görünür`}
                 right={
                   <span className="flex flex-wrap gap-1.5 text-[12.5px]">
                     <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">{recs.length} işlem</span>
@@ -799,7 +805,7 @@ export default function ContractPanel({
                   <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
                     <Tile label="Günlük maliyet" value={usd(cap.cost)} sub={`${cap.nCtr} kontrat · ${recs.length} işlem`} cls="border-sky-500/40 bg-sky-500/10 text-sky-200" />
                     <Tile label="Anlık maliyet (açık)" value={usd(cap.openCost)} sub={cap.openCtr ? `${cap.openCtr} kontrat · şimdi ${usd(cap.openVal)}` : "açık kontrat yok"} cls="border-[#1c2635] bg-[#0b1019] text-slate-200" />
-                    <Tile label="Taşıma — mevcut sermaye" value={usd(cap.value)} sub={`${usdS(cap.value - cap.cost)} · ${pct(cap.cost ? cap.value / cap.cost - 1 : 0)}`} cls={sgnCls(cap.value - cap.cost)} />
+                    <Tile label={usesMom(symbol, today, 0) ? "Mevcut sermaye (çıkışlara göre)" : "Taşıma — mevcut sermaye"} value={usd(cap.value)} sub={`${usdS(cap.value - cap.cost)} · ${pct(cap.cost ? cap.value / cap.cost - 1 : 0)}`} cls={sgnCls(cap.value - cap.cost)} />
                   </div>
                   <div className="mt-1 grid grid-cols-2 gap-2 lg:grid-cols-4">
                     {cap.tps.map((x) => <Tile key={x.q} label={`${tpName(x.q)}'de kâr realizasyonu`} value={usdS(x.usd)} sub={`${pct(cap.cost ? x.usd / cap.cost : 0)} · değen ${x.n}/${recs.length}`} cls={sgnCls(x.usd)} />)}
@@ -965,8 +971,9 @@ export default function ContractPanel({
             <li>{OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
             {OPT_LIMIT_SYMS.has(symbol) && <li>21 Aralık&apos;tan (0DTE): limit {OPT_LIMIT_MIN} dakikada dolmazsa 3. dakikanın kapanışında kontrol — son 1m mum işlem yönüne ters kapanmamış, fiyat oluşan 5m ve 15m mumun açılışının işlem tarafında olmalı; biri tutmazsa alınmaz (düşene giriş yok). Ölçüm: 194 işlem (19 Kas–15 Ara) toplam −%182 → +%332, {tpPctTxt} isabeti %77 → %81; şimdiki motorla 92 işlem (10–17 Ara) +%421 → +%565. Alınmayanlar tabloda &quot;ALINMADI&quot; satırıdır, arşive yazılmaz.</li>}
             {symbol === "SPY" && <li>Yeni işlem (SPY, 17 Aralık 12:00 ET&apos;den): önceki tetikten sonra yeni bir 15m mum kapanmadan ve o mum işlem yönünde olmadan yeni tetik önerilmez.</li>}
-            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Kontrat sonra da 15m yön dönene ya da 15:55&apos;e kadar izlenir (taşıma); prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
-            {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): kayıtta tek kural {tpPctTxt} kâr al. Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}
+            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. {OPT_LIMIT_SYMS.has(symbol) ? "0DTE'de 22 Aralık'tan itibaren pozisyon taşınmaz (sonraki maddeye bak); diğer vadelerde" : "Kontrat"} sonra da 15m yön dönene ya da 15:55&apos;e kadar izlenir (taşıma); prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
+            {OPT_LIMIT_SYMS.has(symbol) && <li>Momentum çıkışı (0DTE, 22 Aralık&apos;tan): pozisyon {tpPctTxt}&apos;de kâr alınarak; prim +%{Math.round(OPT_LOCK_ARM * 100)}&apos;u gördükten sonra +%{Math.round(OPT_LOCK_PCT * 100)}&apos;e dönerse (kâr kilidi); ya da alıştan sonra 1 dakikalıkta art arda 2 kapanış EMA8&apos;in ters tarafındaysa (momentum) kapanır. Ölçüm (işlem başına ort., sona kadar tutmaya göre): model primli 221 işlem (19 Kas–15 Ara) −%1,8 → +%2,2, en kötü −%100 → −%41; gerçek primli 16–22 Ara (21 işlem) +%15,4 → +%5,0, en kötü −%76 → −%30. +%30/40/50 kutuları artık yalnız pozisyon açıkken değilen seviyeleri gösterir.</li>}
+            {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): 22 Aralık&apos;a kadar kayıtta tek kural {tpPctTxt} kâr al (sonrası momentum çıkışı). Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}
             <li>{usesRealPrem(symbol) ? "16 Aralık'tan itibaren primler gerçek 1 dk opsiyon işlemleridir (Tradier, \"gerçek\" etiketi). Önceki günler Black-Scholes modelidir ve çoğunlukla gerçeğin altındadır; ikisini doğrudan karşılaştırma." : "Primler Black-Scholes modeli, günün sabit IV'siyle — emir öncesi zinciri kontrol et."} Seçim: delta hedefine en yakın strike (0DTE 0,50 · 1–10 gün 0,55 · 11+ gün 0,60); spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.</li>
             <li>Ölçüm (18 seans 1m, 194 işlem, SPY + QQQ + IWM): limit + 3. dakikada piyasa kuralı {tpPctTxt} isabetini %70&apos;ten %77&apos;ye çıkardı. Geçmiş sonuç, gelecek için garanti değildir.</li>
           </ul>

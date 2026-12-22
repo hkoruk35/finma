@@ -12,7 +12,7 @@ import {
 } from "./orderDesk";
 import { liveSim } from "./orderDeskLive";
 import type { OptSide } from "./optionPick";
-import { OPT_CARRY_PCT, usesCarry } from "./optionTrack";
+import { OPT_CARRY_PCT, usesCarry, usesMom } from "./optionTrack";
 import { occSymbol, tradierBars, tradierFeedStatus, tradierOptionQuotes } from "./tradier";
 import { broker, deskAccount, deskCallStats, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
 
@@ -65,6 +65,38 @@ const session = () => {
   const close = rthCloseMinOf(n.ymd);
   return { ymd: n.ymd, min: n.minutes, close, rth: n.weekday >= 1 && n.weekday <= 5 && n.minutes >= 570 && n.minutes < close };
 };
+
+/** v3.59: momentum çıkışı için SPY'ın bugünkü 1m kapanışları (Tradier); okunamazsa boş → yalnız kâr kilidi çalışır */
+async function spy1(ymd: string, ttlMs: number): Promise<[number, number][]> {
+  try {
+    return ((await tradierBars("SPY", "SPY", ymd, ttlMs)) ?? []).map((b) => [b[0], b[4]]);
+  } catch (e) {
+    errNote(`Momentum verisi okunamadı: ${e instanceof Error ? e.message : String(e)}`);
+    return [];
+  }
+}
+const hasMom = (t: Ticket, ymd: string) => !!(t.auto || t.mom) && nyParts(t.createdAt).ymd === ymd && usesMom("SPY", ymd, t.expiry === ymd ? 0 : 1);
+
+/** v3.59 momentum çıkışı: canlı fiyatta sinyal gelen açık fişin kalanı sandbox'ta piyasadan satılır, bekleyen alışı iptal edilir */
+async function momExit(): Promise<boolean> {
+  const s = session();
+  if (!s.rth) return false;
+  const cand = (mem.tickets ?? []).filter((t) => !t.done && !t.momAt && hasMom(t, s.ymd));
+  if (!cand.length) return false;
+  const u1 = await spy1(s.ymd, 4000);
+  let changed = false;
+  for (const t of cand) {
+    const bars = await tradierBars("SPY", t.occ, s.ymd, 4000).catch(() => null);
+    const x = bars ? liveSim(t, bars, nowSec(), u1)?.exit : null;
+    if (!x) continue;
+    t.momAt = nowSec();
+    closeOne(t, t.momAt, `Momentum çıkışı (${x.why}): kalan piyasadan satılıyor, bekleyen alış iptal`);
+    autoNote(`${t.side} ${t.strike}: momentum çıkışı (${x.why})`);
+    liveDone.delete(t.id);
+    changed = true;
+  }
+  return changed;
+}
 
 /** Açık fişleri Tradier'la eşitler (kilit içinde çağrılır) */
 async function sync(): Promise<void> {
@@ -139,7 +171,7 @@ export function armBuy(g: { id: string; tradeId: string; at: number; late: boole
     const name = `${nyClock(g.at)} ${x.side} ${x.strike} (${x.expiry.slice(8)}.${x.expiry.slice(5, 7)})`;
     try {
       if (g.late) fail("tetik geç göründü, fiyat kaçmış olabilir");
-      await open("SPY", { a: "open", id: `m${g.tradeId.replace(/\D/g, "").slice(0, 12)}${x.side === "CALL" ? "c" : "p"}`, side: x.side, strike: x.strike, expiry: x.expiry, qty: x.qty, type: "market", limit: null, legs: x.legs, autoBe: false, src: g.tradeId }, all, s, now);
+      await open("SPY", { a: "open", id: `m${g.tradeId.replace(/\D/g, "").slice(0, 12)}${x.side === "CALL" ? "c" : "p"}`, side: x.side, strike: x.strike, expiry: x.expiry, qty: x.qty, type: "market", limit: null, legs: x.legs, autoBe: false, src: g.tradeId }, all, s, now, { mom: true });
       autoNote(`Tetikte al · ${name}: tetik geldi, ${x.qty} kontrat piyasadan alış gönderildi (${now - g.at} sn sonra)`);
       console.log(`[orderdesk] tetikte al ${name}: alış gönderildi`);
     } catch (e) {
@@ -211,7 +243,11 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
 export function deskTick(): Promise<void> {
   return lock(async () => {
     if (!deskToken() || Date.now() - mem.syncedAt < SYNC_MS) return;
-    try { await sync(); mem.error = null; } catch (e) {
+    try {
+      await sync();
+      if (await momExit()) { await save(); await sync(); }
+      mem.error = null;
+    } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       if (m !== mem.error) { console.error(`[orderdesk] ${m}`); errNote(m); }
       mem.error = m;
@@ -241,12 +277,13 @@ async function liveOf(tickets: Ticket[], ymd: string): Promise<{ live: Record<st
       const bars = await tradierBars("SPY", occ, ymd, openOcc.has(occ) ? 10_000 : 60_000);
       if (bars) liveBars[occ] = bars.filter((b) => b[0] >= from).slice(-240);
     }));
+    const u1 = todo.some((t) => hasMom(t, ymd)) ? await spy1(ymd, 10_000) : [];
     await Promise.all(todo.map(async (t) => {
-      const now = nowSec(), r = liveSim(t, (await tradierBars("SPY", t.occ, ymd, 10_000)) ?? [], now);
+      const now = nowSec(), r = liveSim(t, (await tradierBars("SPY", t.occ, ymd, 10_000)) ?? [], now, u1);
       if (!r) return;
       out[t.id] = r;
       // son dakika mumu kesinleşsin diye kapanıştan 2 dk sonra saklanır
-      if (t.done && (r.st === "kapandı" || r.st === "alınmadı") && now - Math.max(t.createdAt, ...r.sells.map((x) => x.t), ...t.legs.flatMap((l) => l.fills.map((f) => f.t))) > 600) { if (liveDone.size > 200) liveDone.clear(); liveDone.set(t.id, r); }
+      if (t.done && (u1.length || !hasMom(t, ymd)) && (r.st === "kapandı" || r.st === "alınmadı") && now - Math.max(t.createdAt, ...r.sells.map((x) => x.t), ...t.legs.flatMap((l) => l.fills.map((f) => f.t))) > 600) { if (liveDone.size > 200) liveDone.clear(); liveDone.set(t.id, r); }
     }));
     const open = [...new Set(want.filter((t) => { const st = out[t.id]?.st; return st === "açık" || st === "bekliyor"; }).map((t) => t.occ))];
     if (open.length) liveQuotes = Object.fromEntries(Object.entries(await tradierOptionQuotes(open)).map(([k, q]) => [k, { bid: q.bid, ask: q.ask }]));
@@ -388,14 +425,14 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
   });
 }
 
-function closeOne(t: Ticket, now: number) {
+function closeOne(t: Ticket, now: number, text = "Tümünü kapat istendi") {
   if (!isFinal(t.buy.st)) t.buy.cancel = true;
   if (t.rungs) t.closing = true;
   for (const l of t.legs) { l.mkt = true; l.err = null; }
-  t.log.push({ t: now, text: "Tümünü kapat istendi" });
+  t.log.push({ t: now, text });
 }
 
-async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, extra: Pick<Ticket, "sl" | "auto"> = {}): Promise<void> {
+async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, extra: Pick<Ticket, "sl" | "auto" | "mom"> = {}): Promise<void> {
   if (!/^[a-z0-9]{8,24}$/.test(x.id)) fail("Geçersiz emir kimliği");
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");

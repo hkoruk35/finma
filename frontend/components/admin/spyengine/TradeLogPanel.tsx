@@ -210,7 +210,7 @@ export default function TradeLogPanel({ today, past, todayLabel = "bugün", date
                 <td className={`whitespace-nowrap px-2 text-right font-mono font-bold ${t.opt?.res == null ? "text-slate-500" : t.opt.res >= t.opt.tpPct - 0.005 ? "text-[#4ade80]" : t.opt.res >= 0 ? "text-amber-200" : "text-[#f87171]"}`}
                   title={t.opt?.carry != null ? `taşısaydık ${t.opt.endClock}: ${pc(t.opt.carry)}` : ""}>
                   {t.opt?.res != null ? pc(t.opt.res) : t.opt?.open ? "açık" : "—"}
-                  {t.opt?.tpClock && t.opt.carry != null && <span className="ml-1 text-[11.5px] font-normal text-slate-500">taşıma {pc(t.opt.carry)}</span>}
+                  {t.opt?.tpClock && t.opt.carry != null && t.opt.endClock !== t.opt.tpClock && <span className="ml-1 text-[11.5px] font-normal text-slate-500">taşıma {pc(t.opt.carry)}</span>}
                 </td>
               </tr>
             ))}

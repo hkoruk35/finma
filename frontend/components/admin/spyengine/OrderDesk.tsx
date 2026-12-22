@@ -20,6 +20,7 @@ import {
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type LiveSim, type Target, type Ticket,
   ARM_GRACE_SEC,
 } from "@/lib/spyengine/orderDesk";
+import { OPT_LOCK_ARM, OPT_LOCK_PCT } from "@/lib/spyengine/optionTrack";
 
 const f2 = (v: number) => v.toFixed(2);
 const r2 = (v: number) => Math.round(v * 100) / 100;
@@ -681,7 +682,7 @@ export function LiveBoard({ desk, onPopout }: { desk: Desk; onPopout?: () => voi
       {desk.msg && <div className="rounded border border-rose-500/50 bg-rose-500/10 px-3 py-1.5 text-[12.5px] font-semibold text-rose-200">{desk.msg}</div>}
       {rows.length === 0 && <div className="text-[12.5px] text-slate-500">Bugün işlem yok. Sandbox&apos;a emir gidince aynısı burada canlı fiyatla açılır.</div>}
       {rows.slice().sort((a, b) => order(a.v) - order(b.v)).map(({ t, v }) => (v ? <LiveCard key={t.id} t={t} v={v} desk={desk} /> : <div key={t.id} className="rounded-md border border-[#1c2635] px-3 py-2 text-[12.5px] text-slate-500"><b className="font-mono">{nameOf(t)}</b> · {nyClock(t.createdAt)} · canlı karşılık hesaplanamadı (prim verisi bekleniyor ya da eski fişte elle değiştirildi)</div>))}
-      <div className="text-[11.5px] leading-snug text-slate-500">Dolumlar kontratın 1 dakikalık gerçek işlem fiyatlarıyla hesaplanır; alış/satış farkı ve komisyon hariçtir. Limit, o dakikanın dibi limite değdiyse dolmuş sayılır. Elle yaptığın satış, kapatma, hedef ve stop değişiklikleri aynı anda burada da uygulanır. Yalnız bugünün işlemleri gösterilir.</div>
+      <div className="text-[11.5px] leading-snug text-slate-500">Dolumlar kontratın 1 dakikalık gerçek işlem fiyatlarıyla hesaplanır; alış/satış farkı ve komisyon hariçtir. Limit, o dakikanın dibi limite değdiyse dolmuş sayılır. Elle yaptığın satış, kapatma, hedef ve stop değişiklikleri aynı anda burada da uygulanır. Otomasyon ve tetikte al işlemlerinde momentum çıkışı (kâr kilidi +%{Math.round(OPT_LOCK_ARM * 100)} → +%{Math.round(OPT_LOCK_PCT * 100)} · 1m EMA8 art arda 2 kapanış) uygulanır. Yalnız bugünün işlemleri gösterilir.</div>
     </div>
   );
 }
@@ -753,6 +754,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
         <div className="text-[12.5px] leading-snug">
           {autoText(a.cfg)}
           <div className="mt-0.5 text-slate-400">Motor tetik verince sunucu kendisi alır, sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki tetikten geçerlidir; gönderilmiş alışı değiştirmez.</div>
+          <div className="mt-0.5 text-amber-200">Momentum çıkışı (otomasyon ve tetikte al): canlı prim alışın +%{Math.round(OPT_LOCK_ARM * 100)}&apos;unu gördükten sonra +%{Math.round(OPT_LOCK_PCT * 100)}&apos;e dönerse ya da alıştan sonra SPY 1 dakikalıkta art arda 2 kapanış EMA8&apos;in ters tarafındaysa kalan piyasadan satılır. Kâr al hedeflerin aynen durur.</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t}</button>)}
