@@ -1,0 +1,89 @@
+{
+  "ticker": "JOBY",
+  "company": "Joby Aviation, Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T16:41:30.217Z",
+  "sector": "Industrials",
+  "industry": "Airports & Air Services",
+  "price": {
+    "current": 3.6600000858306885,
+    "open": 3.7100000381469727,
+    "high": 3.740000009536743,
+    "low": 3.5999999046325684,
+    "prev_close": 3.819999933242798,
+    "change_pct": -4.188477754141883,
+    "change_pct_1w": 7.964600960805745,
+    "change_pct_1m": -0.8130073421291051,
+    "change_pct_1y": -75.23680546714783,
+    "volume": 7403124,
+    "avg_volume_30d": 681035624
+  },
+  "scores": {
+    "master_score": 45,
+    "technical_score": 30,
+    "fundamental_score": 46.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "SELL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 42.963806429674044,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 3.8108395281570977,
+    "ema_50": 4.452662388629576,
+    "ema_200": 7.248662650826832,
+    "ema_stack_bullish": false,
+    "bb_upper": 3.843000090122223,
+    "bb_middle": 3.6600000858306885,
+    "bb_lower": 3.477000081539154,
+    "bb_width": 10,
+    "atr": 0.26,
+    "atr_pct": 7.06,
+    "rvol": 1.0363477608625067,
+    "52w_high": 16.584999084472656,
+    "52w_low": 3.200000047683716
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 2.1229699,
+    "gross_margin": 0.29186,
+    "operating_margin": -6.58112,
+    "net_margin": 0,
+    "market_cap": 3720910592,
+    "revenue_growth_ttm": 1.44,
+    "fcf_yield": -0.12874617117378992,
+    "institutional_ownership_pct": 0.44108,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 3.53,
+    "entry_range_high": 3.69,
+    "target_range_low": 6.35,
+    "target_range_high": 9.07,
+    "target_1": 6.35,
+    "target_2": 6.57,
+    "target_3": 9.07,
+    "stop_loss": 3.35,
+    "risk_reward_ratio": 11.48,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $3.53 – $3.69 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $3.85 direnci veya $3.48 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $3.35 olarak belirlenmiştir. Fiyatın EMA20 ($3.81) veya günlük VWAP ($3.75) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($4.45) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($3.75) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 43 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "META",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 732.83,
+        "entry_zone": "720.09 - 745.56",
+        "SL": 681.9,
+        "TP": 834.67
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "DHT",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 23.3,
+        "entry_zone": "22.81 - 23.79",
+        "SL": 21.35,
+        "TP": 27.2
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "INSW",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 106.31,
+        "entry_zone": "104.23 - 108.39",
+        "SL": 97.97,
+        "TP": 122.98
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "GTLB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 54.07,
+        "entry_zone": "52.60 - 55.54",
+        "SL": 48.2,
+        "TP": 65.82
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "VSNT",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 40.22,
+        "entry_zone": "39.53 - 40.92",
+        "SL": 37.45,
+        "TP": 44.39
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "TTD",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 15.54,
+        "entry_zone": "15.12 - 15.96",
+        "SL": 13.85,
+        "TP": 18.92
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "IBM",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 282.12,
+        "entry_zone": "276.32 - 287.92",
+        "SL": 258.92,
+        "TP": 328.52
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "VRSK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 209.7,
+        "entry_zone": "206.45 - 212.95",
+        "SL": 196.72,
+        "TP": 235.66
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "KODK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 10.61,
+        "entry_zone": "10.24 - 10.98",
+        "SL": 9.13,
+        "TP": 13.58
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "SNAP",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 5.89,
+        "entry_zone": "5.75 - 6.02",
+        "SL": 5.35,
+        "TP": 6.96
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "TRGP",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 312.49,
+        "entry_zone": "308.31 - 316.67",
+        "SL": 295.78,
+        "TP": 345.92
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "FOXA",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 72.78,
+        "entry_zone": "71.77 - 73.79",
+        "SL": 68.75,
+        "TP": 80.84
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "MP",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 39.48,
+        "entry_zone": "38.08 - 40.88",
+        "SL": 33.87,
+        "TP": 50.7
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "TMDX",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 96.37,
+        "entry_zone": "94.08 - 98.66",
+        "SL": 87.21,
+        "TP": 114.7
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "PINS",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 20.62,
+        "entry_zone": "20.10 - 21.15",
+        "SL": 18.53,
+        "TP": 24.82
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "AMRZ",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 44.96,
+        "entry_zone": "44.26 - 45.66",
+        "SL": 42.16,
+        "TP": 50.55
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "CHRD",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 125.72,
+        "entry_zone": "123.63 - 127.82",
+        "SL": 117.33,
+        "TP": 142.52
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "VIST",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 52.52,
+        "entry_zone": "51.55 - 53.49",
+        "SL": 48.63,
+        "TP": 60.3
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "IMO",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 117.28,
+        "entry_zone": "115.71 - 118.84",
+        "SL": 111.0,
+        "TP": 129.82
+    },
+    {
+        "date": "2026-12-22 17:00",
+        "symbol": "MPLX",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 58.54,
+        "entry_zone": "57.97 - 59.11",
+        "SL": 56.27,
+        "TP": 63.08
+    }
+]
