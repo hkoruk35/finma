@@ -1,0 +1,89 @@
+{
+  "ticker": "PGNY",
+  "company": "Progyny, Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T18:41:05.549Z",
+  "sector": "Healthcare",
+  "industry": "Healthcare Plans",
+  "price": {
+    "current": 38.47999954223633,
+    "open": 38.60499954223633,
+    "high": 38.88999938964844,
+    "low": 38.20000076293945,
+    "prev_close": 38.31999969482422,
+    "change_pct": 0.41753613957810165,
+    "change_pct_1w": 9.723409971729687,
+    "change_pct_1m": 2.9702987478666736,
+    "change_pct_1y": 42.729973475401565,
+    "volume": 282629,
+    "avg_volume_30d": 33152529
+  },
+  "scores": {
+    "master_score": 83,
+    "technical_score": 90,
+    "fundamental_score": 61.55,
+    "momentum_score": 99,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 66.57243971848715,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 36.44594788075695,
+    "ema_50": 34.18278830681942,
+    "ema_200": 29.05427103180383,
+    "ema_stack_bullish": true,
+    "bb_upper": 40.40399951934815,
+    "bb_middle": 38.47999954223633,
+    "bb_lower": 36.55599956512451,
+    "bb_width": 10,
+    "atr": 1.06,
+    "atr_pct": 2.76,
+    "rvol": 1.2548416442075958,
+    "52w_high": 38.88999938964844,
+    "52w_low": 16.100000381469727
+  },
+  "fundamental": {
+    "pe_ratio": 35.30275,
+    "pb_ratio": 6.944595,
+    "gross_margin": 0.24875,
+    "operating_margin": 0.09972,
+    "net_margin": 0.06799,
+    "market_cap": 2833949440,
+    "revenue_growth_ttm": 0.089,
+    "fcf_yield": 0.06882964856281981,
+    "institutional_ownership_pct": 1.13075,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 37.51,
+    "entry_range_high": 38.59,
+    "target_range_low": 39.95,
+    "target_range_high": 43.76,
+    "target_1": 39.95,
+    "target_2": 41.85,
+    "target_3": 43.76,
+    "stop_loss": 36.56,
+    "risk_reward_ratio": 2.55,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $37.51 – $38.59 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $38.89 direnci veya $37.30 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $36.56 olarak belirlenmiştir. Fiyatın EMA20 ($36.45) veya günlük VWAP ($38.37) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($38.37) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 67 seviyesinde pozitif momentumu destekliyor."
+  }
+}
