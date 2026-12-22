@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T00:30:12.428688-05:00",
+  "updated_at": "2026-12-22T01:30:12.202453-05:00",
   "tracker_version": "2.0-v242",
   "summary": {
     "total": 1292,
@@ -18,7 +18,7 @@
     "avg_loser_pct": -30.4,
     "best_trade_pct": 462.5,
     "worst_trade_pct": -100.0,
-    "avg_unrealized_pnl": -7.0,
+    "avg_unrealized_pnl": -7.1,
     "by_setup": {
       "CALL 5/5 · ITM D1.00 · 25g": {
         "total": 1,
@@ -4684,11 +4684,11 @@
       "exit_date": null,
       "exit_reason": null,
       "pnl_pct": null,
-      "current_premium": 18.325,
-      "unrealized_pnl_pct": 32.6,
+      "current_premium": 17.57,
+      "unrealized_pnl_pct": 27.1,
       "days_held": 1,
       "peak_premium": 18.325,
-      "trough_premium": 18.325,
+      "trough_premium": 17.57,
       "underlying_current": null,
       "iv_vs_hv_label": "IV ~ HV — dengeli",
       "rs_vs_spy_label": "RS+0.0pp nötr",
