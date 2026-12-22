@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T16:30:36.266912-05:00",
+  "updated_at": "2026-12-22T17:30:14.250424-05:00",
   "tracker_version": "2.0-v242",
   "summary": {
     "total": 1315,
@@ -7750,8 +7750,8 @@
       "exit_date": null,
       "exit_reason": null,
       "pnl_pct": null,
-      "current_premium": 7.275,
-      "unrealized_pnl_pct": -16.9,
+      "current_premium": 7.28,
+      "unrealized_pnl_pct": -16.8,
       "days_held": 4,
       "peak_premium": 9.24,
       "trough_premium": 6.04,
