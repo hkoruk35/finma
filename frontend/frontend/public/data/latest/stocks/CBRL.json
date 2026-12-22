@@ -1,0 +1,89 @@
+{
+  "ticker": "CBRL",
+  "company": "Cracker Barrel Old Country Store, Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T20:01:08.845Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Restaurants",
+  "price": {
+    "current": 63.0099983215332,
+    "open": 64.58999633789062,
+    "high": 65.54000091552734,
+    "low": 62.2400016784668,
+    "prev_close": 64.19000244140625,
+    "change_pct": -1.8382989172654653,
+    "change_pct_1w": 1.4817171310748778,
+    "change_pct_1m": -6.554948781904882,
+    "change_pct_1y": 141.9738713755616,
+    "volume": 330409,
+    "avg_volume_30d": 25875109
+  },
+  "scores": {
+    "master_score": 57,
+    "technical_score": 60,
+    "fundamental_score": 56.6,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 39.15569290192129,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 67.42359303666076,
+    "ema_50": 66.55965187404576,
+    "ema_200": 53.118232892004094,
+    "ema_stack_bullish": true,
+    "bb_upper": 66.16049823760987,
+    "bb_middle": 63.0099983215332,
+    "bb_lower": 59.85949840545654,
+    "bb_width": 10,
+    "atr": 3.58,
+    "atr_pct": 5.69,
+    "rvol": 1.0468614451054101,
+    "52w_high": 77.23999786376953,
+    "52w_low": 24.850000381469727
+  },
+  "fundamental": {
+    "pe_ratio": 20.79538,
+    "pb_ratio": 2.9163194,
+    "gross_margin": 0.32384,
+    "operating_margin": 0.01306,
+    "net_margin": 0.02041,
+    "market_cap": 1413355520,
+    "revenue_growth_ttm": 0.037,
+    "fcf_yield": 0.07097718767886511,
+    "institutional_ownership_pct": 1.10037,
+    "dividend_rate": 1,
+    "dividend_yield": 0.0156
+  },
+  "scores_detail": {
+    "entry_range_low": 60.86,
+    "entry_range_high": 63.37,
+    "target_range_low": 70.28,
+    "target_range_high": 77.24,
+    "target_1": 70.28,
+    "target_2": 73.67,
+    "target_3": 77.24,
+    "stop_loss": 58.35,
+    "risk_reward_ratio": 3.07,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $60.86 – $63.37 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $65.42 direnci veya $60.14 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $58.35 olarak belirlenmiştir. Fiyatın EMA200 ($53.12) veya günlük VWAP ($63.43) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($66.56) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($63.43) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 39 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
