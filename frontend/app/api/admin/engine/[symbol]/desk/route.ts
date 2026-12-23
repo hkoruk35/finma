@@ -1,6 +1,6 @@
 /**
- * Emir masası (v3.42 · yalnız Tradier SANDBOX, yalnız SPY, yalnız "admin" rolü — readonly/engine göremez):
- *  GET  → açık ve bugünkü emirler + sandbox fiyatları
+ * Emir masası (v3.42 · Tradier sandbox · v3.66 anahtarla gerçek hesap, yalnız SPY, yalnız "admin" rolü — readonly/engine göremez):
+ *  GET  → açık ve bugünkü emirler + hesabın fiyatları
  *  POST → DeskAction (alış, iptal, hedef/stop değiştir, sat, tümünü kapat)
  */
 import { NextRequest, NextResponse } from "next/server";
@@ -14,7 +14,7 @@ export const revalidate = 0;
 export const maxDuration = 60;
 
 const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
-const ACTIONS = new Set(["open", "cancelBuy", "reprice", "sell", "be", "stop", "target", "retry", "close", "closeAll", "auto", "arm", "disarm"]);
+const ACTIONS = new Set(["open", "cancelBuy", "reprice", "sell", "be", "stop", "target", "retry", "close", "closeAll", "auto", "arm", "disarm", "env"]);
 
 async function guard(req: NextRequest, params: Promise<{ symbol: string }>): Promise<string | NextResponse> {
   if (!isStaffWriteAuthed(req)) return NextResponse.json({ ok: false, error: "Yetkisiz" }, { status: 401 });

@@ -6,7 +6,7 @@
 import type { AccountBalance, DeskBalances } from "./orderDesk";
 
 const SIDES = {
-  live: { host: "https://api.tradier.com", token: () => process.env.TRADIER_TOKEN?.trim(), account: () => undefined as string | undefined },
+  live: { host: "https://api.tradier.com", token: () => process.env.TRADIER_TOKEN?.trim(), account: () => process.env.TRADIER_LIVE_ACCOUNT?.trim() },
   sandbox: { host: "https://sandbox.tradier.com", token: () => process.env.TRADIER_SANDBOX_TOKEN?.trim(), account: () => process.env.TRADIER_SANDBOX_ACCOUNT?.trim() },
 };
 type Side = keyof typeof SIDES;
@@ -20,12 +20,15 @@ async function get(side: Side, path: string): Promise<Obj> {
   return (await res.json()) as Obj;
 }
 
+/** Yeni alışa ayrılabilecek para: alım gücü, ama hesaptaki nakitten fazla değil (borçla alış yapılmaz) */
+export const spendable = (b: AccountBalance) => Math.floor(Math.min(b.power, b.cash) * 100) / 100;
+
 /** Tradier yanıtı → bakiye. Günlük değişim = bugün kapananlar + açık pozisyonlar; para yatırma/çekme sayılmaz. */
 export function balanceOf(b: Obj, id: string): AccountBalance {
   const type = String(b.account_type ?? "margin"), part = (b[type] ?? b.margin ?? b.pdt ?? b.cash ?? {}) as Obj;
   const equity = num(b.total_equity) ?? 0, day = (num(b.close_pl) ?? 0) + (num(b.open_pl) ?? 0), base = equity - day;
   const power = type === "cash" ? num(part.cash_available) : num(part.option_buying_power);
-  return { account: `…${id.slice(-4)}`, type, equity, power: Math.max(0, power ?? num(b.total_cash) ?? 0), day, dayPct: base > 0 ? day / base : null };
+  return { account: `…${id.slice(-4)}`, type, equity, power: Math.max(0, power ?? num(b.total_cash) ?? 0), cash: Math.max(0, num(b.total_cash) ?? 0), day, dayPct: base > 0 ? day / base : null };
 }
 
 export async function readBalance(side: Side): Promise<AccountBalance> {

@@ -1,20 +1,22 @@
 /**
- * Emir masası deposu ve işlemleri (sunucu tarafı, yalnız Tradier sandbox). Fişler shared_store `tradierdesk:sandbox` altında;
+ * Emir masası deposu ve işlemleri (sunucu tarafı). Fişler shared_store `tradierdesk:sandbox` altında;
  * süreç içinde tek kopya ve tek sıra (aynı anda iki işlem aynı fişe dokunamaz). Çekirdek kurallar: orderDesk.ts.
+ * v3.66: emirler `auto.env` hesabına gider (yok = sandbox). GERÇEK PARA yalnız paneldeki anahtarla açılır: LIVE_WORD yazılır, açık emir
+ * olmamalı, otomasyon kapanır (ayrıca açılır). Gerçek alışta hesap parası yeniden okunur ve Tradier ön kontrolü geçmeden emir gitmez.
  * Yerel çalıştırma ayrı anahtar kullanır — sunucuyla aynı fişi iki süreç yönetmesin.
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, isFinal, leftOf, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
-  type Arm, type AutoState, type Budget, type DeskAction, type DeskState, type Target, type Ticket,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, envOf, isFinal, leftOf, LIVE_WORD, budgetLegs, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
 import { OPT_CARRY_PCT, usesCarry } from "./optionTrack";
 import { occSymbol, tradierBars, tradierFeedStatus } from "./tradier";
-import { deskBalances, readBalance } from "./tradierBalance";
-import { broker, deskAccount, deskCallStats, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
+import { deskBalances, readBalance, spendable } from "./tradierBalance";
+import { brokerOf, deskAccount, deskCallStats, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, previewBuy, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
 const KEEP = 100;
@@ -48,13 +50,20 @@ async function load(): Promise<Ticket[]> {
 }
 
 const auto = (): AutoState => (mem.auto ??= { on: false, cfg: AUTO_DEFAULT, onAt: 0, seen: [], log: [] });
+/** yeni emirlerin gittiği hesap (load() sonrası geçerli) */
+const env = (): DeskEnv => auto().env ?? "sandbox";
+/** gerçek hesap yalnız üretim sunucusunda; yerel çalıştırma gerçek para kullanamaz */
+const LIVE_HOST = process.platform === "linux";
+const mine = (all: Ticket[]) => all.filter((t) => envOf(t) === env());
 const autoNote = (text: string) => { const a = auto(); a.log = [...a.log, { t: nowSec(), text }].slice(-40); };
 
 async function save(): Promise<void> {
   const all = mem.tickets ?? [];
   // açık fişler asla düşmez
   const drop = new Set(all.filter((t) => t.done).slice(0, Math.max(0, all.length - KEEP)).map((t) => t.id));
-  mem.tickets = all.filter((t) => !drop.has(t.id));
+  // v3.66: liste YERİNDE kırpılır. Yeni diziyle değiştirmek, kayıttan önce alınmış `all`a eklenen fişi kaybettiriyordu (takipsiz pozisyon).
+  for (let i = all.length - 1; i >= 0; i--) if (drop.has(all[i].id)) all.splice(i, 1);
+  mem.tickets = all;
   const { error } = await supabaseAdmin.from("shared_store").upsert({ key: KEY, value: { tickets: mem.tickets, auto: auto(), updatedAt: new Date().toISOString() } }, { onConflict: "key" });
   if (error) throw new Error(`Emir kaydı yazılamadı: ${error.message}`);
 }
@@ -72,16 +81,16 @@ async function sync(): Promise<void> {
   mem.syncedAt = Date.now();
   if (!active.length) return;
   const ids = active.flatMap((t) => [isFinal(t.buy.st) ? null : t.buy.id, ...pendingRungs(t).map((r) => r.id), ...t.legs.map((l) => l.ord?.id ?? null)]).filter((x): x is string => !!x);
-  const orders = await deskOrders(ids);
+  const orders = await deskOrders(env(), ids); // açık fişler hep seçili hesaptadır: açık emir varken hesap değişmez
   const s = session();
   let changed = false;
   if (auto().on) for (const t of active) changed = (await autoStep(t, s)) || changed;
   const soft = s.rth ? active.filter((t) => t.legs.some((l) => l.soft != null && !l.mkt && leftOf(l) > 0)) : [];
   if (soft.length) {
-    const q = await deskQuotes(soft.map((t) => t.occ));
+    const q = await deskQuotes(env(), soft.map((t) => t.occ));
     for (const t of soft) changed = checkSoft(t, q[t.occ]?.bid ?? null, nowSec()) || changed;
   }
-  for (const t of active) changed = (await stepTicket(t, orders, broker, { now: nowSec(), rth: s.rth, expired: s.ymd > t.expiry || (s.ymd === t.expiry && s.min >= s.close + 15), save })) || changed;
+  for (const t of active) changed = (await stepTicket(t, orders, brokerOf(envOf(t)), { now: nowSec(), rth: s.rth, expired: s.ymd > t.expiry || (s.ymd === t.expiry && s.min >= s.close + 15), save })) || changed;
   if (changed) await save();
 }
 
@@ -97,11 +106,11 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   a.wait = null;
   let why = "";
   if (a.after === "market" && s.rth) {
-    const ask = (await deskQuotes([t.occ]))[t.occ]?.ask ?? null;
+    const ask = (await deskQuotes(envOf(t), [t.occ]))[t.occ]?.ask ?? null;
     if (ask != null && (t.rungs ? (b.avg ?? 0) * b.filled + ask * (t.qty - b.filled) : ask * t.qty) * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
     else try {
-      if (t.rungs) for (const r of pend) { await repriceBuy(r.id as string, null); r.limit = null; }
-      else { await repriceBuy(b.id as string, null); t.type = "market"; }
+      if (t.rungs) for (const r of pend) { await repriceBuy(envOf(t), r.id as string, null); r.limit = null; }
+      else { await repriceBuy(envOf(t), b.id as string, null); t.type = "market"; }
       t.log.push({ t: now, text: `${lim} ${min} dakikada dolmadı, piyasadan alınıyor` });
       return true;
     } catch (e) { why = `, piyasaya çevrilemedi (${e instanceof Error ? e.message : String(e)})`; }
@@ -129,6 +138,15 @@ async function ensureBudget(force = false): Promise<Budget | null> {
   if (!s.rth || (!force && Date.now() - budTry < 20_000)) return null;
   budTry = Date.now();
   try {
+    if (env() === "live") {
+      // gerçek para: yalnız gerçek hesabın kendi parası; yoksa bütçe yazılmaz, para gelene kadar yeniden bakılır
+      const own = await readBalance("live"), amount = spendable(own);
+      if (amount < 1) { errNote("Gerçek hesapta kullanılabilir para yok"); return null; }
+      a.bud = { ymd: s.ymd, at: nowSec(), amount, src: "live", cash: own.type === "cash", own: true };
+      autoNote(`Günlük bütçe: $${Math.floor(amount).toLocaleString("en-US")} (gerçek hesap, GERÇEK PARA)`);
+      await save();
+      return a.bud;
+    }
     // gerçek hesap okunamazsa sandbox bakiyesine DÜŞÜLMEZ (yanlış bütçe olmasın); yalnız hesapta para yoksa sandbox kullanılır
     const live = await readBalance("live"), src = live.power >= 1 ? "live" : "sandbox", b = src === "live" ? live : await readBalance("sandbox");
     a.bud = { ymd: s.ymd, at: nowSec(), amount: Math.floor(b.power * 100) / 100, src, cash: b.type === "cash" };
@@ -137,14 +155,14 @@ async function ensureBudget(force = false): Promise<Budget | null> {
     return a.bud;
   } catch (e) { errNote(`Bütçe okunamadı: ${e instanceof Error ? e.message : String(e)}`); return null; }
 }
-const leftNow = (b: Budget, all: Ticket[]) => budgetLeft(b, all, (t) => nyParts(t).ymd);
+const leftNow = (b: Budget, all: Ticket[]) => budgetLeft(b, mine(all), (t) => nyParts(t).ymd);
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
 export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; needPrem: boolean; arm: Arm | null } | null> {
-  if (!deskToken()) return null;
   if (!mem.tickets) await lock(load);
+  if (!deskToken(env())) return null;
   const a = auto();
-  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market" || usesBudget(a.cfg), arm: a.arm ?? null } : null;
+  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: env() === "live" || a.cfg.type !== "market" || usesBudget(a.cfg), arm: a.arm ?? null } : null;
 }
 
 /** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
@@ -187,29 +205,50 @@ export function autoFeed(error: string | null): void {
   mem.feed = error;
 }
 
+/** v3.66 GERÇEK PARA adedi: hesap parası yeniden okunur; adet, canlı satış fiyatı ve Tradier ön kontrolüne (komisyon dahil) sığana kadar iner */
+async function fitLive(occ: string, want: number, prem: number, left: number): Promise<{ n: number; px: number; left: number; why: string | null }> {
+  const cash = Math.min(left, spendable(await readBalance("live"))), ask = (await deskQuotes("live", [occ]))[occ]?.ask ?? null;
+  const px = Math.max(prem, ask ?? 0), max = Math.min(cash, DESK_MAX_COST);
+  let n = Math.min(want, DESK_MAX_QTY, Math.floor(max / (px * 100) + 1e-6)), why: string | null = null;
+  for (let i = 0; n > 0 && i < 4; i++, n--) {
+    const r = await previewBuy("live", "SPY", occ, n, null);
+    if ("cost" in r && r.cost <= max + 1e-6) return { n, px, left: cash, why: null };
+    why = "cost" in r ? `komisyonla $${r.cost.toFixed(2)} tutuyor` : `Tradier ön kontrolü: ${r.rejected}`;
+  }
+  return { n: 0, px, left: cash, why };
+}
+
 /** Motor tetiği → alış. Her tetik bir kez denenir; alınmadıysa nedeni otomasyon günlüğüne yazılır. `pick` null = geç kalındı. */
 export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null; /** motorun önerdiği adet */ contracts: number | null }): Promise<void> {
   return lock(async () => {
-    const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec();
+    const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec(), own = mine(all), real = env() === "live";
     if (!a.on || a.seen.includes(g.id)) return;
     a.seen = [...a.seen, g.id].slice(-60);
-    const today = all.filter((t) => nyParts(t.createdAt).ymd === s.ymd), clock = nyClock(g.at);
+    const today = own.filter((t) => nyParts(t.createdAt).ymd === s.ymd), clock = nyClock(g.at);
     const name = `${clock} ${g.side}${g.pick ? ` ${g.pick.strike} (${g.pick.expiry.slice(8)}.${g.pick.expiry.slice(5, 7)})` : ""}`;
     try {
       if (!g.pick) fail("tetik geç göründü, fiyat kaçmış olabilir");
       if (today.some((t) => t.src?.slice(0, 15) === g.tradeId.slice(0, 15))) fail("bu tetik için zaten emir var"); // tarih-saat
       if (usesCarry("SPY", s.ymd, g.pick && g.pick.expiry === s.ymd ? 0 : 1)) {
         // v3.52 (kullanıcı kuralı): taşınan otomatik pozisyon +%30'a değmeden yeni işlem açılmaz (yön fark etmez)
-        for (const t of all.filter((x) => !x.done && x.auto)) {
+        for (const t of own.filter((x) => !x.done && x.auto)) {
           if (!(await carryReached(t, s.ymd))) fail(`taşınan ${nyClock(t.auto?.t0 ?? t.createdAt)} ${t.side} ${t.strike} henüz +%${Math.round(OPT_CARRY_PCT * 100)}'a ulaşmadı${t.buy.filled ? "" : " (alış bekliyor)"}`);
         }
-      } else if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
+      } else if (own.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
       const byBud = usesBudget(c);
-      if ((c.type !== "market" || byBud) && g.prem == null) fail("kontratın primi okunamadı");
+      if ((c.type !== "market" || byBud || real) && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
       let n: number, cut: string | null, legs: typeof c.legs;
-      if (byBud) {
+      if (real) {
+        // gerçek para: bütçe her ayarda üst sınırdır (elle adet ve tek kontrat dahil)
+        const bud = (await ensureBudget(true)) ?? fail("gerçek hesapta kullanılabilir para yok ya da okunamadı"), prem = g.prem as number;
+        const want = byBud ? Math.min(DESK_MAX_QTY, Math.max(1, Math.floor(g.contracts ?? 1))) : autoQty(c, g.contracts, prem).n;
+        const f = await fitLive(occSymbol("SPY", pick.expiry, g.side, pick.strike), want, prem, leftNow(bud, all));
+        if (!f.n) fail(f.why ?? `bütçe yetmedi: 1 kontrat $${Math.round(f.px * 100)}, kalan para $${Math.floor(f.left)}`);
+        n = f.n; cut = n < want ? `öneri ${want}, kalan para $${Math.floor(f.left)} için ${n}` : null;
+        legs = byBud ? budgetLegs(n, want) : n !== c.qty ? legsFor(c.legs, n) : c.legs;
+      } else if (byBud) {
         const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, g.prem as number, left);
         if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((g.prem as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
         ({ n, cut, legs } = p);
@@ -219,7 +258,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         ...(buys ? { buys } : {}),
         type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
+      }, all, s, now, { sl: c.sl, checked: real, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
       autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}${byBud ? `, kâr al ${legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
@@ -234,8 +273,8 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
 /** Zamanlayıcı ve sayfa okuması: yeterince yeni değilse eşitler; hata durumu ekranda gösterilir */
 export function deskTick(): Promise<void> {
   return lock(async () => {
-    if (!deskToken() || Date.now() - mem.syncedAt < SYNC_MS) return;
-    try { await sync(); if (auto().on) await ensureBudget(); mem.error = null; } catch (e) {
+    if (Date.now() - mem.syncedAt < SYNC_MS) return;
+    try { await load(); if (!deskToken(env())) return; await sync(); if (auto().on) await ensureBudget(); mem.error = null; } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       if (m !== mem.error) { console.error(`[orderdesk] ${m}`); errNote(m); }
       mem.error = m;
@@ -244,23 +283,24 @@ export function deskTick(): Promise<void> {
 }
 
 export async function deskState(): Promise<DeskState> {
-  if (!deskToken()) return { env: "sandbox", configured: false, account: null, error: null, tickets: [], auto: { on: false, cfg: AUTO_DEFAULT, onAt: 0, log: [], feed: null }, quotes: {} };
-  await deskTick();
   if (!mem.tickets) await lock(load);
+  const E = env();
+  if (!deskToken(E)) return { env: E, configured: false, account: null, error: null, tickets: [], auto: { on: false, cfg: AUTO_DEFAULT, onAt: 0, log: [], feed: null }, quotes: {} };
+  await deskTick();
   const a = auto();
   let account: string | null = null;
-  try { account = await deskAccount(); } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
+  try { account = await deskAccount(E); } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
   const today = session().ymd, balances = await deskBalances().catch(() => null);
-  const tickets = (mem.tickets ?? []).filter((t) => !t.done || nyParts(t.createdAt).ymd === today).slice(-30);
+  const tickets = mine(mem.tickets ?? []).filter((t) => !t.done || nyParts(t.createdAt).ymd === today).slice(-30);
   return {
     balances, budget: a.bud?.ymd === today ? { ...a.bud, left: leftNow(a.bud, mem.tickets ?? []) } : null,
-    env: "sandbox", configured: true, account: account ? `…${account.slice(-4)}` : null, error: mem.error, tickets,
+    env: E, liveReady: LIVE_HOST && !!deskToken("live"), configured: true, account: account ? `…${account.slice(-4)}` : null, error: mem.error, tickets,
     auto: { on: a.on, cfg: a.cfg, onAt: a.onAt, log: a.log, feed: a.on || a.arm ? mem.feed ?? null : null, arm: a.arm ?? null },
     health: (() => {
-      const c = deskCallStats(), errs = [...(mem.errs ?? []), ...(c.lastErr ? [c.lastErr] : [])].sort((x, y) => y.t - x.t);
+      const c = deskCallStats(E), errs = [...(mem.errs ?? []), ...(c.lastErr ? [c.lastErr] : [])].sort((x, y) => y.t - x.t);
       return { at: nowSec(), syncedAt: Math.floor(mem.syncedAt / 1000), calls: { n: c.n, ok: c.ok, avgMs: c.avgMs, maxMs: c.maxMs, lastOkAt: c.lastOkAt }, feed: tradierFeedStatus(), errors: errs.filter((e, i) => errs.findIndex((y) => y.text === e.text) === i).slice(0, 6) };
     })(),
-    quotes: await deskQuotes(tickets.filter((t) => !t.done).map((t) => t.occ)),
+    quotes: await deskQuotes(a.env ?? "sandbox", tickets.filter((t) => !t.done).map((t) => t.occ)),
   };
 }
 
@@ -275,9 +315,9 @@ const fail = (m: string): never => { throw new Error(m); };
 export function deskAct(sym: string, x: DeskAction): Promise<void> {
   return lock(async () => {
     if (!DESK_SYMBOLS.has(sym)) fail("Emir masası şimdilik yalnız SPY");
-    if (!deskToken()) fail("Sandbox anahtarı sunucuda tanımlı değil");
     const s = session(), now = nowSec();
     const all = await load();
+    if (!deskToken(env()) && x.a !== "env") fail("Tradier anahtarı sunucuda tanımlı değil");
     if (x.a === "open") await open(sym, x, all, s, now);
     else {
       if (x.a === "auto") {
@@ -292,6 +332,22 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
           if (!was) { a.on = true; a.onAt = now; mem.feed = null; }
           autoNote(`${was ? "Otomasyon ayarı değişti" : "Otomasyon açıldı"}: ${autoText(a.cfg)}`);
         } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }
+      } else if (x.a === "env") {
+        const a = auto(), to: DeskEnv = x.env === "live" ? "live" : "sandbox";
+        if (to !== env()) {
+          if (all.some((t) => !t.done)) fail("Açık emir ya da pozisyon var; önce hepsi kapanmalı");
+          if (to === "live") {
+            if (x.env !== "live" || x.word !== LIVE_WORD) fail(`Onay için "${LIVE_WORD}" yazılmalı`);
+            if (!LIVE_HOST) fail("Gerçek hesap yalnız canlı sunucuda açılır");
+            if (!deskToken("live")) fail("Gerçek hesap anahtarı sunucuda tanımlı değil");
+            await deskAccount("live");
+            await readBalance("live");
+          } else if (!deskToken("sandbox")) fail("Sandbox anahtarı sunucuda tanımlı değil");
+          // hesap değişince hiçbir şey kendiliğinden alım yapmaz: otomasyon ve kurulum kapanır, bütçe yeniden okunur
+          a.env = to; a.on = false; a.arm = null; a.bud = null; mem.error = null;
+          autoNote(to === "live" ? "GERÇEK HESABA geçildi (gerçek para). Otomasyon kapalı; ayrıca açılmalı" : "Sandbox'a dönüldü (sanal para). Otomasyon kapalı");
+          console.log(`[orderdesk] hesap: ${to}`);
+        }
       } else if (x.a === "closeAll") {
         for (const t of all) if (!t.done) closeOne(t, now);
       } else if (x.a === "arm") {
@@ -313,7 +369,7 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
         const say = (text: string) => t.log.push({ t: now, text });
         const hold = () => { if (!t.buy.settled) fail("Alış emri henüz tamamlanmadı"); };
         const be = async () => {
-          const entry = t.buy.avg ?? fail("Alış fiyatı bilinmiyor"), q = (await deskQuotes([t.occ]))[t.occ];
+          const entry = t.buy.avg ?? fail("Alış fiyatı bilinmiyor"), q = (await deskQuotes(envOf(t), [t.occ]))[t.occ];
           if (q?.bid != null && q.bid <= entry) fail(`Alış fiyatı (bid) $${q.bid.toFixed(2)}, girişin altında: stop hemen çalışır`);
           return Math.round(entry * 100) / 100;
         };
@@ -327,7 +383,7 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
             if (x.price != null && !okPrice(x.price)) fail("Geçersiz fiyat");
             if (!s.rth) fail("Seans kapalı");
             if (x.price != null && x.price * t.qty * 100 > DESK_MAX_COST) fail(`Tutar sınırı $${DESK_MAX_COST}`);
-            await repriceBuy(t.buy.id as string, x.price);
+            await repriceBuy(envOf(t), t.buy.id as string, x.price);
             t.type = x.price == null ? "market" : "limit";
             if (x.price != null) t.limit = x.price;
             if (t.auto) t.auto.wait = null;
@@ -376,7 +432,7 @@ function closeOne(t: Ticket, now: number) {
   t.log.push({ t: now, text: "Tümünü kapat istendi" });
 }
 
-async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, extra: Pick<Ticket, "sl" | "auto"> = {}): Promise<void> {
+async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, { checked, ...extra }: Pick<Ticket, "sl" | "auto"> & { /** gerçek para ön kontrolü yapıldı (fitLive) */ checked?: boolean } = {}): Promise<void> {
   if (!/^[a-z0-9]{8,24}$/.test(x.id)) fail("Geçersiz emir kimliği");
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
@@ -390,11 +446,17 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (x.buys && (x.type !== "limit" || !Array.isArray(x.buys) || !x.buys.length || x.buys.length > DESK_MAX_RUNGS || !x.buys.every((r) => Number.isInteger(r?.qty) && r.qty > 0 && (r.limit === null || okPrice(r.limit))) || x.buys.reduce((a, r) => a + r.qty, 0) !== x.qty)) fail("Alış kademeleri kontrat sayısına uymuyor");
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);
   const limit = x.type === "limit" ? Math.round((x.limit as number) * 100) / 100 : null;
-  const est = limit ?? (await deskQuotes([occ]))[occ]?.ask ?? null;
+  const est = limit ?? (await deskQuotes(env(), [occ]))[occ]?.ask ?? null;
   if (est == null) fail("Kontratın fiyatı okunamadı; limit emir kullan");
   if ((est as number) * x.qty * 100 > DESK_MAX_COST) fail(`Tutar $${Math.round((est as number) * x.qty * 100)}, sınır $${DESK_MAX_COST}`);
+  if (env() === "live" && !checked) {
+    // GERÇEK PARA: hesaptaki nakit ve Tradier ön kontrolü geçmeden emir yok
+    const have = spendable(await readBalance("live")), r = await previewBuy("live", sym, occ, x.qty, limit);
+    if ("rejected" in r) fail(`Tradier ön kontrolü reddetti: ${r.rejected}`);
+    else if (r.cost > have) fail(`Tutar komisyonla $${r.cost.toFixed(2)}, gerçek hesapta $${have.toFixed(2)} var`);
+  }
   const t: Ticket = {
-    id: x.id, sym, side: x.side, strike: x.strike, expiry: x.expiry, occ, createdAt: now, src: typeof x.src === "string" ? x.src.slice(0, 80) : null,
+    id: x.id, env: env(), sym, side: x.side, strike: x.strike, expiry: x.expiry, occ, createdAt: now, src: typeof x.src === "string" ? x.src.slice(0, 80) : null,
     qty: x.qty, type: x.type, limit, autoBe: !!x.autoBe, ...extra,
     buy: { id: null, tag: `${x.id}-b`, at: now, st: "pending", filled: 0, avg: null, err: null, cancel: false, cancelAt: null, settled: false },
     ...(x.buys ? { plan: x.legs.map((l) => ({ qty: l.qty, tp: l.tp })), rungs: x.buys.map((r, i) => { const px = r.limit == null ? null : Math.round(r.limit * 100) / 100; return { qty: r.qty, limit: px, limit0: px, id: null, tag: `${x.id}-b${i + 1}`, at: now, st: "pending" as const, filled: 0, avg: null, err: null, cancelAt: null }; }) } : {}),
@@ -403,7 +465,7 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   };
   all.push(t);
   // önce kayıt, sonra emir: kayıt yazılamazsa emir gönderilmez
-  try { await save(); } catch (e) { mem.tickets = (mem.tickets ?? []).filter((y) => y !== t); throw e; }
+  try { await save(); } catch (e) { const i = all.indexOf(t); if (i >= 0) all.splice(i, 1); throw e; }
   if (t.rungs) {
     // kademeler ayrı emir; biri reddedilirse diğerleri sürer, hiçbiri kabul edilmezse fiş kapanır
     for (const g of t.rungs) {

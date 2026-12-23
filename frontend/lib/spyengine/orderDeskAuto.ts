@@ -1,5 +1,5 @@
 /**
- * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU (sunucu, yalnız Tradier sandbox, yalnız SPY).
+ * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU (sunucu, panelde seçili Tradier hesabı, yalnız SPY).
  * Açıkken motorun her yeni TETİK'inde panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.

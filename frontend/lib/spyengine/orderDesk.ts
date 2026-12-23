@@ -45,8 +45,16 @@ export interface Leg {
 /** v3.55 alış kademesi: kendi emri olan alış parçası */
 export interface Rung { qty: number; /** null = piyasa */ limit: number | null; /** baştaki fiyat (süre dolunca `limit` piyasaya çevrilebilir) */ limit0: number | null; id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancelAt: number | null }
 
+/** v3.66 emirlerin gittiği hesap: sandbox = sanal para, live = GERÇEK PARA */
+export type DeskEnv = "sandbox" | "live";
+/** gerçek hesaba geçişte yazılması gereken söz (sunucu da denetler) */
+export const LIVE_WORD = "GERÇEK PARA";
+export const envOf = (t: { env?: DeskEnv }): DeskEnv => t.env ?? "sandbox";
+
 export interface Ticket {
   id: string;
+  /** yok = sandbox (v3.66 öncesi) */
+  env?: DeskEnv;
   sym: string;
   side: OptSide;
   strike: number;
@@ -408,10 +416,10 @@ export function autoQty(c: AutoCfg, suggested: number | null, prem: number | nul
 export const STRONG_MIN = 5;
 export const TP_STRONG = [0.2, 0.3, 0.5, 1];
 export const TP_WEAK = [0.1, 0.2, 0.3, 0.5];
-export interface AccountBalance { account: string; type: string; equity: number; /** opsiyon alım gücü */ power: number; /** bugünkü değişim $ (kapanan + açık) */ day: number; dayPct: number | null }
+export interface AccountBalance { account: string; type: string; equity: number; /** opsiyon alım gücü */ power: number; /** hesaptaki nakit */ cash: number; /** bugünkü değişim $ (kapanan + açık) */ day: number; dayPct: number | null }
 export interface DeskBalances { at: number; live: AccountBalance | null; liveErr: string | null; sandbox: AccountBalance | null; sandboxErr: string | null }
 /** günün bütçesi: 09:30 okuması */
-export interface Budget { ymd: string; at: number; amount: number; src: "live" | "sandbox"; /** nakit hesap: satıştan gelen para ertesi gün kullanılır */ cash: boolean }
+export interface Budget { ymd: string; at: number; amount: number; src: "live" | "sandbox"; /** nakit hesap: satıştan gelen para ertesi gün kullanılır */ cash: boolean; /** v3.66 bütçe, emirlerin gittiği hesabın kendi parası: okumadan önceki alışlar zaten düşülmüştür */ own?: boolean }
 /** bütçe planı: elle adet ve tek kontrat sınırı seçiliyken uygulanmaz */
 export const usesBudget = (c: AutoCfg) => c.budget !== false && c.qty == null && !c.one;
 export const budgetLegs = (n: number, suggested: number): { qty: number; tp: Target }[] =>
@@ -428,6 +436,7 @@ export function budgetPlan(suggested: number | null, prem: number, left: number)
 export function budgetLeft(b: Budget, tickets: Ticket[], ymdOf: (t: number) => string): number {
   let left = b.amount;
   for (const t of tickets) {
+    if (b.own && t.createdAt < b.at) continue;
     const px = t.buy.avg ?? t.limit ?? 0, today = ymdOf(t.createdAt) === b.ymd;
     if (today) {
       left -= t.buy.filled * px * 100;
@@ -448,14 +457,14 @@ export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
 export interface Arm { side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; /** uyarının 5m mumu (başlangıç anı) */ bar: number; at: number }
 /** kurulumun beklediği en geç an: mum kapanışından bu kadar sn sonra tetik görülmediyse düşer */
 export const ARM_GRACE_SEC = 90;
-export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null; bud?: Budget | null }
+export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null; bud?: Budget | null; /** v3.66 yeni emirlerin gittiği hesap; yok = sandbox */ env?: DeskEnv }
 /** v3.57 emir iletimi sağlığı (yalnız gösterim) */
 export interface DeskHealth {
   /** sunucu saati */
   at: number;
   /** son Tradier eşitlemesi */
   syncedAt: number;
-  /** sandbox emir API'si: son çağrılar */
+  /** emir API'si (seçili hesap): son çağrılar */
   calls: { n: number; ok: number; avgMs: number | null; maxMs: number | null; lastOkAt: number | null };
   /** canlı piyasa verisi (Tradier, SPY): duraklatıldıysa neden */
   feed: { paused: boolean; last: { at: number; why: string } | null };
@@ -486,7 +495,9 @@ export const autoText = (c: AutoCfg) => [
 
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
-  env: "sandbox";
+  env: DeskEnv;
+  /** gerçek hesaba geçilebilir mi (sunucuda anahtar var) */
+  liveReady?: boolean;
   /** sunucuda anahtar tanımlı */
   configured: boolean;
   account: string | null;
@@ -497,7 +508,7 @@ export interface DeskState {
   /** v3.65 */
   balances?: DeskBalances | null;
   budget?: (Budget & { left: number }) | null;
-  /** sandbox fiyatları (Tradier: 15 dk gecikmeli) — OCC sembolüne göre */
+  /** seçili hesabın fiyatları (sandbox 15 dk gecikmeli) — OCC sembolüne göre */
   quotes: Record<string, DeskQuote>;
 }
 
@@ -514,5 +525,7 @@ export type DeskAction =
   | { a: "closeAll" }
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
+  | { a: "env"; env: "live"; word: string }
+  | { a: "env"; env: "sandbox" }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };
