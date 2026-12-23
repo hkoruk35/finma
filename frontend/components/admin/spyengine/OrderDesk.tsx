@@ -17,7 +17,8 @@ import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
-  ARM_GRACE_SEC,
+  ARM_GRACE_SEC, budgetPlan, STRONG_MIN, TP_STRONG, TP_WEAK, usesBudget,
+  type AccountBalance,
 } from "@/lib/spyengine/orderDesk";
 
 const f2 = (v: number) => v.toFixed(2);
@@ -28,7 +29,7 @@ const tone = (v: number) => (v >= 0 ? "text-emerald-300" : "text-rose-300");
 const BTN = "rounded border px-2.5 py-1 text-[12.5px] font-semibold disabled:opacity-40";
 const PLAIN = "border-[#2a3648] bg-[#0f1623] text-slate-200 hover:border-slate-400";
 const CHIPS: { label: string; tp: Target }[] = [
-  { label: "+%10", tp: { k: "pct", v: 0.1 } }, { label: "+%20", tp: { k: "pct", v: 0.2 } }, { label: "+%50", tp: { k: "pct", v: 0.5 } }, { label: "2x", tp: { k: "pct", v: 1 } },
+  { label: "+%10", tp: { k: "pct", v: 0.1 } }, { label: "+%20", tp: { k: "pct", v: 0.2 } }, { label: "+%30", tp: { k: "pct", v: 0.3 } }, { label: "+%50", tp: { k: "pct", v: 0.5 } }, { label: "2x", tp: { k: "pct", v: 1 } },
 ];
 const sameTp = (a: Target, b: Target) => a.k === b.k && (a.k === "none" || (b.k !== "none" && a.v === b.v));
 const newId = () => `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.replace(/[^a-z0-9]/g, "");
@@ -110,7 +111,7 @@ function TargetPick({ tp, entry, onChange, disabled }: { tp: Target; /** null: f
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {CHIPS.map((c) => <button key={c.label} type="button" disabled={disabled} onClick={() => onChange(c.tp)} className={chip(sameTp(tp, c.tp))}>{c.label}</button>)}
-      <button type="button" disabled={disabled} onClick={() => onChange(entry != null ? { k: "price", v: tpPrice(tp, entry) ?? r2(entry * 1.2) } : { k: "pct", v: 0.3 })} className={chip(own)}>Elle</button>
+      <button type="button" disabled={disabled} onClick={() => onChange(entry != null ? { k: "price", v: tpPrice(tp, entry) ?? r2(entry * 1.2) } : { k: "pct", v: 0.25 })} className={chip(own)}>Elle</button>
       {tp.k === "pct" && own && <><Num label="Kâr al yüzdesi" value={Math.round(tp.v * 100)} onChange={(v) => onChange({ k: "pct", v: v / 100 })} step={5} min={1} max={2000} w="w-[56px]" /><span className="text-[12.5px] text-slate-400">%</span></>}
       {tp.k === "price" && <Num label="Kâr al fiyatı" value={tp.v} onChange={(v) => onChange({ k: "price", v })} step={0.01} min={0.01} max={1000} digits={2} w="w-[66px]" />}
       <button type="button" disabled={disabled} onClick={() => onChange({ k: "none" })} className={chip(tp.k === "none")} title="Kâr al emri konmaz, elle satarsın">Hedefsiz</button>
@@ -219,9 +220,21 @@ const Presets = ({ qty, onPick }: { qty: number; onPick: (r: Row[]) => void }) =
 );
 export interface TicketSeed { side: OptSide; strike: number; expiry: string; limit: number; qty: number; ask: number | null; src: string | null }
 
+/** v3.65: otomasyon açıkken alış formu kapalı gelir, tıklayınca açılır */
+export function BuyTicket(p: { desk: Desk; seed: TicketSeed; sample?: boolean; block?: string | null }) {
+  const [show, setShow] = useState(false);
+  if (!p.desk.state?.auto.on) return <BuyForm {...p} />;
+  return (
+    <div className="flex flex-col gap-2">
+      <button type="button" aria-expanded={show} onClick={() => setShow(!show)} className={`${BTN} ${PLAIN} self-start`}>{show ? "▾" : "▸"} Elle alış emri</button>
+      {show && <BuyForm {...p} />}
+    </div>
+  );
+}
+
 /** Alış formu: elle değiştirilmeyen alanlar öneriyi izler. Önerilen kontrat değişince adet ve hedefler kalır, limit ve onay sıfırlanır.
  *  `sample`: öneri yok, örnek kontrat. `block`: alış düğmesinin kapalı olma nedeni. */
-export function BuyTicket({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; sample?: boolean; block?: string | null }) {
+function BuyForm({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; sample?: boolean; block?: string | null }) {
   const [qtyU, setQty] = useState<number | null>(null);
   const [limSet, setLimSet] = useState<{ key: string; v: number } | null>(null);
   const [mode, setMode] = useState<"limit" | "ladder" | "market">("limit");
@@ -387,6 +400,40 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
   );
 }
 
+/** v3.65: gerçek ve sandbox hesabın bakiyesi, günlük değişimi ve otomasyonun günlük bütçesi */
+function Balances({ desk }: { desk: Desk }) {
+  const s = desk.state, b = s?.balances;
+  if (!s || !b) return null;
+  const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const card = (title: string, x: AccountBalance | null, err: string | null, cls: string) => (
+    <div className={`flex-1 rounded-md border bg-[#0b1019] px-3 py-2 ${cls}`}>
+      <div className="text-[12.5px] font-bold text-slate-200">{title} {x && <span className="font-mono font-normal text-slate-400">{x.account}</span>}</div>
+      {x ? (
+        <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+          <div><div className="text-[12.5px] text-slate-400">Bakiye</div><div className="font-mono text-[16px] font-bold text-slate-100">{money(x.equity)}</div></div>
+          <div title="Bugün kapanan işlemler + açık pozisyonlar (Tradier). Para yatırma ve çekme sayılmaz."><div className="text-[12.5px] text-slate-400">Bugün</div>
+            <div className={`font-mono text-[16px] font-bold ${Math.abs(x.day) < 0.005 ? "text-slate-300" : tone(x.day)}`}>{x.day < 0 ? "−" : x.day > 0 ? "+" : ""}{money(Math.abs(x.day))}{x.dayPct != null && ` (${x.day < 0 ? "−" : x.day > 0 ? "+" : ""}%${Math.abs(x.dayPct * 100).toFixed(2)})`}</div></div>
+          <div><div className="text-[12.5px] text-slate-400">Opsiyon alım gücü</div><div className="font-mono text-[16px] font-bold text-slate-100">{money(x.power)}</div></div>
+        </div>
+      ) : null}
+      {err && <div className="mt-1 text-[12.5px] text-amber-200">{x ? "Son okuma başarısız" : "Okunamadı"}: {err}</div>}
+    </div>
+  );
+  const g = s.budget, on = usesBudget(s.auto.cfg);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {card("Gerçek hesap", b.live, b.liveErr, "border-emerald-500/40")}
+        {card("Sandbox (sanal para)", b.sandbox, b.sandboxErr, "border-violet-400/40")}
+      </div>
+      {on && <div className="text-[12.5px] leading-snug text-slate-300">
+        {g ? <>Bugünkü bütçe <b className="font-mono text-white">${Math.floor(g.amount).toLocaleString("en-US")}</b> ({nyClock(g.at)}, {g.src === "live" ? "gerçek hesap" : "gerçek hesapta para yok, sandbox bakiyesi"}) · kalan <b className="font-mono text-white">${Math.floor(g.left).toLocaleString("en-US")}</b></>
+          : <>Günlük bütçe otomasyon açıkken her işlem günü 09:30 ET&apos;de okunur.</>}
+      </div>}
+    </div>
+  );
+}
+
 export function DeskPositions({ desk }: { desk: Desk }) {
   const s = desk.state;
   if (!s?.configured || (!s.tickets.length && !s.error)) return null;
@@ -446,8 +493,9 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
   const [qtyU, setQty] = useState<number | null>(null);
   const s = desk.state;
   if (!s?.configured) return null;
-  const arm = s.auto.arm ?? null, qty = qtyU ?? Math.min(DESK_MAX_QTY, Math.max(1, seed.qty));
-  const legs = [{ qty, tp: { k: "pct" as const, v: 0.2 } }];
+  const arm = s.auto.arm ?? null, byBud = s.budget && seed.ask != null && usesBudget(s.auto.cfg) ? budgetPlan(seed.qty, seed.ask, s.budget.left) : null;
+  const qty = qtyU ?? Math.min(DESK_MAX_QTY, Math.max(1, byBud?.n ?? seed.qty));
+  const legs = byBud && qty === byBud.n ? byBud.legs : [{ qty, tp: { k: "pct" as const, v: 0.2 } }];
   const pwOk = !!prewarn && prewarn.side === seed.side && nowSec < prewarn.t + 300;
   const bought = trig ? s.tickets.some((t) => t.src === trig.tradeId) : false;
   const nowOk = !!trig && !bought && nowSec - trig.t0 < 120 && !arm;
@@ -484,7 +532,7 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
         </div>
       )}
       <div className="text-[11.5px] leading-snug text-slate-400">
-        Tek dokunuş, onay sorulmaz. Kâr al +%20 (tüm kontratlar), stop yok; alındıktan sonra Emirlerim&apos;de değiştirilebilir. Elle alınan emir gibi yönetilir: 15:50&apos;de kendiliğinden satılmaz.
+        Tek dokunuş, onay sorulmaz. Kâr al {legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}, stop yok;{byBud && byBud.n < 1 && <b className="text-amber-200"> Kalan bütçe (${Math.floor(s.budget?.left ?? 0)}) bir kontrata yetmiyor.</b>} alındıktan sonra Emirlerim&apos;de değiştirilebilir. Elle alınan emir gibi yönetilir: 15:50&apos;de kendiliğinden satılmaz.
         {s.auto.on && " Otomasyon açık: kurulum varsa o tetikte otomasyon yerine bu kontrat ve adet alınır."}
         {over && <b className="text-rose-300"> Tutar ${DESK_MAX_COST.toLocaleString("en-US")} sınırını aşıyor.</b>}
         {block && <b className="text-amber-200"> {block}</b>}
@@ -620,6 +668,7 @@ export function DeskBoard({ desk, dir, rows, onPopout }: { desk: Desk; dir: { te
         <button type="button" onClick={() => setTab("live")} className={tc(tab === "live")}>Canlı takip{rows.length > 0 && <b className={`ml-1.5 font-mono ${tone(pnl)}`}>{usdS(pnl)}</b>}</button>
         <button type="button" onClick={() => setTab("tradier")} className={tc(tab === "tradier")}>Emir iletimi {bad ? <b className="text-rose-300">●</b> : <b className="text-emerald-300">●</b>}</button>
       </div>
+      {tab === "orders" && <Balances desk={desk} />}
       {tab === "orders" ? (s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>) : tab === "tradier" ? <TradierTab desk={desk} dir={dir} /> : <LiveBoard rows={rows} onPopout={onPopout} />}
     </section>
   );
@@ -663,6 +712,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t}</button>)}
+            <button type="button" disabled={desk.busy} aria-pressed={usesBudget(a.cfg)} onClick={() => quick(usesBudget(a.cfg) ? { budget: false } : { budget: true, one: false, ...(a.cfg.qty != null ? { qty: null, legs: legsFor(a.cfg.legs, AUTO_SHARES), ...(a.cfg.buys ? { buys: shareOut(a.cfg.buys, AUTO_SHARES) } : {}) } : {}) })} className={`${BTN} ${usesBudget(a.cfg) ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : PLAIN}`}>{usesBudget(a.cfg) ? "✓ Bütçeye göre adet ve kâr al" : "Bütçeye göre adet ve kâr al"}</button>
             <button type="button" disabled={desk.busy} aria-pressed={!!a.cfg.one} onClick={() => quick({ one: !a.cfg.one })} className={`${BTN} ${a.cfg.one ? "border-amber-300 bg-amber-400/25 text-amber-50" : PLAIN}`}>{a.cfg.one ? "✓ Tek kontrat sınırı" : "Tek kontratla sınırla"}</button>
           </div>
         </div>
@@ -690,10 +740,12 @@ export function AutoPanel({ desk }: { desk: Desk }) {
               <div className="text-[11.5px] leading-snug text-slate-500">Tetikte kademesi tetik gelince piyasadan hemen alınır; yüzdeli kademeler tetik priminin altına limit emridir. İlk kademe dolunca kâr al emri hemen konur ve hedefler ortalama alışa göre güncellenir. İlk satışta bekleyen kademeler iptal edilir.{c.qty == null && " Motor 4'ten az kontrat önerirse kontratlar üstteki kademelere verilir."}</div>
             </div>
           )}
-          <div className="flex flex-col gap-1.5">
+          {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet ve kâr al bütçeye göre</label>}
+          {usesBudget(c) ? <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır. Motor {STRONG_MIN} ve üstü önerirse kâr al {TP_STRONG.map((v) => targetLabel({ k: "pct", v })).join(" / ")}, daha az önerirse {TP_WEAK.map((v) => targetLabel({ k: "pct", v })).join(" / ")}; kontratlar basamaklara eşit dağılır, artan yakın hedefe gider.</div>
+          : <div className="flex flex-col gap-1.5">
             <Presets qty={n} onPick={(legs) => set({ legs })} />
             <TargetRows rows={c.legs} qty={n} share={c.qty == null} entry={null} onChange={(legs) => set({ legs })} />
-          </div>
+          </div>}
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
               {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}

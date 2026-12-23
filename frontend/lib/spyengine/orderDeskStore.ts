@@ -7,12 +7,13 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, isFinal, leftOf, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket,
-  type Arm, type AutoState, type DeskAction, type DeskState, type Target, type Ticket,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, isFinal, leftOf, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  type Arm, type AutoState, type Budget, type DeskAction, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
 import { OPT_CARRY_PCT, usesCarry } from "./optionTrack";
 import { occSymbol, tradierBars, tradierFeedStatus } from "./tradier";
+import { deskBalances, readBalance } from "./tradierBalance";
 import { broker, deskAccount, deskCallStats, deskOrders, deskQuotes, deskToken, placeBuy, placeRung, repriceBuy } from "./tradierTrade";
 
 const KEY = process.platform === "linux" ? "tradierdesk:sandbox" : "tradierdesk:sandbox:local";
@@ -120,12 +121,30 @@ async function carryReached(t: Ticket, ymd: string): Promise<boolean> {
   return !!bars?.some((x) => x[0] >= Math.floor(t.buy.at / 60) * 60 && x[2] >= lvl);
 }
 
+let budTry = 0;
+/** v3.65: günün bütçesi — 09:30'dan sonraki ilk turda bir kez okunur (okunamazsa 20 sn'de bir, tetik anında hemen yeniden). Kilit içinde çağrılır. */
+async function ensureBudget(force = false): Promise<Budget | null> {
+  const a = auto(), s = session();
+  if (a.bud?.ymd === s.ymd) return a.bud;
+  if (!s.rth || (!force && Date.now() - budTry < 20_000)) return null;
+  budTry = Date.now();
+  try {
+    // gerçek hesap okunamazsa sandbox bakiyesine DÜŞÜLMEZ (yanlış bütçe olmasın); yalnız hesapta para yoksa sandbox kullanılır
+    const live = await readBalance("live"), src = live.power >= 1 ? "live" : "sandbox", b = src === "live" ? live : await readBalance("sandbox");
+    a.bud = { ymd: s.ymd, at: nowSec(), amount: Math.floor(b.power * 100) / 100, src, cash: b.type === "cash" };
+    autoNote(`Günlük bütçe: $${Math.floor(a.bud.amount).toLocaleString("en-US")} (${src === "live" ? "gerçek hesap" : "gerçek hesapta para yok, sandbox bakiyesi"})`);
+    await save();
+    return a.bud;
+  } catch (e) { errNote(`Bütçe okunamadı: ${e instanceof Error ? e.message : String(e)}`); return null; }
+}
+const leftNow = (b: Budget, all: Ticket[]) => budgetLeft(b, all, (t) => nyParts(t).ymd);
+
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
 export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; needPrem: boolean; arm: Arm | null } | null> {
   if (!deskToken()) return null;
   if (!mem.tickets) await lock(load);
   const a = auto();
-  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market", arm: a.arm ?? null } : null;
+  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: a.cfg.type !== "market" || usesBudget(a.cfg), arm: a.arm ?? null } : null;
 }
 
 /** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
@@ -186,16 +205,22 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
         }
       } else if (all.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
-      if (c.type !== "market" && g.prem == null) fail("kontratın primi okunamadı");
+      const byBud = usesBudget(c);
+      if ((c.type !== "market" || byBud) && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
-      const { n, cut } = autoQty(c, g.contracts, g.prem), legs = n !== c.qty ? legsFor(c.legs, n) : c.legs;
+      let n: number, cut: string | null, legs: typeof c.legs;
+      if (byBud) {
+        const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, g.prem as number, left);
+        if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((g.prem as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
+        ({ n, cut, legs } = p);
+      } else { ({ n, cut } = autoQty(c, g.contracts, g.prem)); legs = n !== c.qty ? legsFor(c.legs, n) : c.legs; }
       const buys = c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         ...(buys ? { buys } : {}),
         type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
       }, all, s, now, { sl: c.sl, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
-      autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}`);
+      autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}${byBud ? `, kâr al ${legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
@@ -210,7 +235,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
 export function deskTick(): Promise<void> {
   return lock(async () => {
     if (!deskToken() || Date.now() - mem.syncedAt < SYNC_MS) return;
-    try { await sync(); mem.error = null; } catch (e) {
+    try { await sync(); if (auto().on) await ensureBudget(); mem.error = null; } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       if (m !== mem.error) { console.error(`[orderdesk] ${m}`); errNote(m); }
       mem.error = m;
@@ -225,9 +250,10 @@ export async function deskState(): Promise<DeskState> {
   const a = auto();
   let account: string | null = null;
   try { account = await deskAccount(); } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
-  const today = session().ymd;
+  const today = session().ymd, balances = await deskBalances().catch(() => null);
   const tickets = (mem.tickets ?? []).filter((t) => !t.done || nyParts(t.createdAt).ymd === today).slice(-30);
   return {
+    balances, budget: a.bud?.ymd === today ? { ...a.bud, left: leftNow(a.bud, mem.tickets ?? []) } : null,
     env: "sandbox", configured: true, account: account ? `…${account.slice(-4)}` : null, error: mem.error, tickets,
     auto: { on: a.on, cfg: a.cfg, onAt: a.onAt, log: a.log, feed: a.on || a.arm ? mem.feed ?? null : null, arm: a.arm ?? null },
     health: (() => {
@@ -259,8 +285,8 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
         if (x.on) {
           const bad = autoCfgError(x.cfg);
           if (bad) fail(bad);
-          const { qty, type, below, wait, after, legs, sl, autoBe, eod, buys, one } = x.cfg;
-          a.cfg = { ...(type === "ladder" && buys ? { buys: buys.map((r) => ({ qty: r.qty, off: r.off })) } : {}), ...(one ? { one: true } : {}), qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
+          const { qty, type, below, wait, after, legs, sl, autoBe, eod, buys, one, budget } = x.cfg;
+          a.cfg = { ...(type === "ladder" && buys ? { buys: buys.map((r) => ({ qty: r.qty, off: r.off })) } : {}), ...(one ? { one: true } : {}), ...(budget === false ? { budget: false } : {}), qty, type, below, wait, after, legs: legs.map((l) => ({ qty: l.qty, tp: l.tp.k === "pct" ? { k: "pct", v: l.tp.v } : { k: "none" } })), sl, autoBe: !!autoBe, eod: !!eod };
           // açıkken ayar değişirse açılış anı korunur: o sırada gelen tetik kaçmaz
           const was = a.on;
           if (!was) { a.on = true; a.onAt = now; mem.feed = null; }
