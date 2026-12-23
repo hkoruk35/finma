@@ -9,13 +9,15 @@
  * v3.58: her grafik (ve ikisi birlikte) tam ekran olur; ayrı pencerede açılır (çoklu ekran, ?panes=live1m|live5m|livecharts).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
   type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
 } from "lightweight-charts";
 import { ema, isRthBar, nyClock, nyParts, rsi, type Bar } from "@/lib/spyengine/core";
 import { detectCandlePatterns } from "@/lib/spyengine/candlePatterns";
+import { BTN, OVERLAY, useFull } from "@/components/admin/spyengine/useFull";
+import { mergeBars, useBarHistory } from "@/components/admin/spyengine/useBarHistory";
 
 export interface ChartMark {
   /** olay anı (sn) — işaret bu anı içeren mumda durur */
@@ -42,20 +44,23 @@ interface Calc {
   pats: { i: number; label: string; long: boolean; strength: number }[];
 }
 
-/** bugünün mumları (RTH; seans açılmadıysa bugünün tüm mumları) + göstergeler. EMA/RSI önceki günlerle ısınır. */
+/** arşiv + bugünün mumları (RTH; seans açılmadıysa bugünün tüm mumları) + göstergeler. VWAP her gün sıfırlanır; EMA/RSI süreklidir. */
 function calc(all: Bar[], date: string, step: number, minStrength: number, closedBefore: number): Calc {
   const closes = all.map((b) => b.close);
   const E8 = ema(closes, 8), E20 = ema(closes, 20), R = rsi(closes, 14);
+  const ymd = all.map((b) => nyParts(b.time).ymd);
+  const todayRth = all.some((b, i) => ymd[i] === date && isRthBar(b));
   const idx: number[] = [];
-  all.forEach((b, i) => { if (nyParts(b.time).ymd === date && isRthBar(b)) idx.push(i); });
-  if (!idx.length) all.forEach((b, i) => { if (nyParts(b.time).ymd === date) idx.push(i); });
+  all.forEach((b, i) => { if (ymd[i] < date ? isRthBar(b) : ymd[i] === date && (!todayRth || isRthBar(b))) idx.push(i); });
   const bars = idx.map((i) => all[i]);
-  let pv = 0, vol = 0;
-  const vwap = bars.map((b) => { const v = b.volume || 0; pv += ((b.high + b.low + b.close) / 3) * v; vol += v; return vol > 0 ? pv / vol : null; });
+  let pv = 0, vol = 0, day = "";
+  const vwap = idx.map((i) => { const b = all[i]; if (ymd[i] !== day) { day = ymd[i]; pv = 0; vol = 0; } const v = b.volume || 0; pv += ((b.high + b.low + b.close) / 3) * v; vol += v; return vol > 0 ? pv / vol : null; });
   const pats: Calc["pats"] = [];
+  let dayStart = 0;
   bars.forEach((b, i) => {
+    if (ymd[idx[i]] !== ymd[idx[dayStart]]) dayStart = i;
     if (b.time + step > closedBefore) return; // oluşan mumda formasyon yok
-    const hits = detectCandlePatterns(bars, i).filter((h) => h.strength >= minStrength && (step > 60 || h.key !== "doji"));
+    const hits = detectCandlePatterns(bars.slice(dayStart, i + 1), i - dayStart).filter((h) => h.strength >= minStrength && (step > 60 || h.key !== "doji"));
     if (!hits.length) return;
     const h = hits.reduce((a, x) => (x.strength > a.strength ? x : a));
     pats.push({ i, label: SHORT[h.key] ?? h.label, long: h.direction === "LONG", strength: h.strength });
@@ -70,34 +75,8 @@ const rsiText = (v: number | null, prev: number | null) => {
   return `RSI ${v.toFixed(0)}${dir} · ${zone}`;
 };
 
-/** tam ekran: katman hemen açılır (tarayıcı izin vermese de çalışır), izin verirse ayrıca gerçek tam ekran; Esc ile çıkılır */
-function useFull(ref: RefObject<HTMLElement | null>): [boolean, () => void] {
-  const [full, setFull] = useState(false);
-  useEffect(() => {
-    if (!full) return;
-    const onFs = () => { if (!document.fullscreenElement) setFull(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.fullscreenElement) setFull(false); };
-    document.addEventListener("fullscreenchange", onFs);
-    window.addEventListener("keydown", onKey);
-    return () => { document.removeEventListener("fullscreenchange", onFs); window.removeEventListener("keydown", onKey); };
-  }, [full]);
-  const toggle = useCallback(() => {
-    if (full) {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => { /* zaten çıkılmış */ });
-      setFull(false);
-      return;
-    }
-    setFull(true);
-    ref.current?.requestFullscreen?.().catch(() => { /* gömülü pencere / izin yok — katman yeterli */ });
-  }, [full, ref]);
-  return [full, toggle];
-}
-
-const BTN = "rounded border border-[#2a3648] bg-[#111827] px-1.5 py-0.5 font-sans text-[11.5px] font-semibold text-slate-300 hover:bg-[#1c2635]";
-const OVERLAY = "fixed inset-0 z-[60] overflow-hidden rounded-none border-0 bg-[#070b12] p-2";
-
-function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }: {
-  tf: "1m" | "5m"; all: Bar[]; date: string; marks: ChartMark[]; nowSec: number; height: number;
+function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fill, onPopout }: {
+  symbol: string; tf: "1m" | "5m"; all: Bar[]; date: string; marks: ChartMark[]; nowSec: number; height: number;
   /** ayrı pencerede: pencere yüksekliğini doldur */
   tall?: boolean;
   /** ikisi birlikte tam ekranken: kalan alanı doldur */
@@ -112,10 +91,15 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
   const ref = useRef<{ chart: IChartApi; candle: ISeriesApi<"Candlestick">; vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; rsi: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> } | null>(null);
   const fitted = useRef<string | null>(null);
   const closedSlot = Math.floor(nowSec / step);
+  const { bars: hist, loadOlder } = useBarHistory(symbol, tf);
+  const older = useRef(loadOlder);
+  useEffect(() => { older.current = loadOlder; }, [loadOlder]);
+  const all = useMemo(() => mergeBars(hist, live), [hist, live]);
+  const [jump, setJump] = useState("");
   const last = all.at(-1);
   const c = useMemo(() => calc(all, date, step, tf === "1m" ? 0.75 : 0.7, closedSlot * step),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [all.length, last?.time, last?.close, last?.volume, date, step, closedSlot]);
+    [all.length, all[0]?.time, last?.time, last?.close, last?.volume, date, step, closedSlot]);
 
   useEffect(() => {
     const el = host.current;
@@ -127,7 +111,7 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
       crosshair: { mode: CrosshairMode.Normal },
       rightPriceScale: { borderColor: C.border, scaleMargins: { top: 0.12, bottom: 0.08 } },
       // büyütünce aynı zaman aralığı kalır, mumlar büyür
-      timeScale: { borderColor: C.border, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: tf === "1m" ? 6 : 8, lockVisibleTimeRangeOnResize: true, tickMarkFormatter: (t: Time) => nyClock(t as number) },
+      timeScale: { borderColor: C.border, minBarSpacing: 0.3, timeVisible: true, secondsVisible: false, rightOffset: 6, barSpacing: tf === "1m" ? 6 : 8, lockVisibleTimeRangeOnResize: true, tickMarkFormatter: (t: Time) => nyClock(t as number) },
       localization: { timeFormatter: (t: Time) => `${nyClock(t as number)} ET`, priceFormatter: (p: number) => p.toFixed(2) },
     });
     const noAuto = () => null;
@@ -143,6 +127,7 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
     r.createPriceLine({ price: 50, color: "#64748b80", lineWidth: 1, lineStyle: LineStyle.Dotted, axisLabelVisible: false, title: "" });
     r.createPriceLine({ price: 30, color: "#22c55e80", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
     try { chart.panes()[1]?.setHeight(Math.round(height * 0.22)); } catch { /* bölme sonra oturur */ }
+    chart.timeScale().subscribeVisibleLogicalRangeChange((range) => { if (range && range.from < 15 && fitted.current) older.current(); });
     ref.current = { chart, candle, vol, vwap, e8, e20, rsi: r, mk: createSeriesMarkers(candle, []) };
     return () => { ref.current = null; fitted.current = null; chart.remove(); };
   }, [tf, height]);
@@ -175,14 +160,28 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
     }
     ms.sort((a, b) => (a.time as number) - (b.time as number));
     g.mk.setMarkers(ms);
-    const key = `${date}|${tf}`;
+    // arşiv geldikten sonra ilk görünüm bir kez daha kurulur (bugün ekranda)
+    const key = `${date}|${tf}|${hist.length ? 1 : 0}`;
     if (bars.length && fitted.current !== key) {
       const lastT = bars[bars.length - 1].time;
       if (tf === "1m") g.chart.timeScale().setVisibleRange({ from: T(lastT - 90 * 60), to: T(lastT) });
-      else g.chart.timeScale().fitContent();
+      else g.chart.timeScale().setVisibleRange({ from: T(bars.find((b) => nyParts(b.time).ymd === date)?.time ?? lastT - 6 * 3600), to: T(lastT) });
       fitted.current = key;
     }
-  }, [c, marks, step, tf, date]);
+  }, [c, marks, step, tf, date, hist.length]);
+
+  const zoom = (f: number) => {
+    const ts = ref.current?.chart.timeScale(), r = ts?.getVisibleLogicalRange();
+    if (ts && r) ts.setVisibleLogicalRange({ from: r.to - Math.max(10, (r.to - r.from) * f), to: r.to });
+  };
+  const goDay = (day: string) => {
+    setJump(day);
+    const ts = ref.current?.chart.timeScale(), bars = c.bars;
+    if (!ts || !day || !bars.length) return;
+    const i = bars.findIndex((b) => nyParts(b.time).ymd >= day);
+    if (i <= 0 && nyParts(bars[0].time).ymd > day) { older.current(); ts.setVisibleLogicalRange({ from: 0, to: 80 }); return; }
+    if (i >= 0) ts.setVisibleLogicalRange({ from: i - 1, to: i + (tf === "1m" ? 392 : 80) });
+  };
 
   const n = c.bars.length, lb = c.bars[n - 1];
   const lastPat = c.pats.at(-1);
@@ -198,6 +197,10 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
         {lastPat && <span className={lastPat.long ? "text-sky-300" : "text-rose-300"}>son formasyon {lastPat.label} {lastPat.long ? "▲" : "▼"} ({nyClock(c.bars[lastPat.i].time)})</span>}
         {!fill && (
           <span className="ml-auto flex gap-1">
+            <input type="date" value={jump} onChange={(e) => goDay(e.target.value)} title="Güne git" aria-label="Güne git" className={`${BTN} [color-scheme:dark]`} />
+            <button type="button" onClick={() => zoom(1.5)} className={BTN} title="Uzaklaştır">−</button>
+            <button type="button" onClick={() => zoom(1 / 1.5)} className={BTN} title="Yakınlaştır">+</button>
+            <button type="button" onClick={() => ref.current?.chart.timeScale().scrollToRealTime()} className={BTN} title="En son muma git">Son ⇥</button>
             <button type="button" onClick={toggleFull} className={BTN} title={full ? "Tam ekrandan çık (Esc)" : `${tf} grafiğini tam ekran yap`}>{full ? "✕ Kapat" : "⛶ Tam ekran"}</button>
             {onPopout && !full && <button type="button" onClick={onPopout} className={BTN} title={`${tf} grafiğini ayrı pencerede aç (çoklu ekran)`}>⧉</button>}
           </span>
@@ -211,8 +214,8 @@ function OneChart({ tf, all, date, marks, nowSec, height, tall, fill, onPopout }
 
 export type ChartPane = "livecharts" | "live1m" | "live5m";
 
-export default function LiveCharts({ m1, m5, date, marks, nowSec, only, tall, onPopout }: {
-  m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number;
+export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, tall, onPopout }: {
+  symbol: string; m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number;
   /** çoklu ekran penceresinde yalnız bir grafik */
   only?: "1m" | "5m";
   tall?: boolean;
@@ -222,7 +225,7 @@ export default function LiveCharts({ m1, m5, date, marks, nowSec, only, tall, on
   const [full, toggleFull] = useFull(box);
   if (!date || (!m1.length && !m5.length)) return null;
   const chart = (tf: "1m" | "5m") => (
-    <OneChart key={tf} tf={tf} all={tf === "1m" ? m1 : m5} date={date} marks={marks} nowSec={nowSec} height={340} tall={tall} fill={full}
+    <OneChart key={`${symbol}${tf}`} symbol={symbol} tf={tf} all={tf === "1m" ? m1 : m5} date={date} marks={marks} nowSec={nowSec} height={340} tall={tall} fill={full}
       onPopout={onPopout ? () => onPopout(tf === "1m" ? "live1m" : "live5m") : undefined} />
   );
   return (

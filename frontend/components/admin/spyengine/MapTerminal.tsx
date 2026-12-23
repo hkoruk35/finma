@@ -209,10 +209,11 @@ export default function MapTerminal({
   return (
     <div
       ref={boxRef}
+      lang="tr"
       className={`overflow-hidden rounded-lg border border-[#1f2a3a] bg-[#070b12] ${full ? "fixed inset-0 z-[60] overflow-y-auto rounded-none border-0 p-3" : ""}`}
     >
       {/* başlık şeridi */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2a3a] bg-[#0b111b] px-3 py-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1f2a3a] bg-black px-3 py-1.5">
         <div className="flex flex-wrap items-center gap-2">
           {forceTab ? <span className="rounded border border-slate-300 bg-slate-400/20 px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-white">{forceTab === "map" ? "Tahmin Haritası" : forceTab === "wide" ? "Geniş Harita" : forceTab === "htf" ? `4H · Haftalık${htfOnly ? ` · ${htfOnly === "4h" ? "4h" : "haftalık"}` : ""}` : `Teknik Analiz${techOnly ? ` · ${techOnly}` : ""}`}</span> : <>
           <button type="button" onClick={() => setTab("map")} className={`rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] ${tab === "map" ? "border-slate-300 bg-slate-400/20 text-white" : "border-slate-600/60 text-slate-400 hover:text-white"}`}>Tahmin Haritası</button>
@@ -271,7 +272,7 @@ export default function MapTerminal({
         htfSymbol ? <HtfAnalysis symbol={htfSymbol} only={htfOnly} /> : <div className="px-3 py-8 text-center text-[12px] text-slate-500">Sembol bekleniyor.</div>
       ) : tab === "tech" ? (
         tech && tech.bars5.length >= 30 ? (
-          <TechAnalysis bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} only={techOnly} />
+          <TechAnalysis symbol={htfSymbol ?? wide?.symbol ?? null} bars5={tech.bars5} bars15={tech.bars15} levels={tech.levels} only={techOnly} />
         ) : (
           <div className="px-3 py-8 text-center text-[12px] text-slate-500">Teknik analiz için mum verisi bekleniyor.</div>
         )
@@ -279,7 +280,7 @@ export default function MapTerminal({
         wide && price != null ? (
           <div className="flex flex-col gap-2 p-2">
             {/* v5 (2026-11-17): sunucu tarafı deterministik Günlük Plan & Seviye Haritası (sürümlü) */}
-            <DayPlanPanel symbol={wide.symbol} />
+            <DayPlanPanel symbol={wide.symbol} today={bars} />
             <div className="mt-1 border-t border-[#1c2635] pt-2 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-400">3 günlük Monte Carlo haritası</div>
             <WideForecast symbol={wide.symbol} price={price} t={wide.t} bars15={wide.bars15} bars4h={wide.bars4h} levels={wide.levels} read4h={h4 ?? null} />
           </div>
@@ -293,7 +294,7 @@ export default function MapTerminal({
           {/* grafik + sağ sütun: seviye merdiveni */}
           <div className={`grid grid-cols-1 gap-2 p-2 ${full ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "lg:grid-cols-[minmax(0,1fr)_270px]"}`}>
             <div className="min-w-0 overflow-hidden rounded border border-[#1a2433]">
-              <ForecastMap bars={bars} vwapSeries={vwapSeries} emaSeries={emaSeries} ema9Series={ema9Series} flow={flow} optLevels={optLevels} map={map} date={date} nowSec={nowSec} endSec={endSec} scenarios={scenarios} height={full ? 560 : undefined} />
+              <ForecastMap symbol={htfSymbol ?? wide?.symbol ?? null} bars={bars} vwapSeries={vwapSeries} emaSeries={emaSeries} ema9Series={ema9Series} flow={flow} optLevels={optLevels} map={map} date={date} nowSec={nowSec} endSec={endSec} scenarios={scenarios} height={full ? 620 : undefined} />
             </div>
             <div className="flex min-w-0 flex-col gap-[3px]">
               <div className="mb-0.5 flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">

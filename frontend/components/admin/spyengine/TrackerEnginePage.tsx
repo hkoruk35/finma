@@ -1681,14 +1681,14 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "karar": return (
         <Fragment key={k}>
           <MarketBriefPanel brief={brief} />
-          <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
+          <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
           <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
-      case "livecharts": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} tall />;
-      case "live1m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="1m" tall />;
-      case "live5m": return <LiveCharts key={k} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="5m" tall />;
+      case "livecharts": return <LiveCharts key={k} symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} tall />;
+      case "live1m": return <LiveCharts key={k} symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="1m" tall />;
+      case "live5m": return <LiveCharts key={k} symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} only="5m" tall />;
       case "livedesk": // v3.58 penceresi: artık kontrat bölümünün sekmesi
       case "contracts": return (
         <Fragment key={k}>
@@ -1833,7 +1833,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {panes ? panes.map(renderPane) : <>
         <MarketBriefPanel brief={brief} />
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
-        <LiveCharts m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
+        <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
         <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
         {prewarn && (

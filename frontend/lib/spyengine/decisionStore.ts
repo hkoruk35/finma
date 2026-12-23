@@ -15,7 +15,6 @@ import { chart } from "./openForecastFetch";
 import { buildDecisionDay, learnFromLog, ENGINE_VERSION, type DecisionDay, type DecisionModel, type LiveEvent } from "./decisionCore";
 import type { LadderCfg, LadderInput } from "./ladder";
 
-const MAX_DAYS = 300;
 const MAX_LIVE_PER_DAY = 400;
 
 interface Pending { date: string; live: LiveEvent[] }
@@ -47,8 +46,7 @@ export function createDecisionLog(o: DecisionLogOptions) {
   }
 
   async function writeStore(s: Store): Promise<void> {
-    const keys = Object.keys(s.days).sort();
-    for (const k of keys.slice(0, Math.max(0, keys.length - MAX_DAYS))) delete s.days[k];
+    // eski günler SİLİNMEZ (kullanıcı kuralı)
     s.updatedAt = new Date().toISOString();
     await supabaseAdmin.from("shared_store").upsert({ key: o.key, value: s }, { onConflict: "key" });
   }

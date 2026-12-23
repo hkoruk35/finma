@@ -9,7 +9,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { nyParts, type Bar } from "@/lib/spyengine/core";
+import { isRthBar, nyParts, type Bar } from "@/lib/spyengine/core";
+import { sessionAggregate } from "@/lib/spyengine/setup15";
+import ZoomChart, { type ZLevel, type ZLine } from "@/components/admin/spyengine/ZoomChart";
+import { useBarHistory } from "@/components/admin/spyengine/useBarHistory";
 import type { Htf4hRead } from "@/lib/spyengine/htf4h";
 import {
   buildWideForecast, evaluateSnapshots, toSnapshot, trDate, N_PATHS,
@@ -53,231 +56,71 @@ function relabel(label: string, price: number, lvl: number, today: string | null
   }).join(" · ");
 }
 
-// ── grafik ────────────────────────────────────────────────────────
+// ── grafik (ortak etkileşimli grafik) ────────────────────────────
 
-const W = 1000, H = 400, VH = 64, PAD = { l: 52, r: 186, t: 40, b: 22 };
-const MIN_GAP = 11;
-
-function layoutLabels(items: { y: number; prio: number; i: number }[], top: number, bottom: number): Map<number, number> {
-  const placed: number[] = [];
-  const out = new Map<number, number>();
-  for (const it of [...items].sort((a, b) => a.prio - b.prio || a.y - b.y)) {
-    let best: number | null = null;
-    for (let d = 0; d <= 26 && best == null; d += 1) {
-      for (const cand of [it.y + d, it.y - d]) {
-        if (cand < top || cand > bottom) continue;
-        if (placed.every((p) => Math.abs(p - cand) >= MIN_GAP)) { best = cand; break; }
-      }
-    }
-    if (best == null) continue;
-    placed.push(best);
-    out.set(it.i, best);
-  }
-  return out;
-}
-
-function niceStep(range: number, target = 9): number {
-  const raw = range / target;
-  const p = Math.pow(10, Math.floor(Math.log10(raw)));
-  const m = raw / p;
-  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
-}
-
-export function WideChart({ tf, hist, fc, live, levels, histDays, showSys }: {
-  tf: Tf; hist: Bar[]; fc: WideForecast; live: number | null;
+export function WideChart({ symbol, tf, hist, fc, live, levels, histDays, showSys }: {
+  symbol: string; tf: Tf; hist: Bar[]; fc: WideForecast; live: number | null;
   levels: { price: number; label: string }[]; histDays: number; showSys: boolean;
 }) {
   const start = fc.start;
   const U = fc.user;
   const cone = U ? U.cone : fc.cone;
-  const g = useMemo(() => {
-    const days = [...new Set(hist.map((b) => nyParts(b.time).ymd))].slice(-histDays);
-    const keep = hist.filter((b) => days.includes(nyParts(b.time).ymd));
-    const bucketKey = (i: number) => (tf === "15m" ? i : fc.slots[i].day * 2 + (nyParts(fc.slots[i].time).minutes >= 13 * 60 + 30 ? 1 : 0));
-    const groups: number[][] = [];
-    fc.slots.forEach((_, i) => {
-      const last = groups[groups.length - 1];
-      if (last && bucketKey(last[0]) === bucketKey(i)) last.push(i); else groups.push([i]);
-    });
-    const gOf: { j: number; pos: number; len: number }[] = [];
-    groups.forEach((gr, j) => gr.forEach((sl, pos) => { gOf[sl] = { j, pos, len: gr.length }; }));
-    const nh = keep.length;
-    const total = nh + groups.length + 1;
-    const X = (idx: number) => PAD.l + (idx / Math.max(1, total - 1)) * (W - PAD.l - PAD.r);
-    const vals: number[] = [start];
-    if (live != null && live > 0) vals.push(live);
-    keep.forEach((b) => vals.push(b.high, b.low));
-    fc.slots.forEach((_, s) => vals.push(cone.p10[s], cone.p90[s]));
-    if (U) U.wps.forEach((w) => vals.push(w.price));
-    let lo = Math.min(...vals), hi = Math.max(...vals);
-    const pad = (hi - lo) * 0.04 || 1; lo -= pad; hi += pad;
-    const Y = (p: number) => PAD.t + (1 - (p - lo) / (hi - lo)) * (H - PAD.t - PAD.b);
-    const maxVol = Math.max(1, ...keep.map((b) => b.volume || 0));
-    return { keep, groups, gOf, nh, X, Y, lo, hi, maxVol };
-  }, [hist, histDays, fc, tf, start, live, cone, U]);
+  const { bars: arch, loadOlder } = useBarHistory(symbol, "5m");
+  // eski günler arşivden (yalnız çizim; tahmin girdisi değişmez)
+  const bars = useMemo(() => {
+    const first = hist[0]?.time ?? Infinity;
+    const older = arch.filter((b) => isRthBar(b) && b.time < first);
+    return [...(tf === "15m" ? sessionAggregate(older, 15) : sessionAggregate(older, 240)).filter((b) => b.time < first), ...hist];
+  }, [arch, hist, tf]);
+  const last = bars[bars.length - 1];
+  const t0 = last?.time ?? 0;
 
-  const { keep, groups, gOf, nh, X, Y, lo, hi, maxVol } = g;
-  const bw = Math.max(1.2, (X(1) - X(0)) * 0.62);
-  const futX = (j: number) => X(nh + 1 + j);
-  const x0 = X(nh - 1);
-  /** slotun bitiş noktası x'i (4h'de kova içinde orantılı) */
-  const xEnd = (s: number) => { const q = gOf[s]; return futX(q.j - 1 + (q.pos + 1) / q.len); };
-  const xOpen = (s: number) => { const q = gOf[s]; return q.j === 0 && q.pos === 0 ? x0 + (futX(0) - x0) * 0.35 : futX(q.j - 1 + q.pos / q.len); };
-  const xWp = (w: { t: number; open: boolean }) => {
-    const cp = fc.checkpoints.find((c) => c.t === w.t && c.open === w.open);
-    return cp ? (cp.open ? xOpen(cp.slot) : xEnd(cp.slot)) : x0;
+  /** slotun çizildiği zaman: 15m'de slotun kendisi, 4h'de içinde bulunduğu 4 saatlik mum */
+  const slotT = (i: number) => {
+    const sl = fc.slots[i];
+    if (tf === "15m") return sl.time;
+    const p = nyParts(sl.time);
+    return sl.time - (p.minutes - (p.minutes >= 13 * 60 + 30 ? 13 * 60 + 30 : 9 * 60 + 30)) * 60;
   };
-  const conePts = (arr: number[]) => [`${x0.toFixed(1)},${Y(start).toFixed(1)}`, ...fc.slots.map((_, s) => `${xEnd(s).toFixed(1)},${Y(arr[s]).toFixed(1)}`)].join(" ");
-  const band = (a: number[], b: number[]) => [
-    `${x0.toFixed(1)},${Y(start).toFixed(1)}`,
-    ...fc.slots.map((_, s) => `${xEnd(s).toFixed(1)},${Y(a[s]).toFixed(1)}`),
-    ...fc.slots.map((_, s) => `${xEnd(s).toFixed(1)},${Y(b[s]).toFixed(1)}`).reverse(),
-  ].join(" ");
-  const wpLine = (wp: { t: number; open: boolean; price: number }[]) => [`${x0.toFixed(1)},${Y(start).toFixed(1)}`, ...wp.map((w) => `${xWp(w).toFixed(1)},${Y(w.price).toFixed(1)}`)].join(" ");
+  const path = (arr: number[]) => [{ t: t0, v: start }, ...fc.slots.map((_, i) => ({ t: slotT(i), v: arr[i] }))];
+  const wpPts = (wp: { t: number; open: boolean; price: number; c?: string }[]) => [
+    { t: t0, v: start, c: wp[0]?.c },
+    ...wp.flatMap((w) => { const cp = fc.checkpoints.find((c) => c.t === w.t && c.open === w.open); return cp ? [{ t: slotT(cp.slot), v: w.price, c: w.c }] : []; }),
+  ];
+
+  const lines: ZLine[] = [
+    { pts: path(cone.p90), color: U ? "#1d4ed8" : "#475569", auto: true },
+    { pts: path(cone.p75), color: U ? "#3b82f6" : "#94a3b8", style: "dot", auto: true },
+    { pts: path(cone.p25), color: U ? "#3b82f6" : "#94a3b8", style: "dot", auto: true },
+    { pts: path(cone.p10), color: U ? "#1d4ed8" : "#475569", auto: true },
+  ];
+  if (!U) lines.push({ pts: path(cone.p50), color: "#64748b", style: "dash", auto: true });
+  if (!U || showSys) {
+    for (const c of [fc.down, fc.up]) if (c.wp.length) lines.push({ pts: wpPts(c.wp), color: c.key === "up" ? "#4ade80" : "#f87171", width: U ? 1 : 2, style: U ? "dash" : "solid", dots: true, auto: true, title: c.key === "up" ? "S1 ▲" : "S2 ▼" });
+  }
+  if (U) lines.push({ pts: wpPts(U.wps.map((w) => ({ ...w, c: w.verdict === "olası" ? "#93c5fd" : w.verdict === "zayıf olasılık" ? "#fbbf24" : "#f87171" }))), color: "#60a5fa", width: 2, dots: true, auto: true, title: "Sen" });
 
   const allDays = [...new Set(hist.map((b) => nyParts(b.time).ymd))];
   const today = allDays[allDays.length - 1] ?? null;
   const prev = allDays[allDays.length - 2] ?? null;
-
-  const seps: { x: number; label: string; future: boolean }[] = [];
-  keep.forEach((b, i) => { if (i > 0 && nyParts(b.time).ymd !== nyParts(keep[i - 1].time).ymd) seps.push({ x: X(i - 0.5), label: trDate(nyParts(b.time).ymd), future: false }); });
-  groups.forEach((gr, j) => {
-    const ymd = nyParts(fc.slots[gr[0]].time).ymd;
-    const prevYmd = j === 0 ? today : nyParts(fc.slots[groups[j - 1][0]].time).ymd;
-    if (ymd !== prevYmd) seps.push({ x: j === 0 ? X(nh - 0.5) + 2 : futX(j - 1), label: trDate(ymd), future: true });
-  });
-
-  // sağ kenar seviye etiketleri (çakışmasız)
-  type L = { price: number; text: string; color: string; prio: number; width: number; opacity: number };
-  const lbls: L[] = [];
-  const short = (s: string) => (s.length > 22 ? `${s.slice(0, 21)}…` : s);
-  for (const l of levels) {
-    if (!(l.price > lo && l.price < hi)) continue;
+  const short = (x: string) => (x.length > 22 ? `${x.slice(0, 21)}…` : x);
+  const lv: ZLevel[] = levels.map((l) => {
     const key = Math.abs(l.price - fc.u1.price) < 0.01 || Math.abs(l.price - fc.d1.price) < 0.01;
-    lbls.push({
-      price: l.price, text: `${f2(l.price)} ${short(relabel(l.label, start, l.price, today, prev))}`,
-      color: l.price > start ? "#f87171" : "#4ade80", prio: key ? 0 : 1, width: key ? 0.9 : 0.5, opacity: key ? 0.7 : 0.3,
-    });
-  }
-  const labelY = layoutLabels(lbls.map((l, i) => ({ y: Y(l.price), prio: l.prio, i })), PAD.t + 4, H - PAD.b - 2);
-  const plotR = W - PAD.r;
-  const step = niceStep(hi - lo);
-  const ticks: number[] = [];
-  for (let p = Math.ceil(lo / step) * step; p <= hi; p += step) ticks.push(p);
+    return { price: l.price, label: short(relabel(l.label, start, l.price, today, prev)), color: l.price > start ? "#f87171" : "#4ade80", style: "dot" as const, strong: key };
+  });
+  lv.push({ price: start, label: fc.inRth ? "şimdi" : "son RTH kapanışı", color: "#3b82f6", style: "solid" });
+  if (!fc.inRth && live != null && live > 0 && Math.abs(live - start) > 0.005) lv.push({ price: live, label: "seans dışı", color: "#e3b341", style: "dot" });
 
-  // nokta etiketleri: kullanıcı modunda her nokta; sistem modunda yalnız gün kapanışları (yukarı senaryo üstte, aşağı altta)
-  // etiket kutuları çakışmasın: önce tercih edilen taraf, sonra diğeri; ikisi de doluysa yalnız nokta çizilir (fiyat tabloda)
-  const placed: { x: number; y: number }[] = [{ x: x0, y: Y(start) - 12 }];
-  const dotLabel = (x: number, y: number, txt: string, color: string, above: boolean, key: string) => {
-    const cands = above ? [y - 17, y + 5] : [y + 5, y - 17];
-    const top = cands.find((ty) => ty > PAD.t - 2 && ty + 11 < H - PAD.b && placed.every((q) => Math.abs(q.x - x) >= 40 || Math.abs(q.y - ty) >= 12));
-    if (top != null) placed.push({ x, y: top });
-    return (
-      <g key={key}>
-        <circle cx={x} cy={y} r={3} fill={color} stroke="#0a0e17" strokeWidth={1} />
-        {top != null && (
-          <>
-            <rect x={x - 19} y={top} width={38} height={11} rx={2} fill="#0a0e17" opacity={0.85} />
-            <text x={x} y={top + 8.5} fontSize={8.5} fontWeight={700} fill={color} textAnchor="middle" fontFamily="monospace">{txt}</text>
-          </>
-        )}
-      </g>
-    );
-  };
-  const sysShown = !U || showSys;
-  const closeOnly = (wp: { t: number; open: boolean; price: number }[]) => wp.filter((w) => fc.checkpoints.find((c) => c.t === w.t && c.open === w.open)?.label === "Kapanış");
+  const shown = new Set([...new Set(bars.map((b) => nyParts(b.time).ymd))].slice(-histDays));
+  const initial = bars.filter((b) => shown.has(nyParts(b.time).ymd)).length;
 
   return (
-    <svg viewBox={`0 0 ${W} ${H + VH}`} className="h-auto w-full" role="img" aria-label="Geniş harita">
-      <rect x={0} y={0} width={W} height={H + VH} fill="#0a0e17" />
-      <rect x={X(nh - 0.5)} y={PAD.t} width={plotR - X(nh - 0.5)} height={H - PAD.t - PAD.b} fill="#1e293b" opacity={0.22} />
-      {ticks.map((p, k) => (
-        <g key={k}>
-          <line x1={PAD.l} x2={plotR} y1={Y(p)} y2={Y(p)} stroke="#131b28" strokeWidth={0.6} />
-          <text x={PAD.l - 4} y={Y(p) + 3} fontSize={9} fill="#64748b" textAnchor="end" fontFamily="monospace">{p.toFixed(step < 1 ? 2 : step < 10 ? 1 : 0)}</text>
-        </g>
-      ))}
-      {keep.length > 0 && <text x={X(0)} y={H - 6} fontSize={9} fill="#64748b" fontFamily="monospace">{trDate(nyParts(keep[0].time).ymd)}</text>}
-      {seps.map((s, i) => (
-        <g key={i}>
-          <line x1={s.x} x2={s.x} y1={PAD.t} y2={H + VH - 4} stroke={s.future ? "#334155" : "#1e293b"} strokeWidth={0.8} strokeDasharray="3 3" />
-          <text x={s.x + 3} y={H - 6} fontSize={9} fill={s.future ? "#cbd5e1" : "#64748b"} fontWeight={s.future ? 700 : 400} fontFamily="monospace">{s.label}</text>
-        </g>
-      ))}
-      {lbls.map((l, i) => {
-        const y = Y(l.price);
-        const ly = labelY.get(i);
-        return (
-          <g key={`l${i}`}>
-            <line x1={PAD.l} x2={plotR} y1={y} y2={y} stroke={l.color} strokeWidth={l.width} strokeDasharray="4 4" opacity={ly == null ? l.opacity * 0.5 : l.opacity} />
-            {ly != null && (
-              <>
-                {Math.abs(ly - y) > 1 && <line x1={plotR} x2={plotR + 6} y1={y} y2={ly} stroke={l.color} strokeWidth={0.6} opacity={0.7} />}
-                <text x={plotR + 8} y={ly + 3} fontSize={8.5} fontWeight={l.prio === 0 ? 700 : 400} fill={l.color} fontFamily="monospace">{l.text}</text>
-              </>
-            )}
-          </g>
-        );
-      })}
-      {keep.map((b, i) => {
-        const up = b.close >= b.open;
-        const c = up ? "#22c55e" : "#ef4444";
-        const x = X(i);
-        const vh = ((b.volume || 0) / maxVol) * (VH - 12);
-        return (
-          <g key={b.time}>
-            <line x1={x} x2={x} y1={Y(b.high)} y2={Y(b.low)} stroke={c} strokeWidth={0.8} />
-            <rect x={x - bw / 2} y={Math.min(Y(b.open), Y(b.close))} width={bw} height={Math.max(1, Math.abs(Y(b.open) - Y(b.close)))} fill={c} />
-            <rect x={x - bw / 2} y={H + VH - 4 - vh} width={bw} height={vh} fill={c} opacity={0.4} />
-          </g>
-        );
-      })}
-      {/* koni: kullanıcı senaryosu varsa onun etrafında, yoksa genel */}
-      <polygon points={band(cone.p90, cone.p10)} fill={U ? "#3b82f6" : "#94a3b8"} opacity={U ? 0.08 : 0.07} />
-      <polygon points={band(cone.p75, cone.p25)} fill={U ? "#3b82f6" : "#94a3b8"} opacity={U ? 0.13 : 0.11} />
-      {!U && <polyline points={conePts(cone.p50)} fill="none" stroke="#64748b" strokeWidth={0.9} strokeDasharray="2 3" />}
-      {/* sistemin iki senaryosu: kontrol noktası medyanları, düz parçalı */}
-      {sysShown && [fc.down, fc.up].map((c) => c.wp.length > 0 && (
-        <g key={c.key} opacity={U ? 0.45 : 1}>
-          <polyline points={wpLine(c.wp)} fill="none" stroke={c.key === "up" ? "#4ade80" : "#f87171"} strokeWidth={U ? 1.2 : 1.9} strokeDasharray={U ? "5 4" : ""} />
-          {!U && closeOnly(c.wp).map((w, k) => dotLabel(xWp(w), Y(w.price), f2(w.price), c.key === "up" ? "#4ade80" : "#f87171", c.key === "up", `${c.key}${k}`))}
-        </g>
-      ))}
-      {/* kullanıcı senaryosu */}
-      {U && (
-        <g>
-          <polyline points={wpLine(U.wps)} fill="none" stroke="#60a5fa" strokeWidth={2.2} />
-          {U.wps.map((w, k) => dotLabel(xWp(w), Y(w.price), f2(w.price), w.verdict === "olası" ? "#93c5fd" : w.verdict === "zayıf olasılık" ? "#fbbf24" : "#f87171", k % 2 === 0, `u${k}`))}
-        </g>
-      )}
-      <line x1={x0} x2={x0} y1={PAD.t} y2={H - PAD.b} stroke="#e2e8f0" strokeWidth={0.8} strokeDasharray="2 3" />
-      <circle cx={x0} cy={Y(start)} r={3.5} fill="#3b82f6" stroke="#fff" strokeWidth={1.2} />
-      {!fc.inRth && live != null && live > 0 && Math.abs(live - start) > 0.005 && (
-        <g>
-          <circle cx={x0 - 6} cy={Y(live)} r={3} fill="none" stroke="#e3b341" strokeWidth={1.2} />
-          <text x={x0 - 12} y={Y(live) + 3} fontSize={8.5} fill="#e3b341" textAnchor="end" fontFamily="monospace">seans dışı {f2(live)}</text>
-        </g>
-      )}
-      <g fontSize={9.5} fontFamily="monospace">
-        <text x={PAD.l} y={13} fill="#94a3b8">geçmiş {histDays} gün · {tf}</text>
-        <text x={x0} y={13} fill="#e2e8f0" textAnchor="middle">{fc.inRth ? "şimdi" : "son RTH kapanışı"} {f2(start)}</text>
-        {U ? (
-          <text x={PAD.l} y={28}>
-            <tspan fill="#60a5fa" fontWeight={700}>━ Senin senaryon</tspan>
-            <tspan fill="#94a3b8"> · mavi alan: senaryon etrafındaki olası sapma (%25–75 koyu, %10–90 açık) · nokta rengi: </tspan>
-            <tspan fill="#93c5fd">olası</tspan><tspan fill="#94a3b8"> / </tspan><tspan fill="#fbbf24">zayıf</tspan><tspan fill="#94a3b8"> / </tspan><tspan fill="#f87171">çok düşük</tspan>
-          </text>
-        ) : (
-          <text x={PAD.l} y={28}>
-            <tspan fill="#4ade80" fontWeight={700}>━ Senaryo 1: önce ▲ {f2(fc.u1.price)} %{fc.up.pct}</tspan>
-            <tspan fill="#64748b">   </tspan>
-            <tspan fill="#f87171" fontWeight={700}>━ Senaryo 2: önce ▼ {f2(fc.d1.price)} %{fc.down.pct}</tspan>
-            <tspan fill="#64748b">   · gün kapanış fiyatları noktalarda · gri alan %25–75 / %10–90</tspan>
-          </text>
-        )}
-      </g>
-      <text x={PAD.l} y={H + 10} fontSize={8.5} fill="#64748b" fontFamily="monospace">hacim</text>
-    </svg>
+    <ZoomChart bars={bars} lines={lines} levels={lv} step={1} height={520} initialBars={initial} viewKey={`${symbol}|${tf}|${histDays}`} onNeedOlder={loadOlder} label="Geniş harita"
+      title={U ? (
+        <><span className="font-bold text-[#60a5fa]">━ Senin senaryon</span><span>mavi: olası sapma (%25–75 noktalı, %10–90 düz) · nokta rengi: olası / zayıf / çok düşük</span></>
+      ) : (
+        <><span className="font-bold text-[#4ade80]">━ Senaryo 1: önce ▲ {f2(fc.u1.price)} %{fc.up.pct}</span><span className="font-bold text-[#f87171]">━ Senaryo 2: önce ▼ {f2(fc.d1.price)} %{fc.down.pct}</span><span>gri: %25–75 / %10–90</span></>
+      )} />
   );
 }
 
@@ -375,7 +218,7 @@ export default function WideForecast({ symbol, price, t, bars15, bars4h, levels,
         <>
           <div className="rounded border border-slate-600/40 bg-slate-500/[0.05] px-3 py-1 text-[11px] text-slate-300">{fc.startNote}</div>
           <div className="overflow-hidden rounded border border-[#1a2433]">
-            <WideChart tf={tf} hist={hist} fc={fc} live={price} levels={levels} histDays={histDays} showSys={showSys} />
+            <WideChart symbol={symbol} tf={tf} hist={hist} fc={fc} live={price} levels={levels} histDays={histDays} showSys={showSys} />
           </div>
           {/* senin senaryon: kontrol noktası tahminleri */}
           <div className="rounded border border-blue-400/40 bg-blue-500/[0.05] px-3 py-2">

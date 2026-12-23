@@ -22,7 +22,6 @@ export type TrackSymbol = EngineSymbol;
 export const TRACK_SYMBOLS: TrackSymbol[] = [...ENGINE_SYMBOLS];
 /** shared_store anahtarı: spyengine_tracker · qqqengine_tracker · iwmengine_tracker · … */
 const keyOf = (sym: TrackSymbol) => `${sym.toLowerCase()}engine_tracker`;
-const MAX_DAYS = 250;
 const MAX_LIVE_ALERTS = 300;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 /** sembol başına Takip kuralları ve kayıt sürümü — tek kayıt lib/spyengine/engines.ts */
@@ -66,8 +65,7 @@ async function readStore(sym: TrackSymbol): Promise<Store> {
 }
 
 async function writeStore(sym: TrackSymbol, s: Store): Promise<void> {
-  const keys = Object.keys(s.days).sort();
-  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_DAYS))) delete s.days[k];
+  // eski günler SİLİNMEZ (kullanıcı kuralı)
   s.updatedAt = new Date().toISOString();
   await supabaseAdmin.from("shared_store").upsert({ key: keyOf(sym), value: s }, { onConflict: "key" });
 }

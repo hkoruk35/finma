@@ -58,6 +58,7 @@ A generic `{key, value: jsonb, updated_at}` KV table, gated by an `ALLOWED_KEYS`
 
 | Key | Shape | Purpose |
 |---|---|---|
+| `spyengine_bars5:{SYM}:{YYYY-MM}`, `spyengine_bars1:{SYM}:{YYYY-MM-DD}` | `{bars: [t,o,h,l,c,v][]}` | SPY Engine candle archive (RTH), written by `lib/spyengine/barScheduler.ts`; never pruned. Not behind the `/api/store` whitelist |
 | `theme_overrides` | `Record<themeTitle, ticker[]>` | Admin-added tickers per theme (keyed by theme **title**, not slug) |
 | `hot_themes_removals` | `{removedSlugs: slug[], removedStocks: Record<themeSlug, ticker[]>}` | Admin-removed base tickers per theme (keyed by **slug**) |
 | `watchlist`, `smart_tracker_v1`, `tracker_v1` | ticker arrays / basket objects | User/portfolio tracking state |

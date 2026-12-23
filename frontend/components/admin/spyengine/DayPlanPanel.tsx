@@ -10,6 +10,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { DayPlan, Lean, PathPt, Zone } from "@/lib/spyengine/dayPlan";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
+import { isRthBar, nyDateTimeToEpoch, nyParts, type Bar } from "@/lib/spyengine/core";
+import { sessionAggregate } from "@/lib/spyengine/setup15";
+import ZoomChart, { type ZLevel, type ZLine, type ZMark } from "@/components/admin/spyengine/ZoomChart";
+import { mergeBars, useBarHistory } from "@/components/admin/spyengine/useBarHistory";
 
 const f2 = (v: number) => v.toFixed(2);
 const sg = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
@@ -57,123 +61,34 @@ function Card({ title, children, tone = "base" }: { title: string; children: Rea
 
 // ── grafik ────────────────────────────────────────────────────────
 
-const W = 1000, H = 340, PAD = { l: 48, r: 150, t: 14, b: 26 };
-const X0 = 4 * 60, X1 = 16 * 60;
-const AXIS = [240, 510, 570, 600, 630, 690, 720, 810, 900, 960];
 const hh = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
-function Chart({ p, v, tf, colors }: { p: DayPlan; v: View; tf: Tf; colors: Record<string, { stroke: string; dash: string; label: string }> }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const g = useMemo(() => {
-    const vals: number[] = [p.meta.spot];
-    v.path.forEach((q) => vals.push(q.p));
-    p.scenarios.forEach((s) => s.points.forEach((q) => vals.push(q.p)));
-    p.band.forEach((b) => vals.push(b.lo, b.hi));
-    v.ema.forEach((e) => EMA_KEYS.forEach((k) => { if (Number.isFinite(e[k])) vals.push(e[k]); }));
-    let lo = Math.min(...vals), hi = Math.max(...vals);
-    // en uzak ilgili seviye ±1: yolların aralığına 0,5 aralık mesafede kalan seviyeler dahil
-    const span = Math.max(1, hi - lo);
-    const lv = p.levels.filter((z) => z.high >= lo - span * 0.5 && z.low <= hi + span * 0.5);
-    lv.forEach((z) => { lo = Math.min(lo, z.low); hi = Math.max(hi, z.high); });
-    lo -= 1; hi += 1;
-    return { lo, hi, lv };
-  }, [p, v]);
-  const X = (m: number) => PAD.l + ((Math.max(X0, Math.min(X1, m)) - X0) / (X1 - X0)) * (W - PAD.l - PAD.r);
-  const Y = (v: number) => PAD.t + (1 - (v - g.lo) / (g.hi - g.lo)) * (H - PAD.t - PAD.b);
-  const line = (pts: PathPt[]) => pts.map((q) => `${X(q.m).toFixed(1)},${Y(q.p).toFixed(1)}`).join(" ");
-  const step = (() => { const r = g.hi - g.lo; const raw = r / 7; const pw = Math.pow(10, Math.floor(Math.log10(raw))); const m = raw / pw; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * pw; })();
-  const ticks: number[] = [];
-  for (let v = Math.ceil(g.lo / step) * step; v <= g.hi; v += step) ticks.push(v);
-  // sağ etiket yerleşimi (çakışmasız)
-  const placed: number[] = [];
-  const labelY = g.lv.map((z) => {
-    const y0 = Y((z.low + z.high) / 2);
-    for (let d = 0; d < 40; d++) for (const c of [y0 + d, y0 - d]) if (c > PAD.t && c < H - PAD.b && placed.every((q) => Math.abs(q - c) >= 11)) { placed.push(c); return c; }
-    return null;
-  });
-  // "şimdi" = son kapanan 5m mum (senaryolar da buradan başlar); seans öncesi günden önceki mumsa 04:00
-  const lastM = p.actual_path.length ? p.actual_path[p.actual_path.length - 1].m : X0; // şimdi = son 5m kapanışı (her iki görünümde)
-  const nowM = Math.max(X0, Math.min(X1, lastM));
-  const valAt = (pts: PathPt[], m: number) => {
-    if (!pts.length || m < pts[0].m || m > pts[pts.length - 1].m) return null;
-    let best = pts[0];
-    for (const q of pts) if (Math.abs(q.m - m) < Math.abs(best.m - m)) best = q;
-    return Math.abs(best.m - m) <= 15 ? best.p : null;
-  };
-  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * W;
-    if (x < PAD.l || x > W - PAD.r) { setHover(null); return; }
-    setHover(Math.round(X0 + ((x - PAD.l) / (W - PAD.l - PAD.r)) * (X1 - X0)));
-  };
-  const tip = hover != null ? [
-    { k: `Gerçekleşen ${tf}`, v: valAt(v.path, hover), c: "#e2e8f0" },
-    ...EMA_KEYS.map((k) => ({ k: `EMA${k.slice(1)}`, v: valAt(emaPts(v, k), hover), c: EMA_COL[k] })),
-    ...p.scenarios.map((s) => ({ k: colors[s.key].label, v: valAt(s.points, hover), c: colors[s.key].stroke })),
-  ].filter((r) => r.v != null) : [];
-  const bandPoly = p.band.length ? [...p.band.map((b) => `${X(b.m).toFixed(1)},${Y(b.hi).toFixed(1)}`), ...[...p.band].reverse().map((b) => `${X(b.m).toFixed(1)},${Y(b.lo).toFixed(1)}`)].join(" ") : "";
-  const zc = (z: Zone) => (z.type === "R" ? "#f87171" : z.type === "S" ? "#4ade80" : "#94a3b8");
-
+function Chart({ symbol, today, p, v, tf, colors }: { symbol: string; today: Bar[]; p: DayPlan; v: View; tf: Tf; colors: Record<string, { stroke: string; dash: string; label: string }> }) {
+  const step = tf === "15m" ? 900 : 300;
+  const date = p.meta.date;
+  const { bars: arch, loadOlder } = useBarHistory(symbol, "5m");
+  const bars = useMemo(() => {
+    const all = mergeBars(arch, today).filter((b) => isRthBar(b) && nyParts(b.time).ymd <= date);
+    return step === 900 ? sessionAggregate(all, 15) : all;
+  }, [arch, today, date, step]);
+  const at = (m: number) => nyDateTimeToEpoch(date, m);
+  const lastM = p.actual_path.length ? p.actual_path[p.actual_path.length - 1].m : 4 * 60; // "şimdi" = son 5m kapanışı
+  const lines: ZLine[] = [
+    { pts: v.path.map((q) => ({ t: at(q.m), v: q.p })), color: "#e2e8f0", width: 2, auto: true },
+    ...(["e200", "e50", "e20", "e9"] as const).map((k): ZLine => ({ pts: emaPts(v, k).map((q) => ({ t: at(q.m), v: q.p })), color: EMA_COL[k], style: k === "e200" ? "dash" : "solid" })),
+    ...p.scenarios.map((s): ZLine => ({ pts: s.points.map((q) => ({ t: at(q.m), v: q.p })), color: colors[s.key].stroke, width: 2, style: s.key === "main" ? "solid" : "dash", dots: true, auto: true, title: colors[s.key].label })),
+    { pts: p.band.map((b) => ({ t: at(b.m), v: b.hi })), color: "#475569", style: "dot", auto: true },
+    { pts: p.band.map((b) => ({ t: at(b.m), v: b.lo })), color: "#475569", style: "dot", auto: true },
+  ];
+  // fiyata yakın bölgeler (±%1,5); sınırların ortası çizilir, aralık etikette
+  const levels: ZLevel[] = p.levels.filter((z) => Math.abs((z.low + z.high) / 2 - p.meta.spot) <= p.meta.spot * 0.015).map((z) => ({
+    price: (z.low + z.high) / 2, label: `${zf(z)}${z.rejects ? ` ·${z.rejects}r` : ""}`, color: z.type === "R" ? "#f87171" : z.type === "S" ? "#4ade80" : "#94a3b8", style: "dash", strong: z.rejects > 0,
+  }));
+  const marks: ZMark[] = v.breaks.map((b) => ({ t: at(b.m), pos: b.dir === "UP" ? "below" : "above", shape: b.dir === "UP" ? "arrowUp" : "arrowDown", color: b.inval ? "#fde047" : b.dir === "UP" ? "#22c55e" : "#ef4444", size: b.inval ? 1.4 : 0.8 }));
   return (
-    <div className="relative min-w-[1000px] sm:min-w-0">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="Günlük senaryo haritası" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
-        <rect x={0} y={0} width={W} height={H} fill="#0a0e17" />
-        <rect x={X(570)} y={PAD.t} width={X(960) - X(570)} height={H - PAD.t - PAD.b} fill="#1e293b" opacity={0.18} />
-        {ticks.map((v, i) => (
-          <g key={i}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={Y(v)} y2={Y(v)} stroke="#131b28" strokeWidth={0.7} />
-            <text x={PAD.l - 4} y={Y(v) + 3.5} fontSize={11} fill="#64748b" textAnchor="end" fontFamily="monospace">{v.toFixed(step < 1 ? 1 : 0)}</text>
-          </g>
-        ))}
-        {AXIS.map((m) => (
-          <g key={m}>
-            <line x1={X(m)} x2={X(m)} y1={PAD.t} y2={H - PAD.b} stroke="#131b28" strokeWidth={0.6} />
-            <text x={X(m)} y={H - 8} fontSize={11} fill="#64748b" textAnchor="middle" fontFamily="monospace">{hh(m)}</text>
-          </g>
-        ))}
-        {g.lv.map((z, i) => {
-          const c = zc(z);
-          const wide = Y(z.low) - Y(z.high) > 1.5;
-          const ly = labelY[i];
-          return (
-            <g key={`z${i}`}>
-              {wide && <rect x={PAD.l} y={Y(z.high)} width={W - PAD.l - PAD.r} height={Y(z.low) - Y(z.high)} fill={c} opacity={0.06} />}
-              <line x1={PAD.l} x2={W - PAD.r} y1={Y((z.low + z.high) / 2)} y2={Y((z.low + z.high) / 2)} stroke={c} strokeWidth={z.rejects ? 1 : 0.6} strokeDasharray="5 4" opacity={z.rejects ? 0.75 : 0.4} />
-              {ly != null && (
-                <text x={W - PAD.r + 6} y={ly + 4} fontSize={11} fill={c} fontFamily="monospace">
-                  {zf(z)}{z.rejects ? ` ·${z.rejects}r` : ""}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        {bandPoly && <polygon points={bandPoly} fill={colors.main.stroke} opacity={0.07} />}
-        {p.scenarios.map((s) => (
-          <polyline key={s.key} points={line(s.points)} fill="none" stroke={colors[s.key].stroke} strokeWidth={s.key === "main" ? 2 : 1.6} strokeDasharray={colors[s.key].dash} />
-        ))}
-        {(["e200", "e50", "e20", "e9"] as const).map((k) => { const pts = emaPts(v, k); return pts.length > 1 && (
-          <polyline key={k} points={line(pts)} fill="none" stroke={EMA_COL[k]} strokeWidth={k === "e200" ? 1.4 : 1} strokeDasharray={k === "e200" ? "6 3" : ""} opacity={0.85} />
-        ); })}
-        {v.path.length > 1 && <polyline points={line(v.path)} fill="none" stroke="#e2e8f0" strokeWidth={1.6} />}
-        {v.breaks.map((b, i) => {
-          const x = X(b.m), y = Y(b.p), up = b.dir === "UP", s = b.inval ? 7 : 5;
-          const pts = up ? `${x},${y - 6 - s} ${x - s},${y - 6} ${x + s},${y - 6}` : `${x},${y + 6 + s} ${x - s},${y + 6} ${x + s},${y + 6}`;
-          return <polygon key={`b${i}`} points={pts} fill={up ? "#22c55e" : "#ef4444"} stroke={b.inval ? "#fde047" : "#0a0e17"} strokeWidth={b.inval ? 1.5 : 0.8} />;
-        })}
-        <text x={PAD.l + 4} y={PAD.t + 12} fontSize={12} fill="#e2e8f0" fontFamily="monospace" fontWeight={700}>
-          {tf} · Güncelleme {etStamp(p.meta.asOf)} ET · son 5m kapanışı {p.meta.spot_et} · {p.meta.version || "canlı"}
-        </text>
-        <line x1={X(nowM)} x2={X(nowM)} y1={PAD.t} y2={H - PAD.b} stroke="#3b82f6" strokeWidth={0.9} strokeDasharray="2 3" />
-        <circle cx={X(nowM)} cy={Y(p.meta.spot)} r={3.5} fill="#3b82f6" stroke="#fff" strokeWidth={1.2} />
-        {hover != null && tip.length > 0 && <line x1={X(hover)} x2={X(hover)} y1={PAD.t} y2={H - PAD.b} stroke="#475569" strokeWidth={0.8} />}
-      </svg>
-      {hover != null && tip.length > 0 && (
-        <div className="pointer-events-none absolute top-2 rounded border border-slate-600 bg-black/90 px-2 py-1 font-mono text-[11px]" style={{ left: `${Math.min(70, (X(hover) / W) * 100 + 1)}%` }}>
-          <div className="font-bold text-slate-200">{hh(hover)}</div>
-          {tip.map((r) => <div key={r.k} style={{ color: r.c }}>{r.k}: {f2(r.v!)}</div>)}
-        </div>
-      )}
-    </div>
+    <ZoomChart bars={bars} lines={lines} levels={levels} marks={marks} step={step} until={at(16 * 60)} height={480} focus={[at(4 * 60), at(16 * 60)]}
+      viewKey={`${symbol}|${date}|${tf}`} onNeedOlder={loadOlder} label="Günlük senaryo haritası"
+      title={<b className="font-sans text-[12.5px] text-slate-100">{tf} · Güncelleme {etStamp(p.meta.asOf)} ET · son 5m kapanışı {p.meta.spot_et} · {p.meta.version || "canlı"} · şimdi {hh(lastM)}</b>} />
   );
 }
 
@@ -184,7 +99,7 @@ function LeanLine({ l }: { l: Lean | null }) {
 
 // ── panel ─────────────────────────────────────────────────────────
 
-export default function DayPlanPanel({ symbol }: { symbol: string }) {
+export default function DayPlanPanel({ symbol, today }: { symbol: string; today: Bar[] }) {
   const [plan, setPlan] = useState<DayPlan | null>(null);
   const [versions, setVersions] = useState<VersionRow[]>([]);
   const [sel, setSel] = useState<string>("latest");
@@ -220,14 +135,14 @@ export default function DayPlanPanel({ symbol }: { symbol: string }) {
   };
 
   if (!plan) return <div className="rounded border border-[#1a2433] px-3 py-8 text-center text-[12px] text-slate-500">{err ? `Günlük plan: ${err}` : "Günlük plan yükleniyor…"}</div>;
-  return <DayPlanView p={plan} versions={versions} sel={sel} onSel={setSel} onRefresh={refresh} busy={busy} err={err} />;
+  return <DayPlanView symbol={symbol} today={today} p={plan} versions={versions} sel={sel} onSel={setSel} onRefresh={refresh} busy={busy} err={err} />;
 }
 
 type VersionRow = { v: number; asof_et: string; created_at_et: string; spot: number };
 
 /** Saf görünüm (veri çekmez) — sürüm seçimi ve yenileme dışarıdan */
-export function DayPlanView({ p, versions, sel, onSel, onRefresh, busy, err }: {
-  p: DayPlan; versions: VersionRow[]; sel: string; onSel: (v: string) => void; onRefresh: () => void; busy: boolean; err: string | null;
+export function DayPlanView({ symbol, today, p, versions, sel, onSel, onRefresh, busy, err }: {
+  symbol: string; today: Bar[]; p: DayPlan; versions: VersionRow[]; sel: string; onSel: (v: string) => void; onRefresh: () => void; busy: boolean; err: string | null;
 }) {
   const [tf, setTf] = usePersistedState<Tf>("spyengine_ui_dayplan_tf", "5m");
   const v = viewOf(p, tf);
@@ -333,7 +248,7 @@ export function DayPlanView({ p, versions, sel, onSel, onRefresh, busy, err }: {
       </div>
       {/* mobilde grafik gerçek boyutunda (etiketler 11px), kendi kutusunda yatay kaydırılır */}
       <div className="overflow-x-auto overflow-y-hidden rounded-lg border border-[#1a2433]">
-        {p.scenarios.length || p.actual_path.length ? <Chart p={p} v={v} tf={tf} colors={colors} /> : <div className="px-3 py-10 text-center text-[12px] text-slate-500">Senaryo için yeterli seviye yok</div>}
+        {p.scenarios.length || p.actual_path.length ? <Chart symbol={symbol} today={today} p={p} v={v} tf={tf} colors={colors} /> : <div className="px-3 py-10 text-center text-[12px] text-slate-500">Senaryo için yeterli seviye yok</div>}
       </div>
 
       {/* 4b) seçili zaman diliminde kapanış kırılımları */}

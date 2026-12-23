@@ -33,7 +33,6 @@ import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
 
 const keyOf = (sym: string) => `${sym.toLowerCase()}engine_optarchive`;
-const MAX_DAYS = 250;
 const MAX_PER_DAY = 80;
 /** sayfası açılmamış motorlarda da doldurulan son seans sayısı — 2026-12-09: 10 → 60 (kullanıcı: "ne kadar kayda ulaşabiliyorsan");
  *  pratikte Yahoo 60 günlük 5m'nin ısınma (15 gün) sonrası tüm seansları */
@@ -56,9 +55,7 @@ async function readStore(sym: string): Promise<Store> {
 }
 
 async function writeStore(sym: string, s: Store): Promise<void> {
-  const keys = Object.keys(s.days).sort();
-  const cut = keys.length > MAX_DAYS ? keys[keys.length - MAX_DAYS] : null;
-  if (cut) for (const o of [s.days, s.iv, s.built, s.deleted] as Record<string, unknown>[]) for (const k of Object.keys(o)) if (k < cut) delete o[k];
+  // eski günler SİLİNMEZ (kullanıcı kuralı)
   s.updatedAt = new Date().toISOString();
   await supabaseAdmin.from("shared_store").upsert({ key: keyOf(sym), value: s }, { onConflict: "key" });
 }

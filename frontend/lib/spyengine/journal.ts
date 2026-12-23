@@ -20,7 +20,6 @@ import { chart, sessionForecaster, SYMBOLS, type Key } from "./openForecastFetch
 import { factsOf, buildModel, makeLog, forecastStats, DAY_POINTS, type PathFacts, type ForecastLog, type ForecastModel, type ForecastStats } from "./forecastModel";
 
 const STORE_KEY = "spyengine_journal";
-const MAX_DAYS = 250;
 export const JOURNAL_VERSION = "v9.6";
 export const MIN_N = 20;
 
@@ -62,8 +61,7 @@ async function readStore(): Promise<Store> {
 }
 
 async function writeStore(s: Store): Promise<void> {
-  const keys = Object.keys(s.days).sort();
-  for (const k of keys.slice(0, Math.max(0, keys.length - MAX_DAYS))) delete s.days[k];
+  // eski günler SİLİNMEZ (kullanıcı kuralı)
   s.updatedAt = new Date().toISOString();
   await supabaseAdmin.from("shared_store").upsert({ key: STORE_KEY, value: s }, { onConflict: "key" });
 }

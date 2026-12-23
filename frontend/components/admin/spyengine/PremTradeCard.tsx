@@ -62,7 +62,7 @@ export default function TradeCard({ sym, name, r, bars, under, now = null, quote
         <Box k="Zirve" v={r.peak ? `$${f2(r.peak.prem)}` : "—"} s={r.peak ? `${r.peak.clock} · ${pct(r.peak.pct)}` : ""} cls="border-[#1c2635] text-emerald-200" />
         <Box k="Dip" v={r.low ? `$${f2(r.low.prem)}` : "—"} s={r.low ? `${r.low.clock} · ${pct(r.low.pct)}` : ""} cls="border-[#1c2635] text-rose-200" />
       </div>
-      {view.length ? <PremChart bars={view} levels={levels} trigT={trig.t} until={r.limit != null ? trig.t + 180 : null} buy={r.buy} quote={quote} cutAt={!r.end && !r.tp ? r.cutAt : null} cut={r.cut} title={`${name} primi, 1 dakikalık`} /> : <div className="rounded-md border border-[#1c2635] px-3 py-4 text-[12.5px] text-slate-500">{loading ? "Grafik yükleniyor…" : "Bu kontratın 1 dakikalık primi kaydedilmemiş."}</div>}
+      {view.length ? <PremChart bars={bars} focus={[view[0][0], view[view.length - 1][0]]} levels={levels} trigT={trig.t} until={r.limit != null ? trig.t + 180 : null} buy={r.buy} quote={quote} cutAt={!r.end && !r.tp ? r.cutAt : null} cut={r.cut} title={`${trig.clock} ${r.side} · ${name} primi, 1 dakikalık`} /> : <div className="rounded-md border border-[#1c2635] px-3 py-4 text-[12.5px] text-slate-500">{loading ? "Grafik yükleniyor…" : "Bu kontratın 1 dakikalık primi kaydedilmemiş."}</div>}
       {bars.length > 0 && (
         <div className="flex flex-wrap gap-3 text-[12.5px] font-semibold">
           <button type="button" onClick={() => setRows((v) => !v)} className="text-slate-300 hover:text-white">{rows ? "▾" : "▸"} Dakika dakika primler ({bars.length})</button>

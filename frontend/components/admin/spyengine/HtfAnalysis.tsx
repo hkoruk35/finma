@@ -4,11 +4,12 @@
  * v3.19 (2026-12-02, kullanıcı talebi) — "4H · HAFTALIK" sekmesi (Teknik Analiz'in yanında; tüm motorlar).
  * Üstte kısa / orta / uzun vade durumu (4h · günlük · haftalık) ve birleşik dönüş bölgeleri; altta 4h ve haftalık
  * etkileşimli grafikler: katman düğmeleri (EMA · Bollinger · Ichimoku · Supertrend · Fibonacci · zigzag/yapı · formasyon ·
- * destek/direnç · çapalı VWAP · hacim profili), mum sayısı seçimi, artı imleç (OHLC + RSI). Her grafiğin altında piyasa yapısı,
+ * destek/direnç · çapalı VWAP · hacim profili), mum sayısı seçimi, yakınlaştırma / geçmişe kaydırma. Her grafiğin altında piyasa yapısı,
  * formasyonlar, setuplar, dönüş işaretleri ve seviye tablosu. Hesaplar lib/spyengine/htfTa.ts. İŞLEM TETİĞİ VERMEZ.
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import ZoomChart, { type ZLevel, type ZLine, type ZMark } from "@/components/admin/spyengine/ZoomChart";
 import { fromCompact, nyClock, nyParts, type Bar } from "@/lib/spyengine/core";
 import { sessionAggregate, barEnd } from "@/lib/spyengine/setup15";
 import { confluence, horizons, isFormingBar, periodPivots, readTf, type Horizon, type Pattern, type Setup, type TfRead, type Zone } from "@/lib/spyengine/htfTa";
@@ -35,9 +36,6 @@ const OV: { k: Ov; label: string; hint: string }[] = [
 ];
 const OV_DEFAULT: Ov[] = ["ema", "zz", "pat", "sr", "sig"];
 
-const W = 980, PH = 330, VH = 46, RH = 62, MH = 46, GAP = 6, RM = 104, TOPPAD = 4;
-const H = TOPPAD + PH + GAP + VH + GAP + RH + GAP + MH + 14;
-
 function dateLbl(t: number, tf: string) {
   const p = nyParts(t);
   return tf === "1w" ? p.ymd.slice(0, 7) : `${p.ymd.slice(5)} ${nyClock(t)}`;
@@ -45,222 +43,49 @@ function dateLbl(t: number, tf: string) {
 
 function HtfChart({ r, ov, show }: { r: TfRead; ov: Set<Ov>; show: number }) {
   const s = r.s;
-  const n = s.bars.length;
-  const from = Math.max(0, n - show);
-  const vis = s.bars.slice(from);
-  const fut = ov.has("ichi") ? 26 : 8;
-  const slots = vis.length + fut;
-  const cw = (W - RM) / slots;
-  const x = (i: number) => (i - from) * cw + cw / 2;
-  let hi = Math.max(...vis.map((b) => b.high)), lo = Math.min(...vis.map((b) => b.low));
-  const incl = (v: number | null | undefined) => { if (v != null && Number.isFinite(v)) { hi = Math.max(hi, v); lo = Math.min(lo, v); } };
-  if (ov.has("bb")) for (let i = from; i < n; i++) { incl(s.bbUp[i]); incl(s.bbLo[i]); }
-  const pad = (hi - lo) * 0.05 || 1;
-  hi += pad; lo -= pad;
-  const y = (p: number) => TOPPAD + ((hi - p) / (hi - lo)) * PH;
-  const pl = (vals: (number | null)[], off = 0) => vals.map((v, k) => (v == null || !Number.isFinite(v) ? null : `${x(from + k + off).toFixed(1)},${y(v).toFixed(1)}`)).filter(Boolean).join(" ");
-  const sl = <T,>(a: T[]) => a.slice(from, n);
-  const vTop = TOPPAD + PH + GAP, rTop = vTop + VH + GAP, mTop = rTop + RH + GAP;
-  const vMax = Math.max(1, ...vis.map((b) => b.volume || 0));
-  const mh = sl(s.macdHist);
-  const mMax = Math.max(1e-9, ...mh.map((v) => Math.abs(v)));
-  const ry = (v: number) => rTop + ((100 - v) / 100) * RH;
-  const lastX = x(n - 1);
-  const tickEvery = Math.max(1, Math.round(vis.length / 7));
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [hov, setHov] = useState<number | null>(null);
-  const onMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    const el = svgRef.current;
-    if (!el) return;
-    const rc = el.getBoundingClientRect();
-    const vx = ((e.clientX - rc.left) / rc.width) * W;
-    const i = Math.round((vx - cw / 2) / cw) + from;
-    setHov(i >= from && i < n ? i : null);
-  };
-  const pats = ov.has("pat") ? r.patterns.slice(0, 2) : [];
-  const zz = r.pivots.filter((p) => p.i >= from);
-  const prevZ = r.pivots.filter((p) => p.i < from).slice(-1);
-  const hb = hov != null ? s.bars[hov] : null;
-  const lvls = ov.has("sr") ? r.levels.filter((l) => l.price <= hi && l.price >= lo) : [];
-  const clipId = `clip${r.tf}`;
+  const bars = s.bars;
+  const n = bars.length;
+  const weekly = r.tf === "1w";
+  const last = bars[n - 1];
+  const gap = weekly ? 7 * 86400 : 4 * 3600;
+  /** i = mum sırası; son mumdan sonrası (Ichimoku bulutu, formasyon uzantısı) geleceğe yazılır */
+  const tOf = (i: number) => (i < n ? bars[Math.max(0, i)].time : last.time + (i - n + 1) * gap);
+  const at = (v: (number | null)[]) => v.map((x, i) => ({ t: tOf(i), v: x }));
+  const lines: ZLine[] = [];
+  const levels: ZLevel[] = [];
+  const marks: ZMark[] = [];
+  if (ov.has("ema")) lines.push({ pts: at(s.ema20), color: "#e2e8f0" }, { pts: at(s.ema50), color: "#60a5fa" }, { pts: at(s.ema200), color: "#fb923c", width: 2 });
+  if (ov.has("bb")) lines.push({ pts: at(s.bbUp), color: "#3b6ea8" }, { pts: at(s.bbLo), color: "#3b6ea8" }, { pts: at(s.bbMid), color: "#3b6ea8", style: "dot" });
+  if (ov.has("ichi")) lines.push({ pts: at(s.spanA), color: "#166534" }, { pts: at(s.spanB), color: "#991b1b" }, { pts: at(s.kijun), color: "#c084fc" });
+  if (ov.has("st")) lines.push({ pts: s.st.map((v, i) => ({ t: tOf(i), v, c: s.stDir[i] > 0 ? "#22c55e" : "#ef4444" })), color: "#22c55e", width: 2 });
+  if (ov.has("avwap")) lines.push({ pts: at(s.avwapLo), color: "#34d399", style: "dash" }, { pts: at(s.avwapHi), color: "#fb7185", style: "dash" });
+  if (ov.has("fib") && r.fib) for (const l of r.fib.levels) levels.push({ price: l.price, label: `Fib ${(l.r * 100).toFixed(1)}%`, color: "#ca8a04", style: "dot" });
+  if (ov.has("sr")) for (const l of r.levels) levels.push({ price: l.price, label: `${l.kind} ·${l.score}`, color: l.kind === "R" ? "#f43f5e" : "#10b981", strong: l.score >= 6 });
+  if (ov.has("vp") && r.profile) levels.push({ price: r.profile.poc, label: "POC", color: "#f59e0b", style: "solid" }, { price: r.profile.vah, label: "VAH", color: "#64748b", style: "dot" }, { price: r.profile.val, label: "VAL", color: "#64748b", style: "dot" });
+  if (ov.has("zz")) {
+    lines.push({ pts: r.pivots.map((p) => ({ t: tOf(p.i), v: p.price })), color: "#a78bfa" });
+    for (const p of r.pivots) marks.push({ t: tOf(p.i), pos: p.hi ? "above" : "below", shape: "circle", size: 0.3, text: `${p.tag}${p.tentative ? "?" : ""}`, color: p.tag === "HH" || p.tag === "HL" ? "#4ade80" : p.tag === "LH" || p.tag === "LL" ? "#f87171" : "#94a3b8" });
+    if (r.structure.event) marks.push({ t: tOf(r.structure.event.i), pos: "above", shape: "square", size: 0.5, color: "#f0abfc", text: r.structure.event.kind });
+  }
+  if (ov.has("pat")) {
+    r.patterns.slice(0, 2).forEach((p: Pattern, k) => {
+      for (const ln of p.lines) lines.push({ pts: ln.pts.map(([i, v]) => ({ t: tOf(i), v })), color: ln.kind === "neck" ? "#facc15" : ln.kind === "shape" ? (p.dir > 0 ? "#4ade80" : p.dir < 0 ? "#f87171" : "#fbbf24") : "#38bdf8", width: ln.kind === "shape" ? 2 : 1, style: ln.kind === "neck" ? "dash" : "solid" });
+      if (k === 0) levels.push({ price: p.trigger, label: "tetik", color: "#facc15", strong: true }, { price: p.target, label: "hedef", color: p.dir >= 0 ? "#22c55e" : "#ef4444", style: "solid", strong: true });
+    });
+  }
+  if (ov.has("sig")) {
+    for (const g of r.signals) {
+      if (g.pts) {
+        const line = { pts: g.pts.map(([i, v]) => ({ t: tOf(i), v })), color: g.dir > 0 ? "#4ade80" : "#f87171", style: "dash" as const };
+        lines.push(line);
+        if (g.ind === "rsi") lines.push({ ...line, pts: g.pts.map(([i]) => ({ t: tOf(i), v: s.rsi[i] })), pane: 1 });
+      } else if (g.dir !== 0) marks.push({ t: tOf(g.i), pos: g.dir > 0 ? "below" : "above", shape: g.dir > 0 ? "arrowUp" : "arrowDown", color: g.dir > 0 ? "#4ade80" : "#f87171", size: 0.7 });
+    }
+  }
+  lines.push({ pts: at(s.rsi), color: "#e879f9", pane: 1, title: "RSI" }, { pts: at(s.macdHist), color: "#64748b", pane: 2, hist: true, title: "MACD" });
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="h-auto w-full select-none" role="img" aria-label={`${r.name} grafik`} onMouseMove={onMove} onMouseLeave={() => setHov(null)}>
-      <defs>
-        <clipPath id={clipId}><rect x={0} y={TOPPAD} width={W - RM} height={PH} /></clipPath>
-        <marker id={`ha${r.tf}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0" /></marker>
-      </defs>
-      <rect x={0} y={0} width={W} height={H} fill="#070b12" />
-      <g clipPath={`url(#${clipId})`}>
-        {/* hacim profili */}
-        {ov.has("vp") && r.profile && (() => {
-          const bins = r.profile.bins;
-          const vm = Math.max(...bins.map((b) => b.v)) || 1;
-          const step = bins.length > 1 ? bins[1].p - bins[0].p : 1;
-          const hgt = Math.max(1, Math.abs(y(0) - y(step)) - 1);
-          return bins.map((b, k) => {
-            const w = (b.v / vm) * (W - RM) * 0.22;
-            const inVa = b.p >= r.profile!.val && b.p <= r.profile!.vah;
-            return <rect key={`vp${k}`} x={W - RM - w} y={y(b.p) - hgt / 2} width={w} height={hgt} fill={b.p === r.profile!.poc ? "#f59e0b" : inVa ? "#64748b" : "#334155"} opacity={0.35} />;
-          });
-        })()}
-        {/* Ichimoku bulutu */}
-        {ov.has("ichi") && (() => {
-          const out: React.ReactNode[] = [];
-          for (let i = from; i < n + 25; i++) {
-            const a0 = s.spanA[i], b0 = s.spanB[i], a1 = s.spanA[i + 1], b1 = s.spanB[i + 1];
-            if (a0 == null || b0 == null || a1 == null || b1 == null) continue;
-            out.push(<polygon key={`ic${i}`} points={`${x(i)},${y(a0)} ${x(i + 1)},${y(a1)} ${x(i + 1)},${y(b1)} ${x(i)},${y(b0)}`} fill={a0 >= b0 ? "#22c55e" : "#ef4444"} opacity={0.12} />);
-          }
-          return <>{out}<polyline points={pl(sl(s.kijun))} fill="none" stroke="#c084fc" strokeWidth={1} opacity={0.8} /></>;
-        })()}
-        {/* Bollinger */}
-        {ov.has("bb") && (
-          <>
-            <polyline points={pl(sl(s.bbUp))} fill="none" stroke="#60a5fa" strokeWidth={0.8} opacity={0.6} />
-            <polyline points={pl(sl(s.bbLo))} fill="none" stroke="#60a5fa" strokeWidth={0.8} opacity={0.6} />
-            <polyline points={pl(sl(s.bbMid))} fill="none" stroke="#60a5fa" strokeWidth={0.6} strokeDasharray="3 3" opacity={0.5} />
-          </>
-        )}
-        {/* Fibonacci */}
-        {ov.has("fib") && r.fib && r.fib.levels.map((l) => (
-          <g key={`fb${l.r}`}>
-            <line x1={Math.max(0, x(r.fib!.fromI))} x2={W - RM} y1={y(l.price)} y2={y(l.price)} stroke="#eab308" strokeWidth={l.r === 0.618 || l.r === 0.5 ? 0.9 : 0.6} strokeDasharray="1 3" opacity={0.7} />
-            <text x={Math.max(2, x(r.fib!.fromI)) + 2} y={y(l.price) - 2} fontSize={8} fill="#ca8a04" fontFamily="monospace">{`${(l.r * 100).toFixed(1)}% ${l.price.toFixed(2)}`}</text>
-          </g>
-        ))}
-        {/* destek / direnç */}
-        {lvls.map((l, k) => (
-          <line key={`lv${k}`} x1={0} x2={W - RM} y1={y(l.price)} y2={y(l.price)} stroke={l.kind === "R" ? "#f43f5e" : "#10b981"} strokeWidth={l.score >= 6 ? 1.3 : l.score >= 3 ? 0.9 : 0.6} strokeDasharray="5 3" opacity={0.6} />
-        ))}
-        {/* ortalamalar */}
-        {ov.has("ema") && (
-          <>
-            <polyline points={pl(sl(s.ema20))} fill="none" stroke="#e2e8f0" strokeWidth={1.1} />
-            <polyline points={pl(sl(s.ema50))} fill="none" stroke="#60a5fa" strokeWidth={1.1} />
-            <polyline points={pl(sl(s.ema200))} fill="none" stroke="#fb923c" strokeWidth={1.4} />
-          </>
-        )}
-        {ov.has("avwap") && (
-          <>
-            <polyline points={pl(sl(s.avwapLo))} fill="none" stroke="#34d399" strokeWidth={1} strokeDasharray="6 2" />
-            <polyline points={pl(sl(s.avwapHi))} fill="none" stroke="#fb7185" strokeWidth={1} strokeDasharray="6 2" />
-          </>
-        )}
-        {ov.has("st") && sl(s.st).map((v, k) => {
-          const i = from + k;
-          if (k === 0 || s.stDir[i] !== s.stDir[i - 1]) return null;
-          return <line key={`st${i}`} x1={x(i - 1)} x2={x(i)} y1={y(s.st[i - 1])} y2={y(v)} stroke={s.stDir[i] > 0 ? "#22c55e" : "#ef4444"} strokeWidth={1.3} opacity={0.85} />;
-        })}
-        {/* mumlar */}
-        {vis.map((b, k) => {
-          const i = from + k;
-          const col = b.close >= b.open ? "#22c55e" : "#ef4444";
-          const yo = y(Math.max(b.open, b.close)), yc = y(Math.min(b.open, b.close));
-          const formingBar = r.forming && i === n - 1;
-          return (
-            <g key={b.time} opacity={formingBar ? 0.65 : 1}>
-              <line x1={x(i)} x2={x(i)} y1={y(b.high)} y2={y(b.low)} stroke={col} strokeWidth={0.9} />
-              <rect x={x(i) - cw * 0.34} y={yo} width={cw * 0.68} height={Math.max(0.8, yc - yo)} fill={formingBar ? "none" : col} stroke={col} strokeWidth={formingBar ? 0.8 : 0} />
-            </g>
-          );
-        })}
-        {/* zigzag + yapı etiketleri */}
-        {ov.has("zz") && (
-          <>
-            <polyline points={[...prevZ, ...zz].map((p) => `${x(p.i).toFixed(1)},${y(p.price).toFixed(1)}`).join(" ")} fill="none" stroke="#a78bfa" strokeWidth={1} opacity={0.7} />
-            {zz.map((p) => (
-              <text key={`zz${p.i}${p.hi}`} x={x(p.i)} y={p.hi ? y(p.price) - 5 : y(p.price) + 11} fontSize={8.5} textAnchor="middle" fontFamily="monospace" fontWeight={700}
-                fill={p.tag === "HH" || p.tag === "HL" ? "#4ade80" : p.tag === "LH" || p.tag === "LL" ? "#f87171" : "#94a3b8"} opacity={p.tentative ? 0.6 : 1}>{p.tag}{p.tentative ? "?" : ""}</text>
-            ))}
-            {r.structure.event && r.structure.event.i >= from && (
-              <g>
-                <line x1={x(r.structure.event.i) - 30} x2={x(r.structure.event.i) + 4} y1={y(r.structure.event.level)} y2={y(r.structure.event.level)} stroke="#f0abfc" strokeWidth={1} />
-                <text x={x(r.structure.event.i) - 30} y={y(r.structure.event.level) - 3} fontSize={8} fill="#f0abfc" fontFamily="monospace">{r.structure.event.kind}</text>
-              </g>
-            )}
-          </>
-        )}
-        {/* formasyon çizimleri */}
-        {pats.map((p: Pattern, k) => (
-          <g key={`pt${k}`}>
-            {p.lines.map((ln, j) => (
-              <polyline key={j} points={ln.pts.map(([i, v]) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")} fill="none"
-                stroke={ln.kind === "neck" ? "#facc15" : ln.kind === "shape" ? (p.dir > 0 ? "#4ade80" : p.dir < 0 ? "#f87171" : "#fbbf24") : "#38bdf8"}
-                strokeWidth={ln.kind === "shape" ? 1.6 : 1.2} strokeDasharray={ln.kind === "neck" ? "6 3" : undefined} opacity={0.9} />
-            ))}
-            {k === 0 && (
-              <>
-                <line x1={lastX} x2={W - RM} y1={y(p.trigger)} y2={y(p.trigger)} stroke="#facc15" strokeWidth={1.1} strokeDasharray="4 2" />
-                <line x1={lastX} x2={W - RM} y1={y(p.target)} y2={y(p.target)} stroke={p.dir >= 0 ? "#22c55e" : "#ef4444"} strokeWidth={1.2} />
-                <line x1={lastX + 3} y1={y(r.price)} x2={W - RM - 4} y2={y(p.target)} stroke={p.dir >= 0 ? "#22c55e" : "#ef4444"} strokeWidth={1.4} markerEnd={`url(#ha${r.tf})`} opacity={0.75} />
-              </>
-            )}
-          </g>
-        ))}
-        {/* işaretler: mum formasyonları + uyumsuzluk */}
-        {ov.has("sig") && r.signals.filter((g) => g.i >= from).map((g, k) => (
-          <g key={`sg${k}`}>
-            {g.pts && <line x1={x(g.pts[0][0])} y1={y(g.pts[0][1])} x2={x(g.pts[1][0])} y2={y(g.pts[1][1])} stroke={g.dir > 0 ? "#4ade80" : "#f87171"} strokeWidth={1.4} strokeDasharray="3 2" />}
-            {!g.pts && g.dir !== 0 && (
-              <path d={g.dir > 0 ? `M${x(g.i) - 4},${y(s.bars[g.i].low) + 12} l4,-6 l4,6 z` : `M${x(g.i) - 4},${y(s.bars[g.i].high) - 12} l4,6 l4,-6 z`} fill={g.dir > 0 ? "#4ade80" : "#f87171"} />
-            )}
-          </g>
-        ))}
-      </g>
-      {/* sağ etiketler */}
-      {(() => {
-        // etiket çakışması: fiyat etiketine ve birbirine 10 px'ten yakın olanlar yazılmaz (çizgi kalır)
-        const used: number[] = [y(r.price)];
-        return [...lvls].sort((u, v) => v.score - u.score).map((l, k) => {
-          const yy = y(l.price);
-          if (used.some((u) => Math.abs(u - yy) < 10)) return null;
-          used.push(yy);
-          return <text key={`lt${k}`} x={W - RM + 3} y={yy + 3} fontSize={8.5} fill={l.kind === "R" ? "#fda4af" : "#6ee7b7"} fontFamily="monospace">{`${l.kind} ${l.price.toFixed(2)} ·${l.score}`}</text>;
-        });
-      })()}
-      {pats[0] && pats[0].target <= hi && pats[0].target >= lo && <text x={W - RM + 3} y={y(pats[0].target) - 4} fontSize={8.5} fill={pats[0].dir >= 0 ? "#86efac" : "#fca5a5"} fontFamily="monospace">{`hedef ${pats[0].target.toFixed(2)}`}</text>}
-      {pats[0] && pats[0].trigger <= hi && pats[0].trigger >= lo && <text x={W - RM + 3} y={y(pats[0].trigger) - 4} fontSize={8.5} fill="#fde047" fontFamily="monospace">{`tetik ${pats[0].trigger.toFixed(2)}`}</text>}
-      <line x1={0} x2={W - RM} y1={y(r.price)} y2={y(r.price)} stroke="#3b82f6" strokeWidth={0.6} opacity={0.6} />
-      <rect x={W - RM + 1} y={y(r.price) - 7} width={RM - 4} height={13} fill="#2563eb" rx={2} />
-      <text x={W - RM + 4} y={y(r.price) + 3} fontSize={9.5} fill="#fff" fontFamily="monospace" fontWeight={700}>{r.price.toFixed(2)}</text>
-      {/* hacim */}
-      {vis.map((b, k) => {
-        const i = from + k;
-        const h = ((b.volume || 0) / vMax) * VH;
-        const rv = s.rvol[i];
-        return <rect key={`v${b.time}`} x={x(i) - cw * 0.34} y={vTop + VH - h} width={cw * 0.68} height={h} fill={b.close >= b.open ? "#22c55e" : "#ef4444"} opacity={rv != null && rv >= 1.5 ? 0.95 : 0.4} />;
-      })}
-      <text x={W - RM + 3} y={vTop + 10} fontSize={8.5} fill="#64748b" fontFamily="monospace">hacim</text>
-      {/* RSI */}
-      <rect x={0} y={ry(70)} width={W - RM} height={ry(30) - ry(70)} fill="#334155" opacity={0.18} />
-      <line x1={0} x2={W - RM} y1={ry(50)} y2={ry(50)} stroke="#1e293b" strokeWidth={0.8} />
-      <polyline points={sl(s.rsi).map((v, k) => `${x(from + k).toFixed(1)},${ry(v).toFixed(1)}`).join(" ")} fill="none" stroke="#e879f9" strokeWidth={1.1} />
-      {ov.has("sig") && r.signals.filter((g) => g.ind === "rsi" && g.pts && g.pts[0][0] >= from).map((g, k) => (
-        <line key={`rd${k}`} x1={x(g.pts![0][0])} x2={x(g.pts![1][0])} y1={ry(s.rsi[g.pts![0][0]])} y2={ry(s.rsi[g.pts![1][0]])} stroke={g.dir > 0 ? "#4ade80" : "#f87171"} strokeWidth={1.3} strokeDasharray="3 2" />
-      ))}
-      <text x={W - RM + 3} y={rTop + 10} fontSize={8.5} fill="#e879f9" fontFamily="monospace">{`RSI ${s.rsi[n - 1].toFixed(0)}`}</text>
-      <text x={W - RM + 3} y={ry(70) + 3} fontSize={7.5} fill="#475569" fontFamily="monospace">70</text>
-      <text x={W - RM + 3} y={ry(30) + 3} fontSize={7.5} fill="#475569" fontFamily="monospace">30</text>
-      {/* MACD */}
-      <line x1={0} x2={W - RM} y1={mTop + MH / 2} y2={mTop + MH / 2} stroke="#1e293b" strokeWidth={0.8} />
-      {mh.map((v, k) => {
-        const h = (Math.abs(v) / mMax) * (MH / 2 - 2);
-        return <rect key={`m${k}`} x={x(from + k) - cw * 0.3} y={v >= 0 ? mTop + MH / 2 - h : mTop + MH / 2} width={cw * 0.6} height={h} fill={v >= 0 ? "#22c55e" : "#ef4444"} opacity={0.55} />;
-      })}
-      <text x={W - RM + 3} y={mTop + 10} fontSize={8.5} fill="#64748b" fontFamily="monospace">MACD</text>
-      {/* tarih ekseni */}
-      {vis.map((b, k) => (k % tickEvery === 0 ? <text key={`t${b.time}`} x={x(from + k)} y={H - 3} fontSize={8} fill="#475569" textAnchor="middle" fontFamily="monospace">{dateLbl(b.time, r.tf)}</text> : null))}
-      {/* artı imleç */}
-      {hb && hov != null && (
-        <g pointerEvents="none">
-          <line x1={x(hov)} x2={x(hov)} y1={TOPPAD} y2={H - 12} stroke="#94a3b8" strokeWidth={0.6} strokeDasharray="2 2" />
-          <rect x={4} y={TOPPAD + 2} width={430} height={15} fill="#0b111b" opacity={0.92} rx={2} />
-          <text x={8} y={TOPPAD + 12} fontSize={9} fill="#cbd5e1" fontFamily="monospace">
-            {`${dateLbl(hb.time, r.tf)}  A ${hb.open.toFixed(2)}  Y ${hb.high.toFixed(2)}  D ${hb.low.toFixed(2)}  K ${hb.close.toFixed(2)}  ${hov > 0 ? `${(((hb.close - s.bars[hov - 1].close) / s.bars[hov - 1].close) * 100).toFixed(2)}%` : ""}  RSI ${s.rsi[hov].toFixed(0)}  hac ${((hb.volume || 0) / 1e6).toFixed(1)}M`}
-          </text>
-        </g>
-      )}
-    </svg>
+    <ZoomChart bars={bars} lines={lines} levels={levels} marks={marks} step={weekly ? 7 * 86400 : 1} axis={weekly ? "date" : "intraday"} height={520} initialBars={show}
+      viewKey={`${r.tf}|${show}`} label={`${r.name} grafik`} title={<b className="font-sans text-[12.5px] text-slate-100">{r.name}</b>} />
   );
 }
 
