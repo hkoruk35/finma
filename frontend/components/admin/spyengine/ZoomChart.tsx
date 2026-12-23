@@ -48,6 +48,8 @@ interface Api {
   space: ISeriesApi<"Line">;
   mk: ISeriesMarkersPluginApi<Time>;
   lines: (ISeriesApi<"Line"> | ISeriesApi<"Histogram">)[];
+  /** çizgi düzeni (bölme / tür); değişmedikçe seriler yerinde güncellenir */
+  shape: string;
   levels: IPriceLine[];
 }
 
@@ -111,7 +113,7 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
     const space = chart.addSeries(LineSeries, { lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false });
     const ghostS = chart.addSeries(CandlestickSeries, { upColor: "rgba(34,197,94,0.28)", downColor: "rgba(239,68,68,0.28)", borderUpColor: C.up, borderDownColor: C.down, wickUpColor: "rgba(34,197,94,0.6)", wickDownColor: "rgba(239,68,68,0.6)", priceLineVisible: false, lastValueVisible: false });
     const candle = chart.addSeries(CandlestickSeries, { upColor: C.up, downColor: C.down, borderUpColor: C.up, borderDownColor: C.down, wickUpColor: C.up, wickDownColor: C.down });
-    api.current = { chart, candle, ghost: ghostS, vol, space, mk: createSeriesMarkers(candle, []), lines: [], levels: [] };
+    api.current = { chart, candle, ghost: ghostS, vol, space, mk: createSeriesMarkers(candle, []), lines: [], shape: "", levels: [] };
     chart.timeScale().subscribeVisibleLogicalRangeChange((r) => { if (r && r.from < 15 && view.current) older.current?.(); });
     return () => { api.current = null; view.current = null; chart.remove(); };
   }, [axis]);
@@ -123,8 +125,6 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
     const keep = view.current?.key === viewKey ? ts.getVisibleLogicalRange() : null;
     const snap = (t: number) => (axis === "intraday" ? Math.floor(t / step) * step : t);
 
-    for (const s of g.lines) g.chart.removeSeries(s);
-    g.lines = [];
     g.candle.setData(bars.map((b) => ({ time: T(b.time), open: b.open, high: b.high, low: b.low, close: b.close })));
     g.vol.setData(volume ? bars.map((b) => ({ time: T(b.time), value: b.volume || 0, color: b.close >= b.open ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)" })) : []);
     const last = bars.length ? bars[bars.length - 1].time : 0;
@@ -134,30 +134,41 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
     if (until != null && last && (axis !== "intraday" || nyParts(until).ymd === nyParts(last).ymd)) for (let t = snap(last) + step, n = 0; t <= until && n < 600; t += step, n++) space.push({ time: T(t) });
     g.space.setData(space);
 
-    for (const l of lines ?? []) {
+    // seriler silinip yeniden kurulmaz (her saniye titreme / alt bölme sıfırlanması olurdu); yalnız düzen değişirse kurulur
+    const drawn = (lines ?? []).filter((l) => l.pts.some((p) => p.v != null && Number.isFinite(p.v)));
+    const shape = drawn.map((l) => `${l.pane ?? 0}${l.hist ? "h" : "l"}${l.auto ? "a" : ""}`).join(",");
+    const rebuild = shape !== g.shape;
+    if (rebuild) {
+      for (const s of g.lines) g.chart.removeSeries(s);
+      g.lines = [];
+      g.shape = shape;
+    }
+    drawn.forEach((l, k) => {
       // zamanı artan ve tekil olmalı: aynı muma düşen noktalardan sonuncusu kalır
       const m = new Map<number, number>(), col = new Map<number, string>();
       for (const p of l.pts) if (p.v != null && Number.isFinite(p.v)) { m.set(snap(p.t), p.v); if (p.c) col.set(snap(p.t), p.c); }
       const data = [...m.entries()].sort((a, b) => a[0] - b[0]);
-      if (!data.length) continue;
       const pane = l.pane ?? 0;
       if (l.hist) {
-        const s = g.chart.addSeries(HistogramSeries, { lastValueVisible: false, priceLineVisible: false, title: l.title ?? "" }, pane);
+        const s = rebuild ? g.chart.addSeries(HistogramSeries, { lastValueVisible: false, priceLineVisible: false, title: l.title ?? "" }, pane) : g.lines[k];
         s.setData(data.map(([t, v]) => ({ time: T(t), value: v, color: v >= 0 ? "rgba(34,197,94,0.55)" : "rgba(239,68,68,0.55)" })));
-        g.lines.push(s);
-        continue;
+        if (rebuild) g.lines.push(s);
+        return;
       }
-      const s = g.chart.addSeries(LineSeries, {
+      const opts = {
         color: l.color, lineWidth: l.width ?? 1, lineStyle: STYLE[l.style ?? "solid"], pointMarkersVisible: !!l.dots,
         lastValueVisible: !!l.title, title: l.title ?? "", priceLineVisible: false, crosshairMarkerVisible: false,
         ...(pane === 0 && !l.auto ? { autoscaleInfoProvider: () => null } : {}),
-      }, pane);
+      };
+      const s = rebuild ? g.chart.addSeries(LineSeries, opts, pane) : g.lines[k];
+      if (!rebuild) s.applyOptions(opts);
       s.setData(data.map(([t, value]) => ({ time: T(t), value, ...(col.has(t) ? { color: col.get(t) } : {}) })));
-      g.lines.push(s);
-    }
+      if (rebuild) g.lines.push(s);
+    });
 
-    for (const p of g.levels) g.candle.removePriceLine(p);
-    g.levels = (levels ?? []).map((l) => g.candle.createPriceLine({ price: l.price, color: l.color, lineWidth: l.strong ? 2 : 1, lineStyle: STYLE[l.style ?? "dash"], axisLabelVisible: true, title: l.label }));
+    const lvOpts = (levels ?? []).map((l) => ({ price: l.price, color: l.color, lineWidth: (l.strong ? 2 : 1) as 1 | 2, lineStyle: STYLE[l.style ?? "dash"], axisLabelVisible: true, title: l.label }));
+    while (g.levels.length > lvOpts.length) g.candle.removePriceLine(g.levels.pop()!);
+    lvOpts.forEach((o, i) => { if (g.levels[i]) g.levels[i].applyOptions(o); else g.levels.push(g.candle.createPriceLine(o)); });
 
     const times = new Set(bars.map((b) => b.time));
     const ms: SeriesMarker<Time>[] = (marks ?? []).flatMap((m) => {
@@ -167,7 +178,8 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
     ms.sort((a, b) => (a.time as number) - (b.time as number));
     g.mk.setMarkers(ms);
 
-    const panes = g.chart.panes();
+    // alt bölme yüksekliği yalnız kurulurken ayarlanır: kullanıcı elle büyüttüyse öyle kalır
+    const panes = rebuild ? g.chart.panes() : [];
     for (let i = 1; i < panes.length; i++) { try { panes[i].setHeight(Math.round(height * paneRatio)); } catch { /* bölme sonra oturur */ } }
 
     if (!bars.length) return;
@@ -184,7 +196,9 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
       const grown = bars.length - prev.len - shift;
       const atEnd = keep.to >= prev.len - 1;
       const d = shift + (atEnd && grown > 0 ? grown : 0);
-      ts.setVisibleLogicalRange({ from: keep.from + d, to: keep.to + d });
+      // görünüm zaten yerindeyse dokunulmaz (sürükleme / kaydırma kesilmesin)
+      const cur = ts.getVisibleLogicalRange();
+      if (!cur || Math.abs(cur.from - keep.from - d) > 0.01 || Math.abs(cur.to - keep.to - d) > 0.01) ts.setVisibleLogicalRange({ from: keep.from + d, to: keep.to + d });
     } else if (focus) {
       ts.setVisibleRange({ from: T(snap(focus[0])), to: T(snap(focus[1])) });
     } else if (initialBars) {
