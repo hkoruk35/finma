@@ -1,0 +1,89 @@
+{
+  "ticker": "MKC",
+  "company": "McCormick & Company, Incorporated",
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T02:50:22.255Z",
+  "sector": "Consumer Defensive",
+  "industry": "Packaged Foods",
+  "price": {
+    "current": 45.560001373291016,
+    "open": 46.90999984741211,
+    "high": 47.119998931884766,
+    "low": 44.86000061035156,
+    "prev_close": 47.18000030517578,
+    "change_pct": -3.4336560436754535,
+    "change_pct_1w": -6.466840013112973,
+    "change_pct_1m": -6.524415666117419,
+    "change_pct_1y": -33.894366535517534,
+    "volume": 6932700,
+    "avg_volume_30d": 149733000
+  },
+  "scores": {
+    "master_score": 53,
+    "technical_score": 30,
+    "fundamental_score": 86.3,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+1.14%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 38.133665837673135,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 47.72478634362973,
+    "ema_50": 47.98779519034352,
+    "ema_200": 51.7953940659971,
+    "ema_stack_bullish": false,
+    "bb_upper": 47.83800144195557,
+    "bb_middle": 45.560001373291016,
+    "bb_lower": 43.28200130462646,
+    "bb_width": 10,
+    "atr": 1.5,
+    "atr_pct": 3.29,
+    "rvol": 1.0664783314299453,
+    "52w_high": 72.41000366210938,
+    "52w_low": 43.25
+  },
+  "fundamental": {
+    "pe_ratio": 8.430379,
+    "pb_ratio": 1.791148,
+    "gross_margin": 0.38914,
+    "operating_margin": 0.16343,
+    "net_margin": 0.19393,
+    "market_cap": 12543785984,
+    "revenue_growth_ttm": 0.174,
+    "fcf_yield": 0.05915279493339927,
+    "institutional_ownership_pct": 1.01718,
+    "dividend_rate": 2.04,
+    "dividend_yield": 0.0434
+  },
+  "scores_detail": {
+    "entry_range_low": 44.66,
+    "entry_range_high": 45.71,
+    "target_range_low": 49.05,
+    "target_range_high": 51.96,
+    "target_1": 49.05,
+    "target_2": 50.15,
+    "target_3": 51.96,
+    "stop_loss": 43.28,
+    "risk_reward_ratio": 2.61,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $44.66 – $45.71 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $46.66 direnci veya $44.36 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $43.28 olarak belirlenmiştir. Fiyatın EMA20 ($47.72) veya günlük VWAP ($46.34) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($47.99) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($46.34) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.1x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 38 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

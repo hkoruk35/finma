@@ -1,0 +1,89 @@
+{
+  "ticker": "RYN",
+  "company": "Rayonier Inc.",
+  "date": "2026-12-22",
+  "generated_at": "2026-12-22T23:45:08.179Z",
+  "sector": "Real Estate",
+  "industry": "REIT - Specialty",
+  "price": {
+    "current": 18.559999465942383,
+    "open": 18.440000534057617,
+    "high": 18.639999389648438,
+    "low": 18.389999389648438,
+    "prev_close": 18.3700008392334,
+    "change_pct": 1.0342875232928583,
+    "change_pct_1w": -3.1315260242591654,
+    "change_pct_1m": -10.5110912692081,
+    "change_pct_1y": -13.473199040581441,
+    "volume": 2324039,
+    "avg_volume_30d": 83152339
+  },
+  "scores": {
+    "master_score": 49,
+    "technical_score": 30,
+    "fundamental_score": 79.7,
+    "momentum_score": 60,
+    "sentiment_score": 70,
+    "signal_type": "SELL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 30.697158388212372,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 19.699452705600518,
+    "ema_50": 20.013412873993936,
+    "ema_200": 20.55026144720819,
+    "ema_stack_bullish": false,
+    "bb_upper": 19.487999439239502,
+    "bb_middle": 18.559999465942383,
+    "bb_lower": 17.631999492645264,
+    "bb_width": 10,
+    "atr": 0.47,
+    "atr_pct": 2.53,
+    "rvol": 1.2531269144455455,
+    "52w_high": 24.81999969482422,
+    "52w_low": 17.709999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 29.935482,
+    "pb_ratio": 1.0494175,
+    "gross_margin": 0.26007,
+    "operating_margin": 0.18927999,
+    "net_margin": 0.114930004,
+    "market_cap": 5506786304,
+    "revenue_growth_ttm": 2.186,
+    "fcf_yield": 0.03936113806387501,
+    "institutional_ownership_pct": 0.95362,
+    "dividend_rate": 1.04,
+    "dividend_yield": 0.0556
+  },
+  "scores_detail": {
+    "entry_range_low": 18.28,
+    "entry_range_high": 18.61,
+    "target_range_low": 21.45,
+    "target_range_high": 22.32,
+    "target_1": 21.45,
+    "target_2": 21.88,
+    "target_3": 22.32,
+    "stop_loss": 17.63,
+    "risk_reward_ratio": 4.24,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $18.28 – $18.61 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $18.92 direnci veya $18.18 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $17.63 olarak belirlenmiştir. Fiyatın EMA20 ($19.70) veya günlük VWAP ($18.53) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($20.01) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($18.53) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 31 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

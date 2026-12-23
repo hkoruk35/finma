@@ -1,0 +1,89 @@
+{
+  "ticker": "NTRS",
+  "company": "Northern Trust Corporation",
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T02:29:40.735Z",
+  "sector": "Financial Services",
+  "industry": "Asset Management",
+  "price": {
+    "current": 153.9600067138672,
+    "open": 155.25999450683594,
+    "high": 155.6699981689453,
+    "low": 152.85000610351562,
+    "prev_close": 155.25999450683594,
+    "change_pct": -0.8372973328370902,
+    "change_pct_1w": 0.9639984049767927,
+    "change_pct_1m": -9.044719780328252,
+    "change_pct_1y": 9.767583590175846,
+    "volume": 932200,
+    "avg_volume_30d": 32242800
+  },
+  "scores": {
+    "master_score": 54,
+    "technical_score": 35,
+    "fundamental_score": 79.7,
+    "momentum_score": 60,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 36.7628365196621,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 160.29146037697268,
+    "ema_50": 166.24766290517388,
+    "ema_200": 166.88382609300854,
+    "ema_stack_bullish": false,
+    "bb_upper": 161.65800704956055,
+    "bb_middle": 153.9600067138672,
+    "bb_lower": 146.26200637817382,
+    "bb_width": 10,
+    "atr": 4.3,
+    "atr_pct": 2.79,
+    "rvol": 1.3250400089322267,
+    "52w_high": 195.77999877929688,
+    "52w_low": 132.77000427246094
+  },
+  "fundamental": {
+    "pe_ratio": 12.049844,
+    "pb_ratio": 2.245769,
+    "gross_margin": 0,
+    "operating_margin": 0.34974,
+    "net_margin": 0.26002002,
+    "market_cap": 28022548480,
+    "revenue_growth_ttm": 0.121,
+    "fcf_yield": 0.04,
+    "institutional_ownership_pct": 0.86711997,
+    "dividend_rate": 3.52,
+    "dividend_yield": 0.0228
+  },
+  "scores_detail": {
+    "entry_range_low": 151.75,
+    "entry_range_high": 154.39,
+    "target_range_low": 160.72,
+    "target_range_high": 183.35,
+    "target_1": 160.72,
+    "target_2": 173.19,
+    "target_3": 183.35,
+    "stop_loss": 146.26,
+    "risk_reward_ratio": 2.96,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $151.75 – $154.39 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $156.14 direnci veya $150.89 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $146.26 olarak belirlenmiştir. Fiyatın EMA20 ($160.29) veya günlük VWAP ($153.97) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($166.25) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($153.97) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.3x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 37 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}

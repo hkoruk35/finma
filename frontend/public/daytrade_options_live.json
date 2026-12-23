@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-22T08:00:14.427089",
+  "generated_at": "2026-12-23T08:00:12.341466",
   "options": {
     "SOUN": {
       "dte_30": {
         "strike": 3.0,
-        "lastPrice": 0.22,
+        "lastPrice": 0.12,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 115,
+        "volume": 55,
         "openInterest": 1848,
-        "impliedVolatility": 0.062509375,
+        "impliedVolatility": 0.12500875,
         "expiry": "2027-01-22",
         "type": "CALL"
       },
       "dte_45": {
         "strike": 3.0,
-        "lastPrice": 0.25,
+        "lastPrice": 0.14,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 27,
+        "volume": 51,
         "openInterest": 261,
-        "impliedVolatility": 0.062509375,
+        "impliedVolatility": 0.12500875,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_60": {
         "strike": 3.0,
-        "lastPrice": 0.31,
+        "lastPrice": 0.21,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 42,
+        "volume": 293,
         "openInterest": 199,
-        "impliedVolatility": 0.062509375,
+        "impliedVolatility": 0.12500875,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
@@ -39,10 +39,10 @@
     "COIN": {
       "dte_30": {
         "strike": 95.0,
-        "lastPrice": 9.24,
+        "lastPrice": 9.4,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 35,
+        "volume": 68,
         "openInterest": 183,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-22",
@@ -50,10 +50,10 @@
       },
       "dte_45": {
         "strike": 95.0,
-        "lastPrice": 10.97,
+        "lastPrice": 10.0,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 15,
+        "volume": 136,
         "openInterest": 135,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
@@ -61,10 +61,10 @@
       },
       "dte_60": {
         "strike": 95.0,
-        "lastPrice": 13.0,
+        "lastPrice": 12.0,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 120,
+        "volume": 74,
         "openInterest": 381,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-02-19",
