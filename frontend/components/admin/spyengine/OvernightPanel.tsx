@@ -10,7 +10,6 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { nyParts } from "@/lib/spyengine/core";
 import { ON_TP, isOnSym, type OnCand, type OnEval, type OnSummary } from "@/lib/spyengine/overnight";
-import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 import { SURFACE } from "@/components/admin/spyengine/panels";
 
 interface Row { cand: OnCand; ev: OnEval }
@@ -79,7 +78,7 @@ function SummaryLine({ label, s }: { label: string; s: OnSummary }) {
 }
 
 export default function OvernightPanel({ symbol }: { symbol: string }) {
-  const [open, setOpen] = usePersistedState("spyengine:overnight:open", true);
+  const [open, setOpen] = useState(false);
   const [showArc, setShowArc] = useState(true);
   const [data, setData] = useState<Resp | null>(null);
   const [err, setErr] = useState<string | null>(null);

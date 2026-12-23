@@ -177,8 +177,8 @@ export default function ContractPanel({
   onRecs?: (recs: OptRec[]) => void;
 }) {
   const [open, setOpen] = usePersistedState("spyengine_ui_contracts", true);
-  const [showLadder, setShowLadder] = usePersistedState("spyengine_ui_ladder", false);
-  const [showArch, setShowArch] = usePersistedState("spyengine_ui_optarch", false);
+  const [showLadder, setShowLadder] = useState(false);
+  const [showArch, setShowArch] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
   const [ladder, setLadder] = useState<OptionLadder | null>(null);
   const [err, setErr] = useState<string | null>(null);
