@@ -84,9 +84,12 @@ function Chart({ symbol, today, p, v, tf, colors }: { symbol: string; today: Bar
   const levels: ZLevel[] = p.levels.filter((z) => Math.abs((z.low + z.high) / 2 - p.meta.spot) <= p.meta.spot * 0.015).map((z) => ({
     price: (z.low + z.high) / 2, label: `${zf(z)}${z.rejects ? ` ·${z.rejects}r` : ""}`, color: z.type === "R" ? "#f87171" : z.type === "S" ? "#4ade80" : "#94a3b8", style: "dash", strong: z.rejects > 0,
   }));
+  // plan gününün mumu henüz yoksa (kapanış sonrası / seans öncesi) son günün mumları da ekranda kalır — seviye çizgileri onlarla görünür
+  const lastDay = bars.length ? nyParts(bars[bars.length - 1].time).ymd : date;
+  const viewFrom = lastDay === date ? at(4 * 60) : bars.find((b) => nyParts(b.time).ymd === lastDay)!.time;
   const marks: ZMark[] = v.breaks.map((b) => ({ t: at(b.m), pos: b.dir === "UP" ? "below" : "above", shape: b.dir === "UP" ? "arrowUp" : "arrowDown", color: b.inval ? "#fde047" : b.dir === "UP" ? "#22c55e" : "#ef4444", size: b.inval ? 1.4 : 0.8 }));
   return (
-    <ZoomChart bars={bars} lines={lines} levels={levels} marks={marks} step={step} until={at(16 * 60)} height={480} focus={[at(4 * 60), at(16 * 60)]}
+    <ZoomChart bars={bars} lines={lines} levels={levels} marks={marks} step={step} until={at(16 * 60)} height={480} focus={[viewFrom, at(16 * 60)]}
       viewKey={`${symbol}|${date}|${tf}`} onNeedOlder={loadOlder} label="Günlük senaryo haritası"
       title={<b className="font-sans text-[12.5px] text-slate-100">{tf} · Güncelleme {etStamp(p.meta.asOf)} ET · son 5m kapanışı {p.meta.spot_et} · {p.meta.version || "canlı"} · şimdi {hh(lastM)}</b>} />
   );

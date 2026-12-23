@@ -130,7 +130,8 @@ export default function ZoomChart({ bars, ghost, lines, levels, marks, step, axi
     const last = bars.length ? bars[bars.length - 1].time : 0;
     g.ghost.setData((ghost ?? []).filter((b) => b.time > last).map((b) => ({ time: T(b.time), open: b.open, high: b.high, low: b.low, close: b.close })));
     const space: { time: Time }[] = [];
-    if (until != null && last) for (let t = snap(last) + step, n = 0; t <= until && n < 600; t += step, n++) space.push({ time: T(t) });
+    // boş zaman yalnız aynı gün içinde eklenir: ertesi güne uzanan ufuk gece boyunca boş ekran yaratıyordu
+    if (until != null && last && (axis !== "intraday" || nyParts(until).ymd === nyParts(last).ymd)) for (let t = snap(last) + step, n = 0; t <= until && n < 600; t += step, n++) space.push({ time: T(t) });
     g.space.setData(space);
 
     for (const l of lines ?? []) {
