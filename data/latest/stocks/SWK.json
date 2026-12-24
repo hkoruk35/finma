@@ -1,0 +1,89 @@
+{
+  "ticker": "SWK",
+  "company": "Stanley Black & Decker, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T22:28:26.659Z",
+  "sector": "Industrials",
+  "industry": "Tools & Accessories",
+  "price": {
+    "current": 102.16999816894531,
+    "open": 101.9000015258789,
+    "high": 102.81999969482422,
+    "low": 101.38500213623047,
+    "prev_close": 101.31999969482422,
+    "change_pct": 0.8389246710237749,
+    "change_pct_1w": 4.607351371314757,
+    "change_pct_1m": 0.45226535110930016,
+    "change_pct_1y": 36.46319543324657,
+    "volume": 520758,
+    "avg_volume_30d": 56722958
+  },
+  "scores": {
+    "master_score": 56,
+    "technical_score": 55,
+    "fundamental_score": 56.6,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 47.13846636348787,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 102.76454223983922,
+    "ema_50": 102.9966047775806,
+    "ema_200": 93.54721093664304,
+    "ema_stack_bullish": false,
+    "bb_upper": 107.27849807739258,
+    "bb_middle": 102.16999816894531,
+    "bb_lower": 97.06149826049804,
+    "bb_width": 10,
+    "atr": 3.09,
+    "atr_pct": 3.03,
+    "rvol": 0.9903141511061536,
+    "52w_high": 122.68000030517578,
+    "52w_low": 65.76000213623047
+  },
+  "fundamental": {
+    "pe_ratio": 18.310036,
+    "pb_ratio": 1.7181535,
+    "gross_margin": 0.32157,
+    "operating_margin": 0.07646,
+    "net_margin": 0.05526,
+    "market_cap": 15192293376,
+    "revenue_growth_ttm": -0.007,
+    "fcf_yield": 0.12784771751895901,
+    "institutional_ownership_pct": 1.03764,
+    "dividend_rate": 3.36,
+    "dividend_yield": 0.0344
+  },
+  "scores_detail": {
+    "entry_range_low": 100.31,
+    "entry_range_high": 102.48,
+    "target_range_low": 106.47,
+    "target_range_high": 122.68,
+    "target_1": 106.47,
+    "target_2": 112.99,
+    "target_3": 122.68,
+    "stop_loss": 97.06,
+    "risk_reward_ratio": 2.67,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $100.31 – $102.48 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $104.21 direnci veya $99.69 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $97.06 olarak belirlenmiştir. Fiyatın EMA200 ($93.55) veya günlük VWAP ($101.84) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($103.00) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($101.84) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 47 ile dengeli/nötr bir görünümde."
+  }
+}
