@@ -1,0 +1,89 @@
+{
+  "ticker": "PTGX",
+  "company": "Protagonist Therapeutics, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T21:22:32.993Z",
+  "sector": "Healthcare",
+  "industry": "Biotechnology",
+  "price": {
+    "current": 152.44000244140625,
+    "open": 149.9499969482422,
+    "high": 155.11500549316406,
+    "low": 149.32000732421875,
+    "prev_close": 149.17999267578125,
+    "change_pct": 2.1852861815793942,
+    "change_pct_1w": -0.3138868253246808,
+    "change_pct_1m": 4.396656609436979,
+    "change_pct_1y": 71.58938397703419,
+    "volume": 272795,
+    "avg_volume_30d": 20731995
+  },
+  "scores": {
+    "master_score": 79,
+    "technical_score": 100,
+    "fundamental_score": 66.5,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 60.62462805218763,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 144.61908070745181,
+    "ema_50": 141.13967206113205,
+    "ema_200": 128.02096255982804,
+    "ema_stack_bullish": true,
+    "bb_upper": 160.06200256347657,
+    "bb_middle": 152.44000244140625,
+    "bb_lower": 144.81800231933593,
+    "bb_width": 10,
+    "atr": 6.34,
+    "atr_pct": 4.16,
+    "rvol": 0.9055843395678997,
+    "52w_high": 160.80999755859375,
+    "52w_low": 77
+  },
+  "fundamental": {
+    "pe_ratio": 32.22833,
+    "pb_ratio": 9.16326,
+    "gross_margin": 0.99801004,
+    "operating_margin": 0.58564997,
+    "net_margin": 0.62039,
+    "market_cap": 9949775872,
+    "revenue_growth_ttm": 57.236,
+    "fcf_yield": -0.0024132829029417558,
+    "institutional_ownership_pct": 1.20745,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 149.52,
+    "entry_range_high": 153.07,
+    "target_range_low": 160.81,
+    "target_range_high": 173.99,
+    "target_1": 160.81,
+    "target_2": 166.43,
+    "target_3": 173.99,
+    "stop_loss": 144.82,
+    "risk_reward_ratio": 2.34,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $149.52 – $153.07 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $155.12 direnci veya $148.25 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $144.82 olarak belirlenmiştir. Fiyatın EMA20 ($144.62) veya günlük VWAP ($151.04) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($151.04) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 61 seviyesinde pozitif momentumu destekliyor."
+  }
+}
