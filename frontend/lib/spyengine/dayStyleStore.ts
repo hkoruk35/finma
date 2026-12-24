@@ -5,7 +5,7 @@
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, normalizeBars, nyParts, snapToInterval, type Bar } from "./core";
-import { buildDayCtx, dayCtxOf, DAYCTX_END_MIN, DAYCTX_FINAL_MIN, putDayCtx, TRACK_ROOM_FROM, type DayCtx } from "./dayStyle";
+import { buildDayCtx, dayCtxOf, DAYCTX_ALT_MIN, DAYCTX_END_MIN, DAYCTX_FINAL_MIN, putDayCtx, TRACK_ROOM_FROM, type DayCtx } from "./dayStyle";
 import { chart } from "./openForecastFetch";
 
 const KEY = "spyengine_dayctx";
@@ -33,7 +33,7 @@ async function refresh(now: number): Promise<void> {
   if (doc.days[d] || !inWindow(nyParts(now))) return;
   const m5 = (b: Bar[]) => snapToInterval(normalizeBars(b), 300);
   const [spy, es, vix] = await Promise.all([chart("SPY", "60d"), chart("ES=F", "60d"), chart("^VIX", "60d")]);
-  const c = buildDayCtx(d, dropBadPrints(m5(spy)).bars, m5(es), m5(vix));
+  const c = buildDayCtx(d, dropBadPrints(m5(spy)).bars, m5(es), m5(vix), nyParts(Math.floor(Date.now() / 1000)).minutes >= DAYCTX_ALT_MIN);
   if (!c || !inWindow(nyParts(Math.floor(Date.now() / 1000)))) return;
   doc.days[d] = c;
   doc.updatedAt = new Date().toISOString();
@@ -41,7 +41,7 @@ async function refresh(now: number): Promise<void> {
   const { error } = await supabaseAdmin.from("shared_store").upsert({ key: KEY, value: doc }, { onConflict: "key" });
   if (error) throw new Error(`yazılamadı: ${error.message}`);
   putDayCtx(c);
-  console.log(`[dayctx] ${d}: beklenen yol ${c.exp} · gece ${c.night} · gap ${c.gap} · VIX ${c.vix} (${c.dVix}%)`);
+  console.log(`[dayctx] ${d}: beklenen yol ${c.exp} · gece ${c.night} · gap ${c.gap} · VIX ${c.vix} (${c.dVix}%)${c.alt ? " · YEDEK (SPY seans dışı)" : ""}`);
 }
 
 /** Motor çağrısından önce: bugünün (ve son günlerin) kaydını hazırlar. Hata vermez, en çok 4 sn bekletir; kayıt hazırsa ağa çıkmaz. */

@@ -29,6 +29,8 @@ export interface DayCtx {
   vix: number;
   /** dünkü 16:15'e göre VIX değişimi % (09:20'de) */
   dVix: number;
+  /** ES gece verisi eksikti: eksik kısım SPY'nin seans dışı mumlarından (2026-12-24, kullanıcı kararı) */
+  alt?: boolean;
 }
 
 const DAYS = 14;
@@ -37,6 +39,8 @@ const W = [-0.78, 0.35, 0.94, 0.28, -0.15, 0.13];
 /** ctx bu saatte kesinleşir (ET dk) — ilk giriş 09:45. Yahoo'da ES ~10, VIX ~15 dk gecikebildiğinden veri daha erken kesilir */
 export const DAYCTX_FINAL_MIN = 9 * 60 + 40;
 export const DAYCTX_END_MIN = 9 * 60 + 45;
+/** ES bu saate kadar tamamlanmadıysa yedek kullanılır (önce geciken gerçek veriye şans) */
+export const DAYCTX_ALT_MIN = 9 * 60 + 43;
 const ES_CUT = 9 * 60 + 25;
 const VIX_CUT = 9 * 60 + 20;
 /** kuralın geçerli olduğu ilk gün (önceki günler ve arşiv değişmez) */
@@ -46,8 +50,29 @@ export const DAY_ACTIVE_VOTES = 2;
 const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** 5m mumlardan (SPY · ES=F · ^VIX, pre/post dahil, ~1 ay) günün verisi; eksik veri varsa null (kural o an uygulanmaz, yeniden denenir) */
-export function buildDayCtx(date: string, spy: Bar[], es: Bar[], vix: Bar[]): DayCtx | null {
+/** yedeğin gerçek ES aralığına oranı (39 gün, 2026-10-27…12-23): SPY 20:00–04:00 işlem görmez, aralık küçük çıkar. partial = akşam ES'i var */
+const ALT_BIAS = { partial: 0.9, none: 0.735 };
+/**
+ * Yedek gece aralığı (ES puanı). Yahoo'da bütün vadeli sözleşmeler aynı anda delik verebiliyor (27 Kas, 24 Ara 2026: 00:00–09:30 yok).
+ * Eldeki ES mumları + SPY'nin seans dışı 5m KAPANIŞLARI (ince seansta fitil bozuk olabilir), ES/SPY oranıyla ES'e çevrilir.
+ */
+function altNight(d: string, prev: string, spy: Bar[], es: Bar[]): number | null {
+  const a = nyDateTimeToEpoch(prev, 18 * 60), z = nyDateTimeToEpoch(d, ES_CUT);
+  const S = new Map(spy.map((b) => [b.time, b.close]));
+  // oran: dünkü seansın son ortak mumu; ES orada da yoksa ondan önceki ortak mum
+  let ratio = 0;
+  for (const b of es) { const s = b.time < a && isRthBar(b) ? S.get(b.time) : undefined; if (s) ratio = b.close / s; }
+  let h = -Infinity, l = Infinity, n = 0, end = 0;
+  let eve = 0;
+  for (const b of es) if (b.time >= a && b.time < z) { h = Math.max(h, b.high); l = Math.min(l, b.low); eve++; }
+  for (const b of spy) if (b.time >= a && b.time < z) { h = Math.max(h, b.close * ratio); l = Math.min(l, b.close * ratio); if (b.time >= nyDateTimeToEpoch(d, 240)) { n++; end = b.time; } }
+  // seans öncesi (04:00–09:25) büyük ölçüde dolu ve güncel olmalı
+  return ratio > 0 && n >= 40 && z - end <= 900 ? (h - l) / (eve >= 60 ? ALT_BIAS.partial : ALT_BIAS.none) : null;
+}
+
+/** 5m mumlardan (SPY · ES=F · ^VIX, pre/post dahil, ~1 ay) günün verisi; eksik veri varsa null (kural o an uygulanmaz, yeniden denenir).
+ *  alt: ES gece verisi eksikse yedek kullanılabilir */
+export function buildDayCtx(date: string, spy: Bar[], es: Bar[], vix: Bar[], alt = false): DayCtx | null {
   const by = new Map<string, { o: number; h: number; l: number; c: number; n: number }>();
   for (const b of spy) {
     if (!isRthBar(b)) continue;
@@ -75,7 +100,7 @@ export function buildDayCtx(date: string, spy: Bar[], es: Bar[], vix: Bar[]): Da
     return n >= 60 && z - end <= 600 ? h - l : null;
   };
   const prevDay = days[days.length - 1];
-  const on = nightOf(date, prevDay);
+  const real = nightOf(date, prevDay), on = real ?? (alt ? altNight(date, prevDay, spy, es) : null);
   const hist = last.map((d, k) => nightOf(d, days[days.length - DAYS + k - 1])).filter((x): x is number => x != null);
   const vixAt = (d: string, min: number): number | null => {
     const a = nyDateTimeToEpoch(d, 180), z = nyDateTimeToEpoch(d, min);
@@ -90,7 +115,7 @@ export function buildDayCtx(date: string, spy: Bar[], es: Bar[], vix: Bar[]): Da
   const x = [1, Math.log(atr), Math.log(((v0 / 100) * pc) / Math.sqrt(252)), Math.log(night), Math.abs(gap), Math.abs(vNow / v0 - 1) * 10];
   // yarım gün (13:00): beklenen yol seans süresinin karekökü kadar kısalır
   const half = Math.sqrt((rthCloseMinOf(date) - 570) / 390);
-  return { date, exp: r2(Math.exp(x.reduce((a, v, i) => a + v * W[i], 0)) * half), atr: r2(atr), night: r2(night), gap: r2(gap), vix: r2(vNow), dVix: r2((vNow / v0 - 1) * 100) };
+  return { date, exp: r2(Math.exp(x.reduce((a, v, i) => a + v * W[i], 0)) * half), atr: r2(atr), night: r2(night), gap: r2(gap), vix: r2(vNow), dVix: r2((vNow / v0 - 1) * 100), ...(real == null ? { alt: true } : {}) };
 }
 
 // ── süreç içi kayıt: sunucuda yükleyici (dayStyleStore) doldurur, motor okur ──
@@ -108,7 +133,7 @@ const pc0 = (v: number) => `%${Math.round(v * 100)}`;
 export function dayRoom(x: DayCtx, d: 1 | -1, used: number, openRvol: number | null): DayRoom {
   const signs: DaySign[] = [
     { ok: (openRvol ?? 0) >= 1, text: `açılış hacmi ${openRvol != null ? pc0(openRvol) : "—"}` },
-    { ok: x.night >= 1, text: `vadeli gece aralığı ${pc0(x.night)}` },
+    { ok: x.night >= 1, text: `${x.alt ? "gece aralığı (yedek veri: SPY)" : "vadeli gece aralığı"} ${pc0(x.night)}` },
     { ok: Math.abs(x.gap) >= 0.25, text: `gap ${n1(Math.abs(x.gap))} ATR` },
     { ok: d * x.dVix < -1, text: `VIX ${n1(x.vix)} (${x.dVix > 0 ? "+" : "−"}%${n1(Math.abs(x.dVix))})` },
   ];
