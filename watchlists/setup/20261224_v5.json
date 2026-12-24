@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "CNK",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 39.72,
+        "entry_zone": "39.02 - 40.41",
+        "SL": 36.93,
+        "TP": 45.29
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "META",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 737.65,
+        "entry_zone": "725.60 - 749.69",
+        "SL": 689.45,
+        "TP": 834.04
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "RBLX",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 77.6,
+        "entry_zone": "75.59 - 79.61",
+        "SL": 69.58,
+        "TP": 93.64
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "AVGO",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 399.14,
+        "entry_zone": "390.51 - 407.77",
+        "SL": 364.62,
+        "TP": 468.19
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "APG",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 46.96,
+        "entry_zone": "46.34 - 47.58",
+        "SL": 44.49,
+        "TP": 51.89
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "MSA",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 190.23,
+        "entry_zone": "188.15 - 192.31",
+        "SL": 181.89,
+        "TP": 206.91
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "BTSG",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 69.38,
+        "entry_zone": "68.05 - 70.71",
+        "SL": 64.05,
+        "TP": 80.05
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "AMGN",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 476.01,
+        "entry_zone": "471.12 - 480.90",
+        "SL": 456.46,
+        "TP": 515.11
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "MO",
+        "sector": "Consumer Defensive",
+        "action": "BUY",
+        "price": 76.82,
+        "entry_zone": "76.04 - 77.60",
+        "SL": 73.69,
+        "TP": 83.07
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "AER",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 177.98,
+        "entry_zone": "176.05 - 179.91",
+        "SL": 170.28,
+        "TP": 193.38
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "TSLA",
+        "sector": "Consumer Cyclical",
+        "action": "BUY",
+        "price": 394.82,
+        "entry_zone": "386.22 - 403.42",
+        "SL": 360.42,
+        "TP": 463.61
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "TTD",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 15.44,
+        "entry_zone": "15.05 - 15.83",
+        "SL": 13.88,
+        "TP": 18.56
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "BEP",
+        "sector": "Utilities",
+        "action": "WATCH",
+        "price": 34.54,
+        "entry_zone": "34.00 - 35.09",
+        "SL": 32.38,
+        "TP": 38.88
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "GSL",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 42.03,
+        "entry_zone": "41.60 - 42.46",
+        "SL": 40.29,
+        "TP": 45.5
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "DPC",
+        "sector": "Industrials",
+        "action": "WAIT",
+        "price": 36.54,
+        "entry_zone": null,
+        "SL": null,
+        "TP": null
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "ARW",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 175.4,
+        "entry_zone": "172.66 - 178.14",
+        "SL": 164.45,
+        "TP": 197.29
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "ADI",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 363.08,
+        "entry_zone": "356.28 - 369.87",
+        "SL": 335.91,
+        "TP": 417.41
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "CSTM",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 21.13,
+        "entry_zone": "20.81 - 21.45",
+        "SL": 19.86,
+        "TP": 23.67
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "HR",
+        "sector": "Real Estate",
+        "action": "WATCH",
+        "price": 20.89,
+        "entry_zone": "20.69 - 21.08",
+        "SL": 20.11,
+        "TP": 22.44
+    },
+    {
+        "date": "2026-12-24 16:30",
+        "symbol": "AMH",
+        "sector": "Real Estate",
+        "action": "WATCH",
+        "price": 34.1,
+        "entry_zone": "33.86 - 34.34",
+        "SL": 33.13,
+        "TP": 36.04
+    }
+]
