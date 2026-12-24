@@ -1,59 +1,11 @@
 {
-  "generated_at": "2026-12-22T17:02:49.637991-05:00",
+  "generated_at": "2026-12-23T17:01:55.923385-05:00",
   "picks": [
-    {
-      "ticker": "SLG",
-      "sector": "Real Estate",
-      "date_added": "2026-12-21",
-      "score": 48.0
-    },
-    {
-      "ticker": "CARG",
-      "sector": "Communication Services",
-      "date_added": "2026-12-21",
-      "score": 48.0
-    },
-    {
-      "ticker": "NOC",
-      "sector": "Industrials",
-      "date_added": "2026-12-22",
-      "score": 41.0
-    },
-    {
-      "ticker": "UPBD",
-      "sector": "Technology",
-      "date_added": "2026-12-22",
-      "score": 28.5
-    },
     {
       "ticker": "CNC",
       "sector": "Healthcare",
       "date_added": "2026-12-22",
       "score": 48.5
-    },
-    {
-      "ticker": "RS",
-      "sector": "Basic Materials",
-      "date_added": "2026-12-22",
-      "score": 48.5
-    },
-    {
-      "ticker": "UPS",
-      "sector": "Industrials",
-      "date_added": "2026-12-22",
-      "score": 48.5
-    },
-    {
-      "ticker": "PGNY",
-      "sector": "Healthcare",
-      "date_added": "2026-12-22",
-      "score": 47.5
-    },
-    {
-      "ticker": "SPGI",
-      "sector": "Financial Services",
-      "date_added": "2026-12-22",
-      "score": 47.0
     },
     {
       "ticker": "SPNT",
@@ -62,28 +14,34 @@
       "score": 46.5
     },
     {
-      "ticker": "GVA",
-      "sector": "Industrials",
-      "date_added": "2026-12-22",
-      "score": 46.0
+      "ticker": "RMBS",
+      "sector": "Technology",
+      "date_added": "2026-12-23",
+      "score": 43.0
     },
     {
-      "ticker": "JLL",
+      "ticker": "MCO",
+      "sector": "Financial Services",
+      "date_added": "2026-12-23",
+      "score": 43.0
+    },
+    {
+      "ticker": "SHW",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-23",
+      "score": 40.0
+    },
+    {
+      "ticker": "CWK",
       "sector": "Real Estate",
-      "date_added": "2026-12-22",
-      "score": 44.5
+      "date_added": "2026-12-23",
+      "score": 39.0
     },
     {
-      "ticker": "DORM",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-22",
-      "score": 42.0
-    },
-    {
-      "ticker": "MRNA",
-      "sector": "Healthcare",
-      "date_added": "2026-12-22",
-      "score": 41.0
+      "ticker": "ARCB",
+      "sector": "Industrials",
+      "date_added": "2026-12-23",
+      "score": 36.5
     }
   ]
 }

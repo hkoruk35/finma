@@ -1,72 +1,212 @@
 {
-  "generated_at": "2026-12-23T08:00:12.341466",
+  "generated_at": "2026-12-24T08:00:22.509812",
   "options": {
-    "SOUN": {
+    "SMCI": {
       "dte_30": {
-        "strike": 3.0,
-        "lastPrice": 0.12,
+        "strike": 27.0,
+        "lastPrice": 2.27,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 55,
-        "openInterest": 1848,
-        "impliedVolatility": 0.12500875,
+        "volume": 107,
+        "openInterest": 111,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-22",
         "type": "CALL"
       },
       "dte_45": {
-        "strike": 3.0,
-        "lastPrice": 0.14,
+        "strike": 27.0,
+        "lastPrice": 2.67,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 51,
-        "openInterest": 261,
-        "impliedVolatility": 0.12500875,
+        "volume": 198,
+        "openInterest": 75,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_60": {
-        "strike": 3.0,
-        "lastPrice": 0.21,
+        "strike": 27.0,
+        "lastPrice": 3.8,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 293,
-        "openInterest": 199,
-        "impliedVolatility": 0.12500875,
+        "volume": 306,
+        "openInterest": 3481,
+        "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
     },
-    "COIN": {
+    "SRPT": {
       "dte_30": {
-        "strike": 95.0,
-        "lastPrice": 9.4,
+        "strike": 15.0,
+        "lastPrice": 0.72,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 68,
-        "openInterest": 183,
+        "volume": 1,
+        "openInterest": 0,
+        "impliedVolatility": 0.062509375,
+        "expiry": "2027-01-22",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 14.0,
+        "lastPrice": 1.35,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 30,
+        "openInterest": 150,
+        "impliedVolatility": 0.015634843750000002,
+        "expiry": "2027-01-29",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 15.0,
+        "lastPrice": 1.0,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 1,
+        "openInterest": 773,
+        "impliedVolatility": 0.062509375,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
+    "NVDA": {
+      "dte_30": {
+        "strike": 140.0,
+        "lastPrice": 8.2,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 2069,
+        "openInterest": 5147,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-22",
         "type": "CALL"
       },
       "dte_45": {
-        "strike": 95.0,
-        "lastPrice": 10.0,
+        "strike": 140.0,
+        "lastPrice": 9.25,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 136,
-        "openInterest": 135,
+        "volume": 1336,
+        "openInterest": 3116,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_60": {
-        "strike": 95.0,
-        "lastPrice": 12.0,
+        "strike": 140.0,
+        "lastPrice": 11.62,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 74,
-        "openInterest": 381,
+        "volume": 6221,
+        "openInterest": 25767,
         "impliedVolatility": 1.0000000000000003e-05,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
+    "RIOT": {
+      "dte_30": {
+        "strike": 18.0,
+        "lastPrice": 1.45,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 70,
+        "openInterest": 53,
+        "impliedVolatility": 0.015634843750000002,
+        "expiry": "2027-01-22",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 18.0,
+        "lastPrice": 1.62,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 25,
+        "openInterest": 57,
+        "impliedVolatility": 0.015634843750000002,
+        "expiry": "2027-01-29",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 18.0,
+        "lastPrice": 2.11,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 1192,
+        "openInterest": 5,
+        "impliedVolatility": 0.007822421875,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
+    "MARA": {
+      "dte_30": {
+        "strike": 5.0,
+        "lastPrice": 0.45,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 81,
+        "openInterest": 388,
+        "impliedVolatility": 0.062509375,
+        "expiry": "2027-01-22",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 5.0,
+        "lastPrice": 0.5,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 113,
+        "openInterest": 247,
+        "impliedVolatility": 0.062509375,
+        "expiry": "2027-01-29",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 5.0,
+        "lastPrice": 0.64,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 144,
+        "openInterest": 889,
+        "impliedVolatility": 0.0312596875,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
+    "AFRM": {
+      "dte_30": {
+        "strike": 69.0,
+        "lastPrice": 2.47,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 4,
+        "openInterest": 2,
+        "impliedVolatility": 0.0004982763671875,
+        "expiry": "2027-01-22",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 69.0,
+        "lastPrice": 3.54,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 1,
+        "openInterest": 10,
+        "impliedVolatility": 0.00025413818359375,
+        "expiry": "2027-01-29",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 70.0,
+        "lastPrice": 5.8,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 87,
+        "openInterest": 541,
+        "impliedVolatility": 0.007822421875,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
