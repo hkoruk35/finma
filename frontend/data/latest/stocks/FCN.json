@@ -1,0 +1,89 @@
+{
+  "ticker": "FCN",
+  "company": "FTI Consulting, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T21:46:21.411Z",
+  "sector": "Industrials",
+  "industry": "Consulting Services",
+  "price": {
+    "current": 207.38999938964844,
+    "open": 205.61000061035156,
+    "high": 207.5,
+    "low": 205.47999572753906,
+    "prev_close": 205.61000061035156,
+    "change_pct": 0.8657160517547607,
+    "change_pct_1w": 0.5819860003072627,
+    "change_pct_1m": -2.2022060844619964,
+    "change_pct_1y": 17.935736247610095,
+    "volume": 170413,
+    "avg_volume_30d": 10756313
+  },
+  "scores": {
+    "master_score": 75,
+    "technical_score": 100,
+    "fundamental_score": 61.55,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.80%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 57.033146192851184,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 206.66451039701576,
+    "ema_50": 194.58140357340986,
+    "ema_200": 172.9685659839257,
+    "ema_stack_bullish": true,
+    "bb_upper": 217.75949935913087,
+    "bb_middle": 207.38999938964844,
+    "bb_lower": 197.020499420166,
+    "bb_width": 10,
+    "atr": 4.24,
+    "atr_pct": 2.05,
+    "rvol": 0.8044836553194389,
+    "52w_high": 217.72000122070312,
+    "52w_low": 129.1199951171875
+  },
+  "fundamental": {
+    "pe_ratio": 25.8269,
+    "pb_ratio": 4.1804914,
+    "gross_margin": 0.32199,
+    "operating_margin": 0.10285,
+    "net_margin": 0.05865,
+    "market_cap": 5652246016,
+    "revenue_growth_ttm": 0.059,
+    "fcf_yield": 0.05090350547119568,
+    "institutional_ownership_pct": 1.1331401,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 204.84,
+    "entry_range_high": 207.81,
+    "target_range_low": 217.72,
+    "target_range_high": 237.28,
+    "target_1": 217.72,
+    "target_2": 226.96,
+    "target_3": 237.28,
+    "stop_loss": 197.02,
+    "risk_reward_ratio": 2.22,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $204.84 – $207.81 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $209.74 direnci veya $203.99 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $197.02 olarak belirlenmiştir. Fiyatın EMA50 ($194.58) veya günlük VWAP ($206.07) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($206.07) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.8x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 57 seviyesinde pozitif momentumu destekliyor."
+  }
+}
