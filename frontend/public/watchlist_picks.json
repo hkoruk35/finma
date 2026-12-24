@@ -1,12 +1,6 @@
 {
-  "generated_at": "2026-12-23T17:01:55.923385-05:00",
+  "generated_at": "2026-12-24T09:03:59.601328-05:00",
   "picks": [
-    {
-      "ticker": "CNC",
-      "sector": "Healthcare",
-      "date_added": "2026-12-22",
-      "score": 48.5
-    },
     {
       "ticker": "SPNT",
       "sector": "Financial Services",
@@ -20,28 +14,64 @@
       "score": 43.0
     },
     {
-      "ticker": "MCO",
-      "sector": "Financial Services",
-      "date_added": "2026-12-23",
-      "score": 43.0
-    },
-    {
-      "ticker": "SHW",
-      "sector": "Basic Materials",
-      "date_added": "2026-12-23",
-      "score": 40.0
-    },
-    {
       "ticker": "CWK",
       "sector": "Real Estate",
       "date_added": "2026-12-23",
       "score": 39.0
     },
     {
-      "ticker": "ARCB",
-      "sector": "Industrials",
-      "date_added": "2026-12-23",
-      "score": 36.5
+      "ticker": "PLTR",
+      "sector": "Technology",
+      "date_added": "2026-12-24",
+      "score": 48.0
+    },
+    {
+      "ticker": "CMG",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-24",
+      "score": 46.5
+    },
+    {
+      "ticker": "CON",
+      "sector": "Healthcare",
+      "date_added": "2026-12-24",
+      "score": 46.0
+    },
+    {
+      "ticker": "MLM",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-24",
+      "score": 45.5
+    },
+    {
+      "ticker": "ABNB",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-24",
+      "score": 44.5
+    },
+    {
+      "ticker": "MSCI",
+      "sector": "Financial Services",
+      "date_added": "2026-12-24",
+      "score": 43.5
+    },
+    {
+      "ticker": "ANF",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-24",
+      "score": 42.5
+    },
+    {
+      "ticker": "USFD",
+      "sector": "Consumer Defensive",
+      "date_added": "2026-12-24",
+      "score": 39.5
+    },
+    {
+      "ticker": "QMCO",
+      "sector": "Technology",
+      "date_added": "2026-12-24",
+      "score": 37.0
     }
   ]
 }
