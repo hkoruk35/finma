@@ -1,0 +1,89 @@
+{
+  "ticker": "BEP",
+  "company": "Brookfield Renewable Partners L.P.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T19:04:41.451Z",
+  "sector": "Utilities",
+  "industry": "Utilities - Renewable",
+  "price": {
+    "current": 34.61000061035156,
+    "open": 35.86000061035156,
+    "high": 36.54999923706055,
+    "low": 34.45000076293945,
+    "prev_close": 35.900001525878906,
+    "change_pct": -3.593317160717758,
+    "change_pct_1w": -0.3455195320081443,
+    "change_pct_1m": 3.2210017010842704,
+    "change_pct_1y": 26.175720835923517,
+    "volume": 1383769,
+    "avg_volume_30d": 42016769
+  },
+  "scores": {
+    "master_score": 77,
+    "technical_score": 100,
+    "fundamental_score": 40.1,
+    "momentum_score": 84,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 55.935229997225754,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 34.281426084909135,
+    "ema_50": 32.576058802645534,
+    "ema_200": 31.56382404310785,
+    "ema_stack_bullish": true,
+    "bb_upper": 36.340500640869145,
+    "bb_middle": 34.61000061035156,
+    "bb_lower": 32.87950057983398,
+    "bb_width": 10,
+    "atr": 1.11,
+    "atr_pct": 3.2,
+    "rvol": 1.4304101774222575,
+    "52w_high": 38.119998931884766,
+    "52w_low": 26.709999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 2.675893,
+    "gross_margin": 0.48296002,
+    "operating_margin": 0.08727,
+    "net_margin": -0.04188,
+    "market_cap": 23660402688,
+    "revenue_growth_ttm": 0.115,
+    "fcf_yield": -0.4336517287258099,
+    "institutional_ownership_pct": 0.64656997,
+    "dividend_rate": 1.57,
+    "dividend_yield": 0.0432
+  },
+  "scores_detail": {
+    "entry_range_low": 33.66,
+    "entry_range_high": 34.72,
+    "target_range_low": 35.9,
+    "target_range_high": 39.32,
+    "target_1": 35.9,
+    "target_2": 37.61,
+    "target_3": 39.32,
+    "stop_loss": 32.88,
+    "risk_reward_ratio": 2.61,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $33.66 – $34.72 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $35.29 direnci veya $33.44 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $32.88 olarak belirlenmiştir. Fiyatın EMA50 ($32.58) veya günlük VWAP ($35.47) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($35.47) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.4x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 56 seviyesinde pozitif momentumu destekliyor."
+  }
+}
