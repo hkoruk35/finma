@@ -855,6 +855,7 @@ function EngineSwitcher({ current }: { current: EngineSymbol }) {
           ? <span key={s} className="rounded-md border border-[#eab308] bg-[#eab308]/20 px-2 py-0.5 text-[11px] font-extrabold text-[#facc15]" aria-current="page">{s}</span>
           : <Link key={s} href={ENGINES[s].page} title={`${s} Engine · ${ENGINES[s].name}`} className="rounded-md border border-slate-600/60 bg-slate-500/10 px-2 py-0.5 text-[11px] font-bold text-slate-300 hover:border-slate-400 hover:bg-slate-500/25 hover:text-white">{s}</Link>
       ))}
+      {(current === "SPY" || current === "QQQ" || current === "IWM") && <Link href="/admin/hunter" title="Hunter · SPY, QQQ ve IWM'de hızlı scalp simülasyonu" className="rounded-md border border-emerald-500/60 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-extrabold text-emerald-300 hover:bg-emerald-500/30 hover:text-white">🎯 Hunter</Link>}
     </nav>
   );
 }

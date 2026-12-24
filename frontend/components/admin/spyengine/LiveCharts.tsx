@@ -9,7 +9,7 @@
  * v3.58: her grafik (ve ikisi birlikte) tam ekran olur; ayrı pencerede açılır (çoklu ekran, ?panes=live1m|live5m|livecharts).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
   type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
@@ -22,7 +22,7 @@ import { mergeBars, useBarHistory } from "@/components/admin/spyengine/useBarHis
 export interface ChartMark {
   /** olay anı (sn) — işaret bu anı içeren mumda durur */
   t: number;
-  kind: "warn" | "entry" | "exit" | "tp";
+  kind: "warn" | "entry" | "exit" | "tp" | /** EMA8×EMA20 kesişimi (Hunter) */ "cross";
   side: "CALL" | "PUT" | null;
   text: string;
 }
@@ -153,7 +153,7 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
       const bt = Math.floor(m.t / step) * step;
       if (!times.has(bt)) continue;
       const call = m.side === "CALL";
-      ms.push(m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: "⚡" }
+      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: "⚡" }
         : m.kind === "entry" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: call ? "arrowUp" : "arrowDown", color: call ? "#22c55e" : "#ef4444", size: 1.6, text: m.side ?? "GİRİŞ" }
         : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1.2, text: "ÇIKIŞ" }
         : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1.2, text: m.text });
@@ -214,12 +214,14 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
 
 export type ChartPane = "livecharts" | "live1m" | "live5m";
 
-export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, tall, onPopout }: {
+export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, tall, onPopout, legend }: {
   symbol: string; m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number;
   /** çoklu ekran penceresinde yalnız bir grafik */
   only?: "1m" | "5m";
   tall?: boolean;
   onPopout?: (k: ChartPane) => void;
+  /** alttaki açıklama satırının yerine (Hunter) */
+  legend?: ReactNode;
 }) {
   const box = useRef<HTMLElement | null>(null);
   const [full, toggleFull] = useFull(box);
@@ -239,14 +241,14 @@ export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, 
       <div className={only ? "flex flex-col" : `grid grid-cols-1 gap-1.5 xl:grid-cols-2 ${full ? "min-h-0 flex-1 auto-rows-fr" : ""}`}>
         {only ? chart(only) : <>{chart("1m")}{chart("5m")}</>}
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
+      {legend ?? <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
         <span><b className="text-[#facc15]">⚡</b> erken uyarı</span>
         <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> giriş: motor tetiği (5m kapanışı)</span>
         <span><b className="text-amber-400">■ ÇIKIŞ</b> motorun çıkışı</span>
         <span><b className="text-green-400">● +%20</b> opsiyon kâr al</span>
         <span><b className="text-sky-300">▲</b>/<b className="text-rose-300">▼</b> mum formasyonu (kapanmış mum)</span>
         <span>Hacim çubukları mumun renginde; RSI alt bölmede (70 / 50 / 30)</span>
-      </div>
+      </div>}
     </section>
   );
 }
