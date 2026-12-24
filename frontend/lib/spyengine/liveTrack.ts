@@ -5,6 +5,8 @@
  */
 
 import { bucketAggregate, clipIsolatedSpikes, detectSession, fromCompact, isRthBar, nyDateTimeToEpoch, POST_CLOSE_MIN, toCompact, type Bar } from "./core";
+import { dayCtxOf } from "./dayStyle";
+import { loadDayCtx } from "./dayStyleStore";
 import { ENGINES } from "./engines";
 import { rvolBaseline } from "./ladder";
 import { overlayLiveTick } from "./liveTicks";
@@ -28,7 +30,7 @@ export function trackFrom(f: TrackFeed, nowSec: number): LiveTrack {
   const trackNow = Math.min(nowSec, lastM1);
   const m5 = bucketAggregate(m1, 5);
   const c = m5.filter((b) => b.time + 300 <= trackNow).at(-1);
-  const sig = `${date}|${Math.floor(trackNow / 300)}|${c?.close}|${c?.volume}`;
+  const sig = `${date}|${Math.floor(trackNow / 300)}|${c?.close}|${c?.volume}|${dayCtxOf(date)?.exp ?? "-"}`;
   if (last?.sig === sig) return { read: last.read, date, lastM1 };
   const key = `${date}:${f.hist5.length}:${f.hist5.at(-1)?.time ?? 0}`;
   if (rvolCache?.key !== key) {
@@ -43,6 +45,7 @@ export function trackFrom(f: TrackFeed, nowSec: number): LiveTrack {
 
 export async function liveTrackSpy(nowSec = Math.floor(Date.now() / 1000)): Promise<LiveTrack> {
   const [raw, hist, h1] = await Promise.all([fetchSpyBundle(), fetchSpy5mHistory(), fetchChart("SPY", "60m", "6mo", false, 5 * 60 * 1000)]);
+  await loadDayCtx(nowSec);
   if (!raw.m1.length) throw new Error(raw.errors[0] ?? "1m veri yok");
   if (!hist.bars.length) throw new Error("hacim geçmişi yok");
   const b = overlayLiveTick("SPY", raw, nowSec);

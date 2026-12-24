@@ -18,6 +18,8 @@ export async function register() {
   startOptPremScheduler();
   const { startBarScheduler } = await import("./lib/spyengine/barScheduler");
   startBarScheduler();
+  const { startDayCtxScheduler } = await import("./lib/spyengine/dayStyleStore");
+  startDayCtxScheduler();
   const { startOrderDeskScheduler } = await import("./lib/spyengine/orderDeskScheduler");
   startOrderDeskScheduler();
   const { startLearnScheduler } = await import("./lib/spyengine/learnScheduler");

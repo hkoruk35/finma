@@ -196,6 +196,7 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
   let m1: Bar[] = [];
   try { m1 = normalizeBars(await chart(sym, "7d", "1m")); } catch { m1 = []; }
   const cfg = ENGINES[sym].cfg;
+  if (sym === "SPY") await (await import("./dayStyleStore")).loadDayCtx();
   let n = 0;
   for (const d of [...want].sort()) {
     const iv = store.iv[d] ?? dayIvOf(m5, d);

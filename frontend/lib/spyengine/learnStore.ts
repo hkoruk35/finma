@@ -92,6 +92,7 @@ export async function runLearn(sym: EngineSymbol, nowSec = Math.floor(Date.now()
   // ilk ~15 gün göstergelerin ısınması için (trackerStore ile aynı)
   const usable = dates.slice(Math.min(15, Math.max(0, dates.length - 1)));
   const closeSec = (d: string) => nyDateTimeToEpoch(d, 16 * 60 + 5);
+  if (sym === "SPY") await (await import("./dayStyleStore")).loadDayCtx(nowSec);
   // 1) tamamlanmış günlerin ham işlemleri
   for (const d of usable.slice(-HIST_DAYS)) {
     if (d > np.ymd || (d === np.ymd && np.minutes < 16 * 60 + 5)) continue;

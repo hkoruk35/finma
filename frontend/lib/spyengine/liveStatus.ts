@@ -11,6 +11,7 @@ import { normalizeBars, snapToInterval, dropBadPrints, nyParts, nyDateTimeToEpoc
 import { chart } from "./openForecastFetch";
 import { rvolBaseline } from "./ladder";
 import { trackerRead, refSide15Of } from "./tracker";
+import { loadDayCtx } from "./dayStyleStore";
 import { ENGINES, ENGINE_SYMBOLS, type EngineSymbol } from "./engines";
 
 export interface EngineLiveStatus {
@@ -63,6 +64,7 @@ export async function engineLiveStatus(sym: EngineSymbol): Promise<EngineLiveSta
     const end = Math.min(nowSec, nyDateTimeToEpoch(date, 16 * 60 + 5));
     const cfg = ENGINES[sym].cfg;
     const refSide15 = sym !== "SPY" && cfg.refAlign15 !== "off" ? refSide15Of(await bars("SPY"), date, end) : null;
+    if (sym === "SPY") await loadDayCtx(nowSec);
     const r = trackerRead({ date, m5, nowSec: end, rvol: rvolBaseline(m5, date), cfg, refSide15 });
     const c = r.current;
     const last = [...r.alerts].reverse().find((a) => a.level !== "KADEME") ?? null;

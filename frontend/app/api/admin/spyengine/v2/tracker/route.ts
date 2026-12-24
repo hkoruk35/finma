@@ -7,6 +7,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { appendTrackerAlerts, liveRefSide15, summarizeLog, updateTrackerLog, TRACK_SYMBOLS, type LiveAlert, type TrackSymbol } from "@/lib/spyengine/trackerStore";
+import { dayCtxOf } from "@/lib/spyengine/dayStyle";
+import { loadDayCtx } from "@/lib/spyengine/dayStyleStore";
 import { readOptDeleted } from "@/lib/spyengine/optArchiveStore";
 
 const symOf = (req: NextRequest): TrackSymbol | null => {
@@ -28,6 +30,11 @@ export async function GET(req: NextRequest) {
     if (req.nextUrl.searchParams.get("ref15") === "1") {
       const ref = await liveRefSide15(sym, req.nextUrl.searchParams.get("date") || "");
       return NextResponse.json({ ok: true, ref }, { headers: { "Cache-Control": "no-store, max-age=0" } });
+    }
+    // ?dayctx=1&date= → günün tarzı verisi (v3.67, yalnız SPY; 09:40 ET'den önce null)
+    if (req.nextUrl.searchParams.get("dayctx") === "1") {
+      if (sym === "SPY") await loadDayCtx();
+      return NextResponse.json({ ok: true, ctx: sym === "SPY" ? dayCtxOf(req.nextUrl.searchParams.get("date") || "") : null }, { headers: { "Cache-Control": "no-store, max-age=0" } });
     }
     const days = await updateTrackerLog(req.nextUrl.searchParams.get("force") === "1", sym);
     const deleted = await readOptDeleted(sym).catch(() => new Set<string>());

@@ -57,6 +57,7 @@ async function engineTrades(sym: OnSym, now: number): Promise<TrackTrade[]> {
   const refSide15 = refSym ? refSide15Of(await m5Of(refSym, "1mo"), D, now) : null;
   const base = ENGINES[sym].cfg;
   const cfg = { ...base, lastEntry: Math.max(base.lastEntry, ON_TO), trackEnd: Math.max(base.trackEnd, ON_TO) };
+  if (sym === "SPY") await (await import("./dayStyleStore")).loadDayCtx(now);
   const r = trackerRead({ date: D, m5, nowSec: now, rvol: rvolBaseline(m5, D), cfg, refSide15 });
   return r?.trades ?? [];
 }

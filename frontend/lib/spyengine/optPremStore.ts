@@ -60,6 +60,7 @@ async function todaysContracts(sym: EngineSymbol, date: string, now: number): Pr
   try {
     const iv = await dayIv(sym, date);
     const m5 = dropBadPrints(snapToInterval(normalizeBars(await chart(sym, "1mo")), 300)).bars;
+    if (sym === "SPY") await (await import("./dayStyleStore")).loadDayCtx(now);
     if (iv != null && !refSymbolOf(sym)) {
       for (const t of replayTrackDay(m5, date, sym, null, null, now)?.trades ?? []) {
         const k = modelPick(t, ENGINES[sym].cfg, date, iv);

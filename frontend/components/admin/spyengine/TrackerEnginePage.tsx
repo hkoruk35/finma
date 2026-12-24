@@ -32,6 +32,8 @@ import LearnPanel from "@/components/admin/spyengine/LearnPanel";
 import type { LearnView } from "@/lib/spyengine/learnStore";
 import GexCard from "@/components/admin/spyengine/GexCard";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
+import DayStyleStrip from "@/components/admin/spyengine/DayStyleStrip";
+import type { DayCtx } from "@/lib/spyengine/dayStyle";
 import MarketBriefPanel from "@/components/admin/spyengine/MarketBrief";
 import SpyMarketWatch, { type WatchQuote } from "@/components/admin/spyengine/SpyMarketWatch";
 import TradeLogPanel from "@/components/admin/spyengine/TradeLogPanel";
@@ -1037,6 +1039,24 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const id = setInterval(load, 20000);
     return () => { cancelled = true; clearInterval(id); };
   }, [symbol, refSym, refDate, replayDate]);
+  // v3.67 günün tarzı verisi (yalnız SPY): sunucuda 09:40 ET'de donar; gelene kadar 10 sn'de bir sorulur
+  const [dayCtx, setDayCtx] = useState<DayCtx | null>(null);
+  const dayCtxNow = dayCtx?.date === refDate ? dayCtx : null;
+  const needDayCtx = trackCfg.roomRule && !!refDate && refDate >= trackCfg.roomFrom && !dayCtxNow;
+  useEffect(() => {
+    if (!needDayCtx) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/admin/spyengine/v2/tracker?symbol=${symbol}&dayctx=1&date=${refDate}`, { credentials: "include", cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled && json.ok && json.ctx) setDayCtx(json.ctx as DayCtx);
+      } catch { /* sonraki denemede */ }
+    };
+    load();
+    const id = setInterval(load, 10000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [needDayCtx, symbol, refDate]);
   const refSide15 = useMemo(() => (refSym ? new Map(refRaw ?? []) : null), [refSym, refRaw]);
   const refSig = refRaw ? `${refRaw.length}:${refRaw.length ? refRaw[refRaw.length - 1].join(",") : ""}` : "";
 
@@ -1345,10 +1365,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const hidden = hiddenSig ? new Set(hiddenSig.split(",").map((k) => k.slice(date.length + 1))) : null;
     return trackerRead({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", hidden,
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", hidden, dayCtx: dayCtxNow,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig, hiddenSig]);
+  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig, hiddenSig, dayCtxNow]);
   const trackCur = track?.current ?? null;
 
   /** Pivot noktaları: son kapanmış 4h mum + dünkü/bugünkü seans seviyeleri */
@@ -1539,7 +1559,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!cur || cur.time + 300 <= nowSec || nyParts(cur.time).ymd !== date) return null;
     return trackPrewarnLive({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn",
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", dayCtx: dayCtxNow,
     }, cur, nowSec);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, prewarnSlot, replayDate, refSig]);
@@ -1661,6 +1681,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "karar": return (
         <Fragment key={k}>
           <MarketBriefPanel brief={brief} />
+          {trackCfg.roomRule && <DayStyleStrip t={track} />}
           <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
           <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
           {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
@@ -1812,6 +1833,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       <div className="flex flex-col gap-1.5">
         {panes ? panes.map(renderPane) : <>
         <MarketBriefPanel brief={brief} />
+        {trackCfg.roomRule && <DayStyleStrip t={track} />}
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
         <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}

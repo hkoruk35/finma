@@ -15,6 +15,7 @@ import { closeShiftOf, normalizeBars, snapToInterval, dropBadPrints, isRthBar, n
 import { chart } from "./openForecastFetch";
 import { rvolBaseline } from "./ladder";
 import { trackerRead, refSide15Of, summarizeTrades, type D, type FcRule, type TagStat, type TrackCfg, type TrackRead, type TrackTrade } from "./tracker";
+import { loadDayCtx } from "./dayStyleStore";
 import { ENGINES, ENGINE_SYMBOLS, type EngineSymbol } from "./engines";
 import type { Lesson } from "./learn";
 
@@ -114,6 +115,7 @@ export async function updateTrackerLog(force = false, sym: TrackSymbol = "SPY"):
     const m5: Bar[] = dropBadPrints(snapToInterval(normalizeBars(await chart(sym, range)), 300)).bars;
     const refSym = REF[sym];
     const refM5: Bar[] | null = refSym ? dropBadPrints(snapToInterval(normalizeBars(await chart(refSym, range)), 300)).bars : null;
+    if (sym === "SPY") await loadDayCtx();
     if (m5.length) {
       const np = nyParts(Math.floor(Date.now() / 1000));
       const dates = Array.from(new Set(m5.filter(isRthBar).map((b) => nyParts(b.time).ymd))).sort();

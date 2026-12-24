@@ -204,13 +204,14 @@
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
 import { atr as atrCalc, closeShiftOf, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, rthCloseMinOf, type Bar } from "./core";
+import { dayCtxOf, dayRoom, type DayCtx, type DayRoom } from "./dayStyle";
 import type { RvolBase } from "./ladder";
 import { barEnd, sessionAggregate } from "./setup15";
 import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.66";
+export const TRACK_VERSION = "3.67";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -503,6 +504,9 @@ export const TRACK_CFG = {
   reentrySide: "any" as "any" | "same",
   reentryImpulse: 1,
   reentryFrom: "",
+  /** GÜNÜN TARZI + KALAN YOL (v3.67, dayStyle.ts): sakin günde beklenen yoldan kalan < stop mesafesi ise giriş yok · roomFrom'dan itibaren */
+  roomRule: false,
+  roomFrom: "",
   /** SIÇRAMA KIRILIMI EĞİLİM ŞARTI (v3.6): T5_BRK 15m beklemediği için seans öncesi eğilime (k0) ters yönde alınmaz (NÖTR serbest).
    *  Yalnız bu: +38,6R (22,3/16,3), maxDD −3,10 → −2,63. İkisi birlikte (canlı): 146 işlem +39,7R (22,0/17,7), maxDD −3,13, en kötü −2,00; 10 Kas −0,5R → +0,5R. */
   brkBiasAlign: true,
@@ -837,9 +841,13 @@ export interface TrackRead {
   armed: { tag: SetupTag; side: Side; trigger: number; stop: number | null } | null;
   /** v3.17: 0DTE yeni giriş hâlâ açık mı (12:00 kesimi) */
   zeroDteOpen?: boolean;
+  /** v3.67: günün tarzı ve kalan yol (son kapanmış mumda, fiyatın açılışa göre gittiği yönde) — kural kapalıysa / veri yoksa null */
+  dayRoom?: (DayRoom & { side: Side; style: "HAREKETLİ" | "SAKİN" | "TREND" }) | null;
 }
 
 export interface TrackInput {
+  /** v3.67: günün donmuş verisi; verilmezse süreç içi kayıt (dayStyleStore) okunur */
+  dayCtx?: DayCtx | null;
   date: string;
   m5: Bar[];
   nowSec: number;
@@ -1135,6 +1143,15 @@ export function trackerRead(inp: TrackInput): TrackRead {
   const gapType: "UP" | "DOWN" | "FLAT" = gapPts == null || atrDaily == null ? "FLAT" : Math.abs(gapPts) < 0.25 * atrDaily ? "FLAT" : gapPts > 0 ? "UP" : "DOWN";
   /** gap yönü kapısı (cfg.gapCounterBlock): gap yönüne ters giriş engeli — engelliyse gerekçe metni */
   let gapFilled = false;
+  /** v3.67: günün donmuş verisi — yoksa kural uygulanmaz */
+  const dayX = C.roomRule && (!C.roomFrom || date >= C.roomFrom) ? inp.dayCtx ?? dayCtxOf(date) : null;
+  /** ilk 15 dk hacmi ÷ aynı dakikaların normali */
+  const openRvol = ((): number | null => {
+    const base = [0, 5, 10].map((k) => slotAvg(inp.rvol, OPEN_MIN + k));
+    if (today.length < 3 || base.some((x) => x == null)) return null;
+    return today.slice(0, 3).reduce((a, x) => a + (x.volume || 0), 0) / base.reduce<number>((a, x) => a + (x as number), 0);
+  })();
+  let roomLast: TrackRead["dayRoom"] = null;
   /** v3.37: dünkü kapanış gün içinde süpürüldü mü · bu mumda kapı süpürme + güçlü dönüşle açık mı */
   const sweepOn = C.gapSweepRelease && (!C.gapSweepFrom || date >= C.gapSweepFrom);
   let gapSwept = false;
@@ -1406,6 +1423,18 @@ export function trackerRead(inp: TrackInput): TrackRead {
       { price: dayHi, label: "gün tepesi" }, { price: dayLo, label: "gün dibi" },
       ...pivotLevelsAt(frames, today.slice(0, i + 1), T).map((l) => ({ price: l.price, label: `pivot ${l.label}` })),
     ];
+    // v3.67: sakin günde kovalama yok — beklenen yoldan kalan, stop mesafesinden azsa giriş alınmaz (o yönde trend günü varsa serbest)
+    const roomOf = (dd: 1 | -1): DayRoom | null => (dayX ? dayRoom(dayX, dd, dd > 0 ? c - dayLo : dayHi - c, openRvol) : null);
+    const roomWhy = (dd: D, risk: number): string => {
+      const q = dd ? roomOf(dd as 1 | -1) : null;
+      if (!q || q.active || trendNow === dd || q.left >= risk) return "";
+      const f1 = (v: number) => Math.max(0, v).toFixed(1).replace(".", ",");
+      return `sakin gün (${q.votes}/4 işaret), hareketin çoğu bitti: kalan yol ${f1(q.left)} puan < stop riski ${f1(risk)} — geri çekilme bekleniyor`;
+    };
+    if (dayX) {
+      const vd: 1 | -1 = c >= today[0].open ? 1 : -1, q = roomOf(vd) as DayRoom;
+      roomLast = { ...q, side: vd > 0 ? "CALL" : "PUT", style: trendNow === vd ? "TREND" : q.active ? "HAREKETLİ" : "SAKİN" };
+    }
     const a15 = atr15 ?? (atr5 ? atr5 * 1.7 : 1);
     const nextLevel = (d: 1 | -1, from: number, minDist: number) =>
       lvls.filter((l) => d * (l.price - from) >= minDist).sort((x, y) => d * (x.price - y.price))[0] ?? null;
@@ -1548,7 +1577,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const featBrk = featOf({ side: sd > 0 ? "CALL" : "PUT", tag: "T5_BRK", entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
         const lessonBrkHit = okC0 ? lessonHit(inp.lessons, featBrk, b.time) : null;
         const lessonBrk = learnBlock ? lessonBrkHit : null;
-        const reBrk = okC0 ? reWhy(sd) : "";
+        const reBrk = okC0 ? reWhy(sd) || roomWhy(sd, Math.abs(c - sp.stop)) : "";
         const okC = okC0 && !lessonBrk && !reBrk;
         if (reBrk) {
           const sk: Side = sd > 0 ? "CALL" : "PUT";
@@ -1860,6 +1889,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const blockWhy = [
         gapWhy,
         reWhy(d),
+        roomWhy(d, Math.abs(c - stop)),
         C.pmWeakMode === "block" && pmWeakWhy && `12:00 sonrası zayıf giriş (${pmWeakWhy})`,
         lessonNow && `öğrenilmiş ders: ${lessonNow.text} (${lessonNow.stats.n} işlem · %${lessonNow.stats.winPct} kazanç · ort. ${String(lessonNow.stats.avgR).replace(".", ",")}R)`,
         C.refAlign15 !== "off" && inp.refSide15 && !(C.refAlign15 === "same" ? refD === d : refD !== -d) && `referans 15m yönü ${refD > 0 ? "▲" : refD < 0 ? "▼" : "belirsiz"}`,
@@ -2185,7 +2215,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   return {
     date, prevClose, atrDaily: atrDaily != null ? r2(atrDaily) : null, k0, gap: { pts: gapPts, type: gapType }, eventDay,
     or5, or15, dayClass, dirEstablished: lastSide, confirm10: null, steps, current, trades: inp.hidden?.size ? trades.filter((t) => !hid(t)) : trades, alerts,
-    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast,
+    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast, dayRoom: roomLast,
   };
 }
 
