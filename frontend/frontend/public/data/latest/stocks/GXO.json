@@ -1,0 +1,89 @@
+{
+  "ticker": "GXO",
+  "company": "GXO Logistics, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T17:45:42.595Z",
+  "sector": "Industrials",
+  "industry": "Integrated Freight & Logistics",
+  "price": {
+    "current": 58.31999969482422,
+    "open": 57.880001068115234,
+    "high": 58.540000915527344,
+    "low": 57.920101165771484,
+    "prev_close": 57.709999084472656,
+    "change_pct": 1.05701025823736,
+    "change_pct_1w": 5.671319344082177,
+    "change_pct_1m": 3.075287747365378,
+    "change_pct_1y": 7.423095802793153,
+    "volume": 170684,
+    "avg_volume_30d": 37449484
+  },
+  "scores": {
+    "master_score": 82,
+    "technical_score": 100,
+    "fundamental_score": 61.55,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 60.92115606502655,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 56.32909683283639,
+    "ema_50": 54.3423094144956,
+    "ema_200": 52.12572877630139,
+    "ema_stack_bullish": true,
+    "bb_upper": 61.23599967956543,
+    "bb_middle": 58.31999969482422,
+    "bb_lower": 55.403999710083006,
+    "bb_width": 10,
+    "atr": 1.49,
+    "atr_pct": 2.55,
+    "rvol": 0.8941619596147173,
+    "52w_high": 66.8499984741211,
+    "52w_low": 43.61000061035156
+  },
+  "fundamental": {
+    "pe_ratio": 49.42373,
+    "pb_ratio": 2.2023337,
+    "gross_margin": 0.15308,
+    "operating_margin": 0.03354,
+    "net_margin": 0.00983,
+    "market_cap": 6591861760,
+    "revenue_growth_ttm": 0.057,
+    "fcf_yield": 0.05233726260667214,
+    "institutional_ownership_pct": 1.11247,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 57.66,
+    "entry_range_high": 58.47,
+    "target_range_low": 60.97,
+    "target_range_high": 66.85,
+    "target_1": 60.97,
+    "target_2": 63.87,
+    "target_3": 66.85,
+    "stop_loss": 55.4,
+    "risk_reward_ratio": 2.18,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $57.66 – $58.47 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $60.84 direnci veya $57.37 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $55.40 olarak belirlenmiştir. Fiyatın EMA20 ($56.33) veya günlük VWAP ($57.96) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($57.96) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 61 seviyesinde pozitif momentumu destekliyor."
+  }
+}
