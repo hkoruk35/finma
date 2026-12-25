@@ -46,6 +46,11 @@ export default function TradeCard({ sym, name, r, bars, under, now = null, quote
         <h2 className={`font-mono text-[16px] font-extrabold ${r.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{trig.clock} {r.side} · {name}{now != null && <span className="ml-3 text-slate-100">şimdi ${f2(now)} <span className={now >= r.buy.prem ? "text-emerald-300" : "text-rose-300"}>{pct(now / r.buy.prem - 1)}</span></span>}</h2>
         <span className="text-[12.5px] text-slate-400">{r.src === "tradier" ? <span className="text-emerald-400">gerçek prim</span> : "kayıt model primli"}{r.end ? ` · takip sonu ${r.end.clock}, ${r.end.reason}` : partial ? " · yarım kayıt, takip sonu yazılmamış" : " · takip sürüyor"}</span>
       </div>
+      {r.fix && (
+        <div className="rounded-md border border-sky-500/50 bg-sky-500/10 px-2.5 py-1.5 text-[12.5px] text-sky-100">
+          {r.fix.note} Sistemin asıl sonucu: {r.fix.orig.end?.clock} {pct(r.fix.orig.resultPct ?? 0)}.
+        </div>
+      )}
       {r.cut && (
         <div className="rounded-md border border-amber-400/60 bg-amber-400/10 px-2.5 py-1.5 text-[12.5px] text-amber-100">
           {r.cut.clock}&apos;de çıkış önerisi verildi ({r.cut.why === "sıkışma" ? "fiyat sıkıştı" : "süre doldu"}): prim ${f2(r.cut.prem)}, {pct(r.cut.pct)}.{" "}

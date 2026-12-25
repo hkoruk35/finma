@@ -572,9 +572,10 @@ export default function ContractPanel({
     const est = isLive && !r.tp && !r.end && spot != null && !replay
       ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
       : null;
-    const stLabel = tpLive ? "KAPAT — KÂR AL" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
+    const stLabel = tpLive ? "KAPAT — KÂR AL" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.fix ? `${pct(r.resultPct ?? 0)}'TE KAPATILDI` : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
     const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : STATUS_CLS[r.status];
     const note = r.tp ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}), pozisyon kapandı.`
+      : r.fix ? `${r.end?.clock}'te kapatıldı. ${r.fix.note} Sistemin asıl sonucu: ${r.fix.orig.end?.clock} ${pct(r.fix.orig.resultPct ?? 0)}.`
       : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
       : tpLive ? `Prim kâr al seviyesinde — KAPAT.`
       : est ? `Kâr al için ${symbol} ${r.side === "CALL" ? "≥" : "≤"} ${f2(est.under)} gerekli (${est.note ?? ""}).` : "Kâr al seviyesi bekleniyor.";

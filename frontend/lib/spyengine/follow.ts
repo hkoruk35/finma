@@ -67,6 +67,11 @@ export const FOLLOW_CFG = {
   /** alıştan sonra güçlü bölgenin önünde bu kadar kalan işlem takılmıştır: kâr stuckPct olunca kapatılır */
   stuckSec: 300,
   stuckPct: 0.02,
+  /** KULLANICI DERSİ (2026-12-25, 24 Ara 10:15 CALL 740: +%8 gördü, 740 direncini geçemedi, −%92 bitti): güçlü bölgenin önünde toplam 2 dk kalan
+   *  işlem +%5'te kapatılır, +%10 beklenmez. Ölçüm (110 işlem, motor adedi, çoğu model prim): +$31275 → +$31341, birkaç işlem değişti (fark yok sayılır);
+   *  her işlemi +%5'te kapatmak +$7975, bölge görür görmez kapatmak +$29710 → yalnız 2 dk şartıyla */
+  zoneSec: 120,
+  zonePct: 0.05,
 } as const;
 
 export interface TfRead { tf: "1m" | "5m" | "15m"; candle: number; ema: number; vwap: number; rsi: number; rsiVal: number | null }
@@ -317,6 +322,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
   if (k.t >= k.endAt) return sell(k.bid, "gün sonu, hedefe ulaşmadı");
   const stuck = (f.stuck ?? 0) >= C.stuckSec && !!f.zone;
   if (stuck && g >= C.stuckPct) return sell(k.bid, `${zoneText(f.zone as StrongZone, f.side)} önünde takıldı, kâra geçince kapatıldı`);
+  if (f.zone && (f.stuck ?? 0) >= C.zoneSec && g >= C.zonePct) return sell(k.bid, `${zoneText(f.zone, f.side)} geçilemedi, +%${Math.round(C.zonePct * 100)}'te kapatıldı`);
   if (due) {
     const d = f.side === "CALL" ? 1 : -1;
     if (f.zone && k.c1 != null && (k.c1 - f.zone.brk) * d > 0) f.stuck = 0; // bölge gerçekten kırıldı
@@ -325,6 +331,10 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     if (k.ahead) f.zone = k.ahead;
     if (f.zone && f.stuck >= C.stuckSec) {
       f.say = `${fmtPct(g)} · ${zoneText(f.zone, f.side)} önünde takıldı. Kâra geçer geçmez sat`;
+      return null;
+    }
+    if (f.zone && f.stuck >= C.zoneSec) {
+      f.say = `${fmtPct(g)} · ${zoneText(f.zone, f.side)} geçilemiyor. +%${Math.round(C.zonePct * 100)}'te sat`;
       return null;
     }
     const r = k.read;

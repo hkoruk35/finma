@@ -181,6 +181,8 @@ export interface OptRec {
   by?: "page" | "server";
   /** sonuç (alış primine göre) — takip içinde TP: +0,20 · süre sınırında kapanış primi · yoksa takip sonu primi; açıkken null */
   resultPct: number | null;
+  /** kullanıcı kararıyla elle düzeltilen sonuç (v3.78): sistemin asıl sonucu burada saklanır */
+  fix?: { at: string; note: string; orig: { end: OptRec["end"]; cut?: OptRec["cut"]; cutAt?: number; resultPct: number | null } };
   updatedAt: number;
 }
 

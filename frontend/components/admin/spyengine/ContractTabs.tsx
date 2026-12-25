@@ -129,7 +129,7 @@ export default function ContractTabs({ symbol, today, recs, feed, liveOf, nameOf
             return (
               <button key={x.id} type="button" role="tab" aria-selected={on} onClick={() => setSel(x.id)} className={`whitespace-nowrap rounded-md border px-2.5 py-1.5 text-left ${tabCls(on)}`}>
                 <span className="block font-mono text-[13px] font-bold">{(x.trig ?? x.buy).clock} <span className={x.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{x.strike}{x.side === "CALL" ? "C" : "P"}</span></span>
-                <span className="block text-[11.5px]">{x.tp ? "kâr alındı" : x.end ? "bitti" : isToday ? "takipte" : "yarım kayıt"}{res != null && <b className={`ml-1 ${res >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{pct(res)}</b>}</span>
+                <span className="block text-[11.5px]">{x.tp ? "kâr alındı" : x.fix ? "elle kapatıldı" : x.end ? "bitti" : isToday ? "takipte" : "yarım kayıt"}{res != null && <b className={`ml-1 ${res >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{pct(res)}</b>}</span>
               </button>
             );
           })}
