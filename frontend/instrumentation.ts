@@ -28,4 +28,6 @@ export async function register() {
   startOvernightScheduler();
   const { startHunter } = await import("./lib/hunter/store");
   startHunter();
+  const { startFollow } = await import("./lib/spyengine/followStore");
+  startFollow();
 }

@@ -1,0 +1,133 @@
+/**
+ * BOGA CANLI TAKİP — sunucu (yalnız SPY, üretim). Seans boyunca çalışır, sayfa kapalıyken de izler.
+ *  · Erken uyarıda kontratı seçer (motorun kendi seçimi: modelPick) ve primini izlemeye başlar.
+ *  · Motor tetik verince follow.ts kurallarıyla adım adım yönetir. Fiyat: gerçek Tradier alış/satışı (3 sn'de bir, yalnız takip varken).
+ *  · Mumlar Hunter'ın Tradier 1m akışından; VIX Tradier'dan 30 sn'de bir.
+ * EMİR GÖNDERMEZ. Sistem kaydına, arşive ve emir masasına dokunmaz. Kendi kaydı: shared_store `spyengine_follow:{tarih}`.
+ */
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { barsOf, quotes, type Quote } from "../hunter/feed";
+import { nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
+import { ENGINES } from "./engines";
+import { newFollow, readFollow, stepFollow, type Follow, type FollowRead } from "./follow";
+import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
+import { dayIv } from "./optArchiveStore";
+import type { OptSide } from "./optionPick";
+import { modelPick, trackOption } from "./optionTrack";
+import { occSymbol } from "./tradier";
+import type { TrackTrade } from "./tracker";
+
+const PRE = process.platform === "linux" ? "spyengine_follow:" : "spyenginedev_follow:";
+/** tetik bundan geç görülürse takip açılmaz */
+const LATE_SEC = 60;
+/** bundan eski alış/satışla karar verilmez */
+const STALE_SEC = 30;
+
+export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string }
+interface Mem {
+  date: string; items: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; readAt: number;
+  seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; err: string | null; timer?: NodeJS.Timeout;
+}
+const G = globalThis as typeof globalThis & { __bogaFollow?: Mem };
+const M = (G.__bogaFollow ??= { date: "", items: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, readAt: 0, seen: {}, engAt: 0, savedAt: 0, dirty: false, err: null });
+const sec = () => Math.floor(Date.now() / 1000);
+
+async function ensure(date: string): Promise<void> {
+  if (M.date === date) return;
+  const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + date).maybeSingle();
+  if (error) throw new Error(`takip kaydı okunamadı: ${error.message}`);
+  Object.assign(M, { date, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, vix: [], read: {}, seen: {} });
+}
+async function save(): Promise<void> {
+  const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + M.date, value: { date: M.date, items: M.items }, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  if (error) throw new Error(`takip kaydı yazılamadı: ${error.message}`);
+  M.dirty = false; M.savedAt = sec();
+}
+
+const pickOf = async (t: TrackTrade, date: string) => {
+  const iv = await dayIv("SPY", date);
+  if (iv == null) return null;
+  const p = modelPick(t, ENGINES.SPY.cfg, date, iv);
+  return { p, side: t.side as OptSide, strike: p.strike, expiry: p.expiry, occ: occSymbol("SPY", p.expiry, t.side as OptSide, p.strike) };
+};
+
+/** motoru okur: yeni tetik → takip aç, açık takiplerin bitişini güncelle, erken uyarıda kontratı seç */
+async function engine(now: number, ends: Map<string, number>): Promise<void> {
+  const lt = await liveTrackSpy(now), date = lt.date, lim = nyDateTimeToEpoch(date, rthCloseMinOf(date) - 10);
+  if (date !== M.date) return;
+  for (const t of lt.read?.trades ?? []) {
+    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id);
+    if (f?.out || (!f && now - t0 > LATE_SEC)) continue;
+    const c = await pickOf(t, date);
+    if (!c) continue;
+    if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
+    // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
+    if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
+    M.items.push(newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0 }));
+    M.warn = null; M.dirty = true;
+  }
+  if (M.warn && now >= M.warn.bar + 300 + LATE_SEC) M.warn = null; // mum kapandı, tetik gelmedi
+  if (now % 300 < 120) return;
+  const w = livePrewarnSpy(lt, now);
+  if (!w) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
+  const c = await pickOf(w.trade, date);
+  if (!c) return;
+  if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) M.warn.text = w.alert.text;
+  else M.warn = { bar: w.trade.entryTime, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, first: null, text: w.alert.text };
+}
+
+const ends = new Map<string, number>();
+async function tick(): Promise<void> {
+  const now = sec(), p = nyParts(now), close = rthCloseMinOf(p.ymd);
+  if (p.weekday < 1 || p.weekday > 5 || p.minutes < 570 || p.minutes >= close) return;
+  await ensure(p.ymd);
+  let bad: string | null = null;
+  if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
+  const live = M.items.filter((f) => !f.out), t = sec();
+  // ortak Tradier kotası dakikada 120: takipte 3 sn, uyarıda 5 sn, boşta 30 sn
+  if (t - M.qAt >= (live.length ? 3 : M.warn ? 5 : 30)) {
+    const q = await quotes(["SPY", "VIX", ...live.map((f) => f.occ), ...(M.warn ? [M.warn.occ] : [])]);
+    if (Object.keys(q).length) { M.q = q; M.qAt = t; }
+    const v = q.VIX?.last;
+    if (v && t - (M.vix.at(-1)?.[0] ?? 0) >= 30) { M.vix.push([t, v]); if (M.vix.length > 60) M.vix.shift(); }
+    const m1 = barsOf("SPY"), px = q.SPY?.last ?? null, l = m1.at(-1);
+    if (l && t - l.time < 150 && m1.length > 300) {
+      const old = M.vix.filter((x) => x[0] <= t - 840).at(-1) ?? null, move = v && old ? (v / old[1] - 1) * 100 : null;
+      M.read = { CALL: readFollow(m1, "CALL", move), PUT: readFollow(m1, "PUT", move) }; M.readAt = t;
+    } else M.read = {};
+    const ok = (o: string) => { const x = q[o]; return x?.bid != null && x.ask != null && x.bid > 0 && x.ask >= x.bid && t - x.t <= STALE_SEC ? { bid: x.bid, ask: x.ask } : null; };
+    if (M.warn && M.warn.first == null) M.warn.first = ok(M.warn.occ)?.ask ?? null;
+    for (const f of live) {
+      const x = ok(f.occ);
+      if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
+      const e = stepFollow(f, { t, ...x, under: px, read: M.read[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      if (e) { M.dirty = true; console.log(`[takip] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
+    }
+  }
+  M.err = bad;
+  if (M.dirty || (live.length && now - M.savedAt >= 30)) await save();
+}
+
+export function startFollow(): void {
+  if (M.timer) return;
+  let running = false;
+  M.timer = setInterval(() => {
+    if (running) return;
+    running = true;
+    void tick().catch((e) => { const m = e instanceof Error ? e.message : String(e); if (m !== M.err) console.error(`[takip] ${m}`); M.err = m; }).finally(() => { running = false; });
+  }, 2000);
+  M.timer.unref();
+  console.log("[takip] BOGA canlı takip başladı (emir göndermez)");
+}
+
+export async function followView(date?: string) {
+  const now = sec(), day = date ?? nyParts(now).ymd;
+  if (day !== M.date) {
+    const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + day).maybeSingle();
+    if (error) throw new Error(error.message);
+    return { now, date: day, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, prem: {}, read: {}, vix: null, error: null, live: false };
+  }
+  const prem = Object.fromEntries(Object.entries(M.q).filter(([k]) => k !== "SPY" && k !== "VIX").map(([k, q]) => [k, { bid: q.bid, ask: q.ask }]));
+  return { now, date: day, items: M.items, warn: M.warn, prem, read: M.read, vix: M.q.VIX?.last ?? null, error: M.err, live: now - M.qAt < 60 };
+}
+export type FollowView = Awaited<ReturnType<typeof followView>>;

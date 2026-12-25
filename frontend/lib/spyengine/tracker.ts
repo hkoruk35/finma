@@ -211,7 +211,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.68";
+export const TRACK_VERSION = "3.69";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -2232,7 +2232,7 @@ export function refSide15Of(m5: Bar[], date: string, nowSec: number): Map<number
  * kapsar; hacim/formasyon/kapanış konumu ancak kapanışta belli olduğundan girişlerin çoğu ön uyarısız geliyordu (SPY 5 günde 4/17).
  * Anahtar trackPrewarn ile aynı biçimde — aynı mum için iki kez çalmaz.
  */
-export function trackPrewarnLive(inp: TrackInput, forming: Bar | null, nowSec: number): TrackAlert | null {
+export function trackPrewarnLive(inp: TrackInput, forming: Bar | null, nowSec: number, onTrade?: (t: TrackTrade) => void): TrackAlert | null {
   const C = inp.cfg ?? TRACK_CFG;
   if (!forming) return null;
   const left = forming.time + 300 - nowSec;
@@ -2243,6 +2243,7 @@ export function trackPrewarnLive(inp: TrackInput, forming: Bar | null, nowSec: n
   const r = trackerRead({ ...inp, m5, nowSec: forming.time + 300 });
   const t = r.trades.find((x) => x.entryTime === forming.time);
   if (!t) return null;
+  onTrade?.(t);
   const clock = nyClock(forming.time + 300);
   return {
     t: forming.time, clock, level: "HAZIRLAN", tag: t.tag, side: t.side,
