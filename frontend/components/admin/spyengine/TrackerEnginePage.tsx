@@ -1559,7 +1559,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   /** v3.69 BOGA Şef'in şu anki sözü (yalnız SPY canlı) */
   const [chefSay, setChef] = useState<ChefNow | null>(null);
   const chef = symbol === "SPY" && !replayDate ? chefSay : null;
-  const prewarn = useMemo<TrackAlert | null>(() => {
+  const prewarnRaw = useMemo<TrackAlert | null>(() => {
     if (replayDate || !nowSec || !track || !date) return null;
     const cur = m5D.length ? m5D[m5D.length - 1] : null;
     if (!cur || cur.time + 300 <= nowSec || nyParts(cur.time).ymd !== date) return null;
@@ -1569,6 +1569,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     }, cur, nowSec);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, prewarnSlot, replayDate, refSig]);
+  /** v3.74: Şef'in aynı yönde açık işlemi varken yeni uyarı gösterilmez */
+  const busyCall = !!chef?.busy?.includes("CALL"), busyPut = !!chef?.busy?.includes("PUT");
+  const prewarn = prewarnRaw && ((busyCall && prewarnRaw.side === "CALL") || (busyPut && prewarnRaw.side === "PUT")) ? null : prewarnRaw;
   useEffect(() => {
     if (replayDate || !track || !data?.session.isLive) return;
     // veri düzeltmesi: daha önce duyurulan TETİK/İPTAL/ÇIKIŞ güncel okumada değiştiyse ya da kaybolduysa DÜZELTME üret
@@ -1614,13 +1617,14 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     // Düğme yalnız TETİK / ÇIKIŞ / DÜZELTME / YÖNET seslerini kapatır.
     const fired = alertSound ? fresh.find((a) => a.level === "TETİK" || a.level === "ÇIKIŞ" || a.level === "DÜZELTME") : undefined;
     const soon = fresh.find((a) => a.level === "HAZIRLAN" || (alertSound && a.level === "YÖNET"));
-    if (fired) chime("fired", fired.text);
+    if (fired && ((busyCall && fired.side === "CALL") || (busyPut && fired.side === "PUT"))) { /* Şef bu yönde önermiyor: ses yok */ }
+    else if (fired) chime("fired", fired.text);
     else if (soon) chime("imminent", soon.text);
     void fetch(`/api/admin/spyengine/v2/tracker?symbol=${symbol}`, {
       method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ date: track.date, alerts: fresh.map((a) => ({ t: a.t, clock: a.clock, level: a.level, tag: a.tag, side: a.side, text: a.text })) }),
     }).catch(() => { /* kayıt ana akışı etkilemesin */ });
-  }, [track, prewarn, replayDate, data?.session.isLive, alertSound, chime, symbol]);
+  }, [track, prewarn, replayDate, data?.session.isLive, alertSound, chime, symbol, busyCall, busyPut]);
 
   // Cuma notu: yalnız NY saatiyle Cuma günleri (canlıda bugün, replay'de seçilen seans)
   const isFriday = evalNow > 0 && new Date(`${nyParts(evalNow).ymd}T12:00:00Z`).getUTCDay() === 5;

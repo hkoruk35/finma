@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { nyClock } from "@/lib/spyengine/core";
-import { fmtPct, FOLLOW_CFG, gainOf, heldOf, splitTargets, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
+import { fmtPct, FOLLOW_CFG, gainOf, heldOf, openOn, splitTargets, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
 import type { FollowView } from "@/lib/spyengine/followStore";
 
 const TONE: Record<FollowStep, string> = {
@@ -25,9 +25,13 @@ const LABEL: Partial<Record<FollowStep, string>> = { KIRILIM: "ALMA · KIRILIM B
 const money = (v: number) => `${v >= 0 ? "+" : "−"}$${Math.abs(Math.round(v))}`;
 
 /** Şefin şu anki tek sözü; sayfanın diğer bölümleri (üst bant, uyarı şeridi, kontrat bölümü) bunu gösterir. Söz yoksa null. */
-export interface ChefNow { step: FollowStep; label: string; side: "CALL" | "PUT"; name: string; text: string; /** direnç ya da pas: alış yok */ hold: boolean }
+export interface ChefNow { step: FollowStep; label: string; side: "CALL" | "PUT"; name: string; text: string; /** direnç ya da pas: alış yok */ hold: boolean; /** açık işlem olan yönler: bu yönde yeni öneri yok */ busy?: ("CALL" | "PUT")[] }
 export function chefNow(v: FollowView | null): ChefNow | null {
-  if (!v?.live) return null;
+  const c = v ? wordOf(v) : null;
+  return c && v ? { ...c, busy: (["CALL", "PUT"] as const).filter((s) => openOn(v.items, s)) } : c;
+}
+function wordOf(v: FollowView): ChefNow | null {
+  if (!v.live) return null;
   const mk = (step: FollowStep, x: { strike: number; side: "CALL" | "PUT" }, text: string): ChefNow => ({ step, label: LABEL[step] ?? step, side: x.side, name: name(x), text, hold: step === "KIRILIM" || step === "PAS" });
   // taşınan işlem gün boyu sürebilir: yeni işlem ve yeni uyarı ondan önce gelir; satış anı kısa süre öne çıkar
   const open = v.items.filter((x) => x.phase !== "BİTTİ"), f = open.filter((x) => x.phase !== "TAŞI").at(-1), run = open.filter((x) => x.phase === "TAŞI").at(-1);
@@ -36,7 +40,7 @@ export function chefNow(v: FollowView | null): ChefNow | null {
   const part = open.find((x) => stepOf(x, v.now) === "KISMİ");
   if (part) return say(part);
   if (v.warn) return mk(v.warn.zone ? "KIRILIM" : "HAZIRLAN", v.warn, warnText(v.warn));
-  const l = v.items.at(-1);
+  const l = v.items.filter((x) => !x.pass?.open).at(-1);
   if (!run && l?.pass && v.now - l.pass.t <= PAS_SEC) return mk("PAS", l, l.pass.why);
   const sold = v.items.filter((x) => x.out && v.now - x.out.t <= HOLD_SEC).at(-1);
   if (sold) return mk("SAT", sold, sold.say);
@@ -108,7 +112,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
   }, []);
 
   if (!v) return <section className="rounded-lg border border-[#1c2635] bg-[#0a0e17] px-3 py-2 text-[12.5px] text-slate-400">BOGA Şef {err ? "okunamadı, yeniden deneniyor" : "yükleniyor…"}</section>;
-  const open = v.items.filter((f) => f.phase !== "BİTTİ"), last = v.items.at(-1) ?? null;
+  const open = v.items.filter((f) => f.phase !== "BİTTİ"), last = v.items.filter((f) => !f.pass?.open).at(-1) ?? null;
   const recent = last && ((last.out && v.now - last.out.t <= HOLD_SEC) || (last.pass && !v.warn && v.now - last.pass.t <= PAS_SEC)) ? last : null;
   // yeni işlem üstte, taşınanlar altta; taşınan işlem yeni uyarıyı gizlemez
   const fresh = open.filter((f) => f.phase !== "TAŞI"), runs = open.filter((f) => f.phase === "TAŞI").reverse();

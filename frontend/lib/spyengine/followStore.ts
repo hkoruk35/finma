@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
 import { atr, bucketAggregate, isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { ENGINES } from "./engines";
-import { newFollow, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -75,13 +75,14 @@ async function engine(now: number, ends: Map<string, number>): Promise<void> {
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
-    M.items.push(newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry }));
+    const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry });
+    M.items.push(by ? passOpen(n, by, now) : n);
     M.warn = null; M.dirty = true;
   }
   if (M.warn && now >= M.warn.bar + 300 + LATE_SEC) M.warn = null; // mum kapandı, tetik gelmedi
   if (now % 300 < 120) return;
   const w = livePrewarnSpy(lt, now);
-  if (!w) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
+  if (!w || openOn(M.items, w.trade.side as OptSide)) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
   const c = await pickOf(w.trade, date);
   if (!c) return;
   if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = ahead(c.side, now); }
@@ -111,6 +112,8 @@ async function tick(): Promise<void> {
     const ok = (o: string) => { const x = q[o]; return x?.bid != null && x.ask != null && x.bid > 0 && x.ask >= x.bid && t - x.t <= STALE_SEC ? { bid: x.bid, ask: x.ask } : null; };
     if (M.warn && M.warn.first == null) M.warn.first = ok(M.warn.occ)?.ask ?? null;
     for (const f of live) {
+      const by = f.buy ? undefined : openOn(M.items, f.side, f);
+      if (by) { passOpen(f, by, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });

@@ -9,7 +9,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, envOf, isFinal, leftOf, LIVE_WORD, budgetLegs, legsFor, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, chiefLegs, envOf, isFinal, leftOf, LIVE_WORD, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
@@ -158,11 +158,11 @@ async function ensureBudget(force = false): Promise<Budget | null> {
 const leftNow = (b: Budget, all: Ticket[]) => budgetLeft(b, mine(all), (t) => nyParts(t).ymd);
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
-export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; arm: Arm | null } | null> {
+export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; arm: Arm | null; /** Şefe bağlı açık fişlerin tetik anları */ open: number[] } | null> {
   if (!mem.tickets) await lock(load);
   if (!deskToken(env())) return null;
   const a = auto();
-  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, arm: a.arm ?? null } : null;
+  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, arm: a.arm ?? null, open: mine(mem.tickets ?? []).filter((t) => !t.done && t.chief && !t.chiefOut && t.auto?.t0).map((t) => t.auto?.t0 as number) } : null;
 }
 
 /** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
@@ -218,6 +218,21 @@ async function fitLive(occ: string, want: number, prem: number, left: number): P
   return { n: 0, px, left: cash, why };
 }
 
+/** v3.74: Şef işlemi bitirdi → otomasyonun aynı işlemden elinde kalanı da piyasadan satılır, bekleyen alış iptal edilir */
+export function autoExit(t0: number, why: string): Promise<void> {
+  return lock(async () => {
+    const all = await load(), now = nowSec();
+    if (!auto().on) return;
+    const t = mine(all).find((x) => !x.done && x.chief && !x.chiefOut && x.auto?.t0 === t0);
+    if (!t) return;
+    t.chiefOut = true;
+    if (t.auto) t.auto.wait = null;
+    closeOne(t, now, `Şef sattı: ${why}`);
+    autoNote(`${nyClock(t0)} ${t.side} ${t.strike}: Şef sattı, kalan kontratlar piyasadan satılıyor (${why})`);
+    try { await save(); for (let i = 0; i < 3; i++) { await sync(); await sleep(500); } mem.error = null; } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
+  });
+}
+
 /** v3.73: şef işlemi pas geçti → otomasyon da almaz, nedeni günlüğe yazılır */
 export function autoPass(f: { id: string; trigAt: number; side: OptSide; strike: number; pass?: { why: string } | null }): Promise<void> {
   return lock(async () => {
@@ -252,7 +267,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
       const byBud = usesBudget(c);
       if ((c.type !== "market" || byBud || real) && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
-      let n: number, cut: string | null, legs: typeof c.legs;
+      let n: number, cut: string | null;
       if (real) {
         // gerçek para: bütçe her ayarda üst sınırdır (elle adet ve tek kontrat dahil)
         const bud = (await ensureBudget(true)) ?? fail("gerçek hesapta kullanılabilir para yok ya da okunamadı"), prem = cost as number;
@@ -260,19 +275,19 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
         const f = await fitLive(occSymbol("SPY", pick.expiry, g.side, pick.strike), want, prem, leftNow(bud, all));
         if (!f.n) fail(f.why ?? `bütçe yetmedi: 1 kontrat $${Math.round(f.px * 100)}, kalan para $${Math.floor(f.left)}`);
         n = f.n; cut = n < want ? `öneri ${want}, kalan para $${Math.floor(f.left)} için ${n}` : null;
-        legs = byBud ? budgetLegs(n, want) : n !== c.qty ? legsFor(c.legs, n) : c.legs;
       } else if (byBud) {
         const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, cost as number, left);
         if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((cost as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
-        ({ n, cut, legs } = p);
-      } else { ({ n, cut } = autoQty(c, g.contracts, cost)); legs = n !== c.qty ? legsFor(c.legs, n) : c.legs; }
+        ({ n, cut } = p);
+      } else ({ n, cut } = autoQty(c, g.contracts, cost));
+      const legs = chiefLegs(n).map((l) => ({ qty: l.qty, tp: l.tp })); // satış Şefin planı
       const buys = c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         ...(buys ? { buys } : {}),
-        type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, checked: real, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
-      autoNote(`${name}: Şef onayladı (tetikten ${now - g.at} sn sonra), ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}${byBud ? `, kâr al ${legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}` : ""}`);
+        type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: false, src: g.tradeId,
+      }, all, s, now, { sl: c.sl, checked: real, chief: true, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: true, t0: g.at } });
+      autoNote(`${name}: Şef onayladı (tetikten ${now - g.at} sn sonra), ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}, satış planı ${legs.map((l) => `${l.qty}× ${l.tp.k === "none" ? "taşınır" : targetLabel(l.tp)}`).join(", ")}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
@@ -438,14 +453,14 @@ export function deskAct(sym: string, x: DeskAction): Promise<void> {
   });
 }
 
-function closeOne(t: Ticket, now: number) {
+function closeOne(t: Ticket, now: number, why = "Tümünü kapat istendi") {
   if (!isFinal(t.buy.st)) t.buy.cancel = true;
   if (t.rungs) t.closing = true;
   for (const l of t.legs) { l.mkt = true; l.err = null; }
-  t.log.push({ t: now, text: "Tümünü kapat istendi" });
+  t.log.push({ t: now, text: why });
 }
 
-async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, { checked, ...extra }: Pick<Ticket, "sl" | "auto"> & { /** gerçek para ön kontrolü yapıldı (fitLive) */ checked?: boolean } = {}): Promise<void> {
+async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, { checked, ...extra }: Pick<Ticket, "sl" | "auto" | "chief"> & { /** gerçek para ön kontrolü yapıldı (fitLive) */ checked?: boolean } = {}): Promise<void> {
   if (!/^[a-z0-9]{8,24}$/.test(x.id)) fail("Geçersiz emir kimliği");
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");

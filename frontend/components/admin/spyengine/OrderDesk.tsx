@@ -18,7 +18,7 @@ import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
-  ARM_GRACE_SEC, budgetPlan, STRONG_MIN, TP_STRONG, TP_WEAK, usesBudget,
+  ARM_GRACE_SEC, budgetPlan, usesBudget,
   type AccountBalance, LIVE_WORD,
 } from "@/lib/spyengine/orderDesk";
 
@@ -739,11 +739,11 @@ export function AutoPanel({ desk }: { desk: Desk }) {
       {a.on && (
         <div className="text-[12.5px] leading-snug">
           {s.env === "live" && <b className="text-rose-300">Gerçek parayla alıyor. </b>}{autoText(a.cfg)}
-          <div className="mt-0.5 text-slate-400">BOGA Şef AL deyince sunucu kendisi alır (1m teyidi, 15m yön, VIX, direnç); Şef pas geçerse almaz. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
+          <div className="mt-0.5 text-slate-400">BOGA Şef AL deyince sunucu kendisi alır (1m teyidi, 15m yön, VIX, direnç); Şef pas geçerse almaz. Satış da Şef&apos;e göredir. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t.replace("tetikten", "onayda")}</button>)}
-            <button type="button" disabled={desk.busy} aria-pressed={usesBudget(a.cfg)} onClick={() => quick(usesBudget(a.cfg) ? { budget: false } : { budget: true, one: false, ...(a.cfg.qty != null ? { qty: null, legs: legsFor(a.cfg.legs, AUTO_SHARES), ...(a.cfg.buys ? { buys: shareOut(a.cfg.buys, AUTO_SHARES) } : {}) } : {}) })} className={`${BTN} ${usesBudget(a.cfg) ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : PLAIN}`}>{usesBudget(a.cfg) ? "✓ Bütçeye göre adet ve kâr al" : "Bütçeye göre adet ve kâr al"}</button>
+            <button type="button" disabled={desk.busy} aria-pressed={usesBudget(a.cfg)} onClick={() => quick(usesBudget(a.cfg) ? { budget: false } : { budget: true, one: false, ...(a.cfg.qty != null ? { qty: null, legs: legsFor(a.cfg.legs, AUTO_SHARES), ...(a.cfg.buys ? { buys: shareOut(a.cfg.buys, AUTO_SHARES) } : {}) } : {}) })} className={`${BTN} ${usesBudget(a.cfg) ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : PLAIN}`}>{usesBudget(a.cfg) ? "✓ Bütçeye göre adet" : "Bütçeye göre adet"}</button>
             <button type="button" disabled={desk.busy} aria-pressed={!!a.cfg.one} onClick={() => quick({ one: !a.cfg.one })} className={`${BTN} ${a.cfg.one ? "border-amber-300 bg-amber-400/25 text-amber-50" : PLAIN}`}>{a.cfg.one ? "✓ Tek kontrat sınırı" : "Tek kontratla sınırla"}</button>
           </div>
         </div>
@@ -768,15 +768,12 @@ export function AutoPanel({ desk }: { desk: Desk }) {
           {c.type === "ladder" && (
             <div className="flex flex-col gap-1.5">
               <BuyRows rows={buys} qty={n} share={c.qty == null} base={null} mkt="Şef onayında (piyasa)" onChange={(x) => set({ buys: x })} />
-              <div className="text-[11.5px] leading-snug text-slate-500">İlk kademe Şef AL deyince piyasadan hemen alınır; yüzdeli kademeler tetik priminin altına limit emridir. İlk kademe dolunca kâr al emri hemen konur ve hedefler ortalama alışa göre güncellenir. İlk satışta bekleyen kademeler iptal edilir.{c.qty == null && " Motor 4'ten az kontrat önerirse kontratlar üstteki kademelere verilir."}</div>
+              <div className="text-[11.5px] leading-snug text-slate-500">İlk kademe Şef AL deyince piyasadan hemen alınır; yüzdeli kademeler tetik priminin altına limit emridir. Dolan kontratlar Şef&apos;in satış planına dağıtılır, hedefler ortalama alışa göre güncellenir. İlk satışta bekleyen kademeler iptal edilir.{c.qty == null && " Motor 4'ten az kontrat önerirse kontratlar üstteki kademelere verilir."}</div>
             </div>
           )}
-          {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet ve kâr al bütçeye göre</label>}
-          {usesBudget(c) ? <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır. Motor {STRONG_MIN} ve üstü önerirse kâr al {TP_STRONG.map((v) => targetLabel({ k: "pct", v })).join(" / ")}, daha az önerirse {TP_WEAK.map((v) => targetLabel({ k: "pct", v })).join(" / ")}; kontratlar basamaklara eşit dağılır, artan yakın hedefe gider.</div>
-          : <div className="flex flex-col gap-1.5">
-            <Presets qty={n} onPick={(legs) => set({ legs })} />
-            <TargetRows rows={c.legs} qty={n} share={c.qty == null} entry={null} onChange={(legs) => set({ legs })} />
-          </div>}
+          {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet bütçeye göre</label>}
+          {usesBudget(c) && <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır.</div>}
+          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%10, +%20, +%30, +%40 ve +%50&apos;de kademeli kâr al. Son kontrat taşınır; Şef SAT deyince (15m yön dönünce, dirençte takılınca ya da gün sonunda) kalan piyasadan satılır.</div>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
               {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}
@@ -784,16 +781,14 @@ export function AutoPanel({ desk }: { desk: Desk }) {
               {customSl && c.sl != null && <><Num label="Stop yüzdesi" value={Math.round(c.sl * 100)} onChange={(v) => set({ sl: v / 100 })} step={1} min={1} max={95} w="w-[48px]" /><span className="text-[12.5px] text-slate-400">%</span></>}
             </Field>
             <div className="flex flex-col gap-1 text-[12.5px] text-slate-300">
-              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={!!c.one} onChange={(e) => set({ one: e.target.checked })} /> Alımı tek kontratla sınırla (yalnız ilk kademe ve ilk hedef kullanılır)</label>
-              {c.legs.length > 1 && <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.autoBe} onChange={(e) => set({ autoBe: e.target.checked })} /> İlk kâr alınınca kalanın stopunu alışa çek</label>}
-              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={c.eod} onChange={(e) => set({ eod: e.target.checked })} /> 15:50 ET&apos;de (erken kapanış günü 12:50) elde kalanı sat</label>
+              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={!!c.one} onChange={(e) => set({ one: e.target.checked })} /> Alımı tek kontratla sınırla (yalnız ilk kademe; tek kontrat hedefte satılmaz, Şef SAT deyince satılır)</label>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
             <Sure key={`${a.on}${JSON.stringify(c)}`} disabled={desk.busy} ask={a.on ? "ONAYLA: yeni ayarı uygula" : s.env === "live" ? "ONAYLA: GERÇEK PARAYLA otomasyonu aç" : "ONAYLA: otomasyonu aç"} onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">{a.on ? "Yeni ayarı uygula" : "Otomasyonu aç"}</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde tek pozisyon. Pasif yapınca yeni alış olmaz; açık pozisyonun kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde tek pozisyon. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}

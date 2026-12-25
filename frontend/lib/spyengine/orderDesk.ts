@@ -14,6 +14,7 @@
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
+import { FOLLOW_CFG, splitTargets } from "./follow";
 import type { OptSide } from "./optionPick";
 import { rthCloseMinOf } from "./core";
 
@@ -76,6 +77,10 @@ export interface Ticket {
   rungs?: Rung[];
   /** kademeli alışta kâr al planı (tam adet); parçalar doldukça buna göre büyür */
   plan?: { qty: number; tp: Target }[];
+  /** v3.74 satış BOGA Şef'e göre: hedefler chiefLegs, kalanı Şef SAT deyince satılır (autoExit) */
+  chief?: boolean;
+  /** Şefin son satışı bu fişe uygulandı */
+  chiefOut?: boolean;
   /** Tradier bekleyen alış varken satışı kabul etmedi: alışlar kapanmadan satış konmaz */
   noMix?: boolean;
   /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
@@ -135,6 +140,23 @@ function fitLegs(t: Ticket, n: number) {
   t.legs = t.legs.filter((l) => l.qty > 0);
 }
 
+/** v3.74 Şefin satış planı (follow.splitTargets): +%10…+%50 hedefleri, 1 kontrat hedefsiz taşınır. id hedefe sabittir, taşınan en sonda. */
+export const chiefLegs = (n: number): { id: number; qty: number; tp: Target }[] => (n < 1 ? [] : [
+  ...splitTargets(n).map((x) => ({ id: FOLLOW_CFG.targets.indexOf(x.pct as (typeof FOLLOW_CFG.targets)[number]) + 1, qty: x.n, tp: { k: "pct" as const, v: x.pct } })),
+  { id: FOLLOW_CFG.targets.length + 1, qty: 1, tp: { k: "none" as const } },
+]);
+/** yeni dolan kontratlar Şefin planına göre eklenir: toplam `was` → `now`. Hedef adetleri dolan adetle hiç azalmaz. */
+function growChief(legs: Leg[], was: number, now: number, make: (id: number, tp: Target) => Leg): void {
+  const old = chiefLegs(was);
+  for (const p of chiefLegs(now)) {
+    const add = p.qty - (old.find((x) => x.id === p.id)?.qty ?? 0);
+    if (add <= 0) continue;
+    let l = legs.find((x) => x.id === p.id);
+    if (!l) { l = make(p.id, p.tp); legs.push(l); legs.sort((a, b) => a.id - b.id); }
+    l.qty += add;
+  }
+}
+
 export const pendingRungs = (t: Ticket) => (t.rungs ?? []).filter((r) => !isFinal(r.st));
 
 /** Yeni dolan her kontratı planda payı en eksik kalan parçaya ekler (parça hiç küçülmez). Piyasadan satılan parçaya yalnız başka yer yoksa eklenir. */
@@ -178,7 +200,8 @@ async function stepRungs(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): P
     const keep = t.legs.find((l) => !l.mkt && leftOf(l) > 0);
     const own = t.man === "çıkış" || t.legs.some((l) => l.fills.length > 0);
     const stop = own && keep ? keep.stop ?? keep.soft ?? null : t.sl && b.avg ? Math.max(0.01, c2(b.avg * (1 - t.sl))) : null;
-    growLegs(t.plan ?? [{ qty: t.qty }], t.legs, b.filled, (i) => ({ id: i + 1, qty: 0, tp: t.plan?.[i].tp ?? { k: "none" }, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
+    if (t.chief) growChief(t.legs, was, b.filled, (id, tp) => ({ id, qty: 0, tp, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
+    else growLegs(t.plan ?? [{ qty: t.qty }], t.legs, b.filled, (i) => ({ id: i + 1, qty: 0, tp: t.plan?.[i].tp ?? { k: "none" }, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
     for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { if (l.soft != null) l.soft = stop; else l.stop = stop; }
   }
 }
@@ -227,7 +250,8 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   }
   if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
-    fitLegs(t, b.filled);
+    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = chiefLegs(b.filled); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
+    else fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
   }
@@ -484,13 +508,13 @@ export function autoCfgError(c: AutoCfg | null | undefined): string | null {
   if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
   return null;
 }
+/** otomasyonun satış kuralı (ayarı yok) */
+export const CHIEF_SELL = `satış Şef'e göre: ${FOLLOW_CFG.targets.map((v) => `+%${Math.round(v * 100)}`).join(" / ")}, son kontrat Şef SAT deyince`;
 export const autoText = (c: AutoCfg) => [
   c.one ? "her işlemde 1 kontrat" : usesBudget(c) ? "motorun önerdiği adet, bütçenin yettiği kadar" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
   c.type === "market" ? "piyasadan alış" : c.type === "ladder" ? ((c.buys ?? []).every((r) => r.off == null) ? "tamamı Şef onayında piyasadan" : `alış ${(c.buys ?? []).map((r) => `${c.qty == null ? `%${(r.qty / AUTO_SHARES) * 100} → ` : `${r.qty}× `}${r.off == null ? "Şef onayında piyasa" : offLabel(r.off)}`).join(", ")}, ${c.wait} dk dolmayanlar ${c.after === "market" ? "piyasadan" : "iptal"}`) : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
-  usesBudget(c) ? `kâr al: öneri ${STRONG_MIN}+ kontratsa ${TP_STRONG.map((v) => targetLabel({ k: "pct", v })).join(" / ")}, daha azsa ${TP_WEAK.map((v) => targetLabel({ k: "pct", v })).join(" / ")}` : `kâr al ${c.qty == null && c.legs.length === 1 ? `tamamı ${targetLabel(c.legs[0].tp)}` : c.legs.map((l) => `${c.qty == null ? `%${(l.qty / AUTO_SHARES) * 100} → ` : `${l.qty}× `}${targetLabel(l.tp)}`).join(", ")}`,
+  CHIEF_SELL,
   c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
-  ...(c.autoBe && (usesBudget(c) || c.legs.length > 1) ? ["ilk kârda stop alışa"] : []),
-  ...(c.eod ? ["15:50'de (erken kapanış günü 12:50) kalanı sat"] : []),
 ].join(" · ");
 
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }

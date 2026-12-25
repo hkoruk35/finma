@@ -45,6 +45,9 @@ export const FOLLOW_CFG = {
   vixPct: 1,
   /** 15m yön ya da VIX bu süre içinde düzelmezse işlem PAS geçilir */
   gateSec: 1800,
+  /** KULLANICI KURALI (2026-12-25): aynı yönde açık işlem varken yenisi önerilmez. true = son kontrat taşınırken de; false = yalnız son kontrat kalınca izin.
+   *  Ölçüm (motor adedi, 22 Eki–24 Ara): sınırsız 135 işlem +$33958 · false 110 işlem +$31275 · true 48 işlem +$11636 */
+  carryBlocks: true,
   /** satış hedefleri (ortalama alışa göre); son 1 kontrat hedefsiz taşınır */
   targets: [0.1, 0.2, 0.3, 0.4, 0.5],
   /** "trend onaylıyor" yazısı için okuma payı */
@@ -148,7 +151,7 @@ export interface Follow {
   /** işlem bitti: prem = ortalama satış */ out: { t: number; prem: number; pct: number; under: number | null; why: string } | null;
   /** tetikte yönün önünde duran güçlü bölge: kırılmadan alınmaz */ zone?: StrongZone | null;
   /** alıştan sonra güçlü bölgenin önünde geçen süre (sn) */ stuck?: number;
-  /** alınmadan bırakıldıysa */ pass?: { t: number; why: string } | null;
+  /** alınmadan bırakıldıysa; open: aynı yönde açık işlem vardı, hiç önerilmedi */ pass?: { t: number; why: string; open?: boolean } | null;
   /** son karar anı (30 sn aralık) */ checkAt: number;
   say: string; events: FollowEvent[];
 }
@@ -169,6 +172,15 @@ export function gainOf(f: Follow, bid: number | null | undefined): number | null
   const h = heldOf(f);
   if (h > 0 && !bid) return null;
   return ((f.sells ?? []).reduce((a, s) => a + s.prem * s.n, 0) + h * (bid ?? 0) - f.buy.prem * f.buy.n) * 100;
+}
+/** bu yönde yeni işlem önerilmesini engelleyen açık işlem */
+export const openOn = (items: readonly Follow[], side: OptSide, self?: Follow) => items.find((x) => x !== self && x.side === side && !!x.buy && !x.out && (FOLLOW_CFG.carryBlocks || x.phase !== "TAŞI" || heldOf(x) > 1));
+/** aynı yönde açık işlem var: alınmadan kapatılır */
+export function passOpen(f: Follow, by: Follow, t: number): Follow {
+  const why = `Açık ${by.side} ${by.strike} var, yeni ${f.side} alınmaz`;
+  f.pass = { t, why, open: true }; f.phase = "BİTTİ"; f.say = why;
+  f.events.push({ t, step: "PAS", prem: null, under: null, text: why });
+  return f;
 }
 /** n kontratı kademelere dağıtır; artan yakın kademeye */
 const splitRungs = (n: number, trig: number): FollowRung[] => FOLLOW_CFG.rungs.map((off, i, a) => ({ off, n: Math.floor(n / a.length) + (i < n % a.length ? 1 : 0), limit: Math.round(trig * (1 - off) * 100) / 100, at: null, px: null })).filter((r) => r.n > 0);

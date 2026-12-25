@@ -2,7 +2,9 @@
  * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU (sunucu, panelde seçili Tradier hesabı, yalnız SPY).
  * v3.73 (2026-12-25, KULLANICI KARARI: "otomasyonu da şefin teyidine bağla"): otomasyon tetikte değil, BOGA Şef AL deyince alır
  *   (followStore.chiefNow: 1m teyidi, 15m yön, VIX, direnç kırılımı). Şef PAS geçerse alınmaz. Kontrat ve önerilen adet şefinki; alış
- *   kademeleri, kâr al, stop ve bütçe panel ayarı. TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
+ *   kademeleri, stop ve bütçe panel ayarı.
+ * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (chiefLegs: +%10…+%50 kâr al emirleri, 1 kontrat taşınır);
+ *   Şef işlemi bitirince (15m yön döndü, takıldı, gün sonu) kalan piyasadan satılır (autoExit). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
  * Açıkken panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
@@ -19,7 +21,7 @@ import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
 import { liveTrackSpy } from "./liveTrack";
 import { chiefNow } from "./followStore";
-import { armBuy, armDrop, autoBuy, autoFeed, autoPass, autoPending } from "./orderDeskStore";
+import { armBuy, armDrop, autoBuy, autoExit, autoFeed, autoPass, autoPending } from "./orderDeskStore";
 import { ARM_GRACE_SEC } from "./orderDesk";
 import { tradierBars } from "./tradier";
 
@@ -39,6 +41,7 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 async function chiefBuy(date: string, now: number, a: NonNullable<Awaited<ReturnType<typeof autoPending>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
+  for (const f of c.items) if (f.out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, f.out.why);
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;
     // aynı tetik için elle kurulmuş "tetikte al" varsa önce o sonuçlanır
