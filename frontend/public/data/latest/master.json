@@ -1,31 +1,29 @@
 {
-  "date": "2026-12-24",
-  "generated_at": "2026-12-24T17:04:05.475451-05:00",
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T09:04:27.867121-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 44,
+  "active_scores_count": 24,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "ILMN",
-        "AME",
-        "A",
-        "FTV",
-        "MEOH",
-        "EXPO",
-        "AAPL",
-        "FOX",
-        "ANET",
-        "IR"
+        "DINO",
+        "FDX",
+        "RAL",
+        "DPC",
+        "DAL",
+        "GEN",
+        "PYPL",
+        "DHR",
+        "GXO",
+        "NTAP"
       ]
     },
     "breakout": {
-      "count": 3,
+      "count": 1,
       "tickers": [
-        "PTGX",
-        "DPC",
-        "CVLT"
+        "DPC"
       ]
     },
     "value": {
@@ -47,18 +45,18 @@
   },
   "top_3_overall": [
     {
-      "ticker": "ILMN",
-      "score": 55.0,
+      "ticker": "DINO",
+      "score": 64.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "AME",
-      "score": 49.0,
+      "ticker": "FDX",
+      "score": 57.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "A",
-      "score": 48.0,
+      "ticker": "RAL",
+      "score": 54.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
