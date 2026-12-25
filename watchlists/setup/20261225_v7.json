@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "DPZ",
+        "sector": "Consumer Cyclical",
+        "action": "BUY",
+        "price": 378.61,
+        "entry_zone": "374.36 - 382.86",
+        "SL": 361.63,
+        "TP": 412.58
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "CAR",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 144.66,
+        "entry_zone": "141.20 - 148.12",
+        "SL": 130.84,
+        "TP": 172.3
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "TPG",
+        "sector": "Financial Services",
+        "action": "BUY",
+        "price": 47.4,
+        "entry_zone": "46.43 - 48.37",
+        "SL": 43.53,
+        "TP": 55.14
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "PRCH",
+        "sector": "Financial Services",
+        "action": "BUY",
+        "price": 23.33,
+        "entry_zone": "22.82 - 23.84",
+        "SL": 21.3,
+        "TP": 27.39
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "VRSK",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 215.45,
+        "entry_zone": "212.64 - 218.26",
+        "SL": 204.21,
+        "TP": 237.93
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "OUT",
+        "sector": "Real Estate",
+        "action": "BUY",
+        "price": 34.63,
+        "entry_zone": "34.24 - 35.02",
+        "SL": 33.08,
+        "TP": 37.74
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "MTCH",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 43.28,
+        "entry_zone": "42.65 - 43.91",
+        "SL": 40.77,
+        "TP": 48.3
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "WMG",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 35.6,
+        "entry_zone": "35.22 - 35.98",
+        "SL": 34.07,
+        "TP": 38.66
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "SBAC",
+        "sector": "Real Estate",
+        "action": "BUY",
+        "price": 192.57,
+        "entry_zone": "190.22 - 194.92",
+        "SL": 183.18,
+        "TP": 211.35
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "SHC",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 17.98,
+        "entry_zone": "17.77 - 18.19",
+        "SL": 17.13,
+        "TP": 19.67
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "CNK",
+        "sector": "Communication Services",
+        "action": "BUY",
+        "price": 40.4,
+        "entry_zone": "39.69 - 41.11",
+        "SL": 37.57,
+        "TP": 46.06
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "SPNT",
+        "sector": "Financial Services",
+        "action": "BUY",
+        "price": 26.41,
+        "entry_zone": "25.99 - 26.82",
+        "SL": 24.75,
+        "TP": 29.73
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "TPR",
+        "sector": "Consumer Cyclical",
+        "action": "BUY",
+        "price": 129.44,
+        "entry_zone": "127.21 - 131.68",
+        "SL": 120.49,
+        "TP": 142.87
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "KODK",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 11.12,
+        "entry_zone": "10.72 - 11.53",
+        "SL": 9.5,
+        "TP": 14.38
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "SOLV",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 90.23,
+        "entry_zone": "89.22 - 91.24",
+        "SL": 86.19,
+        "TP": 98.31
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "SATS",
+        "sector": "Financial Services",
+        "action": "WAIT",
+        "price": 82.07,
+        "entry_zone": null,
+        "SL": null,
+        "TP": null
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "CTAS",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 228.32,
+        "entry_zone": "226.05 - 230.60",
+        "SL": 219.22,
+        "TP": 246.52
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "CZR",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 29.7,
+        "entry_zone": "29.62 - 29.78",
+        "SL": 29.36,
+        "TP": 30.38
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "MP",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 42.99,
+        "entry_zone": "41.36 - 44.62",
+        "SL": 36.46,
+        "TP": 56.04
+    },
+    {
+        "date": "2026-12-25 18:00",
+        "symbol": "MSCI",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 654.05,
+        "entry_zone": "648.34 - 659.76",
+        "SL": 631.19,
+        "TP": 699.76
+    }
+]
