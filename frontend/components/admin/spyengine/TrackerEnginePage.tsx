@@ -63,7 +63,7 @@ import { optionLevelList, type OptionLevels } from "@/lib/spyengine/optionLevels
 import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
-import FollowPanel from "@/components/admin/spyengine/FollowPanel";
+import FollowPanel, { type ChefNow } from "@/components/admin/spyengine/FollowPanel";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
@@ -165,7 +165,7 @@ function CommentFeed({ title, items, forming }: { title: string; items: CandleCo
  * En üst bant — sayfanın TEK karar satırı (Takip Sistemi: 15m yön teyidi → 5m tetik → 1R'de yarısı → 15m izleyen stop).
  * Başka hiçbir bölüm yön/işlem hükmü vermez.
  */
-function TopBar({ t, waiting, h1R }: { t: TrackStep | null; waiting: boolean; h1R: number }) {
+function TopBar({ t, waiting, h1R, chef }: { t: TrackStep | null; waiting: boolean; h1R: number; /** BOGA Şef'in sözü: varsa başlık odur, motorun okuması altına iner */ chef?: ChefNow | null }) {
   if (!t) {
     return (
       <div className="rounded-lg border-2 border-slate-600 bg-slate-700/10 px-4 py-2.5 text-[15px] font-semibold text-slate-300">
@@ -173,15 +173,16 @@ function TopBar({ t, waiting, h1R }: { t: TrackStep | null; waiting: boolean; h1
       </div>
     );
   }
-  const col = t.tone === "bull" ? "#22c55e" : t.tone === "bear" ? "#ef4444" : t.tone === "warn" ? "#eab308" : "#94a3b8";
+  const col = chef ? (chef.hold ? "#fb923c" : chef.step === "SAT" ? "#fb7185" : chef.step === "HAZIRLAN" || chef.step === "BEKLE" ? "#eab308" : "#22c55e") : t.tone === "bull" ? "#22c55e" : t.tone === "bear" ? "#ef4444" : t.tone === "warn" ? "#eab308" : "#94a3b8";
   const dcol = t.dir > 0 ? "#4ade80" : t.dir < 0 ? "#f87171" : "#94a3b8";
   return (
     <div className="rounded-lg border-2 px-4 py-2.5" style={{ borderColor: col, backgroundColor: `${col}14` }}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className={`text-[20px] font-black tracking-wide ${t.setup?.status === "ARMED" ? "animate-pulse" : ""}`} style={{ color: col }}>{t.headline}</span>
-        <span className="text-[15px] font-semibold leading-snug text-slate-100">· {t.action}</span>
+        <span className={`text-[20px] font-black tracking-wide ${t.setup?.status === "ARMED" ? "animate-pulse" : ""}`} style={{ color: col }}>{chef ? `ŞEF: ${chef.label} · ${chef.name}` : t.headline}</span>
+        <span className="text-[15px] font-semibold leading-snug text-slate-100">· {chef ? chef.text : t.action}</span>
         <span className="ml-auto font-mono text-[11px] text-slate-500">{t.stageLabel} · son 5m kapanış {t.clock} ET</span>
       </div>
+      {chef && <div className="mt-1 text-[12.5px] leading-snug text-slate-400"><b>Motorun okuması:</b> {t.headline}</div>}
       {!t.pre && (
         <div className="mt-1 text-[13px] leading-snug text-slate-300">
           <b className="text-slate-400">Yön:</b> <b style={{ color: dcol }}>{t.trend}</b> <span className="text-slate-500">(puan {t.score > 0 ? "+" : ""}{t.score}/6,5)</span>
@@ -1555,6 +1556,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const [corrections, setCorrections] = useState<TrackAlert[]>([]);
   /** Erken uyarı: kapanışa ≤ cfg.alertPrewarnSec (180 sn) kala oluşan 5m mum şu anki haliyle kapanırsa motor giriş veriyor mu (2 sn'de bir ön okuma) */
   const prewarnSlot = Math.floor(nowSec / 2);
+  /** v3.69 BOGA Şef'in şu anki sözü (yalnız SPY canlı) */
+  const [chefSay, setChef] = useState<ChefNow | null>(null);
+  const chef = symbol === "SPY" && !replayDate ? chefSay : null;
   const prewarn = useMemo<TrackAlert | null>(() => {
     if (replayDate || !nowSec || !track || !date) return null;
     const cur = m5D.length ? m5D[m5D.length - 1] : null;
@@ -1682,12 +1686,12 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     switch (k) {
       case "karar": return (
         <Fragment key={k}>
+          {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} onChef={setChef} />}
           <MarketBriefPanel brief={brief} />
           {trackCfg.roomRule && <DayStyleStrip t={track} />}
-          {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} />}
           <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
-          <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
-          {prewarn && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
+          <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
+          {prewarn && !chef && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
       case "livecharts": return <LiveCharts key={k} symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} tall />;
@@ -1696,7 +1700,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "livedesk": // v3.58 penceresi: artık kontrat bölümünün sekmesi
       case "contracts": return (
         <Fragment key={k}>
-          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
+          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
           <OvernightPanel symbol={symbol} />
         </Fragment>
       );
@@ -1739,7 +1743,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       )}
       {/* ── Başlık ── */}
       {/* erken uyarı (HAZIRLAN) varken başlık bandı yeşil yanıp söner — yedi motorda aynı */}
-      <header className={`mb-2 flex flex-wrap items-center justify-between gap-2 border-b pb-2 ${prewarn ? "animate-pulse rounded-md border-2 border-green-500 bg-green-500/20 px-2 pt-1 shadow-[0_0_18px_rgba(34,197,94,0.55)]" : "border-[#1c2635]"}`}>
+      <header className={`mb-2 flex flex-wrap items-center justify-between gap-2 border-b pb-2 ${prewarn && !chef?.hold ? "animate-pulse rounded-md border-2 border-green-500 bg-green-500/20 px-2 pt-1 shadow-[0_0_18px_rgba(34,197,94,0.55)]" : "border-[#1c2635]"}`}>
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <h1 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold tracking-tight text-[#eab308]">{symbol} Engine · Takip Sistemi
@@ -1747,7 +1751,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
                 {E.versionLabel} · {E.versionDate.split("-").reverse().join(".")}
               </span>
               <EngineSwitcher current={symbol} />
-              {prewarn && <span className="rounded-md bg-green-500 px-2 py-0.5 text-[11px] font-extrabold text-[#0a0e17]">⚡ ERKEN UYARI · {prewarn.side} · {prewarn.clock}</span>}
+              {prewarn && chef?.hold && <span className="rounded-md bg-orange-400 px-2 py-0.5 text-[11px] font-extrabold text-[#0a0e17]">ŞEF: {chef.label} · {chef.side}</span>}
+              {prewarn && !chef?.hold && <span className="rounded-md bg-green-500 px-2 py-0.5 text-[11px] font-extrabold text-[#0a0e17]">⚡ ERKEN UYARI · {prewarn.side} · {prewarn.clock}</span>}
             </h1>
             <p className="hidden text-[10.5px] text-slate-500 sm:block">
               Ana karar: 15m yön teyidi (VWAP + EMA20) → 5m tetik (VWAP · EMA20 · hacim [yön rengi + RVOL ≥ 1] ya da formasyon){E.cfg.gapCounterBlock && (E.cfg.gapFillRelease ? ` · gap yönüne ters giriş yok (gap dolunca${E.cfg.gapSweepRelease ? " ya da seviye süpürülüp dönüş güçlenince" : ""} kalkar)` : " · gap yönüne ters giriş yok")}{E.cfg.trendDayRelax && " · TREND GÜNÜNDE (VWAP trend yönünde eğimli, fiyat açılışın ve VWAP’ın o tarafında, günün karşı ucundan ≥ "+String(E.cfg.trendDayMoveAtrD).replace(".",",")+" günlük ATR uzakta) o yönde "+(E.cfg.trendDayGates === "gap" ? "gap kapısı" : E.cfg.trendDayGates === "chop" ? "VWAP kesişim/testere kuralları" : "gap kapısı ve VWAP kesişim/testere kuralları")+" uygulanmaz — bunlar yatay/belirsiz gün tedbiri"} · SIÇRAMA: sert hacimli 5m mum (RVOL ≥ 1,5) VWAP + EMA20&apos;yi keserse erken uyarı, sonraki 5m aynı yönde kapanırsa 15m beklenmeden giriş{E.cfg.brkBiasAlign && " (seans öncesi eğilime ters değilse)"} ·12:00 sonrası net trend günü değilse RVOL ≥ 1,5 · kontrat = sabit dolar riski ÷ stop → {fmtR(E.cfg.h1R)}&apos;de yarısı, kalan 15m izleyen stop (tampon {String(E.cfg.trailBufAtr15).replace(".", ",")} ATR15) · {fmtR(E.cfg.earlyExitArmR)} sonrası 2 ters mumda çıkış
@@ -1835,19 +1840,19 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
 
       <div className="flex flex-col gap-1.5">
         {panes ? panes.map(renderPane) : <>
+        {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} onChef={setChef} />}
         <MarketBriefPanel brief={brief} />
         {trackCfg.roomRule && <DayStyleStrip t={track} />}
-        {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} />}
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
         <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
-        <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} />
-        {prewarn && (
+        <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
+        {prewarn && !chef && (
           <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>
         )}
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
-        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
+        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
 
         {/* ── v3.27 Gece gözlemi: 14:00–15:50 CALL + PUT 3DTE kaydı (yön önerisi yok) ── */}
         <OvernightPanel symbol={symbol} />

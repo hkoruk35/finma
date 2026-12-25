@@ -1,5 +1,9 @@
 /**
- * BOGA CANLI TAKİP — karar kuralları (saf). KULLANICI TALEBİ (2026-12-24): "sanki ben takip ediyormuşum gibi" — uyarıdan kapanışa kadar
+ * BOGA ŞEF — karar kuralları (saf). KULLANICI TALEBİ (2026-12-24): "bu şef hem karar verecek hem de yönetecek" — uyarıdan kapanışa kadar
+ * DİRENÇ (zones.ts): yönün önünde 0,5 ATR5 içinde ≥2 bağımsız seviye varsa tetikte ALINMAZ → KIRILIM beklenir (1m kapanış bölgeyi 0,15 ATR5 aşmalı),
+ *   30 dk'da kırılmazsa PAS. Alıştan sonra güçlü bölgenin önünde toplam 5 dk kalan işlem kâra geçer geçmez (+%2) kapatılır.
+ *   Ölçüm (144 işlem, model prim): bu kurallarla +$3163, onlarsız +$3121 (IV×1: 2954 / 2945) → toplam kâr AYNI, işlem 144 → 135, gerçek primli 21 işlem +$57.
+ *   Prim iki katına çıktıysa kovalanmaz (sınırsız +$3434 ama fark 2 işlemden). Kırılım payı 0–0,35 ATR arasında sonuç aynı; 0,75 ATR'lik geniş bölge zararlı ($2583); her yatayda çıkmak zararlı.
  * tek işlemi izler ve her an TEK sıradaki adımı söyler:
  *   HAZIRLAN → BEKLE (tetikten sonra ters fitil) → AL (dipten dönüş) → TUT → +%20: SAT ya da TAŞI (kâr +%10'da korunur) → BİTTİ
  * Okuma: 1m, 5m, 15m mumlarında aynı anda mum yönü, EMA8/20, VWAP, RSI; ayrıca VIX. Fiyat: gerçek Tradier alış/satışı.
@@ -10,6 +14,7 @@
  */
 import { bucketAggregate, ema, lastNum, rsi, sessionVwap, isRthBar, type Bar } from "./core";
 import type { OptSide } from "./optionPick";
+import { zoneAhead, type Level, type Zone } from "./zones";
 
 export const FOLLOW_CFG = {
   /** karar aralığı (sn) — kullanıcı kuralı */
@@ -29,6 +34,21 @@ export const FOLLOW_CFG = {
   maxPct: 1,
   /** taşımak için onaylayan okuma payı */
   strong: 0.7,
+  /** DİRENÇ: yönün önünde bu kadar ATR5 içinde en az zoneN bağımsız seviye üst üste ise güçlü bölgedir */
+  zoneAtr: 0.5,
+  zoneN: 2,
+  /** bölgenin hemen arkasındaki seviyeler (aralık ≤ chainAtr) de bölgeye katılır, en çok chainMax ATR5 uzağa kadar */
+  chainAtr: 0.35,
+  chainMax: 1.5,
+  /** kırılım sayılması için 1m kapanış bölgeyi bu kadar ATR5 aşmalı (birkaç sentlik sahte kırılım sayılmaz) */
+  breakAtr: 0.15,
+  /** kırılım en çok bu kadar beklenir, gelmezse işlem PAS geçilir */
+  breakSec: 1800,
+  /** kırılımda prim tetiğin bu kadar üstündeyse kovalamaz, PAS geçer */
+  chasePct: 1,
+  /** alıştan sonra güçlü bölgenin önünde bu kadar kalan işlem takılmıştır: kâr stuckPct olunca kapatılır */
+  stuckSec: 300,
+  stuckPct: 0.02,
 } as const;
 
 export interface TfRead { tf: "1m" | "5m" | "15m"; candle: number; ema: number; vwap: number; rsi: number; rsiVal: number | null }
@@ -57,8 +77,25 @@ export function readFollow(m1: Bar[], side: OptSide, vixMove: number | null): Fo
   return { tfs, vix, yes, no, total, score: yes / total };
 }
 
-export type FollowPhase = "HAZIRLAN" | "BEKLE" | "TUT" | "TAŞI" | "BİTTİ";
-export type FollowStep = "HAZIRLAN" | "BEKLE" | "AL" | "TUT" | "TAŞI" | "SAT";
+/** brk: 1m mum bunun ötesinde kapanınca bölge kırılmış sayılır */
+export interface StrongZone extends Zone { brk: number }
+/** Yönün önündeki güçlü direnç (CALL) / destek (PUT); yoksa null. atr5: 5m ATR */
+export function strongZone(levels: Level[], px: number, side: OptSide, atr5: number): StrongZone | null {
+  const C = FOLLOW_CFG, d = side === "CALL" ? 1 : -1, z = zoneAhead(levels, px, d, C.zoneAtr * atr5, 0);
+  if (!z || z.n < C.zoneN) return null;
+  const out: StrongZone = { ...z, brk: 0, levels: [...z.levels] };
+  for (const l of levels.filter((x) => (x.px - (d > 0 ? z.hi : z.lo)) * d > 0).sort((a, b) => (a.px - b.px) * d)) {
+    const top = d > 0 ? out.hi : out.lo;
+    if ((l.px - top) * d > C.chainAtr * atr5 || (l.px - px) * d > C.chainMax * atr5) break;
+    if (d > 0) out.hi = l.px; else out.lo = l.px;
+    out.levels.push(l); out.n++;
+  }
+  out.brk = Math.round(((d > 0 ? out.hi : out.lo) + d * C.breakAtr * atr5) * 100) / 100;
+  return out;
+}
+
+export type FollowPhase = "HAZIRLAN" | "KIRILIM" | "BEKLE" | "TUT" | "TAŞI" | "BİTTİ";
+export type FollowStep = "HAZIRLAN" | "KIRILIM" | "PAS" | "BEKLE" | "AL" | "TUT" | "TAŞI" | "SAT";
 export interface FollowEvent { t: number; step: FollowStep; prem: number | null; under: number | null; text: string }
 export interface Follow {
   id: string; date: string; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
@@ -67,6 +104,9 @@ export interface Follow {
   buy: { t: number; prem: number; under: number | null; why: string } | null;
   hi: number; lo: number; floor: number | null;
   out: { t: number; prem: number; pct: number; under: number | null; why: string } | null;
+  /** tetikte yönün önünde duran güçlü bölge: kırılmadan alınmaz */ zone?: StrongZone | null;
+  /** alıştan sonra güçlü bölgenin önünde geçen süre (sn) */ stuck?: number;
+  /** alınmadan bırakıldıysa */ pass?: { t: number; why: string } | null;
   /** son karar anı (30 sn aralık) */ checkAt: number;
   say: string; events: FollowEvent[];
 }
@@ -77,7 +117,11 @@ export const fmtPct = (v: number) => `${v >= 0 ? "+" : "−"}%${Math.abs(Math.ro
 export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty" | "trigAt">): Follow =>
   ({ ...x, trig: null, phase: "BEKLE", low: null, lowAt: null, dip: false, prev: null, buy: null, hi: 0, lo: 0, floor: null, out: null, checkAt: 0, say: "", events: [] });
 
-export interface FollowTick { t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu */ endAt: number }
+export interface FollowTick { t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu */ endAt: number; /** son KAPANAN 1m mumun kapanışı */ c1?: number | null; /** şu an yönün önündeki güçlü bölge */ ahead?: StrongZone | null }
+
+const px2 = (v: number) => v.toFixed(2).replace(".", ",");
+/** "740,00–740,24 direnci (740 yuvarlak, pivot R2, 1.12 zirvesi)" */
+export const zoneText = (z: Zone, side: OptSide) => `${z.hi - z.lo < 0.005 ? px2(z.hi) : `${px2(z.lo)}–${px2(z.hi)}`} ${side === "CALL" ? "direnci" : "desteği"} (${z.levels.map((l) => l.text).slice(0, 4).join(", ")})`;
 
 /** Her fiyatta çağrılır. Hedef ve kâr koruma anında, diğer kararlar 30 sn'de bir verilir. f'yi günceller, yeni adım varsa döndürür. */
 export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
@@ -85,6 +129,32 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
   const ev = (step: FollowStep, prem: number, text: string) => { const e = { t: k.t, step, prem, under: k.under, text }; f.events.push(e); f.say = text; return e; };
   if (f.phase === "BİTTİ" || f.phase === "HAZIRLAN") return null;
   const due = k.t - f.checkAt >= C.checkSec;
+
+  if (f.phase === "KIRILIM" || (f.phase === "BEKLE" && f.trig == null && k.ahead)) {
+    const d = f.side === "CALL" ? 1 : -1, word = d > 0 ? "üstünde" : "altında";
+    if (f.trig == null) {
+      f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt; f.zone = k.ahead as StrongZone; f.phase = "KIRILIM";
+      return ev("KIRILIM", k.ask, `Tetik geldi ama fiyat ${zoneText(f.zone, f.side)} önünde. Alma: 1m kapanış ${px2(f.zone.brk)} ${word} olursa alınır`);
+    }
+    if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }
+    if (!due) return null;
+    f.checkAt += Math.floor((k.t - f.checkAt) / C.checkSec) * C.checkSec;
+    const z = f.zone as StrongZone, e = z.brk, left = C.breakSec - (k.t - f.trigAt);
+    if (k.c1 != null && k.under != null && (k.c1 - e) * d > 0 && (k.under - e) * d > 0) {
+      if (k.ask > f.trig * (1 + C.chasePct)) {
+        const why = `Bölge kırıldı ama prim ${usd(k.ask)}, tetiktekinin (${usd(f.trig)}) iki katından pahalı: kovalanmadı`;
+        f.pass = { t: k.t, why }; f.phase = "BİTTİ"; return ev("PAS", k.ask, why);
+      }
+      f.buy = { t: k.t, prem: k.ask, under: k.under, why: "kırılım" }; f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.stuck = 0;
+      return ev("AL", k.ask, `${usd(k.ask)} · 1m mum ${px2(e)} ${word} kapandı, bölge kırıldı`);
+    }
+    if (left <= 0 || k.t >= k.endAt) {
+      const why = left <= 0 ? `${px2(e)} ${C.breakSec / 60} dakikada kırılmadı, işlem alınmadı` : "Bölge kırılmadan motor işlemi bitirdi, alınmadı";
+      f.pass = { t: k.t, why }; f.phase = "BİTTİ"; return ev("PAS", k.ask, why);
+    }
+    f.say = `${zoneText(z, f.side)} kırılmadı. 1m kapanış ${px2(e)} ${word} bekleniyor (${Math.ceil(left / 60)} dk)`;
+    return null;
+  }
 
   if (f.phase === "BEKLE") {
     if (f.trig == null) { f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt; return ev("BEKLE", k.ask, `Tetik geldi. Hemen alma: ters fitil bekleniyor (en çok ${C.waitSec / 60} dk)`); }
@@ -124,8 +194,18 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     return sell(k.bid, fast ? "+%20 hedef; momentum taşımaya yetmiyor" : "+%20 hedef");
   }
   if (k.t >= k.endAt) return sell(k.bid, "gün sonu, hedefe ulaşmadı");
+  const stuck = (f.stuck ?? 0) >= C.stuckSec && !!f.zone;
+  if (stuck && g >= C.stuckPct) return sell(k.bid, `${zoneText(f.zone as StrongZone, f.side)} önünde takıldı, kâra geçince kapatıldı`);
   if (due) {
+    const d = f.side === "CALL" ? 1 : -1;
+    if (f.zone && k.c1 != null && (k.c1 - f.zone.brk) * d > 0) f.stuck = 0; // bölge gerçekten kırıldı
+    f.stuck = k.ahead ? (f.stuck ?? 0) + Math.min(60, k.t - f.checkAt) : f.stuck ?? 0;
     f.checkAt = k.t;
+    if (k.ahead) f.zone = k.ahead;
+    if (f.zone && f.stuck >= C.stuckSec) {
+      f.say = `${fmtPct(g)} · ${zoneText(f.zone, f.side)} önünde takıldı. Kâra geçer geçmez sat`;
+      return null;
+    }
     const r = k.read;
     f.say = !r ? `Tut ${fmtPct(g)}` : r.score >= C.strong ? `Tut ${fmtPct(g)} · trend onaylıyor (${r.yes}/${r.total})` : r.no > r.yes ? `Tut ${fmtPct(g)} · DİKKAT, okumaların çoğu ters (${r.no}/${r.total})` : `Tut ${fmtPct(g)} · yön kararsız (${r.yes}/${r.total})`;
   }

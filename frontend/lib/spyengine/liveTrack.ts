@@ -15,7 +15,7 @@ import { mergeHourly } from "./setup15";
 import { trackerRead, trackPrewarnLive, type TrackAlert, type TrackInput, type TrackRead, type TrackTrade } from "./tracker";
 
 export interface TrackFeed { m1: Bar[]; prevClose: number | null; hist5: Bar[]; h1: Bar[] }
-export interface LiveTrack { read: TrackRead | null; date: string; /** son 1m mumun başlangıcı */ lastM1: number | null; /** motora verilen girdi (erken uyarı için) */ inp?: TrackInput }
+export interface LiveTrack { read: TrackRead | null; date: string; /** son 1m mumun başlangıcı */ lastM1: number | null; /** motora verilen girdi (erken uyarı için) */ inp?: TrackInput; /** geçmiş 5m mumlar (direnç seviyeleri için) */ hist5?: Bar[] }
 
 let rvolCache: { key: string; value: ReturnType<typeof rvolBaseline> } | null = null;
 let last: { sig: string; read: TrackRead } | null = null;
@@ -59,5 +59,5 @@ export async function liveTrackSpy(nowSec = Math.floor(Date.now() / 1000)): Prom
   if (!raw.m1.length) throw new Error(raw.errors[0] ?? "1m veri yok");
   if (!hist.bars.length) throw new Error("hacim geçmişi yok");
   const b = overlayLiveTick("SPY", raw, nowSec);
-  return trackFrom({ m1: b.m1, prevClose: b.previousClose, hist5: hist.bars, h1: h1.bars.filter(isRthBar) }, nowSec);
+  return { ...trackFrom({ m1: b.m1, prevClose: b.previousClose, hist5: hist.bars, h1: h1.bars.filter(isRthBar) }, nowSec), hist5: hist.bars };
 }

@@ -15,6 +15,7 @@
  * Zincir: /api/admin/engine/{SEMBOL}/optladder (10 sn'de bir sorulur; SPY Tradier 8 sn önbellek, diğerleri Yahoo 60 sn). Zincir yoksa model (gerçekleşen oynaklık).
  */
 
+import type { ChefNow } from "@/components/admin/spyengine/FollowPanel";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Bar } from "@/lib/spyengine/core";
 import { nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/core";
@@ -156,8 +157,10 @@ function TpBoxes({ r }: { r: OptRec }) {
 interface PremFeed { contracts: Record<string, { bars: PremBar[]; quote: { bid: number | null; ask: number | null; last: number | null } | null }> }
 
 export default function ContractPanel({
-  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, onAlarm, onRecs, onPopLive,
+  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, chef, onAlarm, onRecs, onPopLive,
 }: {
+  /** v3.69 BOGA Şef'in şu anki sözü (yalnız SPY canlı): varsa durum satırı onu gösterir */
+  chef?: ChefNow | null;
   symbol: string;
   track: TrackRead | null;
   cfg: TrackCfg;
@@ -421,6 +424,7 @@ export default function ContractPanel({
   const pwLeft = prewarn ? Math.max(0, prewarn.t + 300 - nowSec) : null;
   const pwGone = !prewarn && lastPw && nowSec < lastPw.t + 300 ? lastPw : null;
   const stage: { cls: string; text: string } | null = !ctx ? null
+    : chef ? { cls: chef.hold ? "border-orange-400 bg-orange-500/15 text-orange-200" : chef.step === "AL" ? "animate-pulse border-green-400 bg-green-500/20 text-green-200" : "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `ŞEF · ${chef.label} · ${chef.name} · ${chef.text}` }
     : prewarn ? { cls: "animate-pulse border-green-400 bg-green-500/20 text-green-200", text: `⚡ ERKEN UYARI · ${prewarn.side} · 5m böyle kapanırsa ${prewarn.clock}'de TETİK — emri şimdi hazırla · kapanışa ${pwLeft} sn` }
     : pwGone && !cur?.pos ? { cls: "border-slate-500/60 bg-slate-500/10 text-slate-300", text: `Erken uyarı geri çekildi (${pwGone.side} · ${pwGone.clock}) — mum koşulu bozdu, emri gönderme; kapanışı bekle` }
     : cur?.pos ? { cls: "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `AÇIK ${cur.pos.side} — opsiyon takibi aşağıda` }
