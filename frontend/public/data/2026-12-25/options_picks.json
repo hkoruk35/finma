@@ -1,7 +1,7 @@
 {
   "version": "v243",
   "date": "2026-12-25",
-  "generated_at": "2026-12-25T04:02:04.709890-05:00",
+  "generated_at": "2026-12-25T08:02:06.498260-05:00",
   "vix": 14.819999694824219,
   "dte_range": "21-45",
   "atm_strikes": 5,
@@ -26,7 +26,7 @@
     "spy_gap_down": false
   },
   "universe_size": 835,
-  "scan_duration_sec": 121.32903027534485,
+  "scan_duration_sec": 123.60506939888,
   "total_candidates": 52,
   "picks": [
     {
