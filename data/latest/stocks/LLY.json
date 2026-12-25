@@ -2,7 +2,7 @@
   "ticker": "LLY",
   "company": "Eli Lilly and Company",
   "date": "2026-12-25",
-  "generated_at": "2026-12-25T04:47:17.066Z",
+  "generated_at": "2026-12-25T22:27:09.223Z",
   "sector": "Healthcare",
   "industry": "Drug Manufacturers - General",
   "price": {
@@ -60,7 +60,7 @@
     "market_cap": 1202336563200,
     "revenue_growth_ttm": 0.386,
     "fcf_yield": 0.007771284891421657,
-    "institutional_ownership_pct": 0.85747004,
+    "institutional_ownership_pct": 0.85746,
     "dividend_rate": 7.96,
     "dividend_yield": 0.0058999998
   },

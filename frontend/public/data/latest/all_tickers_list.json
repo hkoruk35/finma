@@ -363,6 +363,50 @@
       "change_pct": 0.7,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 50.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CHDN",
+      "company": "CHDN",
+      "sector": "Consumer Cyclical",
+      "master_score": 50.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 96.1500015258789,
+      "change_pct": 3.22,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "CDW",
+      "company": "CDW",
+      "sector": "Technology",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 188.05999755859375,
+      "change_pct": 1.73,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "MTCH",
+      "company": "MTCH",
+      "sector": "Communication Services",
+      "master_score": 39.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 43.279998779296875,
+      "change_pct": 2.0,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 39.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "GWW",
+      "company": "GWW",
+      "sector": "Industrials",
+      "master_score": 37.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 1433.1600341796875,
+      "change_pct": 0.48,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.0 | System: TREND_CONT"
     }
   ]
 }
