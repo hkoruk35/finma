@@ -1,11 +1,47 @@
 {
-  "generated_at": "2026-12-24T17:04:06.241150-05:00",
+  "generated_at": "2026-12-25T09:04:28.235893-05:00",
   "picks": [
     {
       "ticker": "ANF",
       "sector": "Consumer Cyclical",
       "date_added": "2026-12-24",
       "score": 42.5
+    },
+    {
+      "ticker": "WOR",
+      "sector": "Industrials",
+      "date_added": "2026-12-25",
+      "score": 41.0
+    },
+    {
+      "ticker": "TPR",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-25",
+      "score": 37.5
+    },
+    {
+      "ticker": "ANET",
+      "sector": "Technology",
+      "date_added": "2026-12-25",
+      "score": 36.0
+    },
+    {
+      "ticker": "ESRT",
+      "sector": "Real Estate",
+      "date_added": "2026-12-25",
+      "score": 35.5
+    },
+    {
+      "ticker": "BCO",
+      "sector": "Industrials",
+      "date_added": "2026-12-25",
+      "score": 30.0
+    },
+    {
+      "ticker": "FTNT",
+      "sector": "Technology",
+      "date_added": "2026-12-25",
+      "score": 26.5
     }
   ]
 }
