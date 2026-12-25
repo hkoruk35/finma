@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
 import { atr, bucketAggregate, isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { ENGINES } from "./engines";
-import { newFollow, readFollow, readTrend, stepFollow, strongZone, type Follow, type FollowRead, type StrongZone, type TrendRead } from "./follow";
+import { newFollow, readFollow, stepFollow, strongZone, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -26,18 +26,18 @@ const STALE_SEC = 30;
 
 export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string; /** yönün önündeki güçlü direnç/destek: varsa kırılmadan alınmaz */ zone: StrongZone | null }
 interface Mem {
-  date: string; items: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; readAt: number; /** taşıma kararı: 15m ve günlük trend */ trend: Partial<Record<OptSide, TrendRead>>;
+  date: string; items: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; readAt: number;
   seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; /** gün başı seviyeleri */ lv: Level[]; lvAt: number; err: string | null; timer?: NodeJS.Timeout;
 }
 const G = globalThis as typeof globalThis & { __bogaFollow?: Mem };
-const M = (G.__bogaFollow ??= { date: "", items: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, readAt: 0, trend: {}, seen: {}, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
+const M = (G.__bogaFollow ??= { date: "", items: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, readAt: 0, seen: {}, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
 const sec = () => Math.floor(Date.now() / 1000);
 
 async function ensure(date: string): Promise<void> {
   if (M.date === date) return;
   const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + date).maybeSingle();
   if (error) throw new Error(`takip kaydı okunamadı: ${error.message}`);
-  Object.assign(M, { date, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, vix: [], read: {}, trend: {}, seen: {}, lv: [], lvAt: 0 });
+  Object.assign(M, { date, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, vix: [], read: {}, seen: {}, lv: [], lvAt: 0 });
 }
 async function save(): Promise<void> {
   const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + M.date, value: { date: M.date, items: M.items }, updated_at: new Date().toISOString() }, { onConflict: "key" });
@@ -61,6 +61,9 @@ function ahead(side: OptSide, t: number): StrongZone | null {
 }
 /** son kapanan 1m mumun kapanışı (90 sn'den eskiyse yok sayılır) */
 const lastClose = (t: number) => { const b = barsOf("SPY").filter((x) => x.time + 60 <= t).at(-1); return b && t - b.time - 60 < 90 ? b.close : null; };
+
+/** son KAPANAN 5m mumun ucu (bugün, seans içi); 5 dakikalık mumun en az 4 dakikası gelmediyse yok sayılır */
+const last5 = (t: number) => { const s = Math.floor((t - 2) / 300) * 300, b = barsOf("SPY").filter((x) => x.time >= s - 300 && x.time < s && isRthBar(x)); return b.length < 4 ? null : { high: Math.max(...b.map((x) => x.high)), low: Math.min(...b.map((x) => x.low)) }; };
 
 /** motoru okur: yeni tetik → takip aç, açık takiplerin bitişini güncelle, erken uyarıda kontratı seç */
 async function engine(now: number, ends: Map<string, number>): Promise<void> {
@@ -106,14 +109,13 @@ async function tick(): Promise<void> {
     if (l && t - l.time < 150 && m1.length > 300) {
       const old = M.vix.filter((x) => x[0] <= t - 840).at(-1) ?? null, move = v && old ? (v / old[1] - 1) * 100 : null;
       M.read = { CALL: readFollow(m1, "CALL", move), PUT: readFollow(m1, "PUT", move) }; M.readAt = t;
-      M.trend = { CALL: readTrend(m1, "CALL", t), PUT: readTrend(m1, "PUT", t) };
-    } else { M.read = {}; M.trend = {}; }
+    } else M.read = {};
     const ok = (o: string) => { const x = q[o]; return x?.bid != null && x.ask != null && x.bid > 0 && x.ask >= x.bid && t - x.t <= STALE_SEC ? { bid: x.bid, ask: x.ask } : null; };
     if (M.warn && M.warn.first == null) M.warn.first = ok(M.warn.occ)?.ask ?? null;
     for (const f of live) {
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
-      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, trend: M.trend[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, b5: last5(t), endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
       if (e) { M.dirty = true; console.log(`[takip] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }
