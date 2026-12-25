@@ -1,8 +1,8 @@
 {
   "ticker": "BEP",
   "company": "Brookfield Renewable Partners L.P.",
-  "date": "2026-12-24",
-  "generated_at": "2026-12-24T19:04:41.451Z",
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T18:07:57.930Z",
   "sector": "Utilities",
   "industry": "Utilities - Renewable",
   "price": {
@@ -15,11 +15,11 @@
     "change_pct_1w": -0.3455195320081443,
     "change_pct_1m": 3.2210017010842704,
     "change_pct_1y": 26.175720835923517,
-    "volume": 1383769,
-    "avg_volume_30d": 42016769
+    "volume": 9731100,
+    "avg_volume_30d": 50364100
   },
   "scores": {
-    "master_score": 77,
+    "master_score": 73,
     "technical_score": 100,
     "fundamental_score": 40.1,
     "momentum_score": 84,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 1.11,
     "atr_pct": 3.2,
-    "rvol": 1.4304101774222575,
+    "rvol": 2.187772639638155,
     "52w_high": 38.119998931884766,
     "52w_low": 26.709999084472656
   },
@@ -62,7 +62,7 @@
     "fcf_yield": -0.4336517287258099,
     "institutional_ownership_pct": 0.64656997,
     "dividend_rate": 1.57,
-    "dividend_yield": 0.0432
+    "dividend_yield": 0.045300003
   },
   "scores_detail": {
     "entry_range_low": 33.66,
@@ -83,7 +83,7 @@
     "stop_rationale": "Hesaplanan stop-loss seviyesi $32.88 olarak belirlenmiştir. Fiyatın EMA50 ($32.58) veya günlük VWAP ($35.47) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
     "rationale_vwap": "Fiyat gün içi VWAP'ın ($35.47) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
-    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.4x) — standart piyasa katılımı gözleniyor.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 2.2 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
     "rationale_rsi": "RSI 56 seviyesinde pozitif momentumu destekliyor."
   }
 }
