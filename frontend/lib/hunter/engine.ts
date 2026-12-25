@@ -13,7 +13,7 @@
 import { atr, bucketAggregate, ema, isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "1.0";
+export const HUNTER_VERSION = "1.1";
 export const HUNTER_VERSION_DATE = "2026-12-24";
 export const HSYMS = ["SPY", "QQQ", "IWM"] as const;
 export type HSym = (typeof HSYMS)[number];

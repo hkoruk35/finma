@@ -66,6 +66,12 @@ async function ensure(now: number): Promise<{ st: HState; day: Day }> {
   return { st: M.st, day: M.day as Day };
 }
 
+/** Her endeksin ayrı hesabı: tüm günlerin kapanan işlemleri (simülasyon ya da gerçek, hangisi açıksa) */
+function accounts(env: HState["env"]) {
+  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === env);
+  return Object.fromEntries(HSYMS.map((s) => [s, statOf(all.filter((t) => t.sym === s), HUNTER_FEE)])) as Record<HSym, ReturnType<typeof statOf>>;
+}
+
 /** Tek kontrat aşaması: son 50 kapanan işlem net artıda mı (masraf dahil) */
 function proof() {
   const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim"), s = statOf(all.slice(-RULES.proveTrades), HUNTER_FEE);
@@ -199,7 +205,7 @@ export async function hunterView() {
   const now = sec(), { st, day } = await lock(() => ensure(now));
   const syms = Object.fromEntries(HSYMS.map((s) => [s, { px: M.q[s]?.last ?? barsOf(s).at(-1)?.close ?? null, read: M.read[s] ?? null, gate: st.on ? gateOf(s, day.trades, now) : "Hunter kapalı", bar: barsOf(s).at(-1)?.time ?? null }]));
   return {
-    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, proof: proof(), liveReady: PROD && !!deskToken("live"),
+    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, proof: proof(), accounts: accounts(st.env), liveReady: PROD && !!deskToken("live"),
     feed: { ...feedInfo(), quoteAt: M.qAt, error: M.err }, syms, trades: day.trades, live: Object.fromEntries(day.trades.filter((t) => !t.out).map((t) => [t.id, M.q[t.occ]?.bid ?? null])),
     log: day.log.slice(-120), date: day.date,
   };

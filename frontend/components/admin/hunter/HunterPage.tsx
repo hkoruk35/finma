@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
-import { HSYMS, pctOf, RULES, slPx, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
+import { HSYMS, pctOf, RULES, slPx, statOf, tpPx, usdOf, type HSym, type HTrade } from "@/lib/hunter/engine";
 import type { HunterAct, HView } from "@/lib/hunter/store";
 import { nyClock } from "@/lib/spyengine/core";
 import { LIVE_WORD } from "@/lib/spyengine/orderDesk";
@@ -24,6 +24,51 @@ function Stat({ k, v, c }: { k: string; v: string; c?: string }) {
   return <div><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[17px] font-semibold ${c ?? "text-slate-100"}`}>{v}</div></div>;
 }
 
+const FILTERS = ["Tümü", ...HSYMS] as const;
+type Filter = (typeof FILTERS)[number];
+const TH = "px-2 py-1.5 text-right font-semibold first:px-3 first:text-left";
+const TD = "px-2 py-1.5 text-right font-mono first:px-3 first:text-left first:font-sans first:font-semibold";
+
+/** Endeks hesapları: her endeks kendi satırında (bugün + tüm günler). Satıra tıklayınca sayfa o endekse süzülür. */
+function Accounts({ v, filter, pick }: { v: View; filter: Filter; pick: (f: Filter) => void }) {
+  const rows = HSYMS.map((s) => { const day = v.trades.filter((t) => t.sym === s); return { s, day: statOf(day, v.fee), open: day.filter((t) => !t.out).length, all: v.accounts[s] }; });
+  return (
+    <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
+      <h2 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">Endeks hesapları</h2>
+      <table className="w-full min-w-[760px] text-[12.5px] text-slate-300">
+        <thead><tr className="text-slate-400"><th className={TH}>Endeks</th><th className={TH}>Bugün işlem</th><th className={TH}>Açık</th><th className={TH}>Kazanan</th><th className={TH}>+%20</th><th className={TH}>Stop</th><th className={TH}>Bugün net</th><th className={TH}>Toplam işlem</th><th className={TH}>Toplam kazanan</th><th className={TH}>Toplam net</th></tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={r.s} onClick={() => pick(filter === r.s ? "Tümü" : r.s)} className={`cursor-pointer border-t border-[#151c28] hover:bg-white/5 ${filter === r.s ? "bg-emerald-500/10" : ""}`}>
+            <td className={TD}>{r.s}</td><td className={TD}>{r.day.n + r.open}</td><td className={TD}>{r.open}</td><td className={TD}>{r.day.n ? `${r.day.win} / ${r.day.n}` : "—"}</td><td className={TD}>{r.day.tp}</td><td className={TD}>{r.day.stop}</td>
+            <td className={`${TD} font-bold ${color(r.day.net)}`}>{r.day.n ? money(r.day.net) : "—"}</td><td className={TD}>{r.all.n}</td><td className={TD}>{r.all.n ? `%${Math.round((100 * r.all.win) / r.all.n)}` : "—"}</td><td className={`${TD} font-bold ${color(r.all.net)}`}>{r.all.n ? money(r.all.net) : "—"}</td>
+          </tr>))}</tbody>
+      </table>
+    </section>
+  );
+}
+
+function Closed({ title, rows, fee }: { title: string; rows: HTrade[]; fee: number }) {
+  const s = statOf(rows, fee);
+  return (
+    <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
+      <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">{title}
+        {s.n > 0 && <span className="text-[12.5px] font-normal text-slate-400">{s.n} işlem · {s.win} kazanan · +%20: {s.tp} · stop: {s.stop} · net <b className={`font-mono ${color(s.net)}`}>{money(s.net)}</b></span>}
+      </h2>
+      {rows.length ? <table className="w-full min-w-[900px] text-[12.5px] text-slate-300">
+        <thead><tr className="text-left text-slate-400"><th className="px-3 py-1.5">Kontrat</th><th className="px-2">Giriş</th><th className="px-2">Çıkış</th><th className="px-2">Prim</th><th className="px-2">Sonuç</th><th className="px-2">En iyi / en kötü</th><th className="px-2">Neden</th></tr></thead>
+        <tbody>{rows.map((t) => { const g = pctOf(t, t.out!.px); return (
+          <tr key={t.id} className="border-t border-[#151c28]">
+            <td className={`px-3 py-1.5 font-semibold ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{contract(t)}{t.mode === "live" && <span className="ml-1 text-rose-200">GERÇEK</span>}</td>
+            <td className="px-2 font-mono">{nyClock(t.at, true)}</td><td className="px-2 font-mono">{nyClock(t.out!.at, true)}</td>
+            <td className="px-2 font-mono">{t.entry.toFixed(2)} → {t.out!.px.toFixed(2)}</td>
+            <td className={`px-2 font-mono font-bold ${color(g)}`}>{pct1(g)} · {money(usdOf(t))}</td>
+            <td className="px-2 font-mono text-slate-400">{pct1(pctOf(t, t.hi))} / {pct1(pctOf(t, t.lo))}</td>
+            <td className="px-2"><b className="text-slate-100">{t.out!.why}</b> <span className="text-slate-400">{t.out!.text}</span></td>
+          </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Bugün kapanan işlem yok.</p>}
+    </section>
+  );
+}
+
 export default function HunterPage() {
   const [v, setV] = useState<View | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -32,6 +77,7 @@ export default function HunterPage() {
   const [note, setNote] = useState<string | null>(null);
   const [link, setLink] = useState(false);
   const [word, setWord] = useState("");
+  const [filter, setFilter] = useState<Filter>("Tümü");
 
   const load = useCallback(async () => {
     try {
@@ -55,7 +101,9 @@ export default function HunterPage() {
   };
 
   const open = v?.trades.filter((t) => !t.out) ?? [], done = (v?.trades.filter((t) => t.out) ?? []).sort((a, b) => b.out!.at - a.out!.at);
-  const s = v ? statOf(done, v.fee) : null;
+  const syms: readonly HSym[] = filter === "Tümü" ? HSYMS : [filter];
+  const inF = (x: { sym: HSym | null }) => filter === "Tümü" || x.sym === filter;
+  const shownOpen = open.filter(inF), s = v ? statOf(done.filter(inF), v.fee) : null;
   const stale = !!v && open.length > 0 && v.now - v.feed.quoteAt > 20;
   return (
     <div className="mx-auto flex max-w-[1500px] flex-col gap-3 p-3 text-slate-200 md:p-4">
@@ -80,20 +128,25 @@ export default function HunterPage() {
       {!v && !err && <p className="text-[13px] text-slate-400">Yükleniyor…</p>}
 
       {v && s && tab === "Hunter" && <>
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Endeks filtresi">
+          <span className="text-[12.5px] text-slate-400">Göster:</span>
+          {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-md border px-3 py-1 text-[12.5px] font-semibold ${filter === f ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-[#2a3648] text-slate-300 hover:bg-white/5"}`}>{f}</button>)}
+        </div>
         <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-[#1c2635] bg-[#0b1019] px-4 py-3">
-          <Stat k="Bugünkü işlem / hedef" v={`${v.trades.length} / ${RULES.dayGoal}`} />
+          <Stat k={filter === "Tümü" ? "Bugünkü işlem / hedef" : `${filter} bugünkü işlem`} v={filter === "Tümü" ? `${v.trades.length} / ${RULES.dayGoal}` : String(v.trades.filter(inF).length)} />
           <Stat k="Net (bugün)" v={money(s.net)} c={color(s.net)} />
           <Stat k="Kazanan" v={s.n ? `${s.win} / ${s.n}` : "—"} />
           <Stat k="+%20 hedef" v={String(s.tp)} />
           <Stat k="Stop" v={String(s.stop)} />
-          <Stat k={`Test aşaması (${v.proof.need} işlem)`} v={`${Math.min(v.proof.n, v.proof.need)} / ${v.proof.need}`} />
+          <Stat k={`Test aşaması (${v.proof.need} işlem, üçü birlikte)`} v={`${Math.min(v.proof.n, v.proof.need)} / ${v.proof.need}`} />
           <Stat k="Test neti" v={money(v.proof.net)} c={color(v.proof.net)} />
         </div>
-        <div className="grid gap-2 lg:grid-cols-3">{HSYMS.map((x) => <ReadCard key={x} s={x} v={v} />)}</div>
+        <Accounts v={v} filter={filter} pick={setFilter} />
+        <div className={`grid gap-2 ${filter === "Tümü" ? "lg:grid-cols-3" : ""}`}>{syms.map((x) => <ReadCard key={x} s={x} v={v} />)}</div>
 
         <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
           <h2 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">Açık işlemler</h2>
-          {open.length ? <table className="w-full min-w-[820px] text-[12.5px]"><tbody>{open.map((t) => { const bid = v.live[t.id], g = bid == null ? null : pctOf(t, bid); return (
+          {shownOpen.length ? <table className="w-full min-w-[820px] text-[12.5px]"><tbody>{shownOpen.map((t) => { const bid = v.live[t.id], g = bid == null ? null : pctOf(t, bid); return (
             <tr key={t.id} className="border-b border-[#151c28] last:border-0">
               <td className="px-3 py-2 font-semibold"><span className={t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{contract(t)}</span> <span className="text-slate-400">{t.qty} adet</span></td>
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
@@ -105,24 +158,11 @@ export default function HunterPage() {
             </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Açık işlem yok.</p>}
         </section>
 
-        <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
-          <h2 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">Bugün kapananlar</h2>
-          {done.length ? <table className="w-full min-w-[900px] text-[12.5px] text-slate-300">
-            <thead><tr className="text-left text-slate-400"><th className="px-3 py-1.5">Kontrat</th><th className="px-2">Giriş</th><th className="px-2">Çıkış</th><th className="px-2">Prim</th><th className="px-2">Sonuç</th><th className="px-2">En iyi / en kötü</th><th className="px-2">Neden</th></tr></thead>
-            <tbody>{done.map((t) => { const g = pctOf(t, t.out!.px); return (
-              <tr key={t.id} className="border-t border-[#151c28]">
-                <td className={`px-3 py-1.5 font-semibold ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{contract(t)}{t.mode === "live" && <span className="ml-1 text-rose-200">GERÇEK</span>}</td>
-                <td className="px-2 font-mono">{nyClock(t.at, true)}</td><td className="px-2 font-mono">{nyClock(t.out!.at, true)}</td>
-                <td className="px-2 font-mono">{t.entry.toFixed(2)} → {t.out!.px.toFixed(2)}</td>
-                <td className={`px-2 font-mono font-bold ${color(g)}`}>{pct1(g)} · {money(usdOf(t))}</td>
-                <td className="px-2 font-mono text-slate-400">{pct1(pctOf(t, t.hi))} / {pct1(pctOf(t, t.lo))}</td>
-                <td className="px-2"><b className="text-slate-100">{t.out!.why}</b> <span className="text-slate-400">{t.out!.text}</span></td>
-              </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Bugün kapanan işlem yok.</p>}
-        </section>
+        {syms.map((x) => <Closed key={x} title={`${x} · bugün kapananlar`} rows={done.filter((t) => t.sym === x)} fee={v.fee} />)}
 
         <details className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-2 text-[12.5px]" open>
           <summary className="cursor-pointer text-[13px] font-semibold text-slate-100">Karar günlüğü</summary>
-          <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">{[...v.log].reverse().map((l, i) => <div key={i} className="text-slate-300"><span className="mr-2 font-mono text-slate-400">{nyClock(l.t, true)}</span>{l.sym && <b className="mr-1.5 text-slate-100">{l.sym}</b>}{l.text}</div>)}{!v.log.length && <span className="text-slate-400">Henüz kayıt yok.</span>}</div>
+          <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">{v.log.filter((l) => l.sym == null || inF(l)).reverse().map((l, i) => <div key={i} className="text-slate-300"><span className="mr-2 font-mono text-slate-400">{nyClock(l.t, true)}</span>{l.sym && <b className="mr-1.5 text-slate-100">{l.sym}</b>}{l.text}</div>)}{!v.log.filter((l) => l.sym == null || inF(l)).length && <span className="text-slate-400">Henüz kayıt yok.</span>}</div>
         </details>
 
         <section className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-300">
