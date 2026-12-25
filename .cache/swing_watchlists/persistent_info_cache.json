@@ -1601,7 +1601,7 @@
   },
   "IWM": {
     "market_cap": 0,
-    "avg_volume": 25494215,
+    "avg_volume": 25269182,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -2326,7 +2326,7 @@
   },
   "QQQ": {
     "market_cap": 0,
-    "avg_volume": 47605049,
+    "avg_volume": 47422080,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -2701,7 +2701,7 @@
   },
   "SPY": {
     "market_cap": 0,
-    "avg_volume": 51699069,
+    "avg_volume": 51563112,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -2751,7 +2751,7 @@
   },
   "MDY": {
     "market_cap": 0,
-    "avg_volume": 740633,
+    "avg_volume": 722039,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -2761,8 +2761,8 @@
     "operatingMargins": 0,
     "profitMargins": 0,
     "revenueGrowth": 0,
-    "trailingPE": 18.42907,
-    "priceToBook": 1.0933268,
+    "trailingPE": 18.580368,
+    "priceToBook": 1.1023029,
     "freeCashflow": 0,
     "recommendationKey": "N/A",
     "pegRatio": 0,
@@ -6375,8 +6375,8 @@
     "quoteType": "EQUITY"
   },
   "FISV": {
-    "market_cap": 32720934912,
-    "avg_volume": 6928492,
+    "market_cap": 26948216832,
+    "avg_volume": 7061520,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -6387,7 +6387,7 @@
     "profitMargins": 0,
     "revenueGrowth": 0,
     "trailingPE": 0,
-    "priceToBook": 1.5506418,
+    "priceToBook": 1.2770733,
     "freeCashflow": 0,
     "recommendationKey": "hold",
     "pegRatio": 0,
@@ -8576,7 +8576,7 @@
   },
   "DIA": {
     "market_cap": 0,
-    "avg_volume": 3404603,
+    "avg_volume": 3381650,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -13451,7 +13451,7 @@
   },
   "STRC": {
     "market_cap": 0,
-    "avg_volume": 2031587,
+    "avg_volume": 2137079,
     "beta": 3.713,
     "short_float": 0.0,
     "sector": "Technology",
@@ -13462,7 +13462,7 @@
     "profitMargins": 0.0,
     "revenueGrowth": -0.025,
     "trailingPE": 0,
-    "priceToBook": 0.70111275,
+    "priceToBook": 0.75168973,
     "freeCashflow": -3240532992,
     "recommendationKey": "none",
     "pegRatio": 0,
@@ -15801,7 +15801,7 @@
   },
   "FBTC": {
     "market_cap": 0,
-    "avg_volume": 3698504,
+    "avg_volume": 5467719,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -17401,7 +17401,7 @@
   },
   "GLDM": {
     "market_cap": 0,
-    "avg_volume": 4789295,
+    "avg_volume": 4847934,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -43476,7 +43476,7 @@
   },
   "GBTC": {
     "market_cap": 0,
-    "avg_volume": 2171071,
+    "avg_volume": 2349217,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -43801,7 +43801,7 @@
   },
   "ETHA": {
     "market_cap": 0,
-    "avg_volume": 12442189,
+    "avg_volume": 9923017,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -47676,7 +47676,7 @@
   },
   "IBIT": {
     "market_cap": 0,
-    "avg_volume": 47913923,
+    "avg_volume": 58242449,
     "beta": 1.0,
     "short_float": 0.0,
     "sector": "Unknown",
@@ -60372,6 +60372,31 @@
     "totalDebt": 1914400000,
     "netIncomeToCommon": 79000000,
     "trailingEps": 2.49,
+    "quoteType": "EQUITY"
+  },
+  "VYLR": {
+    "market_cap": 45163069440,
+    "avg_volume": 4891343,
+    "beta": 0.623,
+    "short_float": 0.0,
+    "sector": "Financial Services",
+    "industry": "Shell Companies",
+    "heldPercentInstitutions": 0.33761,
+    "grossMargins": 0.49705002,
+    "operatingMargins": 0.16684,
+    "profitMargins": 0.043,
+    "revenueGrowth": -0.061,
+    "trailingPE": 338.4,
+    "priceToBook": 1.8439409,
+    "freeCashflow": 2089124992,
+    "recommendationKey": "none",
+    "pegRatio": 0,
+    "companyName": "Vylor Inc.",
+    "debtToEquity": 30.101,
+    "totalCash": 3932999936,
+    "totalDebt": 7446000128,
+    "netIncomeToCommon": 866000000,
+    "trailingEps": 0.2,
     "quoteType": "EQUITY"
   }
 }
