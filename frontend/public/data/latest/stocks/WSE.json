@@ -1,22 +1,22 @@
 {
   "ticker": "WSE",
   "company": "Wise Group plc",
-  "date": "2026-12-24",
-  "generated_at": "2026-12-24T22:01:28.764Z",
+  "date": "2026-12-25",
+  "generated_at": "2026-12-25T19:37:09.842Z",
   "sector": "Technology",
   "industry": "Information Technology Services",
   "price": {
     "current": 12.479999542236328,
     "open": 12.5,
     "high": 12.5600004196167,
-    "low": 12.461000442504883,
+    "low": 12.460000038146973,
     "prev_close": 12.430000305175781,
     "change_pct": 0.4022464668784238,
     "change_pct_1w": 4.610219807135562,
     "change_pct_1m": 6.122443021609968,
     "change_pct_1y": -18.961039926133587,
-    "volume": 490787,
-    "avg_volume_30d": 77683587
+    "volume": 490900,
+    "avg_volume_30d": 77683700
   },
   "scores": {
     "master_score": 71,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 0.24,
     "atr_pct": 1.88,
-    "rvol": 0.4359443649274331,
+    "rvol": 0.43595245849515407,
     "52w_high": 17.469999313354492,
     "52w_low": 10.359999656677246
   },
