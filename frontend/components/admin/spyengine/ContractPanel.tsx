@@ -109,11 +109,16 @@ function ScenarioCards({ rows, sym, side }: { rows: TpEstimate[]; sym: string; s
 }
 
 /** başlık + açıklama — sayfanın diğer bölümleriyle aynı yazı düzeni */
-function SectionHead({ n, title, sub, right }: { n: number; title: string; sub?: string; right?: ReactNode }) {
+/** onToggle verilirse başlık aç/kapa düğmesi olur (v3.79) */
+function SectionHead({ n, title, sub, right, open, onToggle }: { n: number; title: string; sub?: string; right?: ReactNode; open?: boolean; onToggle?: () => void }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
       <div className="min-w-0">
-        <div className="text-[13px] font-semibold text-slate-200"><span className="mr-1.5 text-slate-500">{n}.</span>{title}</div>
+        <div className="text-[13px] font-semibold text-slate-200">
+          {onToggle ? (
+            <button type="button" onClick={onToggle} aria-expanded={open} className="font-semibold hover:text-white"><span className="mr-1.5">{open ? "▾" : "▸"}</span><span className="mr-1.5 text-slate-500">{n}.</span>{title}</button>
+          ) : <><span className="mr-1.5 text-slate-500">{n}.</span>{title}</>}
+        </div>
         {sub && <div className="text-[11.5px] leading-snug text-slate-500">{sub}</div>}
       </div>
       {right}
@@ -182,6 +187,10 @@ export default function ContractPanel({
   const [open, setOpen] = usePersistedState("spyengine_ui_contracts", true);
   const [showLadder, setShowLadder] = useState(false);
   const [showArch, setShowArch] = useState(false);
+  // v3.79 (kullanıcı isteği): kontrat takibi, bugünkü takip ve açıklamalar varsayılan kapalı
+  const [showContracts, setShowContracts] = useState(false);
+  const [showToday, setShowToday] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
   const [sel, setSel] = useState<number | null>(null);
   const [ladder, setLadder] = useState<OptionLadder | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -789,8 +798,8 @@ export default function ContractPanel({
           {/* ── 2. KONTRAT TAKİBİ VE ARŞİVİ (v3.48: sekmeler + 1 dk grafik) ── */}
           {!replay && today && (
             <section className="flex flex-col gap-2">
-              <SectionHead n={2} title="Kontrat takibi ve arşivi" sub={`Her kontrat ayrı sekmede, ${real ? "gerçek 1 dakikalık prim" : "model prim"} grafiğiyle; arşiv 17.12.2026'dan itibaren gün gün`} />
-              <ContractTabs symbol={symbol} today={today} recs={recs} feed={prem} liveOf={liveOf} nameOf={(r) => ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))} real={real} m1={m1 ?? []} m5={m5} />
+              <SectionHead n={2} open={showContracts} onToggle={() => setShowContracts((v) => !v)} title="Kontrat takibi ve arşivi" sub={`Her kontrat ayrı sekmede, ${real ? "gerçek 1 dakikalık prim" : "model prim"} grafiğiyle; arşiv 17.12.2026'dan itibaren gün gün`} />
+              {showContracts && <ContractTabs symbol={symbol} today={today} recs={recs} feed={prem} liveOf={liveOf} nameOf={(r) => ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg))} real={real} m1={m1 ?? []} m5={m5} />}
             </section>
           )}
 
@@ -799,6 +808,8 @@ export default function ContractPanel({
             <section className="flex flex-col gap-2">
               <SectionHead
                 n={replay ? 2 : 3}
+                open={showToday}
+                onToggle={() => setShowToday((v) => !v)}
                 title="Bugünkü opsiyon takibi"
                 sub={`${tpPctTxt}'de kâr alınır ve pozisyon kapanır; +%30/40/50 kutuları ve zirve yalnız bilgi`}
                 right={
@@ -809,7 +820,7 @@ export default function ContractPanel({
                   </span>
                 }
               />
-              {cap && (
+              {showToday && cap && (
                 <div className="flex flex-col gap-1">
                   <div className="grid grid-cols-2 gap-2">
                     <Tile label="Günlük maliyet" value={usd(cap.cost)} sub={`${cap.nCtr} kontrat · ${recs.length} işlem`} cls="border-sky-500/40 bg-sky-500/10 text-sky-200" />
@@ -821,14 +832,16 @@ export default function ContractPanel({
                   <div className="text-[11.5px] text-slate-500">Önerilen kontrat sayısıyla (1 kontrat = 100 hisse) · her kutu: tüm işlemler o seviyede satılsaydı; değmeyen işlem şimdiki / takip sonu primiyle · yaklaşık değer, komisyon hariç</div>
                 </div>
               )}
-              <div className="overflow-x-auto rounded-md border border-[#1c2635]">
-                <table className="w-full min-w-[1000px] border-collapse text-[12.5px]">
-                  {optHead}
-                  <tbody className="font-mono">
-                    {[...recs, ...skipped].sort((a, b) => (b.trig ?? b.buy).t - (a.trig ?? a.buy).t).map((r) => (r.skip ? skipRow(r) : rowOf(r, true)))}
-                  </tbody>
-                </table>
-              </div>
+              {showToday && (
+                <div className="overflow-x-auto rounded-md border border-[#1c2635]">
+                  <table className="w-full min-w-[1000px] border-collapse text-[12.5px]">
+                    {optHead}
+                    <tbody className="font-mono">
+                      {[...recs, ...skipped].sort((a, b) => (b.trig ?? b.buy).t - (a.trig ?? a.buy).t).map((r) => (r.skip ? skipRow(r) : rowOf(r, true)))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
           )}
 
@@ -975,7 +988,10 @@ export default function ContractPanel({
           </section>
 
           {/* ── açıklama ── */}
-          <ul className="list-disc space-y-0.5 border-t border-[#1c2635] pl-5 pt-2 text-[11.5px] leading-snug text-slate-500">
+          <button type="button" onClick={() => setShowNotes((v) => !v)} aria-expanded={showNotes} className="self-start border-t border-[#1c2635] pt-2 text-[12.5px] font-semibold text-slate-300 hover:text-white">
+            {showNotes ? "▾" : "▸"} Açıklamalar
+          </button>
+          {showNotes && <ul className="list-disc space-y-0.5 pl-5 text-[11.5px] leading-snug text-slate-500">
             <li>{OPT_TRIGGER_SYMS.has(symbol) ? "Sistem kaydında alış: TETİK mumunun kapanışında, o anki primle (22 Aralık'tan; 17–22 Aralık 0DTE kayıtları da böyle yeniden hesaplandı). Gerçek alışta zamanı BOGA Şef söyler: 1m teyidi ya da küçük geri çekilme, direnç önünde kırılım." : OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
             {OPT_LIMIT_SYMS.has(symbol) && !OPT_TRIGGER_SYMS.has(symbol) && <li>21 Aralık&apos;tan (0DTE): limit {OPT_LIMIT_MIN} dakikada dolmazsa 3. dakikanın kapanışında kontrol — son 1m mum işlem yönüne ters kapanmamış, fiyat oluşan 5m ve 15m mumun açılışının işlem tarafında olmalı; biri tutmazsa alınmaz (düşene giriş yok). Ölçüm: 194 işlem (19 Kas–15 Ara) toplam −%182 → +%332, {tpPctTxt} isabeti %77 → %81; şimdiki motorla 92 işlem (10–17 Ara) +%421 → +%565. Alınmayanlar tabloda &quot;ALINMADI&quot; satırıdır, arşive yazılmaz.</li>}
             {symbol === "SPY" && <li>Yeni işlem (SPY, 17 Aralık 12:00 ET&apos;den): önceki tetikten sonra yeni bir 15m mum kapanmadan ve o mum işlem yönünde olmadan yeni tetik önerilmez.</li>}
@@ -983,7 +999,7 @@ export default function ContractPanel({
             {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): kayıtta tek kural {tpPctTxt} kâr al. Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}
             <li>{usesRealPrem(symbol) ? "16 Aralık'tan itibaren primler gerçek 1 dk opsiyon işlemleridir (Tradier, \"gerçek\" etiketi). Önceki günler Black-Scholes modelidir ve çoğunlukla gerçeğin altındadır; ikisini doğrudan karşılaştırma." : "Primler Black-Scholes modeli, günün sabit IV'siyle — emir öncesi zinciri kontrol et."} Seçim: delta hedefine en yakın strike (0DTE 0,50 · 1–10 gün 0,55 · 11+ gün 0,60); spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.</li>
             {!OPT_TRIGGER_SYMS.has(symbol) && <li>Ölçüm (18 seans 1m, 194 işlem, SPY + QQQ + IWM): limit + 3. dakikada piyasa kuralı {tpPctTxt} isabetini %70&apos;ten %77&apos;ye çıkardı. Geçmiş sonuç, gelecek için garanti değildir.</li>}
-          </ul>
+          </ul>}
         </div>
       )}
     </div>
