@@ -1,6 +1,6 @@
 {
   "date": "2026-12-25",
-  "generated_at": "2026-12-25T11:00:20.649627-05:00",
+  "generated_at": "2026-12-25T11:30:16.533347-05:00",
   "market_regime": "Bull",
   "vix_level": 14.819999694824219,
   "total": 20,
@@ -126,12 +126,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 2.0,
         "natr": 4.08,
-        "pre_gap_total": 6,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -270,12 +270,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 2.0,
         "natr": 2.24,
-        "pre_gap_total": 3,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -415,12 +415,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 1.0,
         "natr": 2.44,
-        "pre_gap_total": 6,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -608,12 +608,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 2.0,
         "natr": 3.45,
-        "pre_gap_total": 3,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -654,12 +654,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 2.0,
         "natr": 7.28,
-        "pre_gap_total": 3,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.04,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -701,12 +701,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 1.0,
         "natr": 2.24,
-        "pre_gap_total": 3,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -789,12 +789,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 0.0,
         "natr": 1.99,
-        "pre_gap_total": 6,
+        "pre_gap_total": 5,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -834,12 +834,12 @@
         "pattern_15m": "Neutral",
         "rs_score": 2.0,
         "natr": 7.85,
-        "pre_gap_total": 3,
+        "pre_gap_total": 2,
         "pre_gap_grade": "C",
         "gap_pct": 0.0,
         "gap_score": 0,
         "hourly_strength_pct": 0.0,
-        "hourly_score": 3,
+        "hourly_score": 2,
         "daily_rvol": 0.0,
         "daily_rvol_score": 0,
         "close_to_high_pct": 0.0,
@@ -952,7 +952,7 @@
   ],
   "summary": {
     "date": "2026-12-25",
-    "last_updated": "2026-12-25T11:00:20.649627-05:00",
+    "last_updated": "2026-12-25T11:30:16.533347-05:00",
     "tickers": {
       "DPZ": {
         "status_history": [
@@ -966,6 +966,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -986,6 +990,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1004,6 +1012,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1024,6 +1036,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1042,6 +1058,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1062,6 +1082,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1080,6 +1104,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1100,6 +1128,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1118,6 +1150,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1138,6 +1174,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1156,6 +1196,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1176,6 +1220,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1194,6 +1242,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1214,6 +1266,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1232,6 +1288,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1252,6 +1312,10 @@
           {
             "hour": "11:00",
             "status": "WAIT"
+          },
+          {
+            "hour": "11:30",
+            "status": "WAIT"
           }
         ],
         "current_status": "WAIT",
@@ -1270,6 +1334,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
@@ -1290,6 +1358,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1309,6 +1381,10 @@
           {
             "hour": "11:00",
             "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
+            "status": "ENTRY_NOW"
           }
         ],
         "current_status": "ENTRY_NOW",
@@ -1327,6 +1403,10 @@
           },
           {
             "hour": "11:00",
+            "status": "ENTRY_NOW"
+          },
+          {
+            "hour": "11:30",
             "status": "ENTRY_NOW"
           }
         ],
