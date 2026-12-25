@@ -15,7 +15,7 @@
  *    812 dakika): iki kaynak ortalama 0,001 $, en çok 0,04 $ ayrı — normal günde hiç devreye girmez. Tradier mumu yoksa engellemez.
  */
 
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { ENGINES } from "./engines";
 import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
@@ -64,7 +64,7 @@ async function chiefBuy(date: string, now: number, a: NonNullable<Awaited<Return
 
 export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<void> {
   const np = nyParts(now);
-  if (np.weekday < 1 || np.weekday > 5 || np.minutes < 570 || np.minutes > halfDayCfg(ENGINES.SPY.cfg, np.ymd).trackEnd + 8) return;
+  if (!isTradingDay(np.ymd) || np.minutes < 570 || np.minutes > halfDayCfg(ENGINES.SPY.cfg, np.ymd).trackEnd + 8) return;
   const a = await autoPending();
   if (!a) return;
   getLiveTick("SPY", now); // canlı akış açık kalsın

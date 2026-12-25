@@ -200,6 +200,9 @@
  * v3.53 (2026-12-18, kullanıcı talebi) — ARŞİVDEN SİLİNEN İŞLEM CANLI TAKİPTE DE GÖRÜNMEZ: sayfa bugünün silinen işlemlerini
  *     (`hidden`) motora verir; motor kararları aynı (işlem içeride sürer, sonraki tetik kuralları değişmez), ama durum başlığı/metni,
  *     taşınan yarı listesi, açık pozisyon kartı, uyarılar/sesler, işlem listesi ve gün R'ı onu göstermez. Sunucu kayıtları değişmez.
+ * v3.76 (2026-12-25, tutarlılık denetimi) — borsa tatilleri (core.MARKET_HOLIDAYS): tatilde sayfa son seansı gösterir, zamanlayıcılar
+ *     çalışmaz; tahmin/plan sıradaki İŞLEM GÜNÜNÜ hedefler. Kaynak seansın son dakikalarını vermezse 4h pivot, günün tarzı ve açılış
+ *     tahmini resmi kapanışı kullanır (24 Ara: 739,30 → 740,23). Verisi tam günlerde motor kararı birebir aynı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -211,7 +214,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.75";
+export const TRACK_VERSION = "3.76";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -1041,7 +1044,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   const atr15Arr = atrCalc(tf15.bars, 14);
   const rsi15Arr = rsiCalc(tf15.bars.map((b) => b.close), 14);
   const tf30 = tfOf(sessionAggregate(rth5, 30), 30);
-  const frames: PivotFrames = pivotFrames(rth5, inp.h1 ?? null);
+  const frames: PivotFrames = pivotFrames(rth5, inp.h1 ?? null, { date, prevClose: inp.prevClose ?? null });
   const tf60 = tfOf(frames.h1, 60);
   const tf240 = tfOf(frames.h4, 240);
 

@@ -12,7 +12,7 @@
  * Ölçüm 1–24 Ara (18 seans, SPY + ATM, model prim): 71 işlem, %62 kazanan, +$316; önceki kural −$515.
  */
 
-import { atr, bucketAggregate, ema, isRthBar, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
+import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
 export const HUNTER_VERSION = "1.4";
@@ -206,7 +206,7 @@ export function stopStreak(ts: HTrade[]): number {
 /** Bu endekste şimdi giriş açık mı (yön/tetik dışındaki frenler) */
 export function gateOf(sym: HSym, day: HTrade[], now: number): string | null {
   const p = nyParts(now), close = rthCloseMinOf(p.ymd);
-  if (p.weekday < 1 || p.weekday > 5 || p.minutes < 570 || p.minutes >= close) return "seans kapalı";
+  if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return "seans kapalı";
   if (p.minutes < 570 + RULES.openAfter) return "ilk 5m mum bekleniyor";
   if (p.minutes >= close - RULES.lastEntry) return "son giriş saati geçti";
   if (!ACTIVE.includes(sym)) return `yeni işlem kapalı (yalnız ${ACTIVE.join(", ")})`;

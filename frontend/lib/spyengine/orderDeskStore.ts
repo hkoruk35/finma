@@ -7,7 +7,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyClock, nyParts, rthCloseMinOf } from "./core";
+import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
   AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, chiefLegs, envOf, isFinal, leftOf, LIVE_WORD, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
@@ -72,7 +72,7 @@ const session = () => {
   const n = nyParts(nowSec());
   /** v3.51: erken kapanış günü seans 13:00'te biter */
   const close = rthCloseMinOf(n.ymd);
-  return { ymd: n.ymd, min: n.minutes, close, rth: n.weekday >= 1 && n.weekday <= 5 && n.minutes >= 570 && n.minutes < close };
+  return { ymd: n.ymd, min: n.minutes, close, rth: isTradingDay(n.ymd) && n.minutes >= 570 && n.minutes < close };
 };
 
 /** Açık fişleri Tradier'la eşitler (kilit içinde çağrılır) */

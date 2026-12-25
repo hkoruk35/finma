@@ -5,7 +5,7 @@
  * dersler güncellenir (yeni ders / yanlış çıkan dersin kaldırılması). Motorlar sırayla işlenir (Yahoo yükü). Motor kararına girmez.
  */
 
-import { nyParts } from "./core";
+import { isTradingDay, nyParts, rthCloseMinOf } from "./core";
 import { ENGINE_SYMBOLS } from "./engines";
 import { hourSlotOf, runLearn } from "./learnStore";
 
@@ -18,7 +18,7 @@ let running = false;
 async function tick(): Promise<void> {
   if (running) return;
   const np = nyParts(Math.floor(Date.now() / 1000));
-  const slot = hourSlotOf(np.minutes);
+  const slot = isTradingDay(np.ymd) ? hourSlotOf(np.minutes, rthCloseMinOf(np.ymd)) : null;
   const key = slot != null ? `${np.ymd}:${slot}` : done ? "" : "boot";
   if (!key || key === done) return;
   running = true;

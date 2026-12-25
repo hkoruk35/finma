@@ -31,7 +31,7 @@ import {
   r2,
   PRE_OPEN_MIN,
   RTH_OPEN_MIN,
-  RTH_CLOSE_MIN,
+  rthCloseMinOf,
   POST_CLOSE_MIN,
   type Bar,
 } from "@/lib/spyengine/core";
@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
           isLive: false,
           note: `Geriye dönük oynatma — ${replayDate} seansı. Canlı akış duraklatıldı.`,
           rthOpen: nyDateTimeToEpoch(replayDate, RTH_OPEN_MIN),
-          rthClose: nyDateTimeToEpoch(replayDate, RTH_CLOSE_MIN),
+          rthClose: nyDateTimeToEpoch(replayDate, rthCloseMinOf(replayDate)),
         }
       : liveSession;
     // Oynatmada "şimdi" seansın sonudur; aksi hâlde 1m/5m mumların hepsi
@@ -196,6 +196,8 @@ export async function GET(req: NextRequest) {
           price,
           priceTime,
           prevClose,
+          /** seans bittiyse resmi kapanış */
+          regClose: !isReplay && bundle.marketTime != null && bundle.marketTime >= session.rthClose && nyParts(bundle.marketTime).ymd === session.date ? bundle.marketPrice : null,
           change: price != null && prevClose != null ? r2(price - prevClose) : null,
           changePct:
             price != null && prevClose != null && prevClose !== 0

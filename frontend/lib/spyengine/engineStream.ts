@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   detectSession, barsOfSessionDay, bucketAggregate, toCompact, nyDateTimeToEpoch, nyParts, sessionVwap, atr, lastNum,
-  isRthBar, r2, PRE_OPEN_MIN, RTH_OPEN_MIN, RTH_CLOSE_MIN, POST_CLOSE_MIN, type Bar,
+  isRthBar, r2, PRE_OPEN_MIN, RTH_OPEN_MIN, rthCloseMinOf, POST_CLOSE_MIN, type Bar,
 } from "./core";
 import { readLevels } from "./levels";
 import { closedBars } from "./strategy";
@@ -70,7 +70,7 @@ export async function engineStream(req: NextRequest, SYMBOL: string): Promise<Ne
           date: replayDate, phase: "CLOSED", isLive: false,
           note: `Geriye dönük oynatma — ${replayDate} seansı. Canlı akış duraklatıldı.`,
           rthOpen: nyDateTimeToEpoch(replayDate, RTH_OPEN_MIN),
-          rthClose: nyDateTimeToEpoch(replayDate, RTH_CLOSE_MIN),
+          rthClose: nyDateTimeToEpoch(replayDate, rthCloseMinOf(replayDate)),
         }
       : liveSession;
     const evalNow = session.isLive ? nowSec : Math.min(nowSec, session.rthClose + 4 * 60 * 60);
@@ -111,6 +111,7 @@ export async function engineStream(req: NextRequest, SYMBOL: string): Promise<Ne
         dataSource: { primary: "canlı piyasa verisi (premarket + aftermarket dahil)", overnight: bundle.overnightSource, live: bundle.liveTick ? { price: bundle.liveTick.price, time: bundle.liveTick.time } : null, sanitized: bundle.sanitized, errors: bundle.errors },
         spot: {
           price, priceTime, prevClose,
+          regClose: !replayDate && bundle.marketTime != null && bundle.marketTime >= session.rthClose && nyParts(bundle.marketTime).ymd === session.date ? bundle.marketPrice : null,
           change: price != null && prevClose != null ? r2(price - prevClose) : null,
           changePct: price != null && prevClose != null && prevClose !== 0 ? r2(((price - prevClose) / prevClose) * 100) : null,
           ...stats,

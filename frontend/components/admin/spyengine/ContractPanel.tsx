@@ -18,7 +18,7 @@
 import type { ChefNow } from "@/components/admin/spyengine/FollowPanel";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Bar } from "@/lib/spyengine/core";
-import { nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/core";
+import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/core";
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
 import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
@@ -502,7 +502,7 @@ export default function ContractPanel({
           : `Şu an satış $${f2(planAsk)}, limit %${Math.round((1 - plan.buy / planAsk) * 100)} aşağıda. Kovalama, dolmasını bekle.`)
           + (checkOn ? ` ${OPT_LIMIT_MIN} dakikada dolmazsa 1m/5m/15m kontrolü: geçerse piyasadan al, geçmezse alma.` : ""),
       }
-      : atTrig ? { head: "TETİK GELDİ, ŞİMDİ PİYASADAN AL", price: planAsk ?? plan.buy, cls: "border-green-400 bg-green-500/20 text-green-100", text: `Tetik primi $${f2(plan.buy)}. Bekleme, şu anki satış fiyatından al.` }
+      : atTrig ? { head: symbol === "SPY" ? "TETİK GELDİ, ŞEF'İN SÖZÜNÜ BEKLE" : "TETİK GELDİ, ŞİMDİ PİYASADAN AL", price: planAsk ?? plan.buy, cls: "border-green-400 bg-green-500/20 text-green-100", text: symbol === "SPY" ? `Tetik primi $${f2(plan.buy)}, sistem kaydı bu fiyattan yazıldı. Alış zamanını Şef söyler.` : `Tetik primi $${f2(plan.buy)}. Bekleme, şu anki satış fiyatından al.` }
       : { head: checkOn ? "SÜRE DOLDU, KONTROL GEÇTİ — PİYASADAN AL" : "SÜRE DOLDU, PİYASADAN AL", price: planAsk ?? planBars.at(-1)?.[4] ?? plan.trigPrem, cls: "border-amber-400 bg-amber-400/20 text-amber-100", text: checkOn ? `Limit ${OPT_LIMIT_MIN} dakikada dolmadı; 1m, 5m ve 15m yön işlemle uyumlu. Limiti iptal et, şu anki satış fiyatından al.` : `Limit ${OPT_LIMIT_MIN} dakikada dolmadı. Limiti iptal et, şu anki satış fiyatından al.` })
     : plan.rec ? {
       head: "ALINDI", price: plan.buy, cls: "border-emerald-500/60 bg-emerald-500/10 text-emerald-100",
@@ -511,7 +511,7 @@ export default function ContractPanel({
     : {
       head: !limitOn ? "ALIŞ FİYATI (TETİKTE)" : prewarn || track?.armed ? "EMRİ HAZIRLA: ALIŞ LİMİTİ" : "TAHMİNİ ALIŞ LİMİTİ", price: plan.buy,
       cls: prewarn ? "border-green-400 bg-green-500/20 text-green-100" : "border-sky-500/50 bg-sky-500/10 text-sky-100",
-      text: limitOn ? `Tetikte prim yaklaşık $${f2(plan.trigPrem)} olur; limiti bunun %${Math.round(OPT_LIMIT_PCT * 100)} altına koy. Fiyat tetik gelince kesinleşir.` : "Tetik gelince beklemeden piyasadan al.",
+      text: limitOn ? `Tetikte prim yaklaşık $${f2(plan.trigPrem)} olur; limiti bunun %${Math.round(OPT_LIMIT_PCT * 100)} altına koy. Fiyat tetik gelince kesinleşir.` : symbol === "SPY" ? "Tetik gelince Şef AL deyince alınır." : "Tetik gelince beklemeden piyasadan al.",
     };
 
   // ── v3.42 emir masası (Tradier sandbox · yalnız admin · yalnız gerçek primli motor) ──
@@ -669,7 +669,7 @@ export default function ContractPanel({
           <span className="block text-[11.5px] text-slate-500">Önerilen kontrat, kâr al ({tpPctTxt}) seviyesi ve bugün açılan kontratların takibi</span>
         </span>
         <span className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
-          {daily && <span className={`whitespace-nowrap rounded border px-2 py-0.5 font-semibold ${zeroOpen ? "border-emerald-500/50 text-emerald-300" : "border-rose-500/50 text-rose-300"}`}>{zeroOpen ? "0DTE açık" : "0DTE kapalı (12:00)"}</span>}
+          {daily && <span className={`whitespace-nowrap rounded border px-2 py-0.5 font-semibold ${zeroOpen ? "border-emerald-500/50 text-emerald-300" : "border-rose-500/50 text-rose-300"}`}>{nowMin >= 570 && nowMin < closeMin && isTradingDay(nyParts(nowSec).ymd) ? (zeroOpen ? "0DTE açık" : "0DTE kapalı (12:00)") : "piyasa kapalı"}</span>}
           {rv != null && <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-400" title="Gerçekleşen oynaklık (bugünkü 5m)">oynaklık %{Math.round(rv * 100)}</span>}
           <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-400" title={err ?? ""}>{chainTxt}</span>
           <span className="w-4 text-center text-slate-400">{open ? "▾" : "▸"}</span>
@@ -700,7 +700,7 @@ export default function ContractPanel({
           <DeskBoard desk={desk} dir={stage} rows={sysRows} onPopout={onPopLive} />
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
-            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
+            <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : symbol === "SPY" ? "Tetik gelince alınacak kontrat — alış ve satış zamanını BOGA Şef söyler" : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
             <AutoPanel desk={desk} />
             {lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
@@ -975,13 +975,13 @@ export default function ContractPanel({
 
           {/* ── açıklama ── */}
           <ul className="list-disc space-y-0.5 border-t border-[#1c2635] pl-5 pt-2 text-[11.5px] leading-snug text-slate-500">
-            <li>{OPT_TRIGGER_SYMS.has(symbol) ? "Alış: TETİK mumunun kapanışında, o anki primle (22 Aralık'tan; 17–22 Aralık 0DTE kayıtları da böyle yeniden hesaplandı). Erken uyarıda emri hazırla, tetikte beklemeden al." : OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
+            <li>{OPT_TRIGGER_SYMS.has(symbol) ? "Sistem kaydında alış: TETİK mumunun kapanışında, o anki primle (22 Aralık'tan; 17–22 Aralık 0DTE kayıtları da böyle yeniden hesaplandı). Gerçek alışta zamanı BOGA Şef söyler: 1m teyidi ya da küçük geri çekilme, direnç önünde kırılım." : OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
             {OPT_LIMIT_SYMS.has(symbol) && !OPT_TRIGGER_SYMS.has(symbol) && <li>21 Aralık&apos;tan (0DTE): limit {OPT_LIMIT_MIN} dakikada dolmazsa 3. dakikanın kapanışında kontrol — son 1m mum işlem yönüne ters kapanmamış, fiyat oluşan 5m ve 15m mumun açılışının işlem tarafında olmalı; biri tutmazsa alınmaz (düşene giriş yok). Ölçüm: 194 işlem (19 Kas–15 Ara) toplam −%182 → +%332, {tpPctTxt} isabeti %77 → %81; şimdiki motorla 92 işlem (10–17 Ara) +%421 → +%565. Alınmayanlar tabloda &quot;ALINMADI&quot; satırıdır, arşive yazılmaz.</li>}
             {symbol === "SPY" && <li>Yeni işlem (SPY, 17 Aralık 12:00 ET&apos;den): önceki tetikten sonra yeni bir 15m mum kapanmadan ve o mum işlem yönünde olmadan yeni tetik önerilmez.</li>}
-            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Pozisyon orada kapanır, taşınmaz; sonrası (zirve, +%30/40/50) yalnız bilgi olarak izlenir. Değmezse 15m yön dönünce ya da 15:55&apos;te biter; prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
+            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Sistem kaydı orada kapanır; sonrası (zirve, +%30/40/50) yalnız bilgi olarak izlenir.{symbol === "SPY" && " BOGA Şef ayrı yönetir: +%10'dan +%50'ye kademeli satar, son kontratı 15m yön dönene kadar taşır; başarı oranları bu tabloda sistem kaydına göredir."} Değmezse 15m yön dönünce ya da {hhmm(closeMin - 5)}&apos;te biter; prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
             {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): kayıtta tek kural {tpPctTxt} kâr al. Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}
             <li>{usesRealPrem(symbol) ? "16 Aralık'tan itibaren primler gerçek 1 dk opsiyon işlemleridir (Tradier, \"gerçek\" etiketi). Önceki günler Black-Scholes modelidir ve çoğunlukla gerçeğin altındadır; ikisini doğrudan karşılaştırma." : "Primler Black-Scholes modeli, günün sabit IV'siyle — emir öncesi zinciri kontrol et."} Seçim: delta hedefine en yakın strike (0DTE 0,50 · 1–10 gün 0,55 · 11+ gün 0,60); spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.</li>
-            <li>Ölçüm (18 seans 1m, 194 işlem, SPY + QQQ + IWM): limit + 3. dakikada piyasa kuralı {tpPctTxt} isabetini %70&apos;ten %77&apos;ye çıkardı. Geçmiş sonuç, gelecek için garanti değildir.</li>
+            {!OPT_TRIGGER_SYMS.has(symbol) && <li>Ölçüm (18 seans 1m, 194 işlem, SPY + QQQ + IWM): limit + 3. dakikada piyasa kuralı {tpPctTxt} isabetini %70&apos;ten %77&apos;ye çıkardı. Geçmiş sonuç, gelecek için garanti değildir.</li>}
           </ul>
         </div>
       )}

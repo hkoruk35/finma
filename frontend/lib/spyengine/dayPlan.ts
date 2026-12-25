@@ -19,7 +19,7 @@
  *   skor   = 1 + (ağırlıklı ort + 100) / 200 × 9 → 1..10
  */
 
-import { atr, ema, macd, rsi, sma, nyParts, nyDateTimeToEpoch, RTH_OPEN_MIN, RTH_CLOSE_MIN, PRE_OPEN_MIN, type Bar } from "./core";
+import { atr, ema, macd, rsi, sma, nyParts, nyDateTimeToEpoch, RTH_OPEN_MIN, RTH_CLOSE_MIN, PRE_OPEN_MIN, isRthBar, isTradingDay, nextTradingDay, rthCloseMinOf, type Bar } from "./core";
 import {
   ANCHORS_MIN, DAYPLAN_CFG, DAYPLAN_VERSION, FIXED_PROFILE_15, SCORE_LABELS,
   type DayPlanCfg, type ScoreKey,
@@ -113,13 +113,6 @@ const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:
 const clock = (sec: number) => hhmm(nyParts(sec).minutes);
 const f2 = (v: number) => v.toFixed(2);
 const zf = (z: { low: number; high: number }) => (z.high - z.low < 0.05 ? f2(z.low) : `${f2(z.low)}–${f2(z.high)}`);
-function addDays(ymd: string, n: number): string {
-  const [y, m, d] = ymd.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d + n));
-  return dt.toISOString().slice(0, 10);
-}
-const isWeekday = (ymd: string) => { const w = new Date(`${ymd}T12:00:00Z`).getUTCDay(); return w >= 1 && w <= 5; };
-const nextWeekday = (ymd: string) => { let d = addDays(ymd, 1); while (!isWeekday(d)) d = addDays(d, 1); return d; };
 function last<T>(a: (T | null)[]): T | null { for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; }
 function fnv(s: string): string {
   let h = 2166136261;
@@ -127,10 +120,10 @@ function fnv(s: string): string {
   return (h >>> 0).toString(16).padStart(8, "0");
 }
 
-/** Hedef seans: hafta içi 16:00 öncesi → bugün, aksi → sonraki hafta içi (tatiller bilinmez) */
+/** Hedef seans: işlem günü, kapanış öncesi → bugün, aksi → sonraki işlem günü */
 export function tradeDateOf(asOf: number): string {
   const p = nyParts(asOf);
-  return isWeekday(p.ymd) && p.minutes < RTH_CLOSE_MIN ? p.ymd : nextWeekday(p.ymd);
+  return isTradingDay(p.ymd) && p.minutes < rthCloseMinOf(p.ymd) ? p.ymd : nextTradingDay(p.ymd);
 }
 
 function cleanBars(bars: Bar[], asOf: number): Bar[] {
@@ -138,13 +131,12 @@ function cleanBars(bars: Bar[], asOf: number): Bar[] {
   for (const b of bars) if (b && Number.isFinite(b.close) && b.close > 0 && b.time + 300 <= asOf) m.set(b.time, b);
   return [...m.values()].sort((a, b) => a.time - b.time);
 }
-const inRthMin = (min: number) => min >= RTH_OPEN_MIN && min < RTH_CLOSE_MIN;
 
 function rthDays(bars: Bar[]): Map<string, Bar[]> {
   const out = new Map<string, Bar[]>();
   for (const b of bars) {
     const p = nyParts(b.time);
-    if (!inRthMin(p.minutes)) continue;
+    if (!isRthBar(b)) continue;
     const a = out.get(p.ymd) ?? [];
     a.push(b); out.set(p.ymd, a);
   }
@@ -222,7 +214,7 @@ export function buildDayPlan(inp: DayPlanInput): DayPlan | null {
   const asofMin = nyParts(barEnd).ymd === date ? nyParts(barEnd).minutes : PRE_OPEN_MIN;
 
   // gece (dün 16:00 → bugün 04:00) ve premarket (04:00 → 09:30)
-  const onBars = bars.filter((b) => b.time >= nyDateTimeToEpoch(prevYmd, RTH_CLOSE_MIN) && b.time < at(PRE_OPEN_MIN));
+  const onBars = bars.filter((b) => b.time >= nyDateTimeToEpoch(prevYmd, rthCloseMinOf(prevYmd)) && b.time < at(PRE_OPEN_MIN));
   const pmBars = bars.filter((b) => b.time >= at(PRE_OPEN_MIN) && b.time < at(RTH_OPEN_MIN));
   const todayRth = days.get(date) ?? [];
   const onHL = hiLo(onBars), pmHL = hiLo(pmBars);
@@ -363,7 +355,7 @@ export function buildDayPlan(inp: DayPlanInput): DayPlan | null {
   const atrOff = bars.length - atrSeries.length;
   const atrAt = (idx: number) => atrSeries[idx - atrOff] ?? null;
   const idxOf = new Map(bars.map((b, i) => [b.time, i]));
-  const onStart = nyDateTimeToEpoch(prevYmd, RTH_CLOSE_MIN), onEnd = at(RTH_OPEN_MIN);
+  const onStart = nyDateTimeToEpoch(prevYmd, rthCloseMinOf(prevYmd)), onEnd = at(RTH_OPEN_MIN);
   const countRejects = (z: Z) => {
     let R = 0, S = 0, on = 0;
     const tol = cfg.rejectTol;
@@ -451,7 +443,7 @@ export function buildDayPlan(inp: DayPlanInput): DayPlan | null {
   const score = { value: raw != null ? Math.max(1, Math.min(10, Math.round(1 + ((raw + 100) / 200) * 9))) : null, raw: raw != null ? Math.round(raw) : null, components: comps };
 
   // ── gün içi oynaklık profili (60 gün ölçülen; yoksa sabit) ──
-  const rth15 = agg(bars.filter((b) => inRthMin(nyParts(b.time).minutes)), (b) => `${b.time - (b.time % 900)}`).map((x) => x.bar);
+  const rth15 = agg(bars.filter(isRthBar), (b) => `${b.time - (b.time % 900)}`).map((x) => x.bar);
   const r15ByDay = new Map<string, Bar[]>();
   for (const b of rth15) { const y = nyParts(b.time).ymd; const a = r15ByDay.get(y) ?? []; a.push(b); r15ByDay.set(y, a); }
   const histDays = [...r15ByDay.keys()].filter((d) => d < date).sort();
@@ -720,7 +712,7 @@ export function buildDayPlan(inp: DayPlanInput): DayPlan | null {
     for (let k = 1; k <= 3; k++) {
       const half = (spot * inp.iv.value) / 100 * Math.sqrt(k / 252);
       emDays.push({ day: k, date: d, low: r2(spot - half), high: r2(spot + half) });
-      d = nextWeekday(d);
+      d = nextTradingDay(d);
     }
   }
   let mc: DayPlan["nextDays"]["mc"] = null;
@@ -736,7 +728,7 @@ export function buildDayPlan(inp: DayPlanInput): DayPlan | null {
       zoneTouch: wf.levelOdds.map((l) => ({ price: r2(l.price), label: l.label, pct: l.touchPct })),
     };
   } else missing.push("monte_carlo");
-  const horizon = [date, nextWeekday(date), nextWeekday(nextWeekday(date))];
+  const horizon = [date, nextTradingDay(date), nextTradingDay(nextTradingDay(date))];
   const nextDays = {
     em: emDays, state: dNow,
     lean1: leanOf(o1.get(dNow) ?? [], cfg, "puan"), lean3: leanOf(o3.get(dNow) ?? [], cfg, "puan"),

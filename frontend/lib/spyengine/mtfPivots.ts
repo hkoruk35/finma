@@ -20,7 +20,27 @@ export interface PivotFrames {
 }
 
 /** Çok günlük RTH 30m / 1h / 4h mumları. `h1Hist` (uzun saatlik geçmiş) verilirse 5m'nin kapsamadığı eski saatler ondan gelir. */
-export function pivotFrames(m5: Bar[], h1Hist?: Bar[] | null): PivotFrames {
+/** Eksik kapanışı tamamlamak için: `date` gününden önceki seansın resmi kapanışı (prevClose) ve `date` bittiyse kendi kapanışı (close) */
+export interface PivotCloses { date: string; prevClose?: number | null; close?: number | null }
+
+/**
+ * Kaynak bir seansın son dakikalarını vermediyse (24 Ara 2026: 12:46–13:00 yok) o seansın son mumu resmi kapanışla tamamlanır.
+ * Verisi tam olan günlere dokunmaz.
+ */
+function repairClose(h1: Bar[], m5: Bar[], ymd: string | null, close: number | null | undefined): void {
+  if (!ymd || close == null || !(close > 0)) return;
+  let end = 0;
+  for (const b of m5) if (nyParts(b.time).ymd === ymd) end = b.time + 300;
+  let i = -1;
+  for (let k = h1.length - 1; k >= 0 && i < 0; k--) if (nyParts(h1[k].time).ymd === ymd) i = k;
+  if (i < 0) return;
+  if (!end) end = h1[i].time + 3600;
+  if (end >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd))) return;
+  const b = h1[i];
+  h1[i] = { ...b, close, high: Math.max(b.high, close), low: Math.min(b.low, close) };
+}
+
+export function pivotFrames(m5: Bar[], h1Hist?: Bar[] | null, closes?: PivotCloses | null): PivotFrames {
   const m30 = sessionAggregate(m5, 30);
   const fresh = sessionAggregate(m5, 60);
   const firstFresh = fresh.length ? fresh[0].time : Infinity;
@@ -28,6 +48,12 @@ export function pivotFrames(m5: Bar[], h1Hist?: Bar[] | null): PivotFrames {
   for (const b of h1Hist ?? []) if (b.time < firstFresh) map.set(b.time, b);
   for (const b of fresh) map.set(b.time, b);
   const h1 = [...map.values()].sort((a, b) => a.time - b.time);
+  if (closes) {
+    let prev: string | null = null;
+    for (const b of h1) { const y = nyParts(b.time).ymd; if (y >= closes.date) break; prev = y; }
+    repairClose(h1, m5, prev, closes.prevClose);
+    repairClose(h1, m5, closes.date, closes.close);
+  }
   const h4 = sessionAggregate(h1, 240);
   return { m30, h1, h4 };
 }

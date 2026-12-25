@@ -2,7 +2,7 @@
  * Prim arşivi zamanlayıcısı (üretim Next.js sunucusu içinde). SPY: seans boyunca 5 dk'da bir alınan kontratların gerçek 1m
  * primlerini yazar; 16:20 ET'den sonra (opsiyon arşivi kilitlendikten sonra) son kez yazıp kayıtları gerçek prime çevirir.
  */
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { capturePremDay } from "./optPremStore";
 
 const TICK_MS = 60 * 1000;
@@ -16,7 +16,7 @@ let tries = 0;
 
 async function tick(): Promise<void> {
   const np = nyParts(Math.floor(Date.now() / 1000));
-  if (running || np.weekday < 1 || np.weekday > 5 || np.minutes < 9 * 60 + 36 || np.minutes >= 20 * 60) return;
+  if (running || !isTradingDay(np.ymd) || np.minutes < 9 * 60 + 36 || np.minutes >= 20 * 60) return;
   const final = np.minutes >= FINAL_MIN;
   if (!final && np.minutes >= 16 * 60 + 16) return;
   const key = `${np.ymd}:${final ? "final" : Math.floor(np.minutes / EVERY_MIN)}`;

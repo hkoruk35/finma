@@ -8,7 +8,7 @@
 
 import {
   ema, bollinger, sessionVwap, atr, bucketAggregate, nyParts, nyDateTimeToEpoch, isRthBar,
-  PRE_OPEN_MIN, RTH_OPEN_MIN, RTH_CLOSE_MIN, POST_CLOSE_MIN, r2, type Bar,
+  PRE_OPEN_MIN, RTH_OPEN_MIN, rthCloseMinOf, POST_CLOSE_MIN, r2, type Bar,
 } from "./core";
 
 export interface LevelRange {
@@ -112,7 +112,7 @@ export function readLevels(input: LevelInput): LevelRead {
   const prevPost = allM1.filter((b) => {
     if (b.time >= preOpenEpoch) return false;
     const p = nyParts(b.time);
-    return p.minutes >= RTH_CLOSE_MIN && p.minutes < POST_CLOSE_MIN;
+    return p.minutes >= rthCloseMinOf(p.ymd) && p.minutes < POST_CLOSE_MIN;
   });
   // Yalnızca EN SON after-hours seansı (bir önceki gün)
   const lastPostDay = prevPost.length ? nyParts(prevPost[prevPost.length - 1].time).ymd : null;
@@ -161,7 +161,7 @@ export function readLevels(input: LevelInput): LevelRead {
   const resistance = nearest(candidates, price, false, minDist);
 
   // ATR tabanlı gün dibi/zirvesi projeksiyonu (spec §3 son satır)
-  const rthClose = nyDateTimeToEpoch(date, RTH_CLOSE_MIN);
+  const rthClose = nyDateTimeToEpoch(date, rthCloseMinOf(date));
   const remainingMin = Math.max(0, Math.round((rthClose - nowSec) / 60));
   const projSpan = hourlyRange != null ? hourlyRange * Math.sqrt(remainingMin / 60) : null;
 
@@ -250,7 +250,7 @@ export function forecastClose(input: {
   const { sessionM1, date, nowSec, prevClose, regime } = input;
   if (!sessionM1.length) return null;
   const price = sessionM1[sessionM1.length - 1].close;
-  const rthClose = nyDateTimeToEpoch(date, RTH_CLOSE_MIN);
+  const rthClose = nyDateTimeToEpoch(date, rthCloseMinOf(date));
   const remainingMin = Math.max(0, Math.round((rthClose - nowSec) / 60));
 
   const radius = bandRadius(remainingMin);

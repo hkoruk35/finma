@@ -1,5 +1,5 @@
 /** Mum arşivi zamanlayıcısı: açılışta sağlayıcıdaki tüm geçmişi alır, sonra her iş günü kapanıştan sonra (16:25 ET) günü ekler. */
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { captureBars } from "./barStore";
 import { ENGINES, type EngineSymbol } from "./engines";
 
@@ -21,7 +21,7 @@ async function tick(): Promise<void> {
   const np = nyParts(Math.floor(Date.now() / 1000));
   if (running) return;
   const boot = done === "";
-  if (!boot && (np.weekday < 1 || np.weekday > 5 || np.minutes < 16 * 60 + 25 || done === np.ymd)) return;
+  if (!boot && (!isTradingDay(np.ymd) || np.minutes < 16 * 60 + 25 || done === np.ymd)) return;
   running = true;
   try {
     const ok = await run(boot);

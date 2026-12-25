@@ -6,7 +6,7 @@
  * Aynı karar yolu gerçek hesapta da kullanılır; tek fark emri live.ts'nin göndermesidir. Sandbox kullanılmaz.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
+import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { LIVE_WORD, type Ticket } from "../spyengine/orderDesk";
 import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
@@ -148,7 +148,7 @@ async function stepLive(now: number, rth: boolean): Promise<void> {
 
 async function tick(): Promise<void> {
   const now = sec(), p = nyParts(now), close1 = rthCloseMinOf(p.ymd);
-  if (p.weekday < 1 || p.weekday > 5 || p.minutes < 568 || p.minutes >= close1 + 5) return;
+  if (!isTradingDay(p.ymd) || p.minutes < 568 || p.minutes >= close1 + 5) return;
   const { st, day } = await ensure(now), rth = p.minutes >= 570 && p.minutes < close1;
   const openT = () => day.trades.filter((t) => !t.out);
   const q = await quotes([...HSYMS, ...openT().map((t) => t.occ)]);

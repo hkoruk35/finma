@@ -13,7 +13,7 @@
 
 import {
   nyParts, nyClock, nyDateTimeToEpoch, isRthBar, r2, ema,
-  RTH_OPEN_MIN, RTH_CLOSE_MIN, type Bar,
+  RTH_OPEN_MIN, rthCloseMinOf, type Bar,
 } from "./core";
 import { detectCandlePatterns } from "./candlePatterns";
 import type { LevelRead, CloseForecast } from "./levels";
@@ -668,7 +668,7 @@ export function buildForecastMap(input: {
   const { price, vwap, date, nowSec, opening, live, levels, forecast, trend, extra, pivots, early, rangeMode, playBias } = input;
   if (!Number.isFinite(price)) return null;
 
-  const closeSec = nyDateTimeToEpoch(date, RTH_CLOSE_MIN);
+  const closeSec = nyDateTimeToEpoch(date, rthCloseMinOf(date));
   const openSec = nyDateTimeToEpoch(date, RTH_OPEN_MIN);
   const t0 = Math.min(Math.max(nowSec, openSec), closeSec);
 

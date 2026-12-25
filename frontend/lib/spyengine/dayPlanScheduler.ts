@@ -5,7 +5,7 @@
  * yeniden dener. Diğer semboller sayfa açıkken üretilir.
  */
 
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { SNAPSHOT_MIN } from "./dayPlanConfig";
 import { computePlan, saveVersion } from "./dayPlanStore";
 
@@ -20,8 +20,7 @@ const created = new Set<string>();
 function dueSlot(): { key: string; age: number } | null {
   const t = Math.floor(Date.now() / 1000);
   const p = nyParts(t);
-  const wd = new Date(`${p.ymd}T12:00:00Z`).getUTCDay();
-  if (wd < 1 || wd > 5) return null;
+  if (!isTradingDay(p.ymd)) return null;
   const slot = [...SNAPSHOT_MIN].reverse().find((m) => m <= p.minutes);
   if (slot == null || p.minutes - slot > 4) return null;
   return { key: `${p.ymd}:${slot}`, age: p.minutes - slot };

@@ -12,7 +12,7 @@
  * Bu modül karar vermez — yön/giriş yalnız Takip Sistemi'nden (tracker.ts).
  */
 
-import { nyDateTimeToEpoch, rthCloseMinOf } from "./core";
+import { isTradingDay, nyDateTimeToEpoch, rthCloseMinOf } from "./core";
 import type { LadderExpiry, LadderQuote } from "./optionFetch";
 
 export type OptSide = "CALL" | "PUT";
@@ -149,7 +149,7 @@ export interface PickInput {
 export function syntheticExpiry(todayYmd: string, dte: number): string {
   const d = new Date(`${todayYmd}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + dte);
-  while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 1);
+  while (!isTradingDay(d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);
 }
 

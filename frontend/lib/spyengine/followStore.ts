@@ -7,7 +7,7 @@
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
-import { atr, bucketAggregate, isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
+import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { ENGINES } from "./engines";
 import { newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
@@ -92,7 +92,7 @@ async function engine(now: number, ends: Map<string, number>): Promise<void> {
 const ends = new Map<string, number>();
 async function tick(): Promise<void> {
   const now = sec(), p = nyParts(now), close = rthCloseMinOf(p.ymd);
-  if (p.weekday < 1 || p.weekday > 5 || p.minutes < 570 || p.minutes >= close) return;
+  if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return;
   await ensure(p.ymd);
   let bad: string | null = null;
   if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }

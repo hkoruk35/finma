@@ -3,7 +3,7 @@
  * sayfa kapalıyken de alış dolunca kâr al/stop emirleri konur. Anahtar ya da açık fiş yoksa Tradier'a istek gitmez.
  * v3.44: otomasyon açıksa motorun yeni tetiklerini de arar (orderDeskAuto.ts).
  */
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { autoTick } from "./orderDeskAuto";
 import { deskTick } from "./orderDeskStore";
 import { deskToken } from "./tradierTrade";
@@ -16,7 +16,7 @@ export function startOrderDeskScheduler(): void {
   let running = false;
   state.__orderDeskScheduler = setInterval(() => {
     const n = nyParts(Math.floor(Date.now() / 1000));
-    if (running || !(deskToken("sandbox") || deskToken("live")) || n.weekday < 1 || n.weekday > 5 || n.minutes < 565 || n.minutes > 16 * 60 + 20) return;
+    if (running || !(deskToken("sandbox") || deskToken("live")) || !isTradingDay(n.ymd) || n.minutes < 565 || n.minutes > 16 * 60 + 20) return;
     running = true;
     void deskTick().then(() => autoTick()).catch((e) => console.error(`[orderdesk] ${e instanceof Error ? e.message : String(e)}`)).finally(() => { running = false; });
   }, TICK_MS);

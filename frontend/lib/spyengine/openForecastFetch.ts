@@ -4,7 +4,7 @@
  * 60 sn önbellek. Hesap saf modülde (openForecast.ts).
  */
 
-import { nyParts, nyDateTimeToEpoch, isRthBar, bucketAggregate, ema, yahooSym, type Bar } from "./core";
+import { isTradingDay, nextTradingDay, nyParts, nyDateTimeToEpoch, isRthBar, rthCloseMinOf, sessionCloseOf, bucketAggregate, ema, yahooSym, type Bar } from "./core";
 import { openForecast, CHECKPOINTS, type OpenForecast, type FutQuote } from "./openForecast";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -48,13 +48,6 @@ function closeAt(bars: Bar[], t: number): number | null {
     else break;
   }
   return v;
-}
-
-const weekday = (ymd: string) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
-function nextWeekday(ymd: string): string {
-  const d = new Date(`${ymd}T12:00:00Z`);
-  do d.setUTCDate(d.getUTCDate() + 1); while ([0, 6].includes(d.getUTCDay()));
-  return d.toISOString().slice(0, 10);
 }
 
 export interface TrendChip {
@@ -117,9 +110,9 @@ export function sessionForecaster(S: Record<Key, Bar[]>, session: string, bandSc
   const rthDays = Array.from(new Set(S.SPY.filter(isRthBar).map((b) => nyParts(b.time).ymd))).sort();
   const prevSession = rthDays.filter((d) => d < session).pop();
   if (!prevSession) return null;
-  const prevRth = S.SPY.filter((b) => isRthBar(b) && nyParts(b.time).ymd === prevSession);
-  const prevClose = prevRth[prevRth.length - 1].close;
-  const tRef = nyDateTimeToEpoch(prevSession, 16 * 60);
+  const prevClose = sessionCloseOf(S.SPY, prevSession) as number;
+  // vadelinin karşılaştırma anı SPY'nin kapandığı andır (yarım gün 13:00)
+  const tRef = nyDateTimeToEpoch(prevSession, rthCloseMinOf(prevSession));
   const openSec = nyDateTimeToEpoch(session, 9 * 60 + 30);
   const fq = (k: Key, t: number): FutQuote => ({ ref: closeAt(S[k], tRef), now: closeAt(S[k], t) });
   const pre = S.SPY.filter((b) => nyParts(b.time).ymd === session && nyParts(b.time).minutes >= 240 && nyParts(b.time).minutes < 570);
@@ -154,9 +147,9 @@ export async function fetchOpenForecast(bandScale?: Record<string, number> | nul
 
   const nowSec = Math.floor(Date.now() / 1000);
   const np = nyParts(nowSec);
-  // hedef seans: hafta içi ve 16:00 öncesiyse bugün, değilse bir sonraki iş günü
+  // hedef seans: işlem günü ve kapanış öncesiyse bugün, değilse bir sonraki iş günü
   let session = np.ymd;
-  if ([0, 6].includes(weekday(session)) || np.minutes >= 16 * 60) session = nextWeekday(session);
+  if (!isTradingDay(session) || np.minutes >= rthCloseMinOf(session)) session = nextTradingDay(session);
 
   const fc = sessionForecaster(S, session, bandScale, bias);
   if (!fc) return cache?.value ?? null;

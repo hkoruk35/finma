@@ -24,7 +24,7 @@ import "server-only";
 import { yahooSym, type Bar } from "./core";
 import {
   normalizeBars, snapToInterval, dropBadPrints, nyParts,
-  PRE_OPEN_MIN, POST_CLOSE_MIN, RTH_OPEN_MIN, rthCloseMinOf,
+  isTradingDay, PRE_OPEN_MIN, POST_CLOSE_MIN, RTH_OPEN_MIN, rthCloseMinOf,
 } from "./core";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -307,7 +307,7 @@ export const TTL = {
 /** Regular Trading Hours (09:30–16:00 ET, hafta içi; erken kapanış günü 13:00) — "borsa açık" */
 export function isRth(nowSec: number): boolean {
   const p = nyParts(nowSec);
-  return p.weekday >= 1 && p.weekday <= 5 && p.minutes >= RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd);
+  return isTradingDay(p.ymd) && p.minutes >= RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd);
 }
 
 /** SPY mum paketi (geriye uyumlu). Diğer semboller için `fetchBundle`. */
@@ -360,13 +360,17 @@ export async function fetchBundle(symbol: string): Promise<SpyBundle> {
     // Köprü yoksa sessizce saf Yahoo ile devam — bu bir hata değil.
   }
 
+  // Seans öncesinde Yahoo'nun "önceki kapanış"ı bir gün geride kalabilir: son resmi fiyat bugüne ait değilse dünkü kapanış ODUR.
+  const mPrice = c1.marketPrice ?? c5.marketPrice, mTime = c1.marketTime ?? c5.marketTime, np = nyParts(Math.floor(Date.now() / 1000));
+  const preOpen = isTradingDay(np.ymd) && np.minutes >= PRE_OPEN_MIN && mTime != null && nyParts(mTime).ymd < np.ymd;
+
   return {
     m1,
     m5: c5.bars,
     m15: c15.bars,
     marketPrice: c1.marketPrice ?? c5.marketPrice,
     marketTime: c1.marketTime ?? c5.marketTime,
-    previousClose: c1.previousClose ?? c5.previousClose ?? c15.previousClose,
+    previousClose: (preOpen ? mPrice : null) ?? c1.previousClose ?? c5.previousClose ?? c15.previousClose,
     overnightSource,
     sanitized: c1.sanitized + c5.sanitized + c15.sanitized,
     errors,

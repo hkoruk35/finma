@@ -105,3 +105,6 @@ Added by migration `0037_market_picture.sql`. Single row (`id=1`), holds a 6-loc
 ## BOGA score / conviction — where it's actually computed
 
 `frontend/app/api/preorder-analysis/route.ts` is the single live-scoring engine (conviction 0–100, Weinstein stage, Wyckoff phase/score, trade-plan zones via `frontend/lib/tradePlanEngine.ts`). Everything else (Copilot's stock card, `TickerDetailPanel`, graphic pages) calls this endpoint — never reimplements the math. See `docs/FINANCIAL_CALCULATIONS.md` for the full formula trace (not yet written — `tasks/active/006`).
+
+### SPY Engine — borsa takvimi (v3.76, 2026-12-25)
+Tatil ve yarım gün listesi tek yerde: `frontend/lib/spyengine/core.ts` (`MARKET_HOLIDAYS`, `EARLY_CLOSE_DAYS`; 2028 günleri 2027 bitmeden eklenmeli). Tüm engine/Hunter zamanlayıcıları `isTradingDay` ile çalışır. 2026-12-25 (Noel) için `spyengine_gex_log`, `*engine_learn` ve `spyengine_dayplan_*_2026-12-25` altında yazılmış kayıtlar silinmedi, okuyucular tatil gününü atlar; ölçüm yapan da atlamalıdır.

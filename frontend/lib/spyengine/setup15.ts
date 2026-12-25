@@ -12,7 +12,7 @@
  * Bu bir TAHMİNDİR; seviyeler ölçülmüş veriden gelir. Yön kararı Karar Merdiveni'nde kalır.
  */
 
-import { atr, ema, nyDateTimeToEpoch, nyParts, RTH_CLOSE_MIN, RTH_OPEN_MIN, type Bar } from "./core";
+import { atr, ema, isTradingDay, nyDateTimeToEpoch, nyParts, RTH_CLOSE_MIN, RTH_OPEN_MIN, type Bar } from "./core";
 
 const M15 = 900;
 
@@ -232,14 +232,13 @@ function nextTimes(lastTime: number, count: number): number[] {
   while (out.length < count) {
     t += M15;
     const p = nyParts(t);
-    if (p.minutes >= RTH_OPEN_MIN && p.minutes < RTH_CLOSE_MIN && p.weekday >= 1 && p.weekday <= 5) { out.push(t); continue; }
+    if (p.minutes >= RTH_OPEN_MIN && p.minutes < RTH_CLOSE_MIN && isTradingDay(p.ymd)) { out.push(t); continue; }
     if (p.minutes >= RTH_CLOSE_MIN || p.minutes < RTH_OPEN_MIN) {
       // ertesi günün 09:30'u
       let d = new Date(`${p.ymd}T12:00:00Z`);
       if (p.minutes >= RTH_CLOSE_MIN) d = new Date(d.getTime() + 86400000);
       for (let k = 0; k < 7; k++) {
-        const wd = d.getUTCDay();
-        if (wd >= 1 && wd <= 5) break;
+        if (isTradingDay(d.toISOString().slice(0, 10))) break;
         d = new Date(d.getTime() + 86400000);
       }
       t = nyDateTimeToEpoch(d.toISOString().slice(0, 10), RTH_OPEN_MIN) - M15;

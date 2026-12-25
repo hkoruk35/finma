@@ -6,7 +6,7 @@
  * Pencere kaçarsa (sunucu kapalıyken) tetik geç fark edilir ve fiyatsız yazılır (sonradan doldurma yok). Motor kararlarına girmez.
  */
 
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { onFromOf } from "./overnight";
 import { archiveDone, scanCandidates, trackPaths } from "./overnightStore";
 
@@ -21,8 +21,7 @@ async function tick(): Promise<void> {
   if (running) return;
   const now = Math.floor(Date.now() / 1000);
   const np = nyParts(now);
-  const dow = new Date(`${np.ymd}T12:00:00Z`).getUTCDay();
-  const weekday = dow >= 1 && dow <= 5;
+  const weekday = isTradingDay(np.ymd);
   const slot = Math.floor(np.minutes / 5);
   const jobs: [string, () => Promise<string>][] = [];
   if (weekday) {

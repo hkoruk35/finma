@@ -11,7 +11,7 @@
  *  · GÖZLEM MODU: ders motorun kararını DEĞİŞTİRMEZ; sayfa dersleri trackerRead'e "warn" ile verir, TETİK kaydına uyarı eklenir.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
+import { dropBadPrints, isRthBar, isTradingDay, normalizeBars, nyDateTimeToEpoch, nyParts, rthCloseMinOf, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
@@ -67,8 +67,9 @@ const m5Of = async (sym: string): Promise<Bar[]> => dropBadPrints(snapToInterval
 const hm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
 /** saat sonu dakikası (NY): 10:00 … 16:00; seans öncesi / ilk saat dolmadıysa null */
-export function hourSlotOf(minutes: number): number | null {
+export function hourSlotOf(minutes: number, close = 16 * 60): number | null {
   if (minutes >= 16 * 60 + 7) return 16 * 60;
+  if (minutes >= close + 7) return null; // yarım gün: kapanıştan sonra saat başı raporu yok, gün sonu raporu 16:07'de
   const m = Math.floor((minutes - 3) / 60) * 60;
   return m >= 10 * 60 && m < 16 * 60 ? m : null;
 }
@@ -103,8 +104,8 @@ export async function runLearn(sym: EngineSymbol, nowSec = Math.floor(Date.now()
   }
   // 2) bugün: saat sonu
   const today = np.ymd;
-  const slot = hourSlotOf(np.minutes);
-  const hasToday = usable.includes(today);
+  const slot = hourSlotOf(np.minutes, rthCloseMinOf(np.ymd));
+  const hasToday = usable.includes(today) && isTradingDay(today);
   let report: HourReport | null = null;
   let todayTs: LTrade[] = [];
   let analysisAt = nowSec;

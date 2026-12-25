@@ -115,7 +115,7 @@ export const RTH_CLOSE_MIN = 16 * 60;    // 16:00
 export const POST_CLOSE_MIN = 20 * 60;   // 20:00
 /**
  * v3.51 (2026-12-18, kullanıcı kararı): NYSE erken kapanış günleri — hisse seansı 13:00 ET'de biter (endeks opsiyonları 13:15).
- * Kaynak: NYSE Holidays & Trading Hours takvimi. Tam tatiller burada yok (o gün veri gelmez). Liste elle güncellenir.
+ * Kaynak: NYSE Holidays & Trading Hours takvimi. Tam tatiller MARKET_HOLIDAYS'te. Liste elle güncellenir.
  */
 export const EARLY_CLOSE_DAYS: ReadonlySet<string> = new Set([
   "2025-07-03", "2025-11-28", "2025-12-24",
@@ -123,6 +123,32 @@ export const EARLY_CLOSE_DAYS: ReadonlySet<string> = new Set([
   "2027-11-26",
 ]);
 export const EARLY_CLOSE_MIN = 13 * 60;
+/**
+ * v3.76 (2026-12-25): NYSE'nin tam kapalı günleri. 25 Aralık'ta hafta içi olduğu için sayfa "Düzenli Seans" gösterdi ve zamanlayıcılar boş kayıt yazdı.
+ * Kaynak: NYSE takvimi (hafta sonuna denk gelen tatilin kaydırılmış günü). Liste elle güncellenir; 2028 günleri 2027 bitmeden eklenmeli.
+ */
+export const MARKET_HOLIDAYS: Readonly<Record<string, string>> = {
+  "2025-01-01": "Yılbaşı", "2025-01-20": "Martin Luther King Günü", "2025-02-17": "Başkanlar Günü", "2025-04-18": "Kutsal Cuma",
+  "2025-05-26": "Anma Günü", "2025-06-19": "Juneteenth", "2025-07-04": "Bağımsızlık Günü", "2025-09-01": "İşçi Bayramı",
+  "2025-11-27": "Şükran Günü", "2025-12-25": "Noel",
+  "2026-01-01": "Yılbaşı", "2026-01-19": "Martin Luther King Günü", "2026-02-16": "Başkanlar Günü", "2026-04-03": "Kutsal Cuma",
+  "2026-05-25": "Anma Günü", "2026-06-19": "Juneteenth", "2026-07-03": "Bağımsızlık Günü", "2026-09-07": "İşçi Bayramı",
+  "2026-11-26": "Şükran Günü", "2026-12-25": "Noel",
+  "2027-01-01": "Yılbaşı", "2027-01-18": "Martin Luther King Günü", "2027-02-15": "Başkanlar Günü", "2027-03-26": "Kutsal Cuma",
+  "2027-05-31": "Anma Günü", "2027-06-18": "Juneteenth", "2027-07-05": "Bağımsızlık Günü", "2027-09-06": "İşçi Bayramı",
+  "2027-11-25": "Şükran Günü", "2027-12-24": "Noel",
+};
+/** O gün borsa açık mı (hafta içi ve tatil değil; yarım gün açıktır) */
+export function isTradingDay(ymd: string): boolean {
+  const w = new Date(`${ymd}T12:00:00Z`).getUTCDay();
+  return w >= 1 && w <= 5 && !(ymd in MARKET_HOLIDAYS);
+}
+/** `ymd`'den sonraki ilk işlem günü */
+export function nextTradingDay(ymd: string): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  do d.setUTCDate(d.getUTCDate() + 1); while (!isTradingDay(d.toISOString().slice(0, 10)));
+  return d.toISOString().slice(0, 10);
+}
 /** O günün RTH kapanış dakikası (ET): normal 16:00, erken kapanış günü 13:00 */
 export function rthCloseMinOf(ymd: string): number {
   return EARLY_CLOSE_DAYS.has(ymd) ? EARLY_CLOSE_MIN : RTH_CLOSE_MIN;
@@ -164,10 +190,11 @@ export function nyDateTimeToEpoch(ymd: string, minutesEt: number): number {
  */
 export function detectSession(bars: Bar[], nowSec: number): SessionInfo {
   const now = nyParts(nowSec);
-  const isWeekday = now.weekday >= 1 && now.weekday <= 5;
-  const liveNow = isWeekday && now.minutes >= PRE_OPEN_MIN && now.minutes < POST_CLOSE_MIN;
+  const liveNow = isTradingDay(now.ymd) && now.minutes >= PRE_OPEN_MIN && now.minutes < POST_CLOSE_MIN;
 
-  const lastYmd = bars.length ? nyParts(bars[bars.length - 1].time).ymd : null;
+  // son İŞLEM GÜNÜ: tatil ya da pazar gecesi mumu yeni bir seans sayılmaz
+  let lastYmd: string | null = null;
+  for (let i = bars.length - 1; i >= 0 && !lastYmd; i--) { const y = nyParts(bars[i].time).ymd; if (isTradingDay(y)) lastYmd = y; }
   const date = liveNow ? now.ymd : lastYmd ?? now.ymd;
 
   let phase: SessionPhase = "CLOSED";
@@ -179,7 +206,7 @@ export function detectSession(bars: Bar[], nowSec: number): SessionInfo {
 
   const note =
     phase === "CLOSED"
-      ? `Piyasa kapalı — ${date} seansı gösteriliyor. Yeni mum gelmeyecek.`
+      ? `${MARKET_HOLIDAYS[now.ymd] ? `Bugün borsa tatil (${MARKET_HOLIDAYS[now.ymd]})` : "Piyasa kapalı"} — ${date} seansı gösteriliyor. Yeni mum gelmeyecek, sıradaki seans ${isTradingDay(now.ymd) && now.minutes < PRE_OPEN_MIN ? now.ymd : nextTradingDay(now.ymd)}.`
       : null;
 
   return {
@@ -208,6 +235,20 @@ export function barsOfSessionDay(bars: Bar[], ymd: string): Bar[] {
     const p = nyParts(b.time);
     return p.ymd === ymd && p.minutes >= PRE_OPEN_MIN && p.minutes < POST_CLOSE_MIN;
   });
+}
+
+/**
+ * O günün seans kapanışı. Veri kaynağı günün son dakikalarını vermediyse (24 Ara 2026: 12:46–13:00 yok) son mumun kapanışı eski kalır;
+ * o zaman tam kapanış dakikasındaki resmi baskı kullanılır.
+ */
+export function sessionCloseOf(bars: Bar[], ymd: string): number | null {
+  const end = nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd));
+  let last: Bar | null = null, at: Bar | null = null;
+  for (const b of bars) {
+    if (b.time > end || b.time < end - 7 * 3600) continue;
+    if (b.time === end) at = b; else if (isRthBar(b)) last = b;
+  }
+  return last ? (end - last.time > 300 && at ? at.open : last.close) : null;
 }
 
 export function isRthBar(b: Bar): boolean {

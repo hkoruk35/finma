@@ -7,7 +7,7 @@
  * Ders motor kararını DEĞİŞTİRMEZ — yalnız TETİK kaydına uyarı ekler.
  */
 import { SURFACE } from "@/components/admin/spyengine/panels";
-import { nyClock } from "@/lib/spyengine/core";
+import { isTradingDay, nyClock, rthCloseMinOf } from "@/lib/spyengine/core";
 import type { LearnView } from "@/lib/spyengine/learnStore";
 
 const fR = (r: number) => `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(2).replace(".", ",")}R`;
@@ -34,12 +34,12 @@ export default function LearnPanel({ learn, today, deleted }: { learn: LearnView
 
       {/* ── saat sonu raporları ── */}
       <div className="flex flex-col gap-1">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Saat sonu analizi</span>
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Saat sonu analizi <span className="font-normal normal-case text-slate-500">· DOĞRU / YANLIŞ motorun dayanak hareketine (R) göredir; opsiyon sonucu (+%20) işlem tablosunda</span></span>
         {learn.reports.length === 0 && <span className="text-[12px] text-slate-500">Henüz rapor yok — seans günü her saat sonunda (10:00–16:00 ET) yazılır.</span>}
-        {learn.reports.slice(0, 2).map((d) => (
+        {learn.reports.filter((d) => isTradingDay(d.date)).slice(0, 2).map((d) => (
           <div key={d.date} className="flex flex-col gap-0.5">
             <span className="text-[11px] text-slate-500">{d.date === today ? "bugün" : dmy(d.date)}</span>
-            {[...d.hours].reverse().map((h0) => ({ ...h0, trades: h0.trades.filter((t) => !deleted?.has(`${d.date}|${t.id}`)) })).map((h) => (
+            {[...d.hours].reverse().filter((h) => h.trades.length > 0 || Number(h.hour.slice(0, 2)) * 60 <= rthCloseMinOf(d.date)).map((h0) => ({ ...h0, trades: h0.trades.filter((t) => !deleted?.has(`${d.date}|${t.id}`)) })).map((h) => (
               <div key={h.hour} className="rounded border border-[#1c2635] bg-[#0b1018] px-2 py-1 text-[12px]">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <span className="font-mono font-bold text-sky-300">{h.hour}</span>

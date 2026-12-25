@@ -304,7 +304,7 @@ export function TickerStrip({ quotes, updatedAt }: { quotes: StripQuote[]; updat
 
 export interface SpotStats {
   price: number | null; priceTime: number | null;
-  prevClose: number | null; change: number | null; changePct: number | null;
+  prevClose: number | null; regClose?: number | null; change: number | null; changePct: number | null;
   rthHigh: number | null; rthLow: number | null;
   preHigh: number | null; preLow: number | null;
   sessionHigh: number | null; sessionLow: number | null;
@@ -327,10 +327,10 @@ const PHASE_TONE: Record<SessionPhase, string> = {
   CLOSED: "bg-slate-700/40 text-slate-400 border-slate-600/40",
 };
 
-export function PhaseBadge({ phase }: { phase: SessionPhase }) {
+export function PhaseBadge({ phase, early = false }: { phase: SessionPhase; /** yarım gün (13:00) */ early?: boolean }) {
   return (
     <span className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${PHASE_TONE[phase]}`}>
-      {PHASE_LABEL[phase]}
+      {early ? PHASE_LABEL[phase].replace("16:00", "13:00") : PHASE_LABEL[phase]}
     </span>
   );
 }

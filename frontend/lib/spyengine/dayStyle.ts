@@ -14,7 +14,7 @@
  * yön/trend tahmini değil, kalan yol üzerinden çalışır.
  */
 
-import { isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf, type Bar } from "./core";
+import { isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionCloseOf, type Bar } from "./core";
 
 /** Günün donmuş verisi (sunucu 09:40'ta bir kez hesaplar; sayfa, otomasyon ve arşiv aynı kaydı okur) */
 export interface DayCtx {
@@ -87,7 +87,7 @@ export function buildDayCtx(date: string, spy: Bar[], es: Bar[], vix: Bar[], alt
   const first = spy.find((b) => isRthBar(b) && nyParts(b.time).ymd === date);
   if (!first || nyParts(first.time).minutes !== 570) return null;
   const last = days.slice(-DAYS);
-  const pc = by.get(days[days.length - 1])!.c;
+  const pc = sessionCloseOf(spy, days[days.length - 1]) ?? by.get(days[days.length - 1])!.c;
   const atr = mean(last.map((d, k) => {
     const p = by.get(days[days.length - DAYS + k - 1])!, x = by.get(d)!;
     return Math.max(x.h - x.l, Math.abs(x.h - p.c), Math.abs(x.l - p.c));

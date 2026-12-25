@@ -50,7 +50,7 @@ import {
   type SpotStats,
 } from "@/components/admin/spyengine/panels";
 import {
-  fromCompact, nyClock, nyParts, nyDateTimeToEpoch, isRthBar, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
+  fromCompact, nyClock, nyParts, nyDateTimeToEpoch, isRthBar, rthCloseMinOf, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
   type Bar, type SessionInfo, type CompactBar,
 } from "@/lib/spyengine/core";
 import {
@@ -605,9 +605,9 @@ function PivotCard({ p, price, odds }: { p: MtfPivotRead | null; price: number |
                   <span className="font-mono text-[12.5px] text-slate-100">{num(l.price)}</span>
                   <span className="flex items-center gap-1.5">
                     <span className="h-1.5 flex-1 overflow-hidden rounded bg-[#1c2635]">
-                      <span className="block h-full rounded" style={{ width: `${w}%`, backgroundColor: l.dist >= 0 ? "#22c55e88" : "#ef444488" }} />
+                      <span className="block h-full rounded" style={{ width: `${w}%`, backgroundColor: l.dist <= 0 ? "#22c55e88" : "#ef444488" }} />
                     </span>
-                    <span className={`w-12 text-right font-mono text-[11.5px] ${l.dist >= 0 ? "text-[#4ade80]" : "text-[#f87171]"}`}>{l.dist >= 0 ? "+" : "−"}{Math.abs(l.dist).toFixed(2)}</span>
+                    <span className={`w-12 text-right font-mono text-[11.5px] ${l.dist <= 0 ? "text-[#4ade80]" : "text-[#f87171]"}`} title="Seviyenin fiyata uzaklığı: + yukarıda, − aşağıda">{l.dist <= 0 ? "+" : "−"}{Math.abs(l.dist).toFixed(2)}</span>
                   </span>
                   <span className={`rounded border px-1.5 py-[1px] text-right text-[10.5px] font-semibold ${PIVOT_STATE_CLS[l.state] ?? ""}`}>{l.state}{l.touched ? ` · ${l.touched}` : ""}</span>
                 </div>
@@ -1182,8 +1182,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!f || !date || replayDate || !closeForecast) return;
     const bucket = Math.floor((lastFetch ?? 0) / 300) * 300;
     const sessionOver = data ? !data.session.isLive || data.session.phase === "POST" || data.session.phase === "CLOSED" : false;
-    const closeBar = sessionOver ? m1.find((b) => nyParts(b.time).ymd === date && nyParts(b.time).minutes === 15 * 60 + 59) : null;
-    const actualClose = closeBar?.close ?? null;
+    const closeBar = sessionOver ? m1.find((b) => nyParts(b.time).ymd === date && nyParts(b.time).minutes === rthCloseMinOf(date) - 1) : null;
+    const actualClose = closeBar?.close ?? (sessionOver ? data?.spot.regClose ?? null : null);
     const key = `${date}:${bucket}:${actualClose ?? ""}`;
     if (!bucket || key === forecastKeyRef.current) return;
     forecastKeyRef.current = key;
@@ -1375,9 +1375,9 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const trackCur = track?.current ?? null;
 
   /** Pivot noktaları: son kapanmış 4h mum + dünkü/bugünkü seans seviyeleri */
-  const pivFrames = useMemo(() => pivotFrames(m5D.filter((b) => isRthBar(b) && b.time + 300 <= (trackNow || Infinity)), h1Hist),
+  const pivFrames = useMemo(() => pivotFrames(m5D.filter((b) => isRthBar(b) && b.time + 300 <= (trackNow || Infinity)), h1Hist, date ? { date, prevClose: data?.levels?.prevClose, close: data?.spot.regClose } : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trackKey, h1Hist]);
+    [trackKey, h1Hist, date, data?.levels?.prevClose, data?.spot.regClose]);
   const pivR = useMemo<MtfPivotRead | null>(() => {
     if (price == null || !trackNow) return null;
     return mtfPivotRead(pivFrames, analysis?.s5.bars ?? [], price, trackNow);
@@ -1760,7 +1760,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             </h1>
             <p className="hidden text-[10.5px] text-slate-500 sm:block">
               Ana karar: 15m yön teyidi (VWAP + EMA20) → 5m tetik (VWAP · EMA20 · hacim [yön rengi + RVOL ≥ 1] ya da formasyon){E.cfg.gapCounterBlock && (E.cfg.gapFillRelease ? ` · gap yönüne ters giriş yok (gap dolunca${E.cfg.gapSweepRelease ? " ya da seviye süpürülüp dönüş güçlenince" : ""} kalkar)` : " · gap yönüne ters giriş yok")}{E.cfg.trendDayRelax && " · TREND GÜNÜNDE (VWAP trend yönünde eğimli, fiyat açılışın ve VWAP’ın o tarafında, günün karşı ucundan ≥ "+String(E.cfg.trendDayMoveAtrD).replace(".",",")+" günlük ATR uzakta) o yönde "+(E.cfg.trendDayGates === "gap" ? "gap kapısı" : E.cfg.trendDayGates === "chop" ? "VWAP kesişim/testere kuralları" : "gap kapısı ve VWAP kesişim/testere kuralları")+" uygulanmaz — bunlar yatay/belirsiz gün tedbiri"} · SIÇRAMA: sert hacimli 5m mum (RVOL ≥ 1,5) VWAP + EMA20&apos;yi keserse erken uyarı, sonraki 5m aynı yönde kapanırsa 15m beklenmeden giriş{E.cfg.brkBiasAlign && " (seans öncesi eğilime ters değilse)"} ·12:00 sonrası net trend günü değilse RVOL ≥ 1,5 · kontrat = sabit dolar riski ÷ stop → {fmtR(E.cfg.h1R)}&apos;de yarısı, kalan 15m izleyen stop (tampon {String(E.cfg.trailBufAtr15).replace(".", ",")} ATR15) · {fmtR(E.cfg.earlyExitArmR)} sonrası 2 ters mumda çıkış
-              {" · v3.17: red mumlu (ters fitil ≥ %"}{E.cfg.rejectWickPct}{") tetik alınmaz"}{E.cfg.fakeRvolMin > 0 && ` · RVOL < ${String(E.cfg.fakeRvolMin).replace(".", ",")} tetik alınmaz`}{" · 15m EMA20 eğimi tersse 2×5m teyit · EMA8/EMA20×VWAP erken uyarısı"}{E.cfg.x8Entry && " · EMA8×VWAP 15m teyitli girişi"}{E.cfg.optLabel === "0DTE" && " · 12:00'ye kadar 0DTE işlemi yoksa yeni 0DTE yok, diğer vadeler kapanışa kadar sürer"}
+              {" · v3.17: red mumlu (ters fitil ≥ %"}{E.cfg.rejectWickPct}{") tetik alınmaz"}{E.cfg.fakeRvolMin > 0 && ` · RVOL < ${String(E.cfg.fakeRvolMin).replace(".", ",")} tetik alınmaz`}{" · 15m EMA20 eğimi tersse 2×5m teyit · EMA8/EMA20×VWAP erken uyarısı"}{E.cfg.x8Entry && " · EMA8×VWAP 15m teyitli girişi"}{E.cfg.optLabel === "0DTE" && " · 12:00'ye kadar 0DTE işlemi yoksa yeni 0DTE yok, diğer vadeler kapanışa kadar sürer"}{E.cfg.reentry15 !== "off" && " · yeni tetik için önceki tetikten sonra yeni 15m kapanış şart"}{E.cfg.roomRule && " · sakin günde kalan yol stop riskinden kısaysa giriş yok"}{symbol === "SPY" && " · tetikten sonra alış ve satış zamanını BOGA Şef söyler"}
             </p>
             {symbol !== "SPY" && <p className="text-[10.5px] font-semibold text-sky-300/90">{E.note}</p>}
           </div>
@@ -1777,7 +1777,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             title={feedIsStale ? "API yanıt veriyor, veri kaynağından yeni mum gelmiyor" : error ?? "Akış sağlıklı"}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${feedIsStale ? "bg-red-400" : connection === "live" ? "animate-pulse bg-green-400" : connection === "lagging" ? "bg-amber-400" : "bg-red-400"}`} />
-            {feedIsStale ? `VERİ BAYAT · ${Math.floor((feedStaleSec as number) / 60)} dk` : connection === "down" ? `BAĞLANTI YOK (${failures})` : connection === "lagging" ? "GECİKME" : "CANLI"}
+            {feedIsStale ? `VERİ BAYAT · ${Math.floor((feedStaleSec as number) / 60)} dk` : connection === "down" ? `BAĞLANTI YOK (${failures})` : connection === "lagging" ? "GECİKME" : data && !data.session.isLive ? "BAĞLI · PİYASA KAPALI" : "CANLI"}
             {!feedIsStale && secondsSince != null && ` · ${secondsSince}sn`}
           </span>
           <span className="rounded border border-[#1c2635] bg-[#111827] px-2 py-1 font-mono text-[11px] text-slate-400">
@@ -1817,7 +1817,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         price={price}
         change={data?.spot.change ?? null}
         changePct={data?.spot.changePct ?? null}
-        badge={data ? <PhaseBadge phase={data.session.phase} /> : null}
+        badge={data ? <PhaseBadge phase={data.session.phase} early={rthCloseMinOf(data.session.date) < 960} /> : null}
         hour={hourHiLo}
         day={dayHiLo}
         vwap={vwapNow}
@@ -1878,7 +1878,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {/* Seans kartları HER ZAMAN görünür; veri yokken kendi "güncel veri yok / bekleniyor" durumunu gösterir */}
         {!sessionActive && (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-[12px] text-amber-200">
-            <b>Güncel seans verisi yok</b> — {data?.session.isLive === false ? "piyasa kapalı ya da veri gelmedi" : "09:35 ET ilk 5m kapanışı bekleniyor"}. Kartlar aşağıda yerinde; veri gelince dolacak
+            <b>Güncel seans verisi yok</b> — {data?.session.isLive === false ? "piyasa kapalı" : "09:35 ET ilk 5m kapanışı bekleniyor"}. Kartlar aşağıda yerinde; veri gelince dolacak
             (09:35 ilk 5m okuması · 09:45 ilk 15m yön teyidi · sonra her 5m kapanışında tetik aranır).
           </div>
         )}

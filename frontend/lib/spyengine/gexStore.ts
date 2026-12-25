@@ -5,7 +5,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyDateTimeToEpoch, nyParts } from "./core";
+import { closeShiftOf, isTradingDay, nyDateTimeToEpoch, nyParts } from "./core";
 import { computeGex, type GexExpiry, type GexRead } from "./gex";
 import { tradierChain, tradierExpirations } from "./tradier";
 
@@ -64,7 +64,9 @@ async function readStore(): Promise<Store> {
   return v?.sessions ? v : { sessions: {}, updatedAt: "" };
 }
 
+/** Tatil gününe yazılmış kayıt (25 Aralık 2026) gösterilmez */
 export async function readGexDay(date: string): Promise<GexSnapshot[]> {
+  if (!isTradingDay(date)) return [];
   try {
     return (await readStore()).sessions[date]?.snapshots ?? [];
   } catch {
@@ -75,7 +77,7 @@ export async function readGexDay(date: string): Promise<GexSnapshot[]> {
 /** Kayıt saatindeyse NY tarihi ve 30 dakikalık dilim */
 export function currentGexBucket(nowSec = Math.floor(Date.now() / 1000)): { date: string; bucket: number } | null {
   const now = nyParts(nowSec);
-  if (now.weekday < 1 || now.weekday > 5 || now.minutes < FIRST_MIN || now.minutes > LAST_MIN) return null;
+  if (!isTradingDay(now.ymd) || now.minutes < FIRST_MIN || now.minutes > LAST_MIN - closeShiftOf(now.ymd)) return null;
   return { date: now.ymd, bucket: Math.floor(now.minutes / BUCKET_MIN) * BUCKET_MIN };
 }
 

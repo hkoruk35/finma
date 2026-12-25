@@ -4,7 +4,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { dropBadPrints, normalizeBars, nyParts, snapToInterval, type Bar } from "./core";
+import { dropBadPrints, isTradingDay, normalizeBars, nyParts, snapToInterval, type Bar } from "./core";
 import { buildDayCtx, dayCtxOf, DAYCTX_ALT_MIN, DAYCTX_END_MIN, DAYCTX_FINAL_MIN, putDayCtx, TRACK_ROOM_FROM, type DayCtx } from "./dayStyle";
 import { chart } from "./openForecastFetch";
 
@@ -23,7 +23,7 @@ async function readDoc(): Promise<Doc> {
 /** Bugünün kaydı yalnız bu pencerede oluşur (ilk giriş 09:45): sonradan gelen veri verilmiş bir tetiği geriye dönük değiştiremez.
  *  Pencerede veri tamamlanmazsa o gün kural hiç uygulanmaz. */
 const inWindow = (np: { ymd: string; weekday: number; minutes: number }) =>
-  np.weekday >= 1 && np.weekday <= 5 && np.ymd >= TRACK_ROOM_FROM && np.minutes >= DAYCTX_FINAL_MIN && np.minutes < DAYCTX_END_MIN;
+  isTradingDay(np.ymd) && np.ymd >= TRACK_ROOM_FROM && np.minutes >= DAYCTX_FINAL_MIN && np.minutes < DAYCTX_END_MIN;
 
 async function refresh(now: number): Promise<void> {
   const d = nyParts(now).ymd;

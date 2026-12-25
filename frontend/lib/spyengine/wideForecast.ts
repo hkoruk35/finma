@@ -15,7 +15,7 @@
  * Kalibre edilmiş bir model DEĞİLDİR; doğruluğu kayıt üzerinden ölçülür.
  */
 
-import { nyDateTimeToEpoch, nyParts, RTH_CLOSE_MIN, RTH_OPEN_MIN, type Bar } from "./core";
+import { isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf, RTH_CLOSE_MIN, RTH_OPEN_MIN, type Bar } from "./core";
 
 export const SLOT_MIN = 15;
 export const SLOTS_PER_DAY = (RTH_CLOSE_MIN - RTH_OPEN_MIN) / SLOT_MIN; // 26
@@ -122,7 +122,6 @@ function addDays(ymd: string, n: number): string {
   const dt = new Date(Date.UTC(y, m - 1, d + n));
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
-const isWeekday = (ymd: string) => { const w = new Date(`${ymd}T12:00:00Z`).getUTCDay(); return w >= 1 && w <= 5; };
 const slotOfDay = (sec: number) => Math.min(SLOTS_PER_DAY - 1, Math.max(0, Math.floor((nyParts(sec).minutes - RTH_OPEN_MIN) / SLOT_MIN)));
 const TR_MON = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
 export const trDate = (ymd: string) => `${Number(ymd.slice(8, 10))} ${TR_MON[Number(ymd.slice(5, 7)) - 1]}`;
@@ -131,27 +130,27 @@ const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:
 /** seans içi mi (hafta içi 09:30–16:00 ET) */
 export function isRthNow(t: number): boolean {
   const p = nyParts(t);
-  return isWeekday(p.ymd) && p.minutes >= RTH_OPEN_MIN && p.minutes < RTH_CLOSE_MIN;
+  return isTradingDay(p.ymd) && p.minutes >= RTH_OPEN_MIN && p.minutes < rthCloseMinOf(p.ymd);
 }
 
-/** `t`'den sonraki 15m slotlar: bugünün kalanı (seans içi/öncesi) + sonraki 3 işlem günü (hafta sonu atlanır; tatiller bilinmez) */
+/** `t`'den sonraki 15m slotlar: bugünün kalanı (seans içi/öncesi) + sonraki 3 işlem günü (hafta sonu ve tatiller atlanır, yarım gün 13:00'te biter) */
 export function futureSlots(t: number, days = 3): FutureSlot[] {
   const out: FutureSlot[] = [];
   const p = nyParts(t);
   let day = 0;
   const push = (ymd: string, fromMin: number) => {
-    for (let m = fromMin; m < RTH_CLOSE_MIN; m += SLOT_MIN) {
+    for (let m = fromMin; m < rthCloseMinOf(ymd); m += SLOT_MIN) {
       const s = nyDateTimeToEpoch(ymd, m);
       out.push({ time: s, day, endsAt: s + SLOT_MIN * 60 });
     }
   };
   let ymd = p.ymd;
-  if (isWeekday(ymd)) {
+  if (isTradingDay(ymd)) {
     if (p.minutes < RTH_OPEN_MIN) push(ymd, RTH_OPEN_MIN);
     else if (p.minutes < RTH_CLOSE_MIN) push(ymd, Math.ceil((p.minutes + 0.01) / SLOT_MIN) * SLOT_MIN);
   }
   for (let k = 0; k < days; k++) {
-    do { ymd = addDays(ymd, 1); } while (!isWeekday(ymd));
+    do { ymd = addDays(ymd, 1); } while (!isTradingDay(ymd));
     day += 1;
     push(ymd, RTH_OPEN_MIN);
   }

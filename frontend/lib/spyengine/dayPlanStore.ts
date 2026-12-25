@@ -9,7 +9,7 @@
  */
 
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nyParts } from "./core";
+import { isTradingDay, nyParts } from "./core";
 import { buildDayPlan, tradeDateOf, type DayPlan, type Straddle, type Walls } from "./dayPlan";
 import { bars5Extended, dailyBars, dailyRawBars, ivAt, macroEvents, megaEarnings, relSymbolsFor } from "./dayPlanFetch";
 import { fetchGex } from "./gexStore";
@@ -117,8 +117,7 @@ export async function ensureFresh(symbol: string): Promise<DayRow | null> {
   const row = await readDay(symbol, date).catch(() => null);
   const last = row?.versions[row.versions.length - 1];
   const p = nyParts(t);
-  const wd = new Date(`${p.ymd}T12:00:00Z`).getUTCDay();
-  const liveWindow = p.ymd === date && wd >= 1 && wd <= 5 && p.minutes >= 4 * 60 && p.minutes <= 16 * 60 + 5;
+  const liveWindow = p.ymd === date && isTradingDay(p.ymd) && p.minutes >= 4 * 60 && p.minutes <= 16 * 60 + 5;
   const newBar = last ? Math.floor((t - 30) / 300) > Math.floor((last.asOf - 30) / 300) : true;
   if (last && (!liveWindow || !newBar)) return row;
   const plan = await computePlan(symbol, t);
