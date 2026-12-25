@@ -2,7 +2,7 @@
   "ticker": "FTNT",
   "company": "Fortinet, Inc.",
   "date": "2026-12-25",
-  "generated_at": "2026-12-25T05:24:36.910Z",
+  "generated_at": "2026-12-25T21:56:08.043Z",
   "sector": "Technology",
   "industry": "Software - Infrastructure",
   "price": {
@@ -60,7 +60,7 @@
     "market_cap": 148514226176,
     "revenue_growth_ttm": 0.205,
     "fcf_yield": 0.016751342090634225,
-    "institutional_ownership_pct": 0.71996003,
+    "institutional_ownership_pct": 0.71999,
     "dividend_rate": 0,
     "dividend_yield": 0
   },
