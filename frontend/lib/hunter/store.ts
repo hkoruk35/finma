@@ -113,7 +113,7 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promi
   if (now - sig > LATE_SEC) return fail("fiyat geç geldi");
   const t: HTrade = {
     id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
-    bid0: x.bid, ask0: x.ask, crossAgo: dir.cross?.d === dir.d ? dir.cross.ago : null, rvol: trig.rvol, why: trig.text, hi: x.bid, lo: x.bid, best: 0, seen: sig - 60, note: "yeni açıldı", out: null,
+    bid0: x.bid, ask0: x.ask, crossAgo: dir.cross?.d === dir.d ? dir.cross.ago : null, rvol: trig.rvol, why: `${dir.setup} · ${trig.text}`, setup: dir.setup, hi: x.bid, lo: x.bid, best: 0, seen: sig - 60, note: "yeni açıldı", out: null,
   };
   if (d.trades.some((y) => y.id === t.id)) return;
   if (t.mode === "live") {
@@ -126,7 +126,7 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promi
     }
   } else d.trades.push(t);
   M.q[t.occ] = q[t.occ];
-  say(sym, `${side} ${strike} (${t.expiry.slice(8)}.${t.expiry.slice(5, 7)}) ${t.mode === "live" ? "GERÇEK alış gönderildi" : "alındı"}: ${t.qty} kontrat ${usd(t.entry)} · ${trig.text}`);
+  say(sym, `${side} ${strike} (${t.expiry.slice(8)}.${t.expiry.slice(5, 7)}) ${t.mode === "live" ? "GERÇEK alış gönderildi" : "alındı"}: ${t.qty} kontrat ${usd(t.entry)} · ${t.why}`);
 }
 
 /** Gerçek hesap fişlerini Tradier'la eşitler */

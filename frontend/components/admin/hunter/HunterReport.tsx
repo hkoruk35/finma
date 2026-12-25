@@ -46,7 +46,7 @@ export default function HunterReport({ closed }: { /** yeni kapanış olunca yen
     const ts = (data?.trades ?? []).filter((t) => t.mode === mode && (sym === "TÜMÜ" || t.sym === sym));
     const by = (f: (t: HTrade) => string) => { const m = new Map<string, HTrade[]>(); for (const t of ts) { const k = f(t); m.set(k, [...(m.get(k) ?? []), t]); } return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])); };
     const day = (t: HTrade) => nyParts(t.at).ymd;
-    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), cross: [["Taze kesişim (en çok 3 mum önce)", ts.filter((t) => t.crossAgo != null && t.crossAgo <= 3)], ["Eski kesişim / dizilim", ts.filter((t) => t.crossAgo == null || t.crossAgo > 3)]] as [string, HTrade[]][] };
+    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), setup: by((t) => t.setup ?? "Eski kural (v1.1'e kadar)"), cross: [["Taze kesişim (en çok 3 mum önce)", ts.filter((t) => t.crossAgo != null && t.crossAgo <= 3)], ["Eski kesişim / dizilim", ts.filter((t) => t.crossAgo == null || t.crossAgo > 3)]] as [string, HTrade[]][] };
   }, [data, sym, mode]);
   if (err) return <p className="text-[13px] text-rose-300">{err}</p>;
   if (!data) return <p className="text-[13px] text-slate-400">Rapor yükleniyor…</p>;
@@ -65,6 +65,7 @@ export default function HunterReport({ closed }: { /** yeni kapanış olunca yen
       <Table title="Günlük" head="Gün" fee={data.fee} rows={v.days.map(([k, ts]) => [tr(k), ts])} />
       <div className="grid gap-3 xl:grid-cols-2">
         <Table title="Çıkış nedenine göre" head="Neden" fee={data.fee} rows={v.why} />
+        <Table title="5m formasyona göre" head="Formasyon" fee={data.fee} rows={v.setup} />
         <Table title="5m EMA8/EMA20 kesişimine göre" head="Kesişim" fee={data.fee} rows={v.ts.length ? v.cross : []} />
       </div>
     </div>

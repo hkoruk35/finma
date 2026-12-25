@@ -2,7 +2,9 @@
  * HUNTER (2026-12-24, kullanıcı talebi) — hızlı scalp avcısının SAF kuralları (SPY · QQQ · IWM). Veri çekmez, kayıt tutmaz, emir göndermez.
  * SPY Engine'den (tracker.ts) tamamen bağımsızdır; yalnız ortak gösterge fonksiyonlarını kullanır.
  *
- *  1. Yön      : kapanmış 5m'de EMA8/EMA20 dizilimi + ikisinin eğimi, fiyat VWAP'ın doğru tarafında. Taze kesişim şart değil (bilgi).
+ *  1. Yön (v1.2): ÖNCE son kapanan 5m mumda isimli formasyon + hacim (≥ 1,2× son 10 mum), SONRA onay: kapanış EMA20'nin, fiyat VWAP'ın
+ *     doğru tarafında ve EMA8 eğimi aynı yönde. EMA8×EMA20 kesişimi/dizilimi şart değil (gecikmeli; yalnız bilgi).
+ *     Ölçüm 1–24 Ara (18 seans, model prim): SPY eski kural −$376 → +$59; eşik 1,0–1,8 arasında sonuç benzer.
  *  2. Giriş    : 1m EMA8'e geri çekilme, ardından önceki 1m mumu KAPANIŞLA kırma. Hacim bilgi.
  *  3. Kontrat  : ATM, prim ≥ $0,50. Bugünün vadesi ucuzsa bir sonraki vadenin ATM'si.
  *  4. Çıkış    : +%20 / −%20 / en çok 15 dk.
@@ -11,9 +13,10 @@
  */
 
 import { atr, bucketAggregate, ema, isRthBar, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
+import { detectCandlePatterns } from "../spyengine/candlePatterns";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "1.1";
+export const HUNTER_VERSION = "1.2";
 export const HUNTER_VERSION_DATE = "2026-12-24";
 export const HSYMS = ["SPY", "QQQ", "IWM"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -27,6 +30,8 @@ export const RULES = {
   lockPct: 0.01, lockSigns: 2,
   /** geri çekilme en çok kaç 1m mum önce olabilir */
   pullBars: 5,
+  /** 5m formasyon mumunun hacmi: önceki 10 mum ortalamasının en az bu katı */
+  volMin: 1.2,
   /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
   openAfter: 5, lastEntry: 30, eod: 10,
   /** hedef günlük işlem ve tek kontrat aşaması */
@@ -43,6 +48,8 @@ export interface DirRead {
   /** son 5m EMA8×EMA20 kesişimi (mum kapanış anı) */
   cross: { t: number; d: 1 | -1; ago: number } | null;
   checks: { text: string; ok: boolean }[];
+  /** yönü veren 5m formasyon ve hacim katı */
+  setup: string | null; vol5: number | null;
 }
 
 /** Kapanmış mumlar: 1m serisinden (uzatılmış seans dahil) `now` anına kadar */
@@ -67,14 +74,23 @@ export function readDir(m1c: Bar[], now: number): DirRead {
     if (a > b !== pa > pb) { cross = { t: m5[i].time + 300, d: a > b ? 1 : -1, ago: n - i }; break; }
   }
   const atr1 = atr(m1c.slice(-60), 14).at(-1) ?? null;
-  const w: Dir = e8 == null || e20 == null || e8 === e20 ? 0 : e8 > e20 ? 1 : -1;
-  const ok8 = w !== 0 && slope8 * w > 0, ok20 = w !== 0 && slope20 * w > 0, okV = w !== 0 && vwap != null && px != null && (px - vwap) * w > 0;
+  // formasyon ve hacim yalnız normal seans mumlarından: seans dışı hacim ortalamayı bozar
+  const r5 = closedOf(to5m(m1c.filter(isRthBar).slice(-120)), 300, now), k = r5.length - 1, last5 = r5[k];
+  const live5 = last5 != null && last5.time + 600 > now && nyParts(last5.time).ymd === ymd;
+  const av5 = k >= 10 ? r5.slice(k - 10, k).reduce((a, b) => a + (b.volume || 0), 0) / 10 : 0;
+  const vol5 = live5 && av5 > 0 ? (last5.volume || 0) / av5 : null;
+  const hits = live5 ? detectCandlePatterns(r5, k).filter((h) => h.key !== "doji" && h.key !== "inside_bar") : [];
+  const w: Dir = !live5 || e20 == null || last5.close === e20 ? 0 : last5.close > e20 ? 1 : -1;
+  const hit = hits.filter((h) => (h.direction === "LONG" ? 1 : -1) === w).sort((a, b) => b.strength - a.strength)[0] ?? null;
+  const okVol = vol5 != null && vol5 >= RULES.volMin;
+  const ok8 = w !== 0 && slope8 * w > 0, okV = w !== 0 && vwap != null && px != null && (px - vwap) * w > 0;
   return {
-    d: today.length >= RULES.openAfter && ok8 && ok20 && okV ? w : 0, e8, e20, slope8, slope20, vwap, px, atr1, cross,
+    d: today.length >= RULES.openAfter && hit && okVol && ok8 && okV ? w : 0, setup: hit?.label ?? null, vol5, e8, e20, slope8, slope20, vwap, px, atr1, cross,
     checks: [
-      { text: w === 1 ? "5m EMA8, EMA20 üstünde" : w === -1 ? "5m EMA8, EMA20 altında" : "5m EMA dizilimi yok", ok: w !== 0 },
+      { text: hit ? `5m ${hit.label}` : hits.length ? `5m ${hits[0].label}: EMA20'ye ters yönde` : "5m formasyon yok", ok: !!hit },
+      { text: `5m hacim ${vol5 == null ? "yok" : `${vol5.toFixed(1).replace(".", ",")}× (en az ${String(RULES.volMin).replace(".", ",")}×)`}`, ok: okVol },
+      { text: w === 0 ? "5m kapanış EMA20'de" : `5m kapanış EMA20 ${w === 1 ? "üstünde" : "altında"}`, ok: w !== 0 },
       { text: `EMA8 eğimi ${slope8 > 0 ? "yukarı" : slope8 < 0 ? "aşağı" : "yatay"}`, ok: ok8 },
-      { text: `EMA20 eğimi ${slope20 > 0 ? "yukarı" : slope20 < 0 ? "aşağı" : "yatay"}`, ok: ok20 },
       { text: vwap == null || px == null ? "VWAP yok" : `fiyat VWAP ${px >= vwap ? "üstünde" : "altında"} (${f2(vwap)})`, ok: okV },
     ],
   };
@@ -84,7 +100,7 @@ export interface Trigger { ok: boolean; pulled: boolean; text: string; rvol: num
 /** Son kapanan 1m mum tetik mi: son birkaç mumda EMA8'e değme + bu mumun önceki mumu kapanışla kırması */
 export function readTrigger(m1c: Bar[], d: Dir): Trigger {
   const n = m1c.length - 1;
-  if (!d || n < 30) return { ok: false, pulled: false, text: "yön bekleniyor", rvol: null };
+  if (!d || n < 30) return { ok: false, pulled: false, text: "5m formasyon + hacim onayı bekleniyor", rvol: null };
   const E = ema(m1c.slice(-120).map((b) => b.close), 8), off = m1c.length - E.length;
   const b = m1c[n], p = m1c[n - 1], e = E[n - off];
   const touch = (i: number) => { const x = E[i - off]; return x != null && (d === 1 ? m1c[i].low <= x : m1c[i].high >= x); };
@@ -108,6 +124,8 @@ export interface HTrade {
   bid0: number; ask0: number;
   /** son 5m EMA8/20 kesişimi kaç 5m mum önceydi (null = bugün yok) */
   crossAgo: number | null; rvol: number | null; why: string;
+  /** yönü veren 5m formasyon (v1.2 öncesi kayıtta yok) */
+  setup?: string | null;
   /** lehte en iyi / en kötü satış fiyatı, dayanağın en iyi yolu */
   hi: number; lo: number; best: number;
   /** son değerlendirilen 1m kapanış ve takip notu */
