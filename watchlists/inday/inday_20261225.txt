@@ -1,4 +1,4 @@
-# BOGA AI Swing Watchlist - 2026-12-25 17:00
+# BOGA AI Swing Watchlist - 2026-12-25 17:30
 DPZ
 CAR
 TPG
@@ -16,6 +16,6 @@ KODK
 SOLV
 SATS
 CTAS
-MP
 CZR
+MP
 MSCI
