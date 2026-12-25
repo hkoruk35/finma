@@ -12,7 +12,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  barExit, closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, pctOf, readDir, readTrigger, RULES, sideOf, statOf, tickExit,
+  ACTIVE, closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, pctOf, readDir, readTrigger, RULES, sideOf, statOf, tickExit, tpOf,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { barAge, barsOf, expirations, feedInfo, feedTight, paintLast, quotes, refreshBars, type Quote } from "./feed";
@@ -72,9 +72,9 @@ function accounts(env: HState["env"]) {
   return Object.fromEntries(HSYMS.map((s) => [s, statOf(all.filter((t) => t.sym === s), HUNTER_FEE)])) as Record<HSym, ReturnType<typeof statOf>>;
 }
 
-/** Tek kontrat aşaması: son 50 kapanan işlem net artıda mı (masraf dahil) */
+/** Tek kontrat aşaması: bugünkü kurallarla (v1.4+) kapanan son 50 işlem net artıda mı (masraf dahil) */
 function proof() {
-  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim"), s = statOf(all.slice(-RULES.proveTrades), HUNTER_FEE);
+  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim" && t.regime), s = statOf(all.slice(-RULES.proveTrades), HUNTER_FEE);
   return { n: all.length, need: RULES.proveTrades, net: s.net, ok: all.length >= RULES.proveTrades && s.net > 0 };
 }
 
@@ -113,7 +113,7 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promi
   if (now - sig > LATE_SEC) return fail("fiyat geç geldi");
   const t: HTrade = {
     id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
-    bid0: x.bid, ask0: x.ask, crossAgo: dir.cross?.d === dir.d ? dir.cross.ago : null, rvol: trig.rvol, why: trig.text, hi: x.bid, lo: x.bid, best: 0, seen: sig - 60, note: "yeni açıldı", out: null,
+    bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: trig.text, regime: dir.regime, tp: dir.tp, stopPx: trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
   };
   if (d.trades.some((y) => y.id === t.id)) return;
   if (t.mode === "live") {
@@ -141,7 +141,7 @@ async function stepLive(now: number, rth: boolean): Promise<void> {
     if (!was && k.buy.settled && k.buy.filled) { t.entry = k.buy.avg ?? t.entry; t.qty = k.buy.filled; t.at = now; M.dirty = true; }
     if (!k.done) continue;
     const r = liveResult(k, d.asked[t.id] ?? null);
-    if (r) close(t, { ...r, text: d.asked[t.id] ? "piyasadan satıldı" : r.why === "TP" ? "hedef +%20" : "stop −%20" }, now);
+    if (r) close(t, { ...r, text: d.asked[t.id] ? "piyasadan satıldı" : r.why === "TP" ? `hedef +%${Math.round(tpOf(t) * 100)}` : "stop −%20" }, now);
     else { d.trades = d.trades.filter((y) => y !== t); say(t.sym, `${t.side} ${t.strike}: alış dolmadı, işlem yok`); }
   }
 }
@@ -157,7 +157,8 @@ async function tick(): Promise<void> {
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
     if (bid == null || (k && !k.buy.settled)) continue;
-    const x = tickExit(t, bid, q[t.sym]?.last ?? null, now);
+    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now);
+    if (t.seen !== seen) M.dirty = true;
     if (x) exit(t, x, now);
   }
   // yeni kapanan 1m mum
@@ -169,20 +170,13 @@ async function tick(): Promise<void> {
     if (!l) return;
     if (l.time + 60 !== slot || top < l.time) { if (now - slot > 20) M.min[sym] = slot; return; } // mum henüz gelmedi, sonraki turda yeniden
     M.min[sym] = slot;
-    const dir = readDir(m1, now), trig = readTrigger(m1, dir.d);
+    const dir = readDir(m1, now), trig = readTrigger(m1, dir, now);
     M.read[sym] = { dir, trig, at: slot };
     if (!rth) return;
-    for (const t of openT().filter((y) => y.sym === sym)) {
-      const bid = usable(t), k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null;
-      if (bid == null || (k && !k.buy.settled)) continue;
-      const x = barExit(t, m1, bid, now);
-      M.dirty = true;
-      if (x) exit(t, x, now);
-    }
     if (!trig.ok) return;
     const gate = !st.on ? "Hunter kapalı" : gateOf(sym, day.trades, now);
     if (!gate) return enter(sym, dir, trig, slot);
-    if (gate !== "açık işlem var") say(sym, `${sideOf(dir.d)} tetiği ${nyClock(slot)}: alınmadı, ${gate}`);
+    if (gate !== "açık işlem var" && ACTIVE.includes(sym)) say(sym, `${sideOf(dir.d)} tetiği ${nyClock(slot)}: alınmadı, ${gate}`);
   }));
   for (const sym of HSYMS) paintLast(sym, q[sym]?.last ?? null);
   if (day.tickets.some((k) => !k.done)) await stepLive(now, rth);
@@ -220,7 +214,7 @@ export async function hunterReport() {
 export async function hunterBars(sym: HSym) {
   // seans içinde seriyi zamanlayıcı günceller; dışında ya da yeni açılışta sayfa isteği yükler
   if (barsOf(sym).length < 300 || barAge(sym) > 90) await refreshBars(sym);
-  return barsOf(sym);
+  return barsOf(sym).slice(-4000);
 }
 
 export type HunterAct = { a: "on"; on: boolean } | { a: "qty"; qty: number } | { a: "close"; id: string } | { a: "closeAll" } | { a: "env"; env: "sim" | "live"; word?: string };

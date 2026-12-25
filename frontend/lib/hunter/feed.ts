@@ -61,7 +61,7 @@ async function load(sym: HSym, from: number): Promise<number | null> {
     const [time, open, high, low, close, volume] = [x.timestamp, x.open, x.high, x.low, x.close, x.volume].map(Number);
     if ([time, open, high, low, close].every(Number.isFinite) && close > 0 && time % 60 === 0) { m.set(time, { time, open, high, low, close, volume: volume || 0 }); top = Math.max(top, time); }
   }
-  F.bars[sym] = [...m.values()].sort((a, b) => a.time - b.time).slice(-4000);
+  F.bars[sym] = [...m.values()].sort((a, b) => a.time - b.time).slice(-12000);
   F.barAt[sym] = sec();
   return top;
 }
@@ -71,7 +71,7 @@ export async function refreshBars(sym: HSym): Promise<number | null> {
   const now = sec(), ymd = nyParts(now).ymd;
   if (F.day !== ymd) { F.day = ymd; F.bars = zero(() => []); F.barAt = zero(() => 0); }
   const last = F.bars[sym].at(-1)?.time ?? 0;
-  return load(sym, F.bars[sym].length < 300 ? now - 5 * 86400 : Math.max(last - 180, now - 5 * 86400));
+  return load(sym, F.bars[sym].length < 300 ? now - 10 * 86400 : Math.max(last - 180, now - 5 * 86400));
 }
 export const barsOf = (sym: HSym) => F.bars[sym];
 export const barAge = (sym: HSym) => sec() - F.barAt[sym];

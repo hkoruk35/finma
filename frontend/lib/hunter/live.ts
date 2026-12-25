@@ -1,12 +1,12 @@
 /**
  * HUNTER → Tradier GERÇEK HESAP bağlantısı. Yalnız Hunter ayarı "live" iken çağrılır (store.ts; kilit: 50 işlem net artı + "GERÇEK PARA").
  * Emir yaşam döngüsü yeniden yazılmadı: emir masasının sınanmış çekirdeği (orderDesk.stepTicket) kullanılır — alış limit (o anki satıcı
- * fiyatı), dolunca Tradier'da OCO (+%20 / −%20); erken çıkışta OCO iptal → piyasadan satış. Fişler Hunter kaydındadır, SPY emir masasına karışmaz.
+ * fiyatı), dolunca Tradier'da OCO (hedef / −%20); erken çıkışta OCO iptal → piyasadan satış. Fişler Hunter kaydındadır, SPY emir masasına karışmaz.
  */
 import { checkSoft, isFinal, leftOf, stepTicket, type OrdView, type Ticket } from "../spyengine/orderDesk";
 import { readBalance, spendable } from "../spyengine/tradierBalance";
 import { brokerOf, deskOrders, placeBuy, previewBuy } from "../spyengine/tradierTrade";
-import { RULES, type ExitWhy, type HTrade } from "./engine";
+import { RULES, tpOf, type ExitWhy, type HTrade } from "./engine";
 
 /** alış bu sürede dolmazsa iptal (fiyat kaçtı) */
 const FILL_SEC = 20;
@@ -19,7 +19,7 @@ export async function liveBuy(t: HTrade, now: number, add: (k: Ticket) => Promis
     id: t.id, env: "live", sym: t.sym, side: t.side, strike: t.strike, expiry: t.expiry, occ: t.occ, createdAt: now, src: "hunter",
     qty: t.qty, type: "limit", limit, autoBe: false, sl: RULES.sl,
     buy: { id: null, tag: `${t.id}-b`, at: now, st: "pending", filled: 0, avg: null, err: null, cancel: false, cancelAt: null, settled: false },
-    legs: [{ id: 1, qty: t.qty, tp: { k: "pct", v: RULES.tp }, stop: null, mkt: false, ord: null, fills: [], err: null, n: 0 }],
+    legs: [{ id: 1, qty: t.qty, tp: { k: "pct", v: tpOf(t) }, stop: null, mkt: false, ord: null, fills: [], err: null, n: 0 }],
     log: [], done: false,
   };
   await add(k); // önce kayıt, sonra emir

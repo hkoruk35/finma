@@ -17,7 +17,7 @@ function Table({ title, head, rows, fee }: { title: string; head: string; rows: 
     <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
       <h3 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">{title}</h3>
       <table className="w-full min-w-[720px] text-[12.5px] text-slate-300">
-        <thead><tr className="text-slate-400"><th className={TH}>{head}</th><th className={TH}>İşlem</th><th className={TH}>Kazanan</th><th className={TH}>+%20</th><th className={TH}>Stop</th><th className={TH}>Ort. sonuç</th><th className={TH}>Kazanç/kayıp</th><th className={TH}>Ort. süre</th><th className={TH}>En derin düşüş</th><th className={TH}>Net</th></tr></thead>
+        <thead><tr className="text-slate-400"><th className={TH}>{head}</th><th className={TH}>İşlem</th><th className={TH}>Kazanan</th><th className={TH}>Hedef</th><th className={TH}>Stop</th><th className={TH}>Ort. sonuç</th><th className={TH}>Kazanç/kayıp</th><th className={TH}>Ort. süre</th><th className={TH}>En derin düşüş</th><th className={TH}>Net</th></tr></thead>
         <tbody>
           {rows.map(([k, ts]) => { const s = statOf(ts, fee); return (
             <tr key={k} className="border-t border-[#151c28]">
@@ -46,7 +46,7 @@ export default function HunterReport({ closed }: { /** yeni kapanış olunca yen
     const ts = (data?.trades ?? []).filter((t) => t.mode === mode && (sym === "TÜMÜ" || t.sym === sym));
     const by = (f: (t: HTrade) => string) => { const m = new Map<string, HTrade[]>(); for (const t of ts) { const k = f(t); m.set(k, [...(m.get(k) ?? []), t]); } return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])); };
     const day = (t: HTrade) => nyParts(t.at).ymd;
-    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), cross: [["Taze kesişim (en çok 3 mum önce)", ts.filter((t) => t.crossAgo != null && t.crossAgo <= 3)], ["Eski kesişim / dizilim", ts.filter((t) => t.crossAgo == null || t.crossAgo > 3)]] as [string, HTrade[]][] };
+    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), style: by((t) => (t.regime ? `${t.regime === "TREND" ? "Trend" : "Normal gün"}, 12:00 ${nyParts(t.at).minutes < 720 ? "öncesi" : "sonrası"}` : "Eski kurallar (v1.3'e kadar)")) };
   }, [data, sym, mode]);
   if (err) return <p className="text-[13px] text-rose-300">{err}</p>;
   if (!data) return <p className="text-[13px] text-slate-400">Rapor yükleniyor…</p>;
@@ -65,7 +65,7 @@ export default function HunterReport({ closed }: { /** yeni kapanış olunca yen
       <Table title="Günlük" head="Gün" fee={data.fee} rows={v.days.map(([k, ts]) => [tr(k), ts])} />
       <div className="grid gap-3 xl:grid-cols-2">
         <Table title="Çıkış nedenine göre" head="Neden" fee={data.fee} rows={v.why} />
-        <Table title="5m EMA8/EMA20 kesişimine göre" head="Kesişim" fee={data.fee} rows={v.ts.length ? v.cross : []} />
+        <Table title="Günün tarzına göre" head="Tarz" fee={data.fee} rows={v.style} />
       </div>
     </div>
   );

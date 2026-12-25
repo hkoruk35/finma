@@ -36,7 +36,7 @@ function Accounts({ v, filter, pick }: { v: View; filter: Filter; pick: (f: Filt
     <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
       <h2 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">Endeks hesapları</h2>
       <table className="w-full min-w-[760px] text-[12.5px] text-slate-300">
-        <thead><tr className="text-slate-400"><th className={TH}>Endeks</th><th className={TH}>Bugün işlem</th><th className={TH}>Açık</th><th className={TH}>Kazanan</th><th className={TH}>+%20</th><th className={TH}>Stop</th><th className={TH}>Bugün net</th><th className={TH}>Toplam işlem</th><th className={TH}>Toplam kazanan</th><th className={TH}>Toplam net</th></tr></thead>
+        <thead><tr className="text-slate-400"><th className={TH}>Endeks</th><th className={TH}>Bugün işlem</th><th className={TH}>Açık</th><th className={TH}>Kazanan</th><th className={TH}>Hedef</th><th className={TH}>Stop</th><th className={TH}>Bugün net</th><th className={TH}>Toplam işlem</th><th className={TH}>Toplam kazanan</th><th className={TH}>Toplam net</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.s} onClick={() => pick(filter === r.s ? "Tümü" : r.s)} className={`cursor-pointer border-t border-[#151c28] hover:bg-white/5 ${filter === r.s ? "bg-emerald-500/10" : ""}`}>
             <td className={TD}>{r.s}</td><td className={TD}>{r.day.n + r.open}</td><td className={TD}>{r.open}</td><td className={TD}>{r.day.n ? `${r.day.win} / ${r.day.n}` : "—"}</td><td className={TD}>{r.day.tp}</td><td className={TD}>{r.day.stop}</td>
@@ -52,7 +52,7 @@ function Closed({ title, rows, fee }: { title: string; rows: HTrade[]; fee: numb
   return (
     <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
       <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">{title}
-        {s.n > 0 && <span className="text-[12.5px] font-normal text-slate-400">{s.n} işlem · {s.win} kazanan · +%20: {s.tp} · stop: {s.stop} · net <b className={`font-mono ${color(s.net)}`}>{money(s.net)}</b></span>}
+        {s.n > 0 && <span className="text-[12.5px] font-normal text-slate-400">{s.n} işlem · {s.win} kazanan · hedef: {s.tp} · stop: {s.stop} · net <b className={`font-mono ${color(s.net)}`}>{money(s.net)}</b></span>}
       </h2>
       {rows.length ? <table className="w-full min-w-[900px] text-[12.5px] text-slate-300">
         <thead><tr className="text-left text-slate-400"><th className="px-3 py-1.5">Kontrat</th><th className="px-2">Giriş</th><th className="px-2">Çıkış</th><th className="px-2">Prim</th><th className="px-2">Sonuç</th><th className="px-2">En iyi / en kötü</th><th className="px-2">Neden</th></tr></thead>
@@ -133,12 +133,12 @@ export default function HunterPage() {
           {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-md border px-3 py-1 text-[12.5px] font-semibold ${filter === f ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-[#2a3648] text-slate-300 hover:bg-white/5"}`}>{f}</button>)}
         </div>
         <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-[#1c2635] bg-[#0b1019] px-4 py-3">
-          <Stat k={filter === "Tümü" ? "Bugünkü işlem / hedef" : `${filter} bugünkü işlem`} v={filter === "Tümü" ? `${v.trades.length} / ${RULES.dayGoal}` : String(v.trades.filter(inF).length)} />
+          <Stat k={filter === "Tümü" ? "Bugünkü işlem" : `${filter} bugünkü işlem`} v={String(v.trades.filter(inF).length)} />
           <Stat k="Net (bugün)" v={money(s.net)} c={color(s.net)} />
           <Stat k="Kazanan" v={s.n ? `${s.win} / ${s.n}` : "—"} />
-          <Stat k="+%20 hedef" v={String(s.tp)} />
+          <Stat k="Hedefe ulaşan" v={String(s.tp)} />
           <Stat k="Stop" v={String(s.stop)} />
-          <Stat k={`Test aşaması (${v.proof.need} işlem, üçü birlikte)`} v={`${Math.min(v.proof.n, v.proof.need)} / ${v.proof.need}`} />
+          <Stat k={`Test aşaması (${v.proof.need} işlem, yeni kurallar)`} v={`${Math.min(v.proof.n, v.proof.need)} / ${v.proof.need}`} />
           <Stat k="Test neti" v={money(v.proof.net)} c={color(v.proof.net)} />
         </div>
         <Accounts v={v} filter={filter} pick={setFilter} />
@@ -152,7 +152,7 @@ export default function HunterPage() {
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
               <td className="px-2 font-mono">{t.entry.toFixed(2)} → {bid?.toFixed(2) ?? "—"}</td>
               <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * t.qty)}`}</td>
-              <td className="px-2 text-slate-400">hedef {tpPx(t.entry).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(RULES.holdMin - (v.now - t.at) / 60))} dk kaldı</td>
+              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : ""}hedef {tpPx(t).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(RULES.holdMin - (v.now - t.at) / 60))} dk kaldı</td>
               <td className="px-2 text-slate-300">{t.note}</td>
               <td className="px-2 text-right">{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/50 text-rose-200`}>Kapat</button>}</td>
             </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Açık işlem yok.</p>}

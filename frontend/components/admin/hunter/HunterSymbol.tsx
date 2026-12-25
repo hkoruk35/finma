@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCharts";
-import { sideOf, to5m, type HSym } from "@/lib/hunter/engine";
+import { sideOf, to5m, tpOf, type HSym } from "@/lib/hunter/engine";
 import type { HView } from "@/lib/hunter/store";
 import { ema, fromCompact, nyClock, nyParts, type Bar } from "@/lib/spyengine/core";
 import { f2 } from "./format";
@@ -15,7 +15,7 @@ export function ReadCard({ s, v }: { s: HSym; v: HView }) {
     <div className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-2 text-[12.5px] text-slate-300">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <b className="text-[14px] text-slate-100">{s}</b><span className="font-mono text-slate-100">{f2(x.px)}</span>
-        <b className={side === "CALL" ? "text-emerald-300" : side === "PUT" ? "text-rose-300" : "text-slate-400"}>{side ? `Yön ${side}` : "Yön yok"}</b>
+        <b className={side === "CALL" ? "text-emerald-300" : side === "PUT" ? "text-rose-300" : "text-slate-400"}>{r ? `${{ TREND: "Trend", NORMAL: "Normal gün", YATAY: "Yatay" }[r.dir.regime]}${side ? ` · ${side} · hedef +%${Math.round(r.dir.tp * 100)}` : ""}` : "Okuma yok"}</b>
         {r?.dir.cross && <span className={r.dir.cross.d === 1 ? "text-sky-300" : "text-pink-300"}>Son kesişim {nyClock(r.dir.cross.t)} {r.dir.cross.d === 1 ? "yukarı" : "aşağı"}</span>}
       </div>
       {r ? <>
@@ -58,14 +58,14 @@ export default function HunterSymbol({ s, v }: { s: HSym; v: HView }) {
   const marks = useMemo(() => {
     const t: ChartMark[] = v.trades.filter((x) => x.sym === s).flatMap((x) => [
       { t: x.at, kind: "entry" as const, side: x.side, text: x.side },
-      ...(x.out ? [{ t: x.out.at, kind: x.out.why === "TP" ? "tp" as const : "exit" as const, side: x.side, text: "+%20" }] : []),
+      ...(x.out ? [{ t: x.out.at, kind: x.out.why === "TP" ? "tp" as const : "exit" as const, side: x.side, text: `+%${Math.round(tpOf(x) * 100)}` }] : []),
     ]);
     // oluşan 5m mumun kesişimi kesinleşmemiştir
     return { m1: t, m5: [...t, ...crossMarks(m5.filter((b) => b.time + 300 <= slot * 300))] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s, m5, slot, nTrade, nOut]);
   const date = m1.length ? nyParts(m1[m1.length - 1].time).ymd : v.date;
-  const legend = <div className="px-1 text-[12.5px] text-slate-400"><span className="mr-4"><b className="text-[#38bdf8]">EMA8</b> · <b className="text-[#f472b6]">EMA20</b> · <b className="text-[#facc15]">VWAP</b></span><span className="mr-4"><b className="text-[#38bdf8]">● 8×20</b> yukarı, <b className="text-[#f472b6]">● 8×20</b> aşağı kesişim</span><span>▲ CALL / ▼ PUT giriş · ■ çıkış · ● +%20 hedef</span></div>;
+  const legend = <div className="px-1 text-[12.5px] text-slate-400"><span className="mr-4"><b className="text-[#38bdf8]">EMA8</b> · <b className="text-[#f472b6]">EMA20</b> · <b className="text-[#facc15]">VWAP</b></span><span className="mr-4"><b className="text-[#38bdf8]">● 8×20</b> yukarı, <b className="text-[#f472b6]">● 8×20</b> aşağı kesişim</span><span>▲ CALL / ▼ PUT giriş · ■ çıkış · ● hedef</span></div>;
   return (
     <div className="flex flex-col gap-2">
       <ReadCard s={s} v={v} />
