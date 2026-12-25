@@ -62,9 +62,6 @@ function ahead(side: OptSide, t: number): StrongZone | null {
 /** son kapanan 1m mumun kapanışı (90 sn'den eskiyse yok sayılır) */
 const lastClose = (t: number) => { const b = barsOf("SPY").filter((x) => x.time + 60 <= t).at(-1); return b && t - b.time - 60 < 90 ? b.close : null; };
 
-/** son KAPANAN 5m mumun ucu (bugün, seans içi); 5 dakikalık mumun en az 4 dakikası gelmediyse yok sayılır */
-const last5 = (t: number) => { const s = Math.floor((t - 2) / 300) * 300, b = barsOf("SPY").filter((x) => x.time >= s - 300 && x.time < s && isRthBar(x)); return b.length < 4 ? null : { high: Math.max(...b.map((x) => x.high)), low: Math.min(...b.map((x) => x.low)) }; };
-
 /** motoru okur: yeni tetik → takip aç, açık takiplerin bitişini güncelle, erken uyarıda kontratı seç */
 async function engine(now: number, ends: Map<string, number>): Promise<void> {
   const lt = await liveTrackSpy(now), date = lt.date, lim = nyDateTimeToEpoch(date, rthCloseMinOf(date) - 10);
@@ -115,7 +112,7 @@ async function tick(): Promise<void> {
     for (const f of live) {
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
-      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, b5: last5(t), endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
       if (e) { M.dirty = true; console.log(`[takip] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }

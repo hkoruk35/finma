@@ -151,7 +151,6 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
               <span>Tetik <b>{usd(f.trig)}</b></span><span>Dip <b>{usd(f.low)}</b></span>
               {f.buy && <><span>Elde <b>{held}/{f.buy.n}</b> kontrat</span><span>Ortalama alış <b>{usd(f.buy.prem)}</b></span></>}
               {plan.length > 0 && f.buy && <span>Satış hedefi <b>{plan.map((x) => `${x.n} × ${usd((f.buy?.prem ?? 0) * (1 + x.pct))}`).join(", ")}</b>{held > 0 ? " · 1 taşınır" : ""}</span>}
-              {f.stop != null && !f.out && <span>5m stop <b>SPY {f.stop.toFixed(2).replace(".", ",")}</b></span>}
               {wait.length > 0 && <span>Bekleyen alış <b>{wait.map((r) => `${r.n} × ${usd(r.limit)}`).join(", ")}</b></span>}
               {(f.sells ?? []).map((s, i) => <span key={i}>Satıldı <b>{s.n} × {usd(s.prem)}</b></span>)}
             </div>
