@@ -1,0 +1,89 @@
+{
+  "ticker": "TREX",
+  "company": "Trex Company, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T22:41:44.917Z",
+  "sector": "Industrials",
+  "industry": "Building Products & Equipment",
+  "price": {
+    "current": 51,
+    "open": 51.04999923706055,
+    "high": 51.38999938964844,
+    "low": 50.68000030517578,
+    "prev_close": 51.06999969482422,
+    "change_pct": -0.13706617435385063,
+    "change_pct_1w": 5.524514934385316,
+    "change_pct_1m": -4.422789698944896,
+    "change_pct_1y": 43.8240307860923,
+    "volume": 455114,
+    "avg_volume_30d": 49729314
+  },
+  "scores": {
+    "master_score": 71,
+    "technical_score": 85,
+    "fundamental_score": 79.7,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 49.07896256073448,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 51.150946863601675,
+    "ema_50": 50.706014322256486,
+    "ema_200": 46.12683594664172,
+    "ema_stack_bullish": true,
+    "bb_upper": 53.550000000000004,
+    "bb_middle": 51,
+    "bb_lower": 48.449999999999996,
+    "bb_width": 10,
+    "atr": 1.92,
+    "atr_pct": 3.77,
+    "rvol": 1.0401769065223783,
+    "52w_high": 60.209999084472656,
+    "52w_low": 34.970001220703125
+  },
+  "fundamental": {
+    "pe_ratio": 29.479769,
+    "pb_ratio": 5.0801873,
+    "gross_margin": 0.37089002,
+    "operating_margin": 0.19166,
+    "net_margin": 0.1389,
+    "market_cap": 5096781824,
+    "revenue_growth_ttm": 0.26,
+    "fcf_yield": 0.0053821707397455985,
+    "institutional_ownership_pct": 1.14113,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 49.85,
+    "entry_range_high": 51.19,
+    "target_range_low": 55.4,
+    "target_range_high": 61.41,
+    "target_1": 55.4,
+    "target_2": 60.21,
+    "target_3": 61.41,
+    "stop_loss": 48.45,
+    "risk_reward_ratio": 4.68,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $49.85 – $51.19 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $52.23 direnci veya $49.46 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $48.45 olarak belirlenmiştir. Fiyatın EMA50 ($50.71) veya günlük VWAP ($51.07) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($50.71) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($51.07) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

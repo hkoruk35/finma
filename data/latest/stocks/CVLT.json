@@ -1,0 +1,89 @@
+{
+  "ticker": "CVLT",
+  "company": "Commvault Systems, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T23:11:43.358Z",
+  "sector": "Technology",
+  "industry": "Software - Application",
+  "price": {
+    "current": 184.7899932861328,
+    "open": 182.25,
+    "high": 186.17999267578125,
+    "low": 182.25,
+    "prev_close": 182.05999755859375,
+    "change_pct": 1.4995033308513843,
+    "change_pct_1w": 7.000577041998427,
+    "change_pct_1m": 9.14943293275633,
+    "change_pct_1y": 45.29799720295527,
+    "volume": 500877,
+    "avg_volume_30d": 20235777
+  },
+  "scores": {
+    "master_score": 78,
+    "technical_score": 100,
+    "fundamental_score": 73.1,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.2274293001135,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 172.91476475944705,
+    "ema_50": 164.89472570500416,
+    "ema_200": 142.43132382283366,
+    "ema_stack_bullish": true,
+    "bb_upper": 194.02949295043945,
+    "bb_middle": 184.7899932861328,
+    "bb_lower": 175.55049362182618,
+    "bb_width": 10,
+    "atr": 7.25,
+    "atr_pct": 3.92,
+    "rvol": 1.0164997370745883,
+    "52w_high": 186.17999267578125,
+    "52w_low": 71.75
+  },
+  "fundamental": {
+    "pe_ratio": 95.74612,
+    "pb_ratio": 601.92175,
+    "gross_margin": 0.81328005,
+    "operating_margin": 0.10286,
+    "net_margin": 0.06604,
+    "market_cap": 7560237568,
+    "revenue_growth_ttm": 0.131,
+    "fcf_yield": 0.04258149788342736,
+    "institutional_ownership_pct": 1.11737,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 180.31,
+    "entry_range_high": 185.51,
+    "target_range_low": 192.06,
+    "target_range_high": 210.35,
+    "target_1": 192.06,
+    "target_2": 201.2,
+    "target_3": 210.35,
+    "stop_loss": 175.24,
+    "risk_reward_ratio": 2.38,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $180.31 – $185.51 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $186.18 direnci veya $178.86 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $175.24 olarak belirlenmiştir. Fiyatın EMA20 ($172.91) veya günlük VWAP ($184.21) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($184.21) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.0x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 64 seviyesinde pozitif momentumu destekliyor."
+  }
+}

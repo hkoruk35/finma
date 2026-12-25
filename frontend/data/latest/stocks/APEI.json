@@ -1,0 +1,89 @@
+{
+  "ticker": "APEI",
+  "company": "American Public Education, Inc.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T23:05:04.736Z",
+  "sector": "Consumer Defensive",
+  "industry": "Education & Training Services",
+  "price": {
+    "current": 47.43000030517578,
+    "open": 47.310001373291016,
+    "high": 48.095001220703125,
+    "low": 46.92499923706055,
+    "prev_close": 46.790000915527344,
+    "change_pct": 1.3678123041798287,
+    "change_pct_1w": 3.513750809853075,
+    "change_pct_1m": 5.259651264213154,
+    "change_pct_1y": 26.378901806253623,
+    "volume": 165669,
+    "avg_volume_30d": 7565469
+  },
+  "scores": {
+    "master_score": 81,
+    "technical_score": 90,
+    "fundamental_score": 63.2,
+    "momentum_score": 99,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 64.07929484581274,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 45.15010835951372,
+    "ema_50": 44.4442908599057,
+    "ema_200": 46.00079091049508,
+    "ema_stack_bullish": false,
+    "bb_upper": 49.80150032043457,
+    "bb_middle": 47.43000030517578,
+    "bb_lower": 45.05850028991699,
+    "bb_width": 10,
+    "atr": 2.19,
+    "atr_pct": 4.61,
+    "rvol": 1.6288764120241588,
+    "52w_high": 61.59000015258789,
+    "52w_low": 36.0099983215332
+  },
+  "fundamental": {
+    "pe_ratio": 18.972,
+    "pb_ratio": 2.7689884,
+    "gross_margin": 0.56203,
+    "operating_margin": 0.0942,
+    "net_margin": 0.06826,
+    "market_cap": 863381376,
+    "revenue_growth_ttm": 0.036,
+    "fcf_yield": 0.046256642904467744,
+    "institutional_ownership_pct": 1.08601,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 46.12,
+    "entry_range_high": 47.65,
+    "target_range_low": 50.4,
+    "target_range_high": 58.69,
+    "target_1": 50.4,
+    "target_2": 54.86,
+    "target_3": 58.69,
+    "stop_loss": 44.59,
+    "risk_reward_ratio": 3.48,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $46.12 – $47.65 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $48.11 direnci veya $45.68 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $44.59 olarak belirlenmiştir. Fiyatın EMA50 ($44.44) veya günlük VWAP ($47.36) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($44.44) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($47.36) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamanın 1.6 katı seviyesinde — piyasa katılımının yüksek olduğunu ve hareketin teyit edilme olasılığının kuvvetli muhtemel olduğunu gösterir.",
+    "rationale_rsi": "RSI 64 seviyesinde pozitif momentumu destekliyor."
+  }
+}

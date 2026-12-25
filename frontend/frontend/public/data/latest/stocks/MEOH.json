@@ -1,0 +1,89 @@
+{
+  "ticker": "MEOH",
+  "company": "Methanex Corporation",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T23:02:44.903Z",
+  "sector": "Basic Materials",
+  "industry": "Chemicals",
+  "price": {
+    "current": 61.08000183105469,
+    "open": 60.22999954223633,
+    "high": 61.2599983215332,
+    "low": 60.22999954223633,
+    "prev_close": 60.36000061035156,
+    "change_pct": 1.1928449526550318,
+    "change_pct_1w": 5.821206755529989,
+    "change_pct_1m": 6.46679966575352,
+    "change_pct_1y": 52.1674209262853,
+    "volume": 121822,
+    "avg_volume_30d": 19645222
+  },
+  "scores": {
+    "master_score": 74,
+    "technical_score": 70,
+    "fundamental_score": 79.7,
+    "momentum_score": 89,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 49.354413913992346,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 60.75935481844172,
+    "ema_50": 61.85792195537438,
+    "ema_200": 57.99756164587552,
+    "ema_stack_bullish": false,
+    "bb_upper": 64.13400192260742,
+    "bb_middle": 61.08000183105469,
+    "bb_lower": 58.02600173950195,
+    "bb_width": 10,
+    "atr": 1.94,
+    "atr_pct": 3.17,
+    "rvol": 0.7515176972802854,
+    "52w_high": 72.31999969482422,
+    "52w_low": 39.529998779296875
+  },
+  "fundamental": {
+    "pe_ratio": 13.483443,
+    "pb_ratio": 1.6828301,
+    "gross_margin": 0.35214,
+    "operating_margin": 0.23141001,
+    "net_margin": 0.07628,
+    "market_cap": 4725409280,
+    "revenue_growth_ttm": 0.496,
+    "fcf_yield": 0.2503790909726236,
+    "institutional_ownership_pct": 0.85420996,
+    "dividend_rate": 0.74,
+    "dividend_yield": 0.0128
+  },
+  "scores_detail": {
+    "entry_range_low": 59.92,
+    "entry_range_high": 61.27,
+    "target_range_low": 63.63,
+    "target_range_high": 69.69,
+    "target_1": 63.63,
+    "target_2": 66.66,
+    "target_3": 69.69,
+    "stop_loss": 58.03,
+    "risk_reward_ratio": 2.36,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $59.92 – $61.27 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $66.89 direnci veya $59.53 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $58.03 olarak belirlenmiştir. Fiyatın EMA200 ($58.00) veya günlük VWAP ($60.69) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($61.86) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($60.69) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.8x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

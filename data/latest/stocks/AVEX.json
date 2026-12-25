@@ -1,0 +1,89 @@
+{
+  "ticker": "AVEX",
+  "company": "AEVEX Corp.",
+  "date": "2026-12-24",
+  "generated_at": "2026-12-24T23:14:58.549Z",
+  "sector": "Industrials",
+  "industry": "Aerospace & Defense",
+  "price": {
+    "current": 19.299999237060547,
+    "open": 19.719999313354492,
+    "high": 20,
+    "low": 19.229999542236328,
+    "prev_close": 19.5,
+    "change_pct": -1.0256449381510415,
+    "change_pct_1w": 10.348767808055074,
+    "change_pct_1m": 13.529407276826747,
+    "change_pct_1y": -28.33271809005065,
+    "volume": 600668,
+    "avg_volume_30d": 46998968
+  },
+  "scores": {
+    "master_score": 81,
+    "technical_score": 85,
+    "fundamental_score": 66.5,
+    "momentum_score": 81,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 62.6766471844361,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 17.104410299540998,
+    "ema_50": 15.603918621266587,
+    "ema_200": 18.615202739623484,
+    "ema_stack_bullish": false,
+    "bb_upper": 20.264999198913575,
+    "bb_middle": 19.299999237060547,
+    "bb_lower": 18.33499927520752,
+    "bb_width": 10,
+    "atr": 1.29,
+    "atr_pct": 6.66,
+    "rvol": 1.2074905134087202,
+    "52w_high": 42.34000015258789,
+    "52w_low": 8.949999809265137
+  },
+  "fundamental": {
+    "pe_ratio": 0,
+    "pb_ratio": 205.31915,
+    "gross_margin": 0.26305,
+    "operating_margin": 0.120950006,
+    "net_margin": 0.01541,
+    "market_cap": 1335513728,
+    "revenue_growth_ttm": 0.565,
+    "fcf_yield": 0.04,
+    "institutional_ownership_pct": 0.78740996,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 18.53,
+    "entry_range_high": 19.43,
+    "target_range_low": 22.45,
+    "target_range_high": 41.16,
+    "target_1": 22.45,
+    "target_2": 23.62,
+    "target_3": 41.16,
+    "stop_loss": 17.63,
+    "risk_reward_ratio": 3.44,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $18.53 – $19.43 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $20.00 direnci veya $18.27 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $17.63 olarak belirlenmiştir. Fiyatın EMA20 ($17.10) veya günlük VWAP ($19.63) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($15.60) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($19.63) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (1.2x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 63 seviyesinde pozitif momentumu destekliyor."
+  }
+}
