@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { nyClock } from "@/lib/spyengine/core";
-import { fmtPct, FOLLOW_CFG, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
+import { fmtPct, FOLLOW_CFG, gainOf, heldOf, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
 import type { FollowView } from "@/lib/spyengine/followStore";
 
 const TONE: Record<FollowStep, string> = {
@@ -21,18 +21,28 @@ const HOLD_SEC = 45;
 /** PAS kararı daha uzun görünür: motor aynı işlemi açık sayarken "alma" sözü kaybolmasın */
 const PAS_SEC = 600;
 const LABEL: Partial<Record<FollowStep, string>> = { KIRILIM: "ALMA · KIRILIM BEKLE", PAS: "PAS · ALMA" };
+/** kısmi satış anı ayrı yazılır: "YARISINI SAT" */
+const PART = "YARISINI SAT · KALANI TAŞI";
+const labelOf = (f: Follow, step: FollowStep, now: number) => (step === "TAŞI" && f.sells?.length && now - f.sells[0].t <= HOLD_SEC ? PART : LABEL[step] ?? step);
+const evLabel = (e: Follow["events"][number]) => (e.step === "TAŞI" && e.text.includes("satıldı") ? PART : LABEL[e.step] ?? e.step);
+const money = (v: number) => `${v >= 0 ? "+" : "−"}$${Math.abs(Math.round(v))}`;
 
 /** Şefin şu anki tek sözü; sayfanın diğer bölümleri (üst bant, uyarı şeridi, kontrat bölümü) bunu gösterir. Söz yoksa null. */
 export interface ChefNow { step: FollowStep; label: string; side: "CALL" | "PUT"; name: string; text: string; /** direnç ya da pas: alış yok */ hold: boolean }
 export function chefNow(v: FollowView | null): ChefNow | null {
   if (!v?.live) return null;
   const mk = (step: FollowStep, x: { strike: number; side: "CALL" | "PUT" }, text: string): ChefNow => ({ step, label: LABEL[step] ?? step, side: x.side, name: name(x), text, hold: step === "KIRILIM" || step === "PAS" });
-  const f = v.items.filter((x) => x.phase !== "BİTTİ").at(-1);
-  if (f) return mk(stepOf(f, v.now), f, f.say);
+  // taşınan işlem gün boyu sürebilir: yeni işlem ve yeni uyarı ondan önce gelir; satış anı kısa süre öne çıkar
+  const open = v.items.filter((x) => x.phase !== "BİTTİ"), f = open.filter((x) => x.phase !== "TAŞI").at(-1), run = open.filter((x) => x.phase === "TAŞI").at(-1);
+  const say = (x: Follow) => { const s = stepOf(x, v.now); return { ...mk(s, x, x.say), label: labelOf(x, s, v.now) }; };
+  if (f) return say(f);
+  if (run?.sells?.length && v.now - run.sells[0].t <= HOLD_SEC) return say(run);
   if (v.warn) return mk(v.warn.zone ? "KIRILIM" : "HAZIRLAN", v.warn, warnText(v.warn));
   const l = v.items.at(-1);
-  if (l?.pass && v.now - l.pass.t <= PAS_SEC) return mk("PAS", l, l.pass.why);
-  if (l?.out && v.now - l.out.t <= HOLD_SEC) return mk("SAT", l, l.say);
+  if (!run && l?.pass && v.now - l.pass.t <= PAS_SEC) return mk("PAS", l, l.pass.why);
+  const sold = v.items.filter((x) => x.out && v.now - x.out.t <= HOLD_SEC).at(-1);
+  if (sold) return mk("SAT", sold, sold.say);
+  if (run) return say(run);
   return null;
 }
 function stepOf(f: Follow, now: number): FollowStep {
@@ -89,7 +99,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
             if (told.current.has(x.k)) continue;
             told.current.add(x.k);
             if (x.e.step === "BEKLE" || x.e.step === "PAS") continue; // tetik sesi motorda zaten çalıyor
-            alarm.current?.(x.e.step === "SAT" && (x.f.out?.pct ?? 0) > 0 ? "cash" : "fired", `BOGA ŞEF · ${name(x.f)} · ${LABEL[x.e.step] ?? x.e.step} · ${x.e.text}`);
+            alarm.current?.(x.e.step === "SAT" && (x.f.out?.pct ?? 0) > 0 || (x.e.step === "TAŞI" && x.e.text.includes("satıldı")) ? "cash" : "fired", `BOGA ŞEF · ${name(x.f)} · ${evLabel(x.e)} · ${x.e.text}`);
           }
         }
       } catch { if (alive) { setErr(true); chef.current?.(null); } } finally { busy = false; }
@@ -102,46 +112,51 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
   if (!v) return <section className="rounded-lg border border-[#1c2635] bg-[#0a0e17] px-3 py-2 text-[12.5px] text-slate-400">BOGA Şef {err ? "okunamadı, yeniden deneniyor" : "yükleniyor…"}</section>;
   const open = v.items.filter((f) => f.phase !== "BİTTİ"), last = v.items.at(-1) ?? null;
   const recent = last && ((last.out && v.now - last.out.t <= HOLD_SEC) || (last.pass && !v.warn && v.now - last.pass.t <= PAS_SEC)) ? last : null;
-  const shown: Follow[] = open.length ? open : recent ? [recent] : [];
-  const warn = v.warn, side = shown[0]?.side ?? warn?.side ?? null;
-  const sum = v.items.reduce((a, f) => a + (f.out && f.buy ? (f.out.prem - f.buy.prem) * 100 * f.qty : 0), 0), done = v.items.filter((f) => f.out), read = side ? v.read[side] : null;
+  // yeni işlem üstte, taşınanlar altta; taşınan işlem yeni uyarıyı gizlemez
+  const fresh = open.filter((f) => f.phase !== "TAŞI"), runs = open.filter((f) => f.phase === "TAŞI").reverse();
+  const shown: Follow[] = [...(fresh.length ? fresh : recent ? [recent] : []), ...runs];
+  const warn = fresh.length || recent ? null : v.warn, side = warn?.side ?? shown[0]?.side ?? null;
+  const sum = v.items.reduce((a, f) => a + (gainOf(f, v.prem[f.occ]?.bid) ?? 0), 0), done = v.items.filter((f) => f.out), traded = v.items.some((f) => f.buy), read = side ? v.read[side] : null;
 
   return (
     <section aria-label="BOGA Şef" className="flex flex-col gap-2 rounded-lg border border-[#1c2635] bg-[#0a0e17] px-3 py-2">
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h2 className="text-[15px] font-bold text-slate-100">BOGA Şef</h2>
         <span className="text-[11.5px] text-slate-400">karar ve yönetim · gerçek Tradier fiyatı · emir göndermez</span>
-        {done.length > 0 && <span className="text-[12.5px] text-slate-300">Bugün: <b className={sum >= 0 ? "text-emerald-300" : "text-rose-300"}>{sum >= 0 ? "+" : "−"}${Math.abs(Math.round(sum))}</b></span>}
+        {traded && <span className="text-[12.5px] text-slate-300">Bugün: <b className={sum >= 0 ? "text-emerald-300" : "text-rose-300"}>{money(sum)}</b>{open.length > 0 ? " (açıklar dahil)" : ""}</span>}
         {(err || v.error) && <span role="alert" className="text-[12.5px] font-semibold text-amber-300">{err ? "Bağlantı koptu, yeniden deneniyor" : v.error}</span>}
       </div>
 
-      {shown.map((f) => {
-        const q = v.prem[f.occ], step = stepOf(f, v.now);
-        const pct = f.buy && q?.bid ? q.bid / f.buy.prem - 1 : null;
-        const left = Math.max(0, f.trigAt + FOLLOW_CFG.waitSec - v.now);
-        return (
-          <div key={f.id} role="status" className={`rounded-lg border-2 px-3 py-2 ${TONE[step]}`}>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-[22px] font-extrabold leading-tight">{LABEL[step] ?? step}</span>
-              <span className="text-[15px] font-bold">{f.side} {name(f)}</span>
-              <span className="font-mono text-[15px] font-bold">{f.out ? `${usd(f.out.prem)} (${fmtPct(f.out.pct)})` : f.buy ? `${usd(q?.bid)}${pct != null ? ` (${fmtPct(pct)})` : ""}` : usd(q?.ask)}</span>
-              {f.phase === "BEKLE" && <span className="text-[12.5px]">en geç {left} sn sonra alır</span>}
-            </div>
-            <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
-            <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px] text-slate-300">
-              <span>Tetik <b>{usd(f.trig)}</b></span><span>Dip <b>{usd(f.low)}</b></span>
-              {f.buy && <><span>Alış <b>{usd(f.buy.prem)}</b></span><span>+%20 hedef <b>{usd(f.buy.prem * (1 + FOLLOW_CFG.tpPct))}</b></span></>}
-              {f.buy && f.floor != null && <span>Korunan kâr <b>{usd(f.buy.prem * (1 + f.floor))}</b></span>}
-            </div>
-          </div>
-        );
-      })}
-      {!shown.length && warn && (
+      {warn && (
         <div role="status" className={`rounded-lg border-2 px-3 py-2 ${TONE[warn.zone ? "KIRILIM" : "HAZIRLAN"]}`}>
           <div className="flex flex-wrap items-center gap-x-3"><span className="text-[22px] font-extrabold leading-tight">{warn.zone ? LABEL.KIRILIM : "HAZIRLAN"}</span><span className="text-[15px] font-bold">{warn.side} {name(warn)}</span><span className="font-mono text-[15px] font-bold">{usd(v.prem[warn.occ]?.ask)}</span></div>
           <div className="mt-0.5 text-[13px] text-slate-200">{warnText(warn)}</div>
         </div>
       )}
+      {shown.map((f) => {
+        const q = v.prem[f.occ], step = stepOf(f, v.now);
+        const pct = f.buy && q?.bid ? q.bid / f.buy.prem - 1 : null;
+        const gain = gainOf(f, q?.bid), held = heldOf(f), wait = f.phase === "TUT" ? (f.rungs ?? []).filter((r) => r.at == null) : [];
+        const left = Math.max(0, f.trigAt + FOLLOW_CFG.waitSec - v.now);
+        return (
+          <div key={f.id} role="status" className={`rounded-lg border-2 px-3 py-2 ${TONE[step]}`}>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="text-[22px] font-extrabold leading-tight">{labelOf(f, step, v.now)}</span>
+              <span className="text-[15px] font-bold">{f.side} {name(f)}</span>
+              <span className="font-mono text-[15px] font-bold">{f.out ? `${usd(f.out.prem)} (${fmtPct(f.out.pct)})` : f.buy ? `${usd(q?.bid)}${pct != null ? ` (${fmtPct(pct)})` : ""}` : usd(q?.ask)}</span>
+              {f.buy && gain != null && <span className={`text-[15px] font-bold ${gain >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{money(gain)}</span>}
+              {f.phase === "BEKLE" && <span className="text-[12.5px]">en geç {left} sn sonra alır</span>}
+            </div>
+            <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
+            <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px] text-slate-300">
+              <span>Tetik <b>{usd(f.trig)}</b></span><span>Dip <b>{usd(f.low)}</b></span>
+              {f.buy && <><span>Elde <b>{held}/{f.buy.n}</b> kontrat</span><span>Ortalama alış <b>{usd(f.buy.prem)}</b></span><span>+%20 hedef <b>{usd(f.buy.prem * (1 + FOLLOW_CFG.tpPct))}</b></span></>}
+              {wait.length > 0 && <span>Bekleyen alış <b>{wait.map((r) => `${r.n} × ${usd(r.limit)}`).join(", ")}</b></span>}
+              {(f.sells ?? []).map((s, i) => <span key={i}>Satıldı <b>{s.n} × {usd(s.prem)}</b></span>)}
+            </div>
+          </div>
+        );
+      })}
       {!shown.length && !warn && <div className="text-[13px] text-slate-400">{v.live ? "Uyarı bekleniyor. Uyarı gelince kontratı seçip izlemeye başlar." : "Seans kapalı. Seans açılınca kendiliğinden çalışır."}</div>}
 
       {read && side && <Reading r={read} side={side} vix={v.vix} />}
@@ -151,7 +166,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
           <summary className="cursor-pointer font-semibold text-slate-200">Bugünün adımları ({v.items.length} işlem{done.length ? `, biten ${done.map((f) => fmtPct(f.out?.pct ?? 0)).join(" ")}` : ""})</summary>
           <ul className="mt-1 max-h-56 overflow-y-auto">
             {v.items.slice().reverse().flatMap((f) => f.events.slice().reverse().map((e) => (
-              <li key={`${f.id}${e.t}${e.step}`} className="flex gap-2 border-t border-[#151c28] py-1"><span className="font-mono text-slate-400">{nyClock(e.t, true)}</span><b className="whitespace-nowrap">{name(f)} {LABEL[e.step] ?? e.step}</b><span>{e.text}</span></li>
+              <li key={`${f.id}${e.t}${e.step}`} className="flex gap-2 border-t border-[#151c28] py-1"><span className="font-mono text-slate-400">{nyClock(e.t, true)}</span><b className="whitespace-nowrap">{name(f)} {evLabel(e)}</b><span>{e.text}</span></li>
             )))}
           </ul>
         </details>
