@@ -11,6 +11,8 @@
  * • Kopunca artan bekleme ile yeniden bağlanır; 45 sn mesaj gelmezse (seans içinde) bağlantıyı yeniler.
  * • overlayLiveTick: taze tick (≤ 20 sn, son kapanıştan ≤ %3) son 1m/5m/15m mumun kapanış/tepe/dibini ve anlık fiyatı
  *   günceller; o dakikanın mumu Yahoo'da henüz yoksa yeni mum açar. Önbellekteki diziler DEĞİŞTİRİLMEZ (kopya döner).
+ * • v3.77: yeni dakika tick ile açılınca biten dakika, akışın o dakikadaki SON fiyatıyla kapanır (Yahoo son saniyeleri ~10 sn geç yazıyor;
+ *   24 Ara 09:45 tetiği kesinleşmemiş 738,93 ile verilmişti, kesin kapanış 738,62). Yahoo yeni dakikayı yazınca yine Yahoo geçerlidir.
  *   Motorun kararları yalnız KAPANMIŞ mumlarla verildiği için bu yalnız canlı fiyatı ve oluşan mumu hızlandırır.
  */
 import WebSocket from "ws";
@@ -38,6 +40,14 @@ interface State {
 
 const G = globalThis as unknown as { __bogaLiveTicks?: State };
 const S: State = (G.__bogaLiveTicks ??= { ws: null, ticks: new Map(), lastRead: 0, lastMsg: 0, retry: 0, timer: null, watchdog: null });
+
+/** sembol → [dakika başı, o dakikadaki son fiyat], son iki dakika */
+const G2 = globalThis as unknown as { __bogaTickMins?: Map<string, [number, number][]> };
+const MINS: Map<string, [number, number][]> = (G2.__bogaTickMins ??= new Map());
+export function noteMinute(id: string, time: number, price: number): void {
+  const m = Math.floor(time / 60) * 60, a = MINS.get(id) ?? [], l = a.at(-1);
+  if (l && l[0] === m) l[1] = price; else MINS.set(id, [...a, [m, price] as [number, number]].slice(-2));
+}
 
 // ── protobuf (PricingData) — yalnız gereken alanlar: 1 id · 2 price(float) · 3 time(ms, sint64) · 9 dayVolume(sint64) ──
 /** varint (sayı olarak — alanlar 2^53'ün çok altında: zaman ms ~1,8e12, hacim < 1e12) */
@@ -97,6 +107,7 @@ function onMessage(data: WebSocket.RawData) {
     const time = Math.floor(d.timeMs / 1000);
     const prev = S.ticks.get(d.id);
     if (prev && time < prev.time) return;
+    noteMinute(d.id, time, price);
     S.ticks.set(d.id, { symbol: d.id, price, time, dayVolume: d.dayVolume ?? null, recvAt: Date.now() });
   } catch {
     // bozuk/beklenmeyen mesaj — yok sayılır
@@ -166,7 +177,7 @@ export function getLiveTick(symbol: string, nowSec = Math.floor(Date.now() / 100
 }
 
 /** Bir mum dizisinin son mumunu tick ile güncelle; tick yeni bir kovaya düşüyorsa yeni mum aç. Diziyi kopyalar. */
-function patchSeries(bars: Bar[], tick: LiveTick, sec: number): Bar[] {
+function patchSeries(bars: Bar[], tick: LiveTick, sec: number, fin: number | null): Bar[] {
   if (!bars.length) return bars;
   const bucket = Math.floor(tick.time / sec) * sec;
   const last = bars[bars.length - 1];
@@ -177,7 +188,9 @@ function patchSeries(bars: Bar[], tick: LiveTick, sec: number): Bar[] {
   }
   // yalnız bir sonraki kova açılır (aradaki boşluk uydurulmaz)
   if (bucket !== last.time + sec) return bars;
-  return [...bars, { time: bucket, open: tick.price, high: tick.price, low: tick.price, close: tick.price, volume: 0 }];
+  // biten mum, bitişinden önceki son canlı fiyatla kapanır
+  const done: Bar = fin == null ? last : { ...last, close: fin, high: Math.max(last.high, fin), low: Math.min(last.low, fin) };
+  return [...bars.slice(0, -1), done, { time: bucket, open: tick.price, high: tick.price, low: tick.price, close: tick.price, volume: 0 }];
 }
 
 /**
@@ -191,11 +204,14 @@ export function overlayLiveTick(symbol: string, bundle: SpyBundle, nowSec = Math
   const lastM1 = bundle.m1.length ? bundle.m1[bundle.m1.length - 1].time : 0;
   // Yahoo 1m verisi tick'ten daha yeni bir dakikayı zaten taşıyorsa (nadiren) dokunma
   if (Math.floor(tick.time / 60) * 60 < lastM1) return { ...bundle, liveTick: null };
+  // bir önceki dakikanın son canlı fiyatı (yalnız gerçekten önceki dakikaya aitse ve makulse)
+  const cur = Math.floor(tick.time / 60) * 60, p = (MINS.get(tick.symbol) ?? []).find((x) => x[0] === cur - 60)?.[1] ?? null;
+  const fin = p != null && Math.abs(p - ref) / ref <= MAX_JUMP ? p : null;
   return {
     ...bundle,
-    m1: patchSeries(bundle.m1, tick, 60),
-    m5: patchSeries(bundle.m5, tick, 300),
-    m15: patchSeries(bundle.m15, tick, 900),
+    m1: patchSeries(bundle.m1, tick, 60, fin),
+    m5: patchSeries(bundle.m5, tick, 300, fin),
+    m15: patchSeries(bundle.m15, tick, 900, fin),
     marketPrice: tick.price,
     marketTime: tick.time,
     liveTick: tick,

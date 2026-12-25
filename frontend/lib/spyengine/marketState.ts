@@ -6,6 +6,7 @@
  * Sonraki 6 mumun %80 hareket bandı ≈ ±1,7 ATR5; karşı dönem kapsamı %72–88.
  */
 
+import { closeShiftOf, nyParts } from "./core";
 import { fmtR, type TrackStep } from "./tracker";
 
 export type MarketTone = "bull" | "bear" | "warn" | "danger" | "neutral";
@@ -117,7 +118,7 @@ export function marketBrief(input: {
     tone = "warn";
   } else if (cur.phase === "KAPANIŞ") {
     title = "YENİ GİRİŞ YOK";
-    action = "15:00 sonrası yalnız açık pozisyon yönetilir.";
+    action = `${closeShiftOf(nyParts(cur.t).ymd) ? "Erken kapanış günü: 12:00" : "15:00"} sonrası yalnız açık pozisyon yönetilir.`;
     tone = "neutral";
   } else if (cur.phase === "AÇILIŞ") {
     title = "AÇILIŞ · 15m TEYİDİ BEKLENİYOR";
