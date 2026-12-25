@@ -12,9 +12,10 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  ACTIVE, closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, pctOf, readDir, readTrigger, RULES, sideOf, statOf, tickExit, tpOf,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, RULES, sideOf, statOf, tickExit, tpOf,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
+import { chiefOf } from "./chief";
 import { barAge, barsOf, expirations, feedInfo, feedTight, paintLast, quotes, refreshBars, type Quote } from "./feed";
 import { liveBuy, liveClose, liveOrders, liveResult, liveStep } from "./live";
 
@@ -31,7 +32,7 @@ const LATE_SEC = 25;
 export interface HState { on: boolean; qty: number; env: "sim" | "live"; since: number }
 export interface HLog { t: number; sym: HSym | null; text: string }
 interface Day { date: string; trades: HTrade[]; log: HLog[]; tickets: Ticket[]; asked: Record<string, ExitWhy> }
-interface Mem { st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number }
+interface Mem { st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number; vix?: [number, number][]; stDirty?: boolean }
 const G = globalThis as typeof globalThis & { __hunter?: Mem };
 const M = (G.__hunter ??= { st: null, day: null, past: [], q: {}, qAt: 0, min: {}, read: {}, dirty: false, savedAt: 0, err: null, chain: Promise.resolve(), slow: 0 });
 
@@ -53,35 +54,37 @@ const save = async () => { const d = M.day as Day; await write(`${PRE}:day:${d.d
 
 async function ensure(now: number): Promise<{ st: HState; day: Day }> {
   const date = nyParts(now).ymd;
-  if (!M.st) M.st = (await read<HState>(`${PRE}:state`)) ?? { on: true, qty: 1, env: "sim", since: now };
+  if (!M.st) M.st = (await read<HState>(`${PRE}:state`)) ?? { on: false, qty: 1, env: "sim", since: now };
   if (M.day?.date !== date) {
     if (M.day && M.dirty) await save();
     const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", `${PRE}:day:%`).order("key", { ascending: false }).limit(130);
     if (error) throw new Error(`Hunter geçmişi okunamadı: ${error.message}`);
     const days = (data ?? []).map((r) => r.value as Day);
-    M.past = days.filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.trades.filter((t) => t.out));
+    M.past = days.filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.trades.filter((t) => t.out && t.sym === "SPY"));
     M.day = days.find((d) => d.date === date) ?? { date, trades: [], log: [], tickets: [], asked: {} };
     M.min = {}; M.read = {};
   }
   return { st: M.st, day: M.day as Day };
 }
 
-/** Her endeksin ayrı hesabı: tüm günlerin kapanan işlemleri (simülasyon ya da gerçek, hangisi açıksa) */
-function accounts(env: HState["env"]) {
-  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === env);
-  return Object.fromEntries(HSYMS.map((s) => [s, statOf(all.filter((t) => t.sym === s), HUNTER_FEE)])) as Record<HSym, ReturnType<typeof statOf>>;
-}
+/** tüm günlerin kapanan işlemleri (simülasyon ya da gerçek, hangisi açıksa) */
+const account = (env: HState["env"]) => statOf([...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === env), HUNTER_FEE);
 
-/** Tek kontrat aşaması: bugünkü kurallarla (v1.4+) kapanan son 50 işlem net artıda mı (masraf dahil) */
+/** Gerçek hesap kilidi: bugünkü kurallarla (v1.4+) kapanan son 50 işlem net artıda mı (masraf dahil) */
 function proof() {
   const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim" && t.regime), s = statOf(all.slice(-RULES.proveTrades), HUNTER_FEE);
   return { n: all.length, need: RULES.proveTrades, net: s.net, ok: all.length >= RULES.proveTrades && s.net > 0 };
 }
 
 function close(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: number): void {
+  const st = M.st as HState;
   const u = M.q[t.sym]?.last ?? t.under;
   t.out = { at: now, px: x.px, why: x.why, under: u, text: x.text };
   say(t.sym, `${t.side} ${t.strike} kapandı: ${x.why} · ${usd(t.entry)} → ${usd(x.px)} (${pctOf(t, x.px) >= 0 ? "+" : "−"}%${Math.abs(pctOf(t, x.px) * 100).toFixed(1)}) · ${x.text}`);
+  // kullanıcı kuralı: art arda 2 zararda otomasyon durur (açıldığı andan sonra kapanan işlemler sayılır)
+  if (st.on && lossStreak((M.day as Day).trades.filter((y) => y.out && y.out.at >= st.since), HUNTER_FEE) >= RULES.maxLosses) {
+    st.on = false; M.stDirty = true; say(null, `Hızlı Şef: art arda ${RULES.maxLosses} zarar, otomasyon durduruldu`);
+  }
 }
 /** çıkış kararı: sim hemen kapanır, gerçek hesapta satış emri istenir */
 function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: number): void {
@@ -92,11 +95,12 @@ function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: num
   d.asked[t.id] = x.why; liveClose(k); say(t.sym, `${t.side} ${t.strike}: ${x.why}, piyasadan satış istendi · ${x.text}`);
 }
 
-async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promise<void> {
-  const st = M.st as HState, d = M.day as Day, side = sideOf(dir.d);
-  const fail = (why: string) => say(sym, `${side} tetiği ${nyClock(sig)}: alınmadı, ${why}`);
+/** alış; alınamazsa nedenini döner. manual: elle düğmeyle */
+async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual?: "CALL" | "PUT"): Promise<string | null> {
+  const st = M.st as HState, d = M.day as Day, side = manual ?? sideOf(dir.d);
+  const fail = (why: string) => { say(sym, `${side} ${manual ? "elle alış" : "tetiği"} ${nyClock(sig)}: alınmadı, ${why}`); return `Alınmadı: ${why}`; };
   const spot = M.q[sym]?.last ?? dir.px;
-  if (!side || spot == null || dir.atr1 == null) return;
+  if (!side || spot == null || dir.atr1 == null) return "Alınmadı: fiyat henüz okunmadı";
   const strike = Math.round(spot), exps = (await expirations(sym)).slice(0, 2);
   if (!exps.length) return fail("vade listesi okunamadı");
   const occ = exps.map((e) => occSymbol(sym, e, side, strike)), q = await quotes(occ);
@@ -112,10 +116,10 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promi
   const x = q[occ[at]] as { bid: number; ask: number }, now = sec();
   if (now - sig > LATE_SEC) return fail("fiyat geç geldi");
   const t: HTrade = {
-    id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
-    bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: trig.text, regime: dir.regime, tp: dir.tp, stopPx: trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
+    id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: st.env === "sim" || proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
+    bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: manual ? "elle alış" : trig.text, regime: dir.regime, tp: dir.tp || RULES.tpNormal, stopPx: manual ? null : trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
   };
-  if (d.trades.some((y) => y.id === t.id)) return;
+  if (d.trades.some((y) => y.id === t.id)) return "Bu tetik zaten alındı";
   if (t.mode === "live") {
     try {
       const bad = await liveBuy(t, now, async (k) => { d.tickets.push(k); d.trades.push(t); await save(); });
@@ -126,7 +130,8 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number): Promi
     }
   } else d.trades.push(t);
   M.q[t.occ] = q[t.occ];
-  say(sym, `${side} ${strike} (${t.expiry.slice(8)}.${t.expiry.slice(5, 7)}) ${t.mode === "live" ? "GERÇEK alış gönderildi" : "alındı"}: ${t.qty} kontrat ${usd(t.entry)} · ${trig.text}`);
+  say(sym, `${side} ${strike} (${t.expiry.slice(8)}.${t.expiry.slice(5, 7)}) ${t.mode === "live" ? "GERÇEK alış gönderildi" : "alındı"}: ${t.qty} kontrat ${usd(t.entry)} · ${t.why}`);
+  return null;
 }
 
 /** Gerçek hesap fişlerini Tradier'la eşitler */
@@ -151,8 +156,10 @@ async function tick(): Promise<void> {
   if (!isTradingDay(p.ymd) || p.minutes < 568 || p.minutes >= close1 + 5) return;
   const { st, day } = await ensure(now), rth = p.minutes >= 570 && p.minutes < close1;
   const openT = () => day.trades.filter((t) => !t.out);
-  const q = await quotes([...HSYMS, ...openT().map((t) => t.occ)]);
+  const q = await quotes([...HSYMS, "VIX", ...openT().map((t) => t.occ)]);
   if (Object.keys(q).length) { M.q = q; M.qAt = now; }
+  const v = q.VIX?.last, vx = (M.vix ??= []);
+  if (v && now - (vx.at(-1)?.[0] ?? 0) >= 30) { vx.push([now, v]); if (vx.length > 60) vx.shift(); }
   const usable = (t: HTrade) => { const x = q[t.occ]; return x?.bid != null && x.bid > 0 ? x.bid : null; };
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
@@ -174,12 +181,13 @@ async function tick(): Promise<void> {
     M.read[sym] = { dir, trig, at: slot };
     if (!rth) return;
     if (!trig.ok) return;
-    const gate = !st.on ? "Hunter kapalı" : gateOf(sym, day.trades, now);
-    if (!gate) return enter(sym, dir, trig, slot);
-    if (gate !== "açık işlem var" && ACTIVE.includes(sym)) say(sym, `${sideOf(dir.d)} tetiği ${nyClock(slot)}: alınmadı, ${gate}`);
+    const gate = !st.on ? "otomasyon kapalı" : gateOf(day.trades, now);
+    if (!gate) { await enter(sym, dir, trig, slot); return; }
+    if (gate !== "açık işlem var" && st.on) say(sym, `${sideOf(dir.d)} tetiği ${nyClock(slot)}: alınmadı, ${gate}`);
   }));
   for (const sym of HSYMS) paintLast(sym, q[sym]?.last ?? null);
   if (day.tickets.some((k) => !k.done)) await stepLive(now, rth);
+  if (M.stDirty) { M.stDirty = false; await write(`${PRE}:state`, st); }
   if (M.dirty) await save();
 }
 
@@ -197,9 +205,14 @@ export function startHunter(): void {
 
 export async function hunterView() {
   const now = sec(), { st, day } = await lock(() => ensure(now));
-  const syms = Object.fromEntries(HSYMS.map((s) => [s, { px: M.q[s]?.last ?? barsOf(s).at(-1)?.close ?? null, read: M.read[s] ?? null, gate: st.on ? gateOf(s, day.trades, now) : "Hunter kapalı", bar: barsOf(s).at(-1)?.time ?? null }]));
+  const syms = Object.fromEntries(HSYMS.map((s) => [s, { px: M.q[s]?.last ?? barsOf(s).at(-1)?.close ?? null, read: M.read[s] ?? null, gate: gateOf(day.trades, now), bar: barsOf(s).at(-1)?.time ?? null }]));
+  const open = day.trades.find((t) => !t.out) ?? null, old = (M.vix ?? []).filter((x) => x[0] <= now - 840).at(-1), v = M.q.VIX?.last;
+  const chief = chiefOf({
+    on: st.on, gate: syms.SPY.gate, dir: M.read.SPY?.dir ?? null, trig: M.read.SPY?.trig ?? null, open, bid: open ? M.q[open.occ]?.bid ?? null : null,
+    last: day.trades.filter((t) => t.out).sort((a, b) => b.out!.at - a.out!.at)[0] ?? null, m1: barsOf("SPY"), vixMove: v && old ? (v / old[1] - 1) * 100 : null, now,
+  });
   return {
-    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, proof: proof(), accounts: accounts(st.env), liveReady: PROD && !!deskToken("live"),
+    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, proof: proof(), account: account(st.env), chief, liveReady: PROD && !!deskToken("live"),
     feed: { ...feedInfo(), quoteAt: M.qAt, error: M.err }, syms, trades: day.trades, live: Object.fromEntries(day.trades.filter((t) => !t.out).map((t) => [t.id, M.q[t.occ]?.bid ?? null])),
     log: day.log.slice(-120), date: day.date,
   };
@@ -217,15 +230,25 @@ export async function hunterBars(sym: HSym) {
   return barsOf(sym).slice(-4000);
 }
 
-export type HunterAct = { a: "on"; on: boolean } | { a: "qty"; qty: number } | { a: "close"; id: string } | { a: "closeAll" } | { a: "env"; env: "sim" | "live"; word?: string };
+export type HunterAct = { a: "on"; on: boolean } | { a: "buy"; side: "CALL" | "PUT" } | { a: "qty"; qty: number } | { a: "close"; id: string } | { a: "closeAll" } | { a: "env"; env: "sim" | "live"; word?: string };
 const bad = (m: string): never => { throw new Error(m); };
 
 export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
   const now = sec(), { st, day } = await ensure(now), open = day.trades.filter((t) => !t.out);
-  if (x.a === "on") { st.on = !!x.on; say(null, st.on ? "Hunter açıldı" : "Hunter durduruldu; açık işlemler izlenmeye devam eder"); }
+  if (x.a === "on") { st.on = !!x.on; if (st.on) st.since = now; say(null, st.on ? "Otomasyon açıldı" : "Otomasyon durduruldu; açık işlemler izlenmeye devam eder"); }
+  else if (x.a === "buy") {
+    if (x.side !== "CALL" && x.side !== "PUT") bad("Geçersiz yön");
+    const p = nyParts(now), end = rthCloseMinOf(p.ymd);
+    if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= end - RULES.eod) bad("Seans kapalı");
+    if (open.length) bad("Açık işlem var; önce sat");
+    const read1 = M.read.SPY;
+    if (!read1 || now - M.qAt > 10) bad("Canlı fiyat bekleniyor");
+    const no = await enter("SPY", read1!.dir, read1!.trig, now, x.side);
+    if (no) bad(no);
+  }
   else if (x.a === "qty") {
     if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > HUNTER_MAX_QTY) bad(`Kontrat sayısı 1–${HUNTER_MAX_QTY} olmalı`);
-    if (x.qty > 1 && !proof().ok) bad(`Adet, son ${RULES.proveTrades} işlem net artıda bitince artırılabilir`);
+    if (x.qty > 1 && st.env === "live" && !proof().ok) bad(`Gerçek hesapta adet, son ${RULES.proveTrades} işlem net artıda bitince artırılabilir`);
     st.qty = x.qty; say(null, `Kontrat sayısı ${x.qty}`);
   } else if (x.a === "close" || x.a === "closeAll") {
     const ts = x.a === "closeAll" ? open : open.filter((t) => t.id === x.id);

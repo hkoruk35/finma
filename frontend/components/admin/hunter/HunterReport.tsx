@@ -3,7 +3,7 @@
 /** Hunter raporu: genel · günlük · haftalık, endeks bazlı. Hesap engine.statOf'ta (sunucunun kullandığı aynı fonksiyon). */
 
 import { useEffect, useMemo, useState } from "react";
-import { HSYMS, statOf, type HSym, type HTrade } from "@/lib/hunter/engine";
+import { statOf, type HTrade } from "@/lib/hunter/engine";
 import { nyParts } from "@/lib/spyengine/core";
 import { money, pct1 } from "./format";
 
@@ -35,32 +35,29 @@ function Table({ title, head, rows, fee }: { title: string; head: string; rows: 
 export default function HunterReport({ closed }: { /** yeni kapanış olunca yenile */ closed: number }) {
   const [data, setData] = useState<{ trades: HTrade[]; fee: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [sym, setSym] = useState<HSym | "TÜMÜ">("TÜMÜ");
-  const [mode, setMode] = useState<"sim" | "live">("sim");
+    const [mode, setMode] = useState<"sim" | "live">("sim");
   useEffect(() => {
     let off = false;
     fetch("/api/admin/hunter?report=1", { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (off) return; if (j.ok) { setData(j); setErr(null); } else setErr(j.error); }).catch(() => { if (!off) setErr("Rapor okunamadı"); });
     return () => { off = true; };
   }, [closed]);
   const v = useMemo(() => {
-    const ts = (data?.trades ?? []).filter((t) => t.mode === mode && (sym === "TÜMÜ" || t.sym === sym));
+    const ts = (data?.trades ?? []).filter((t) => t.mode === mode && t.sym === "SPY");
     const by = (f: (t: HTrade) => string) => { const m = new Map<string, HTrade[]>(); for (const t of ts) { const k = f(t); m.set(k, [...(m.get(k) ?? []), t]); } return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])); };
     const day = (t: HTrade) => nyParts(t.at).ymd;
     return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), style: by((t) => (t.regime ? `${t.regime === "TREND" ? "Trend" : "Normal gün"}, 12:00 ${nyParts(t.at).minutes < 720 ? "öncesi" : "sonrası"}` : "Eski kurallar (v1.3'e kadar)")) };
-  }, [data, sym, mode]);
+  }, [data, mode]);
   if (err) return <p className="text-[13px] text-rose-300">{err}</p>;
   if (!data) return <p className="text-[13px] text-slate-400">Rapor yükleniyor…</p>;
-  const all = data.trades.filter((t) => t.mode === mode), tab = (on: boolean) => `rounded-md border px-2.5 py-1 text-[12.5px] font-semibold ${on ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-[#2a3648] text-slate-300 hover:bg-white/5"}`;
+  const tab = (on: boolean) => `rounded-md border px-2.5 py-1 text-[12.5px] font-semibold ${on ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-[#2a3648] text-slate-300 hover:bg-white/5"}`;
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        {(["TÜMÜ", ...HSYMS] as const).map((s) => <button key={s} type="button" onClick={() => setSym(s)} className={tab(sym === s)}>{s === "TÜMÜ" ? "Tümü" : s}</button>)}
-        <span className="mx-1 h-5 w-px bg-[#2a3648]" />
         <button type="button" onClick={() => setMode("sim")} className={tab(mode === "sim")}>Simülasyon</button>
         <button type="button" onClick={() => setMode("live")} className={tab(mode === "live")}>Gerçek hesap</button>
         <span className="text-[12.5px] text-slate-400">Net tutar, yön ve kontrat başına {money(data.fee).replace("+", "")} ücret varsayımı düşülmüş hâlidir.</span>
       </div>
-      <Table title="Genel" head="Endeks" fee={data.fee} rows={sym === "TÜMÜ" ? [["Tümü", all], ...HSYMS.map((s) => [s, all.filter((t) => t.sym === s)] as [string, HTrade[]])] : [[sym, v.ts]]} />
+      <Table title="Genel" head="Endeks" fee={data.fee} rows={[["SPY", v.ts]]} />
       <Table title="Haftalık" head="Hafta" fee={data.fee} rows={v.weeks.map(([k, ts]) => [`${tr(k)} haftası`, ts])} />
       <Table title="Günlük" head="Gün" fee={data.fee} rows={v.days.map(([k, ts]) => [tr(k), ts])} />
       <div className="grid gap-3 xl:grid-cols-2">

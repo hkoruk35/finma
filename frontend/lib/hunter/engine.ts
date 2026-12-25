@@ -5,26 +5,29 @@
  * v1.4 (kullanıcı tarifi, SPY + ATM): 5m grafik yönü ve günün tarzını, 1m grafik girişi, opsiyon primi çıkışı belirler.
  *  1. Rejim    : TREND (altı koşulun hepsi) hedef +%20 · NORMAL hedef +%10 · YATAY işlem yok. Yalnız kapanmış 5m mumlar.
  *  2. Giriş    : kapanan 1m mum: EMA8/EMA20 ve VWAP yönünde, güçlü gövde, hacim, önceki mumun ucunu kapanışla kırma.
- *                Normal günde ayrıca VWAP teması ya da 30 dk'lık seviyenin kırılması. 12:00 sonrası hacim ≥ 1,5×.
- *  3. Kontrat  : ATM, prim ≥ $0,50. Bugünün vadesi ucuzsa bir sonraki vadenin ATM'si. Yalnız ACTIVE endeksler işlem açar.
+ *                12:00 sonrası hacim ≥ 1,5×.
+ *  3. Kontrat  : ATM, prim ≥ $0,50. Bugünün vadesi ucuzsa bir sonraki vadenin ATM'si. Yalnız SPY.
  *  4. Çıkış    : hedef / −%20 / en çok 5 dk; 30 saniyede bir yanlış giriş ve momentum kontrolü.
- *  5. Fren     : kapanıştan sonra bir 5m mum kapanışı beklenir; art arda 3 stopta gün biter.
+ *  5. Fren     : kapanıştan sonra bir 1m mum kapanışı beklenir; art arda 2 zararda otomasyon durur (elle al/sat açık kalır).
  * Ölçüm 1–24 Ara (18 seans, SPY + ATM, model prim): 71 işlem, %62 kazanan, +$316; önceki kural −$515.
+ *
+ * v2.0 (2026-12-25, kullanıcı): yalnız SPY · işlem sayısı hedefi/sınırı yok · taşıma yok · art arda 2 zararda OTOMASYON durur
+ *  (3 stopta gün bitirme kalktı) · çıkıştan sonra 5m yerine 1m kapanış beklenir · normal günde VWAP teması/seviye şartı kalktı.
+ *  Ölçüm (18 seans, ATM, model prim, 2 zarar freniyle): v1.4 65 işlem $203 → 97 işlem $334 (%66); ilk 9 gün −$19, son 9 gün +$353.
+ *  Reddedilen: +%10'da güçlüyse +%20'ye taşıma ($258 → $115), stop −%15/−%10, 15m+VIX kapısı. Kararları "Hızlı Şef" anlatır (chief.ts).
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "1.4";
-export const HUNTER_VERSION_DATE = "2026-12-24";
-export const HSYMS = ["SPY", "QQQ", "IWM"] as const;
+export const HUNTER_VERSION = "2.0";
+export const HUNTER_VERSION_DATE = "2026-12-25";
+export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
-/** yeni işlem açan endeksler: ölçümde QQQ ve IWM ekside kaldı (kullanıcı kararı 2026-12-24) */
-export const ACTIVE: readonly HSym[] = ["SPY"];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
 
 export const RULES = {
-  tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 5, maxStops: 3, minPrem: 0.5,
+  tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 5, maxLosses: 2, minPrem: 0.5,
   /** 1m tetik: gövde/aralık, aralık (ATR katı), hacim (son 20 muma göre) */
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
   /** öğleden sonra: hem son 20 muma hem aynı dakikanın önceki günlerine göre hacim */
@@ -122,14 +125,7 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
     const base = mean(prev), rt = base > 0 ? (b.volume || 0) / base : 0;
     if (rt < RULES.volPm) return no(base > 0 ? `12:00 sonrası hacim bu saatin normaline göre ${f2(rt)}×, en az ${f2(RULES.volPm)}× gerekli` : "bu saatin geçmiş hacmi yok", rvol);
   }
-  let how = "önceki mum kırıldı";
-  if (r.regime === "NORMAL") {
-    const vw = sessionVwap(day), near = 0.1 * r.atr5, last = day.slice(-8), prev30 = day.slice(-31, -1);
-    const touch = last.some((x, k) => { const v = vw[vw.length - last.length + k] as number; return x.low <= v + near && x.high >= v - near; });
-    const lvl = d === 1 ? b.close > Math.max(...prev30.map((x) => x.high)) : b.close < Math.min(...prev30.map((x) => x.low));
-    if (!touch && !lvl) return no("VWAP teması ya da seviye kırılması bekleniyor", rvol);
-    how = lvl ? "seviye kırıldı" : "VWAP'tan döndü";
-  }
+  const how = "önceki mum kırıldı";
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
 
@@ -196,22 +192,20 @@ export function statOf(ts: HTrade[], fee: number): Stat {
   return { n: c.length, win, tp: byWhy.TP?.n ?? 0, stop: byWhy.STOP?.n ?? 0, net, gross, avgPct: avg((t) => pctOf(t, t.out!.px)), pf: minus > 0 ? plus / minus : null, avgMin: avg((t) => (t.out!.at - t.at) / 60), maxDd: dd, byWhy };
 }
 
-/** art arda stop: STOP sayacı artırır, kârlı kapanış sıfırlar, küçük zararlı diğer çıkışlar sayacı değiştirmez */
-export function stopStreak(ts: HTrade[]): number {
+/** art arda zarar (masraf dahil): kârlı kapanış sayacı sıfırlar */
+export function lossStreak(ts: HTrade[], fee: number): number {
   let k = 0;
-  for (const t of ts.filter((x) => x.out).sort((a, b) => a.out!.at - b.out!.at)) { if (t.out!.why === "STOP") k++; else if (t.out!.px > t.entry) k = 0; if (k >= RULES.maxStops) return k; }
+  for (const t of ts.filter((x) => x.out).sort((a, b) => a.out!.at - b.out!.at)) k = usdOf(t) - fee * 2 * t.qty < 0 ? k + 1 : 0;
   return k;
 }
 
-/** Bu endekste şimdi giriş açık mı (yön/tetik dışındaki frenler) */
-export function gateOf(sym: HSym, day: HTrade[], now: number): string | null {
+/** Şimdi otomatik giriş açık mı (yön/tetik dışındaki frenler) */
+export function gateOf(day: HTrade[], now: number): string | null {
   const p = nyParts(now), close = rthCloseMinOf(p.ymd);
   if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return "seans kapalı";
   if (p.minutes < 570 + RULES.openAfter) return "ilk 5m mum bekleniyor";
   if (p.minutes >= close - RULES.lastEntry) return "son giriş saati geçti";
-  if (!ACTIVE.includes(sym)) return `yeni işlem kapalı (yalnız ${ACTIVE.join(", ")})`;
-  if (stopStreak(day) >= RULES.maxStops) return `art arda ${RULES.maxStops} stop: gün bitti`;
-  if (day.some((t) => t.sym === sym && !t.out)) return "açık işlem var";
-  const last = Math.max(0, ...day.filter((t) => t.sym === sym && t.out).map((t) => t.out!.at)), free = Math.ceil(last / 300) * 300;
-  return now < free ? `${nyClock(free)} 5m kapanışı bekleniyor` : null;
+  if (day.some((t) => !t.out)) return "açık işlem var";
+  const last = Math.max(0, ...day.filter((t) => t.out).map((t) => t.out!.at)), free = Math.ceil(last / 60) * 60;
+  return now < free ? `${nyClock(free)} 1m kapanışı bekleniyor` : null;
 }
