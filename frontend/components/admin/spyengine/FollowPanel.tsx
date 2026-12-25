@@ -144,7 +144,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
               <span className="text-[15px] font-bold">{f.side} {name(f)}</span>
               <span className="font-mono text-[15px] font-bold">{f.out ? `${usd(f.out.prem)} (${fmtPct(f.out.pct)})` : f.buy ? `${usd(q?.bid)}${pct != null ? ` (${fmtPct(pct)})` : ""}` : usd(q?.ask)}</span>
               {f.buy && gain != null && <span className={`text-[15px] font-bold ${gain >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{money(gain)}</span>}
-              {f.phase === "BEKLE" && <span className="text-[12.5px]">en geç {left} sn sonra alır</span>}
+              {f.phase === "BEKLE" && left > 0 && <span className="text-[12.5px]">teyit için en çok {left} sn</span>}
             </div>
             <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
             <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px] text-slate-300">
