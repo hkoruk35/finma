@@ -158,11 +158,11 @@ async function ensureBudget(force = false): Promise<Budget | null> {
 const leftNow = (b: Budget, all: Ticket[]) => budgetLeft(b, mine(all), (t) => nyParts(t).ymd);
 
 /** Otomasyon açıksa aranacak tetiklerin sınırı; kapalıysa null */
-export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; needPrem: boolean; arm: Arm | null } | null> {
+export async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[]; arm: Arm | null } | null> {
   if (!mem.tickets) await lock(load);
   if (!deskToken(env())) return null;
   const a = auto();
-  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, needPrem: env() === "live" || a.cfg.type !== "market" || usesBudget(a.cfg), arm: a.arm ?? null } : null;
+  return a.on || a.arm ? { on: a.on, onAt: a.onAt, seen: a.seen, arm: a.arm ?? null } : null;
 }
 
 /** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
@@ -218,16 +218,29 @@ async function fitLive(occ: string, want: number, prem: number, left: number): P
   return { n: 0, px, left: cash, why };
 }
 
-/** Motor tetiği → alış. Her tetik bir kez denenir; alınmadıysa nedeni otomasyon günlüğüne yazılır. `pick` null = geç kalındı. */
-export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null; /** motorun önerdiği adet */ contracts: number | null }): Promise<void> {
+/** v3.73: şef işlemi pas geçti → otomasyon da almaz, nedeni günlüğe yazılır */
+export function autoPass(f: { id: string; trigAt: number; side: OptSide; strike: number; pass?: { why: string } | null }): Promise<void> {
   return lock(async () => {
-    const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec(), own = mine(all), real = env() === "live";
+    await load();
+    const a = auto();
+    if (!a.on || a.seen.includes(f.id)) return;
+    a.seen = [...a.seen, f.id].slice(-60);
+    autoNote(`${nyClock(f.trigAt)} ${f.side} ${f.strike}: Şef pas geçti, alınmadı (${f.pass?.why ?? ""})`);
+    await save();
+  });
+}
+
+/** Şefin AL kararı → alış (v3.73). Her tetik bir kez denenir; alınmadıysa nedeni otomasyon günlüğüne yazılır. `pick` null = geç kalındı.
+ *  prem: kademelerin sayılacağı prim (tetik primi) · ask: şefin aldığı andaki satış fiyatı; adet ve bütçe ikisinin yükseğine göre */
+export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pick: { strike: number; expiry: string } | null; prem: number | null; ask?: number | null; /** motorun önerdiği adet */ contracts: number | null }): Promise<void> {
+  return lock(async () => {
+    const all = await load(), a = auto(), c = a.cfg, s = session(), now = nowSec(), own = mine(all), real = env() === "live", cost = g.prem == null ? null : Math.max(g.prem, g.ask ?? 0);
     if (!a.on || a.seen.includes(g.id)) return;
     a.seen = [...a.seen, g.id].slice(-60);
     const today = own.filter((t) => nyParts(t.createdAt).ymd === s.ymd), clock = nyClock(g.at);
     const name = `${clock} ${g.side}${g.pick ? ` ${g.pick.strike} (${g.pick.expiry.slice(8)}.${g.pick.expiry.slice(5, 7)})` : ""}`;
     try {
-      if (!g.pick) fail("tetik geç göründü, fiyat kaçmış olabilir");
+      if (!g.pick) fail("Şefin alış kararı geç göründü, fiyat kaçmış olabilir");
       if (today.some((t) => t.src?.slice(0, 15) === g.tradeId.slice(0, 15))) fail("bu tetik için zaten emir var"); // tarih-saat
       if (usesCarry("SPY", s.ymd, g.pick && g.pick.expiry === s.ymd ? 0 : 1)) {
         // v3.52 (kullanıcı kuralı): taşınan otomatik pozisyon +%30'a değmeden yeni işlem açılmaz (yön fark etmez)
@@ -242,24 +255,24 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
       let n: number, cut: string | null, legs: typeof c.legs;
       if (real) {
         // gerçek para: bütçe her ayarda üst sınırdır (elle adet ve tek kontrat dahil)
-        const bud = (await ensureBudget(true)) ?? fail("gerçek hesapta kullanılabilir para yok ya da okunamadı"), prem = g.prem as number;
+        const bud = (await ensureBudget(true)) ?? fail("gerçek hesapta kullanılabilir para yok ya da okunamadı"), prem = cost as number;
         const want = byBud ? Math.min(DESK_MAX_QTY, Math.max(1, Math.floor(g.contracts ?? 1))) : autoQty(c, g.contracts, prem).n;
         const f = await fitLive(occSymbol("SPY", pick.expiry, g.side, pick.strike), want, prem, leftNow(bud, all));
         if (!f.n) fail(f.why ?? `bütçe yetmedi: 1 kontrat $${Math.round(f.px * 100)}, kalan para $${Math.floor(f.left)}`);
         n = f.n; cut = n < want ? `öneri ${want}, kalan para $${Math.floor(f.left)} için ${n}` : null;
         legs = byBud ? budgetLegs(n, want) : n !== c.qty ? legsFor(c.legs, n) : c.legs;
       } else if (byBud) {
-        const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, g.prem as number, left);
-        if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((g.prem as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
+        const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, cost as number, left);
+        if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((cost as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
         ({ n, cut, legs } = p);
-      } else { ({ n, cut } = autoQty(c, g.contracts, g.prem)); legs = n !== c.qty ? legsFor(c.legs, n) : c.legs; }
+      } else { ({ n, cut } = autoQty(c, g.contracts, cost)); legs = n !== c.qty ? legsFor(c.legs, n) : c.legs; }
       const buys = c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         ...(buys ? { buys } : {}),
         type: c.type === "market" ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: c.autoBe && legs.length > 1, src: g.tradeId,
       }, all, s, now, { sl: c.sl, checked: real, auto: { wait: c.type !== "market" ? c.wait : null, after: c.after, eod: c.eod, t0: g.at } });
-      autoNote(`${name}: ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}${byBud ? `, kâr al ${legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}` : ""}`);
+      autoNote(`${name}: Şef onayladı (tetikten ${now - g.at} sn sonra), ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}${byBud ? `, kâr al ${legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}` : ""}`);
       console.log(`[orderdesk] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);

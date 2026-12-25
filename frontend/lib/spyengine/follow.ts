@@ -136,6 +136,7 @@ export interface FollowTarget { pct: number; n: number; at: number | null; px: n
 export interface FollowEvent { t: number; step: FollowStep; prem: number | null; under: number | null; text: string }
 export interface Follow {
   id: string; date: string; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
+  /** motor işlem kimliği ve tetik mumunun kapanışı (otomasyon için) */ src?: string; close?: number;
   /** tetik anı (5m mum kapanışı) */ trigAt: number; /** tetik anındaki satıcı fiyatı */ trig: number | null;
   phase: FollowPhase; low: number | null; lowAt: number | null; dip: boolean; prev: number | null;
   /** prem = ortalama alış · n = alınan kontrat */
@@ -155,7 +156,7 @@ export interface Follow {
 const usd = (v: number) => `$${v.toFixed(2).replace(".", ",")}`;
 export const fmtPct = (v: number) => `${v >= 0 ? "+" : "−"}%${Math.abs(Math.round(v * 100))}`;
 
-export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty" | "trigAt">): Follow =>
+export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty" | "trigAt" | "src" | "close">): Follow =>
   ({ ...x, trig: null, phase: "BEKLE", low: null, lowAt: null, dip: false, prev: null, buy: null, rungs: null, sells: [], targets: null, hi: 0, lo: 0, out: null, checkAt: 0, say: "", events: [] });
 
 export interface FollowTick { /** alış anı okuması */ entry?: EntryRead | null; t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu ya da motorun işlemi bitirdiği an */ endAt: number; /** son KAPANAN 1m mumun kapanışı */ c1?: number | null; /** şu an yönün önündeki güçlü bölge */ ahead?: StrongZone | null }

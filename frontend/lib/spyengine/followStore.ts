@@ -3,7 +3,7 @@
  *  · Erken uyarıda kontratı seçer (motorun kendi seçimi: modelPick) ve primini izlemeye başlar.
  *  · Motor tetik verince follow.ts kurallarıyla adım adım yönetir. Fiyat: gerçek Tradier alış/satışı (3 sn'de bir, yalnız takip varken).
  *  · Mumlar Hunter'ın Tradier 1m akışından; VIX Tradier'dan 30 sn'de bir.
- * EMİR GÖNDERMEZ. Sistem kaydına, arşive ve emir masasına dokunmaz. Kendi kaydı: shared_store `spyengine_follow:{tarih}`.
+ * EMİR GÖNDERMEZ. Sistem kaydına ve arşive dokunmaz. Emir otomasyonu alış kararını buradan OKUR (chiefNow, v3.73). Kendi kaydı: shared_store `spyengine_follow:{tarih}`.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
@@ -75,7 +75,7 @@ async function engine(now: number, ends: Map<string, number>): Promise<void> {
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
-    M.items.push(newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0 }));
+    M.items.push(newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry }));
     M.warn = null; M.dirty = true;
   }
   if (M.warn && now >= M.warn.bar + 300 + LATE_SEC) M.warn = null; // mum kapandı, tetik gelmedi
@@ -131,6 +131,12 @@ export function startFollow(): void {
   }, 2000);
   M.timer.unref();
   console.log("[takip] BOGA şef başladı (emir göndermez)");
+}
+
+/** Otomasyon için şefin bugünkü işlemleri. `err`: şef şu an karar veremiyor */
+export function chiefNow(date: string, now = sec()): { items: readonly Follow[]; err: string | null } {
+  if (M.date !== date) return { items: [], err: "Şef henüz çalışmıyor" };
+  return { items: M.items, err: M.err ?? (now - M.qAt > 60 ? "Şef canlı fiyat alamıyor" : null) };
 }
 
 export async function followView(date?: string) {
