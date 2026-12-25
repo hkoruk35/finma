@@ -9,7 +9,7 @@
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
  *  · Her 5m mumu bir kez denenir (seen): veri düzelince aynı mumun tetiği başka etiketle gelebiliyor (15 Ara 10:10 T5_PB/T5_TREND).
- *    Otomasyon açılmadan önceki tetikler alınmaz; aynı yönde otomatik pozisyon açıkken yenisi alınmaz.
+ *    Otomasyon açılmadan önceki tetikler alınmaz; aynı yönde otomatik pozisyon açıkken yenisi alınmaz (v3.75: yalnız taşınan son kontrat kaldıysa alınır).
  *  · v3.50 kaynak teyidi: tetik Yahoo 1m'den kurulur, kontrat Tradier'den alınır. Tetik mumunun kapanışı Tradier'in aynı
  *    dakikasından %0,25'ten fazla ayrıksa (bozuk baskı / takılan akış) emir gitmez, süre içinde yeniden bakılır. Ölçüm (16–17 Ara,
  *    812 dakika): iki kaynak ortalama 0,001 $, en çok 0,04 $ ayrı — normal günde hiç devreye girmez. Tradier mumu yoksa engellemez.

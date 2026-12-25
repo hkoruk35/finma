@@ -105,6 +105,8 @@ export const soldOf = (l: Leg) => l.fills.reduce((a, f) => a + f.qty, 0);
 /** parçada kalan adet (açık emrin kısmi dolumu düşülmüş) */
 export const leftOf = (l: Leg) => l.qty - soldOf(l) - (l.ord?.exec ?? 0);
 export const heldOf = (t: Ticket) => (t.buy.settled ? t.legs.reduce((a, l) => a + leftOf(l), 0) : t.buy.filled);
+/** v3.75: Şefin planıyla alınan işlemde alış bitti, elde yalnız taşınan son kontrat var → aynı yönde yeni işleme engel değil */
+export const onlyRunner = (t: Ticket) => !!t.chief && t.buy.settled && isFinal(t.buy.st) && !(t.rungs ?? []).some((r) => !isFinal(r.st)) && heldOf(t) <= 1;
 /** konulan sermaye ve oluşan toplam ($, komisyon hariç): satılanların geliri + eldekinin satış (bid) değeri; bid yoksa açık kısım null */
 export function capitalOf(ts: Ticket[], bidOf: (t: Ticket) => number | null): { put: number; now: number | null; open: number } {
   let put = 0, now: number | null = 0, open = 0;

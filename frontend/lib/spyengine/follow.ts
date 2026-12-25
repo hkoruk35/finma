@@ -45,9 +45,9 @@ export const FOLLOW_CFG = {
   vixPct: 1,
   /** 15m yön ya da VIX bu süre içinde düzelmezse işlem PAS geçilir */
   gateSec: 1800,
-  /** KULLANICI KURALI (2026-12-25): aynı yönde açık işlem varken yenisi önerilmez. true = son kontrat taşınırken de; false = yalnız son kontrat kalınca izin.
+  /** KULLANICI KURALI (2026-12-25): aynı yönde açık işlem varken yenisi önerilmez. true = son kontrat taşınırken de (v3.74); false = yalnız son kontrat taşınırken izin (v3.75, kullanıcı kararı).
    *  Ölçüm (motor adedi, 22 Eki–24 Ara): sınırsız 135 işlem +$33958 · false 110 işlem +$31275 · true 48 işlem +$11636 */
-  carryBlocks: true,
+  carryBlocks: false,
   /** satış hedefleri (ortalama alışa göre); son 1 kontrat hedefsiz taşınır */
   targets: [0.1, 0.2, 0.3, 0.4, 0.5],
   /** "trend onaylıyor" yazısı için okuma payı */

@@ -9,7 +9,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, chiefLegs, envOf, isFinal, leftOf, LIVE_WORD, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  AUTO_DEFAULT, autoEodMin, AUTO_MAX_DAY, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, chiefLegs, envOf, isFinal, leftOf, LIVE_WORD, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
 } from "./orderDesk";
 import type { OptSide } from "./optionPick";
@@ -262,7 +262,7 @@ export function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: num
         for (const t of own.filter((x) => !x.done && x.auto)) {
           if (!(await carryReached(t, s.ymd))) fail(`taşınan ${nyClock(t.auto?.t0 ?? t.createdAt)} ${t.side} ${t.strike} henüz +%${Math.round(OPT_CARRY_PCT * 100)}'a ulaşmadı${t.buy.filled ? "" : " (alış bekliyor)"}`);
         }
-      } else if (own.some((t) => !t.done && t.auto && t.side === g.side)) fail(`açık otomatik ${g.side} pozisyonu var`);
+      } else if (own.some((t) => !t.done && t.auto && t.side === g.side && !onlyRunner(t))) fail(`açık otomatik ${g.side} pozisyonu var (yalnız son kontrat kalınca yenisi alınır)`);
       if (today.filter((t) => t.auto).length >= AUTO_MAX_DAY) fail(`günlük ${AUTO_MAX_DAY} otomatik işlem sınırı doldu`);
       const byBud = usesBudget(c);
       if ((c.type !== "market" || byBud || real) && g.prem == null) fail("kontratın primi okunamadı");

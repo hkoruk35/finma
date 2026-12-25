@@ -1569,7 +1569,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     }, cur, nowSec);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, prewarnSlot, replayDate, refSig]);
-  /** v3.74: Şef'in aynı yönde açık işlemi varken yeni uyarı gösterilmez */
+  /** v3.74: Şef'in aynı yönde açık işlemi varken (son kontrat taşınması hariç) yeni uyarı gösterilmez */
   const busyCall = !!chef?.busy?.includes("CALL"), busyPut = !!chef?.busy?.includes("PUT");
   const prewarn = prewarnRaw && ((busyCall && prewarnRaw.side === "CALL") || (busyPut && prewarnRaw.side === "PUT")) ? null : prewarnRaw;
   useEffect(() => {
