@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * v3.42 (2026-12-16) — EMİR MASASI: panelden Tradier'a alış + kademeli kâr al + stop. Varsayılan SANDBOX (sanal para);
- * v3.66: EnvSwitch ile gerçek hesaba geçilir (söz yazılır, otomasyon kapanır),
+ * v3.42 (2026-12-16) — EMİR MASASI: panelden Tradier'a alış + kademeli kâr al + stop.
+ * v3.82: sandbox ve gerçek hesap ayrı masalar (useOrderDesk acc); sekmeler ve gerçek hesap düğmesi AccountsHub.tsx'te. Elle alış ve bu dosyadaki otomasyon ayarı yalnız sandbox,
  * yalnız "admin" rolü (sunucu 401 dönerse hiçbir şey çizilmez), yalnız SPY. Emir mantığı: lib/spyengine/orderDesk.ts.
  *  · BuyTicket: önerilen kontrat, adet ve limit hazır gelir, hepsi değiştirilebilir; iki adımda gönderilir.
  *  · AutoPanel (v3.44): otomasyon ayarı ve aç/kapa düğmesi; alımı sunucu yapar (lib/spyengine/orderDeskAuto.ts).
  *  · DeskPositions: bekleyen alış ve açık pozisyon düğmeleri.
  *  · v3.57 ArmCard: erken uyarıda tek dokunuşla TETİKTE AL (tetik gelince sunucu piyasadan alır) · tetikten sonra ŞİMDİ PİYASADAN AL.
- *  · DeskBoard: Emirlerim (sandbox) | Emir iletimi (motor yönü, iletim sağlığı) | Canlı takip.
+ *  · TradierTab: emir iletimi (motor yönü, iletim sağlığı).
  *  · v3.60 LiveBoard: sistem tablosundaki kaydın AYNISI (alış, +%20 kâr al, sonuç). Ayrı fiyat hesabı YAPMAZ — kullanıcı kuralı 2026-12-22.
  */
 
@@ -19,7 +19,7 @@ import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC, budgetPlan, usesBudget,
-  type AccountBalance, LIVE_WORD,
+  type AccountBalance, type DeskEnv,
 } from "@/lib/spyengine/orderDesk";
 
 const f2 = (v: number) => v.toFixed(2);
@@ -38,12 +38,12 @@ const nameOf = (c: { sym?: string; side: OptSide; strike: number; expiry: string
 
 export interface Desk { state: DeskState | null; busy: boolean; msg: string | null; act: (x: DeskAction) => Promise<boolean> }
 
-export function useOrderDesk(symbol: string, enabled: boolean): Desk {
+export function useOrderDesk(symbol: string, enabled: boolean, acc: DeskEnv = "sandbox"): Desk {
   const [state, setState] = useState<DeskState | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const url = `/api/admin/engine/${symbol}/desk`;
-  const live = !!state?.tickets.some((t) => !t.done);
+  const url = `/api/admin/engine/${symbol}/desk${acc === "live" ? "?acc=live" : ""}`;
+  const live = !!state?.tickets.some((t) => !t.done) || (acc === "live" && !!state?.auto.on);
   const denied = useRef(false);
   useEffect(() => {
     if (!enabled) return;
@@ -78,7 +78,7 @@ export function useOrderDesk(symbol: string, enabled: boolean): Desk {
 }
 
 /** iki dokunuşlu düğme: ilki sorar, 8 sn içinde ikincisi yapar */
-function Sure({ children, ask, onGo, disabled, cls }: { children: ReactNode; ask: string; onGo: () => void; disabled?: boolean; cls: string }) {
+export function Sure({ children, ask, onGo, disabled, cls }: { children: ReactNode; ask: string; onGo: () => void; disabled?: boolean; cls: string }) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
     if (!armed) return;
@@ -401,8 +401,8 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
   );
 }
 
-/** v3.65: gerçek ve sandbox hesabın bakiyesi, günlük değişimi ve otomasyonun günlük bütçesi */
-function Balances({ desk }: { desk: Desk }) {
+/** v3.65: masanın hesabının bakiyesi, günlük değişimi ve otomasyonun günlük bütçesi */
+export function Balances({ desk }: { desk: Desk }) {
   const s = desk.state, b = s?.balances;
   if (!s || !b) return null;
   const money = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -420,47 +420,16 @@ function Balances({ desk }: { desk: Desk }) {
       {err && <div className="mt-1 text-[12.5px] text-amber-200">{x ? "Son okuma başarısız" : "Okunamadı"}: {err}</div>}
     </div>
   );
-  const g = s.budget, on = usesBudget(s.auto.cfg);
+  const g = s.budget, on = s.env === "live" ? !!g : usesBudget(s.auto.cfg);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-2 sm:flex-row">
-        {card("Gerçek hesap", b.live, b.liveErr, "border-emerald-500/40")}
-        {card("Sandbox (sanal para)", b.sandbox, b.sandboxErr, "border-violet-400/40")}
+        {s.env === "live" ? card(`Gerçek hesap${b.live ? ` (${b.live.type === "cash" ? "nakit" : "marjin"})` : ""}`, b.live, b.liveErr, "border-rose-400/50") : card("Sandbox (sanal para)", b.sandbox, b.sandboxErr, "border-violet-400/40")}
       </div>
       {on && <div className="text-[12.5px] leading-snug text-slate-300">
         {g ? <>Bugünkü bütçe <b className="font-mono text-white">${Math.floor(g.amount).toLocaleString("en-US")}</b> ({nyClock(g.at)}, {g.src === "live" ? "gerçek hesap" : "gerçek hesapta para yok, sandbox bakiyesi"}) · kalan <b className="font-mono text-white">${Math.floor(g.left).toLocaleString("en-US")}</b></>
           : <>Günlük bütçe otomasyon açıkken her işlem günü 09:30 ET&apos;de okunur.</>}
       </div>}
-    </div>
-  );
-}
-
-/** v3.66: emirlerin gideceği hesap. Gerçek hesaba geçiş söz yazılarak ve ikinci dokunuşla; otomasyon geçişte kapanır. */
-function EnvSwitch({ desk }: { desk: Desk }) {
-  const [show, setShow] = useState(false);
-  const [word, setWord] = useState("");
-  const s = desk.state;
-  if (!s) return null;
-  const real = s.env === "live", nOpen = s.tickets.filter((t) => !t.done).length;
-  if (!real && !s.liveReady) return null;
-  return (
-    <div className={`flex flex-col gap-2 rounded-md border px-3 py-2 text-[12.5px] text-slate-200 ${real ? "border-rose-400 bg-rose-600/15" : "border-[#2a3648] bg-[#0b1019]"}`}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span>Emirler şu hesaba gider:</span><Badge d={s} />
-        {real ? <Sure disabled={desk.busy || nOpen > 0} ask="ONAYLA: sandbox'a dön, otomasyon kapanır" onGo={() => void desk.act({ a: "env", env: "sandbox" })} cls={PLAIN}>Sandbox&apos;a dön</Sure>
-          : <button type="button" aria-expanded={show} onClick={() => { setShow(!show); setWord(""); }} className={`${BTN} ${PLAIN}`}>{show ? "Vazgeç" : "Gerçek hesaba geç"}</button>}
-        {nOpen > 0 && <span className="text-slate-400">Hesap değiştirmek için önce açık emir ve pozisyonlar kapanmalı.</span>}
-      </div>
-      {show && !real && (
-        <div className="flex flex-col gap-2 border-t border-[#1c2635] pt-2">
-          <div className="leading-snug">Geçince alış ve satışlar gerçek Tradier hesabında ({s.balances?.live ? <b className="font-mono">{s.balances.live.account}, ${s.balances.live.equity.toFixed(2)}</b> : "bakiye okunamadı"}) gerçek parayla yapılır. Otomasyon kapanır, istersen sonra ayrıca açarsın.{s.auto.cfg.sl == null && <b className="text-amber-200"> Otomasyon ayarında stop yok: bir işlemde kontrata ödenen paranın tamamı kaybedilebilir.</b>}</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-2">Onay için {LIVE_WORD} yaz <input aria-label="Onay sözü" value={word} onChange={(e) => setWord(e.target.value)} className="w-[150px] rounded border border-[#2a3648] bg-[#0a0e17] px-2 py-1 font-mono text-[14px] text-white outline-none" /></label>
-            <Sure disabled={desk.busy || nOpen > 0 || word.trim().toLocaleUpperCase("tr-TR") !== LIVE_WORD} ask="ONAYLA: gerçek hesaba geç" onGo={() => void desk.act({ a: "env", env: "live", word: LIVE_WORD }).then((ok) => { if (ok) setShow(false); })} cls="border-rose-300 bg-rose-600/50 text-white hover:bg-rose-600/70">Gerçek hesaba geç</Sure>
-          </div>
-        </div>
-      )}
-      {desk.msg && <div className="font-semibold text-rose-300">{desk.msg}</div>}
     </div>
   );
 }
@@ -488,7 +457,7 @@ export function DeskPositions({ desk }: { desk: Desk }) {
               <div key={k}><div className="text-[12.5px] text-slate-400">{k}</div><div className={`font-mono text-[16px] font-bold ${c}`}>{v}</div></div>
             ))}
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {nBuy} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. {s.env === "live" ? "Gerçek hesabın canlı satış fiyatıyla." : <>Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; gerçek sonuç <b className="text-sky-200">Canlı takip</b> sekmesinde.</>}</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Bugünkü {nBuy} alışın toplamı, komisyon hariç. Aynı para yeniden kullanıldıysa iki kez sayılır. {s.env === "live" ? "Gerçek hesabın canlı satış fiyatıyla." : <>Fiyatlar sandbox&apos;ın 15 dakika gecikmeli fiyatıdır; gerçek fiyatlı sonuç <b className="text-sky-200">Boga Simülasyon</b> sekmesinde.</>}</div>
         </div>
       )}
       {act.slice().reverse().map((t) => <TicketCard key={t.id} t={t} desk={desk} />)}
@@ -573,8 +542,8 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
   );
 }
 
-/** v3.57 Emir iletimi sekmesi: motor yönü · iletim sağlığı */
-function TradierTab({ desk, dir }: { desk: Desk; dir: { text: string; cls: string } | null }) {
+/** v3.57 Emir iletimi: motor yönü · iletim sağlığı */
+export function TradierTab({ desk, dir }: { desk: Desk; dir: { text: string; cls: string } | null }) {
   const s = desk.state;
   if (!s) return null;
   const h = s.health, arm = s.auto.arm ?? null, now = h?.at ?? 0;
@@ -649,7 +618,7 @@ const ST_CLS: Record<SysRow["st"], string> = { "AÇIK": "border-sky-400 bg-sky-5
 const usdOf = (r: SysRow) => (r.res == null ? 0 : r.res * r.buy * r.n * 100);
 
 /** v3.60 CANLI TAKİP: sistem tablosundaki kayıtların kontrat adediyle dolar karşılığı */
-function LiveBoard({ rows, onPopout }: { rows: SysRow[]; onPopout?: () => void }) {
+export function LiveBoard({ rows, onPopout }: { rows: SysRow[]; onPopout?: () => void }) {
   const put = rows.reduce((a, r) => a + r.buy * r.n * 100, 0), pnl = rows.reduce((a, r) => a + usdOf(r), 0);
   const th = "whitespace-nowrap px-2 py-1 text-left font-semibold text-slate-400", td = "whitespace-nowrap px-2 py-1.5 font-mono";
   return (
@@ -681,27 +650,6 @@ function LiveBoard({ rows, onPopout }: { rows: SysRow[]; onPopout?: () => void }
       )}
       <div className="text-[11.5px] leading-snug text-slate-500">Alış, kâr al ve sonuç aşağıdaki &quot;Bugünkü opsiyon takibi&quot; tablosunun aynısıdır (gerçek 1 dakikalık prim); burada yalnız kontrat adediyle çarpılır. Komisyon hariç, gerçek emir gönderilmez.</div>
     </div>
-  );
-}
-
-/** v3.60: Emirlerim (sandbox) | Canlı takip (sistem kaydı) | Emir iletimi */
-export function DeskBoard({ desk, dir, rows, onPopout }: { desk: Desk; dir: { text: string; cls: string } | null; rows: SysRow[]; onPopout?: () => void }) {
-  const [tab, setTab] = useState<"orders" | "tradier" | "live">("orders");
-  const s = desk.state;
-  if (!s?.configured) return null;
-  const nOpen = s.tickets.filter((t) => !t.done).length;
-  const tc = (on: boolean) => `rounded-t border-x border-t px-3 py-1 text-[12.5px] font-semibold ${on ? "border-violet-400/60 bg-violet-500/15 text-violet-100" : "border-transparent text-slate-400 hover:text-slate-200"}`;
-  const bad = !!s.error || (s.health?.feed.paused ?? false), pnl = rows.reduce((a, r) => a + usdOf(r), 0);
-  return (
-    <section className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-1 border-b border-[#2a3648]">
-        <button type="button" onClick={() => setTab("orders")} className={tc(tab === "orders")}>Emirlerim ({s.env === "live" ? "GERÇEK PARA" : "sandbox"}){s.tickets.length ? ` · ${nOpen} açık · ${s.tickets.length} bugün` : ""}</button>
-        <button type="button" onClick={() => setTab("live")} className={tc(tab === "live")}>Canlı takip{rows.length > 0 && <b className={`ml-1.5 font-mono ${tone(pnl)}`}>{usdS(pnl)}</b>}</button>
-        <button type="button" onClick={() => setTab("tradier")} className={tc(tab === "tradier")}>Emir iletimi {bad ? <b className="text-rose-300">●</b> : <b className="text-emerald-300">●</b>}</button>
-      </div>
-      {tab === "orders" && <><EnvSwitch desk={desk} /><Balances desk={desk} /></>}
-      {tab === "orders" ? (s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>) : tab === "tradier" ? <TradierTab desk={desk} dir={dir} /> : <LiveBoard rows={rows} onPopout={onPopout} />}
-    </section>
   );
 }
 

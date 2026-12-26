@@ -11,7 +11,7 @@ import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyPart
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { gateOf, newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -144,6 +144,24 @@ export function startFollow(): void {
 export function chiefNow(date: string, now = sec()): { items: readonly Follow[]; err: string | null } {
   if (M.date !== date) return { items: [], err: "Şef henüz çalışmıyor" };
   return { items: M.items, err: M.err ?? (now - M.qAt > 60 ? "Şef canlı fiyat alamıyor" : null) };
+}
+
+/** v3.82 gerçek hesap: Şef bu işlemde kalan alışı durdurdu mu (15m/VIX bozuk → "wait") ya da bitirdi mi ("stop") */
+export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
+  const f = M.items.find((x) => x.trigAt === t0 && x.side === side);
+  return !f ? null : f.phase !== "TUT" ? "stop" : gateOf(M.entry[side], side) ? "wait" : null;
+}
+
+const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };
+/** bugünden önceki günlerin kayıtları (günde bir kez okunur) */
+export async function followPast(): Promise<Follow[]> {
+  const today = nyParts(sec()).ymd;
+  if (pastC.__bogaPast?.date !== today) {
+    const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", `${PRE}%`).order("key", { ascending: false }).limit(1000);
+    if (error) throw new Error(`takip geçmişi okunamadı: ${error.message}`);
+    pastC.__bogaPast = { date: today, items: (data ?? []).map((r) => r.value as { date: string; items?: Follow[] }).filter((d) => d.date < today).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.items ?? []) };
+  }
+  return pastC.__bogaPast.items;
 }
 
 export async function followView(date?: string) {

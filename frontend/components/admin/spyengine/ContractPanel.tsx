@@ -22,7 +22,8 @@ import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "@/lib/spyengine/c
 import type { OptionLadder } from "@/lib/spyengine/optionFetch";
 import { midOf, pickContract, realizedVol, type OptSide, type PickResult } from "@/lib/spyengine/optionPick";
 import Link from "next/link";
-import { ArmCard, AutoPanel, BuyTicket, DeskBoard, type SysRow, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
+import { ArmCard, BuyTicket, type SysRow, useOrderDesk } from "@/components/admin/spyengine/OrderDesk";
+import AccountsHub from "@/components/admin/spyengine/AccountsHub";
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
@@ -178,7 +179,7 @@ export default function ContractPanel({
   /** sayfanın canlı ön okuması (HAZIRLAN · kapanışa ≤ cfg.alertPrewarnSec) */
   prewarn?: TrackAlert | null;
   /** v3.58: canlı takibi ayrı pencerede aç */
-  onPopLive?: () => void;
+  onPopLive?: (key?: string) => void;
   /** sesli uyarı (TP +%20 KAPAT · yön değişti) — ses düğmesinden bağımsız çalar */
   onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void;
   /** bugünün opsiyon takip kayıtları — Önerilen İşlemler aynı kayıtla TP +%20 başarısını gösterir (tek kaynak) */
@@ -707,11 +708,10 @@ export default function ContractPanel({
               </div>
             </div>
           ))}
-          <DeskBoard desk={desk} dir={stage} rows={sysRows} onPopout={onPopLive} />
+          {real && <AccountsHub symbol={symbol} desk={desk} dir={stage} rows={sysRows} onPopout={onPopLive} refPrem={planAsk ?? sample?.ask ?? null} />}
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : symbol === "SPY" ? "Tetik gelince alınacak kontrat — alış ve satış zamanını BOGA Şef söyler" : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
-            <AutoPanel desk={desk} />
             {lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
             ) : !ctx ? (

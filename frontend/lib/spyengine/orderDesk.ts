@@ -48,7 +48,7 @@ export interface Rung { qty: number; /** null = piyasa */ limit: number | null; 
 
 /** v3.66 emirlerin gittiği hesap: sandbox = sanal para, live = GERÇEK PARA */
 export type DeskEnv = "sandbox" | "live";
-/** gerçek hesaba geçişte yazılması gereken söz (sunucu da denetler) */
+/** gerçek hesaba bağlanırken yazılması gereken söz (Hunter) */
 export const LIVE_WORD = "GERÇEK PARA";
 export const envOf = (t: { env?: DeskEnv }): DeskEnv => t.env ?? "sandbox";
 
@@ -483,7 +483,7 @@ export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
 export interface Arm { side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; /** uyarının 5m mumu (başlangıç anı) */ bar: number; at: number }
 /** kurulumun beklediği en geç an: mum kapanışından bu kadar sn sonra tetik görülmediyse düşer */
 export const ARM_GRACE_SEC = 90;
-export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null; bud?: Budget | null; /** v3.66 yeni emirlerin gittiği hesap; yok = sandbox */ env?: DeskEnv }
+export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null; bud?: Budget | null; /** v3.66–v3.81: kullanılmıyor, v3.82'den beri her hesabın kendi masası var */ env?: DeskEnv }
 /** v3.57 emir iletimi sağlığı (yalnız gösterim) */
 export interface DeskHealth {
   /** sunucu saati */
@@ -510,6 +510,13 @@ export function autoCfgError(c: AutoCfg | null | undefined): string | null {
   if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
   return null;
 }
+// ── v3.82 gerçek hesap: BOGA Şef'in planı, adet kullanıcının baştan seçtiği sabit sayı ──
+export const LIVE_MAX_QTY = 10;
+/** kademeler Şefinki gibi (tetik primi, −%4, −%8, −%12); dolmayan kademe Şef'in süresi dolunca piyasadan */
+export const liveCfg = (qty: number): AutoCfg => ({ qty, type: "ladder", buys: shareOut(FOLLOW_CFG.rungs.map((off) => ({ qty: 1, off: off || null })), qty), below: 0.12, wait: FOLLOW_CFG.rungSec / 60, after: "market", legs: [{ qty, tp: { k: "none" } }], sl: null, autoBe: false, eod: true, budget: false });
+/** alış kademeleri; Şef hepsini birden aldıysa ya da tek kontratsa undefined (tamamı piyasadan) */
+export const liveBuys = (n: number, prem: number, whole: boolean): { qty: number; limit: number | null }[] | undefined =>
+  whole || n < 2 ? undefined : (liveCfg(n).buys as BuyRow[]).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, prem) }));
 /** otomasyonun satış kuralı (ayarı yok) */
 export const CHIEF_SELL = `satış Şef'e göre: ${FOLLOW_CFG.targets.map((v) => `+%${Math.round(v * 100)}`).join(" / ")}, son kontrat Şef SAT deyince`;
 export const autoText = (c: AutoCfg) => [
@@ -522,8 +529,6 @@ export const autoText = (c: AutoCfg) => [
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
   env: DeskEnv;
-  /** gerçek hesaba geçilebilir mi (sunucuda anahtar var) */
-  liveReady?: boolean;
   /** sunucuda anahtar tanımlı */
   configured: boolean;
   account: string | null;
@@ -551,7 +556,7 @@ export type DeskAction =
   | { a: "closeAll" }
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
-  | { a: "env"; env: "live"; word: string }
-  | { a: "env"; env: "sandbox" }
+  /** v3.82 yalnız gerçek hesap: aç/kapat ve/veya sabit kontrat sayısı */
+  | { a: "power"; on?: boolean; qty?: number }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };

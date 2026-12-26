@@ -2,7 +2,7 @@
  * Tradier EMİR istemcisi (sunucu tarafı). Piyasa verisi istemcisi ayrı: tradier.ts.
  *  · sandbox → sanal para (TRADIER_SANDBOX_TOKEN, TRADIER_SANDBOX_ACCOUNT); veri 15 dk gecikmeli, dolumlar bu veriye göre.
  *  · live    → GERÇEK PARA (v3.66, kullanıcı onayı 2026-12-22; TRADIER_TOKEN). Hangi hesabın kullanılacağına bu dosya karar VERMEZ:
- *    her çağrı `env` alır, fiş kendi hesabını taşır (Ticket.env). Gerçek hesap yalnız paneldeki anahtarla açılır (orderDeskStore).
+ *    her çağrı `env` alır, fiş kendi hesabını taşır (Ticket.env). Gerçek hesapta yalnız Şef otomasyonu alır, düğmesini kullanıcı açar (orderDeskStore desks.live).
  *    Birden çok aktif hesap varsa TRADIER_LIVE_ACCOUNT tanımlı olmalı; yoksa hesap seçilmez, emir gitmez.
  */
 
@@ -198,18 +198,19 @@ export const brokerOf = (env: DeskEnv): Broker => ({
   },
 });
 
-let quoteCache: { key: string; at: number; value: Record<string, DeskQuote> } | null = null;
+const quoteCaches: Partial<Record<DeskEnv, { key: string; at: number; value: Record<string, DeskQuote> }>> = {};
 
 /** Hesabın kendi fiyatları (sandbox 15 dk gecikmeli, gerçek hesap canlı); 5 sn önbellek. Okunamazsa boş. */
 export async function deskQuotes(env: DeskEnv, occ: string[]): Promise<Record<string, DeskQuote>> {
   const syms = [...new Set(occ)].sort().join(","), key = `${env}|${syms}`;
   if (!syms) return {};
+  const quoteCache = quoteCaches[env];
   if (quoteCache && quoteCache.key === key && Date.now() - quoteCache.at < 5000) return quoteCache.value;
   try {
     const j = await need(env, "GET", `/v1/markets/quotes?${new URLSearchParams({ symbols: syms })}`);
     const value: Record<string, DeskQuote> = {};
     for (const q of list((j.quotes as { quote?: Record<string, unknown> | Record<string, unknown>[] } | undefined)?.quote)) value[String(q.symbol)] = { bid: num(q.bid), ask: num(q.ask), last: num(q.last) };
-    quoteCache = { key, at: Date.now(), value };
+    quoteCaches[env] = { key, at: Date.now(), value };
     return value;
   } catch { return quoteCache?.key === key ? quoteCache.value : {}; }
 }

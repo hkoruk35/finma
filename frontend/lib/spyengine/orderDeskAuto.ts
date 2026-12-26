@@ -1,5 +1,5 @@
 /**
- * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU (sunucu, panelde seçili Tradier hesabı, yalnız SPY).
+ * v3.44 (2026-12-16, kullanıcı talebi) — EMİR OTOMASYONU (sunucu, yalnız SPY). v3.82: sandbox ve gerçek hesap için ayrı ayrı, birbirini beklemeden çalışır (desk parametresi).
  * v3.73 (2026-12-25, KULLANICI KARARI: "otomasyonu da şefin teyidine bağla"): otomasyon tetikte değil, BOGA Şef AL deyince alır
  *   (followStore.chiefNow: 1m teyidi, 15m yön, VIX, direnç kırılımı). Şef PAS geçerse alınmaz. Kontrat ve önerilen adet şefinki; alış
  *   kademeleri, stop ve bütçe panel ayarı.
@@ -20,8 +20,8 @@ import { ENGINES } from "./engines";
 import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
 import { liveTrackSpy } from "./liveTrack";
-import { chiefNow } from "./followStore";
-import { armBuy, armDrop, autoBuy, autoExit, autoFeed, autoPass, autoPending } from "./orderDeskStore";
+import { chiefHold, chiefNow } from "./followStore";
+import { desks, type OrderDeskSide } from "./orderDeskStore";
 import { ARM_GRACE_SEC } from "./orderDesk";
 import { tradierBars } from "./tradier";
 
@@ -29,6 +29,7 @@ const LATE_SEC = 120;
 /** şefin AL kararı bundan eskiyse alınmaz: fiyat kaçmış olabilir */
 const CHIEF_LATE_SEC = 60;
 const SRC_MAX_GAP = 0.0025;
+desks.live.setHold(chiefHold);
 const firstSeen = new Map<string, number>();
 
 /** tetik mumunun kapanışı (Yahoo) ile Tradier SPY'ın aynı dakikası arasındaki oran farkı; Tradier mumu yoksa null */
@@ -38,10 +39,11 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 }
 
 /** şefin AL dediği yeni işlemler → alış; PAS geçtikleri günlüğe yazılır. Her tetik bir kez denenir. */
-async function chiefBuy(date: string, now: number, a: NonNullable<Awaited<ReturnType<typeof autoPending>>>): Promise<void> {
+async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
   for (const f of c.items) if (f.out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, f.out.why);
+  if (!a.on) { autoFeed(feed); return; } // kapatılmış gerçek hesap: yalnız açık pozisyon bitirilir
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;
     // aynı tetik için elle kurulmuş "tetikte al" varsa önce o sonuçlanır
@@ -56,19 +58,19 @@ async function chiefBuy(date: string, now: number, a: NonNullable<Awaited<Return
       }
       // kademeler şefinki gibi tetik priminden sayılır; kırılım alışında tetik primi eskidiği için alış fiyatından
       const now0 = f.rungs?.[0]?.px ?? f.buy.prem, base = f.zone && f.buy.why === "kırılım" ? now0 : f.trig ?? now0;
-      await autoBuy({ id: f.id, tradeId: f.src, side: f.side, at: f.trigAt, pick: late ? null : { strike: f.strike, expiry: f.expiry }, prem: base, ask: now0, contracts: f.qty });
+      await autoBuy({ id: f.id, tradeId: f.src, side: f.side, at: f.trigAt, pick: late ? null : { strike: f.strike, expiry: f.expiry }, prem: base, ask: now0, contracts: f.qty, whole: !f.rungs?.length });
     } catch (e) { feed = `Alış denenemedi: ${e instanceof Error ? e.message : String(e)}`; }
   }
   autoFeed(feed);
 }
 
-export async function autoTick(now = Math.floor(Date.now() / 1000)): Promise<void> {
+export async function autoTick(desk: OrderDeskSide, now = Math.floor(Date.now() / 1000)): Promise<void> {
   const np = nyParts(now);
   if (!isTradingDay(np.ymd) || np.minutes < 570 || np.minutes > halfDayCfg(ENGINES.SPY.cfg, np.ymd).trackEnd + 8) return;
-  const a = await autoPending();
+  const { armBuy, armDrop, autoFeed, autoPending } = desk, a = await autoPending();
   if (!a) return;
   getLiveTick("SPY", now); // canlı akış açık kalsın
-  if (a.on) await chiefBuy(np.ymd, now, a);
+  if (a.on || desk.env === "live") await chiefBuy(desk, np.ymd, now, a);
   if (!a.arm) return;
   const s = now % 300;
   if (a.arm && now > a.arm.bar + 300 + LATE_SEC + 60) { await armDrop(a.arm.bar); a.arm = null; }

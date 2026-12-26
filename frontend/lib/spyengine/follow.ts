@@ -111,7 +111,7 @@ export function readEntry(m1: Bar[], side: OptSide, now: number, vixMove: number
 
 const vixText = (e: EntryRead | null | undefined) => (e?.vix == null ? "VIX ölçülemedi" : Math.abs(e.vix) < 0.05 ? "VIX yatay" : `VIX ${e.vix > 0 ? "+" : "−"}%${Math.abs(e.vix).toFixed(1).replace(".", ",")}`);
 /** alışı durduran sebep; yoksa null. Okuma gelmediyse durdurmaz */
-function gateOf(e: EntryRead | null | undefined, side: OptSide): string | null {
+export function gateOf(e: EntryRead | null | undefined, side: OptSide): string | null {
   const why = [e?.m15 === false ? "15m yön bozuldu" : "", e?.vix != null && e.vix * (side === "CALL" ? 1 : -1) >= FOLLOW_CFG.vixPct ? `${vixText(e)}, işleme karşı` : ""].filter(Boolean);
   return why.length ? why.join(" · ") : null;
 }

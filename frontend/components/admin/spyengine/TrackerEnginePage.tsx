@@ -63,6 +63,7 @@ import { optionLevelList, type OptionLevels } from "@/lib/spyengine/optionLevels
 import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
+import { AccountsPane, type AccTab } from "@/components/admin/spyengine/AccountsHub";
 import FollowPanel, { type ChefNow } from "@/components/admin/spyengine/FollowPanel";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
 
@@ -800,7 +801,7 @@ export type { EngineSymbol };
 /** v3.18 ÇOKLU EKRAN: sayfa bölümleri ayrı pencerelerde (?panes=a,b) açılır — her pencere aynı motoru canlı çalıştırır, başka ekrana sürüklenir */
 const PANES: [string, string][] = [
   ["karar", "Karar satırı + piyasa durumu"], ["livecharts", "Canlı grafikler (1m + 5m)"], ["live1m", "Canlı grafik · yalnız 1m"], ["live5m", "Canlı grafik · yalnız 5m"],
-  ["contracts", "Kontrat · canlı takip · vade merdiveni"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
+  ["contracts", "Kontrat · canlı takip · vade merdiveni"], ["acc-genel", "Hesaplar · genel istatistik (SPY)"], ["acc-boga", "Boga Simülasyon (SPY)"], ["acc-sandbox", "Sandbox (SPY)"], ["acc-live", "Gerçek Hesap (SPY)"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
   ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
   ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"], ["learn", "Öğrenme (gözlem)"],
@@ -1686,7 +1687,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     onPopout: (t: "map" | "wide" | "tech" | "htf") => openPaneWindow(symbol, [t]),
   };
   const popChart = (k: ChartPane) => openPaneWindow(symbol, [k]);
-  const popLive = () => openPaneWindow(symbol, ["contracts"]);
+  const popLive = (key?: string) => openPaneWindow(symbol, [key ?? "contracts"]);
   const renderPane = (k: string): ReactNode => {
     switch (k) {
       case "karar": return (
@@ -1709,6 +1710,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <OvernightPanel symbol={symbol} />
         </Fragment>
       );
+      case "acc-genel": case "acc-boga": case "acc-sandbox": case "acc-live": return symbol === "SPY" ? <AccountsPane key={k} tab={k.slice(4) as AccTab} /> : null;
       case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
       case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;
