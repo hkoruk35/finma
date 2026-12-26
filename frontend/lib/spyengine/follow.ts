@@ -159,6 +159,7 @@ export interface Follow {
   /** alınmadan bırakıldıysa; open: aynı yönde açık işlem vardı, hiç önerilmedi */ pass?: { t: number; why: string; open?: boolean } | null;
   /** son karar anı (30 sn aralık) */ checkAt: number;
   say: string; events: FollowEvent[];
+  /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
 }
 
 const usd = (v: number) => `$${v.toFixed(2).replace(".", ",")}`;

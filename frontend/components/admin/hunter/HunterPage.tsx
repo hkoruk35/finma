@@ -12,6 +12,7 @@ import { LIVE_WORD } from "@/lib/spyengine/orderDesk";
 import { money, pct1 } from "./format";
 import HunterReport from "./HunterReport";
 import HunterSymbol, { ReadCard } from "./HunterSymbol";
+import ExperienceBox from "../spyengine/ExperienceBox";
 
 type View = HView & { canWrite: boolean };
 const TABS = ["Hunter", ...HSYMS, "Rapor"] as const;
@@ -116,6 +117,7 @@ export default function HunterPage() {
             <button type="button" disabled={busy || open.length > 0 || v.chief.step === "KAPALI"} onClick={() => void act({ a: "buy", side: "PUT" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>PUT al · {v.state.qty} ATM</button>
             <button type="button" disabled={busy || !open.length} onClick={() => void act({ a: "closeAll" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Sat</button>
           </div>}
+          <ExperienceBox who="hizli" />
         </section>
         <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-[#1c2635] bg-[#0b1019] px-4 py-3">
           <Stat k="Bugünkü işlem" v={String(v.trades.length)} />

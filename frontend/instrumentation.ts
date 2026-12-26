@@ -30,4 +30,6 @@ export async function register() {
   startHunter();
   const { startFollow } = await import("./lib/spyengine/followStore");
   startFollow();
+  const { startExperience } = await import("./lib/spyengine/experienceStore");
+  startExperience();
 }

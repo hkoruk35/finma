@@ -20,8 +20,8 @@
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.0";
-export const HUNTER_VERSION_DATE = "2026-12-25";
+export const HUNTER_VERSION = "2.1";
+export const HUNTER_VERSION_DATE = "2026-12-26";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
@@ -144,7 +144,7 @@ export interface HTrade {
   /** lehte en iyi / en kötü satış fiyatı, dayanağın en iyi yolu ve anı */
   hi: number; lo: number; best: number; bestAt?: number;
   /** son 30 sn kontrolünün anı ve takip notu */
-  seen: number; note: string;
+  seen: number; note: string; /** girişteki deneyim notu: yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
   out?: { at: number; px: number; why: ExitWhy; under: number; text: string } | null;
 }
 

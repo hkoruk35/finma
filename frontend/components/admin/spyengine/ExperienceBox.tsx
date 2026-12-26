@@ -1,0 +1,51 @@
+"use client";
+
+/** Şefin deneyimi: şu anki kurulumun geçmişteki başarısı tek satırda; formasyon tablosu ve karne isteyince açılır. */
+import { useEffect, useState } from "react";
+import { nyClock } from "@/lib/spyengine/core";
+import type { ExperienceView, ExpNote } from "@/lib/spyengine/experienceStore";
+
+export const EXP_CLS: Record<ExpNote["v"], string> = { "İYİ": "text-emerald-300", "NÖTR": "text-slate-300", "ZAYIF": "text-rose-300", "YOK": "text-slate-400" };
+const trDate = (d: string) => d.split("-").reverse().join(".");
+const pct = (w: number, n: number) => (n ? `%${Math.round((100 * w) / n)}` : "—");
+
+export default function ExperienceBox({ who }: { who: "sef" | "hizli" }) {
+  const [v, setV] = useState<ExperienceView | null>(null);
+  const [err, setErr] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const j = await (await fetch("/api/admin/spyengine/v2/experience", { credentials: "include", cache: "no-store" })).json();
+        if (alive) { setErr(!j.ok); if (j.ok) setV(j as ExperienceView); }
+      } catch { if (alive) setErr(true); }
+    };
+    void load();
+    const id = setInterval(() => void load(), 30_000);
+    return () => { alive = false; clearInterval(id); };
+  }, []);
+  if (!v) return <div className="text-[12.5px] text-slate-400">Deneyim {err ? "okunamadı" : "yükleniyor…"}</div>;
+  const rows = v.card[who], any = rows.some((r) => r.n > 0), th = "px-2 py-1 text-left font-medium", td = "px-2 py-1";
+  const cell = (c: { n: number; win: number; avg: number }) => <td className={`${td} ${c.n < 60 ? "text-slate-500" : c.avg >= 0.04 ? "text-emerald-300" : c.avg <= -0.04 ? "text-rose-300" : "text-slate-300"}`}>{pct(c.win, c.n)} <span className="text-slate-500">({c.n})</span></td>;
+  return (
+    <div className="flex flex-col gap-1 border-t border-[#1c2635] pt-2 text-[12.5px] text-slate-300">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="self-start font-semibold text-slate-200">{open ? "▾" : "▸"} Deneyim · {v.days} seans</button>
+      {v.live && (["CALL", "PUT"] as const).map((s) => { const n = v.live?.[s]; return n && n.v !== "YOK" ? <div key={s}><b className={EXP_CLS[n.v]}>{s} · {n.v}</b> · {n.text} <span className="text-slate-500">({nyClock(v.live?.at ?? 0)} mumu)</span></div> : null; })}
+      {open && (
+        <>
+          <p className="text-slate-400">Kitaptaki 12 formasyonun gerçek SPY geçmişindeki sonucu ({trDate(v.from)} – {trDate(v.upTo)}). &quot;Tuttu&quot;: 60 dakikada fiyat işlem yönünde 1 ATR gitti ya da 60. dakikada artıdaydı. Parantezdeki sayı kaç kez görüldüğü. Her akşam günün mumları eklenir. Yalnız bilgidir, işlemi engellemez.</p>
+          <div className="overflow-x-auto"><table className="w-full min-w-[420px]">
+            <thead><tr className="text-slate-400"><th className={th}>Formasyon</th><th className={th}>15m aynı yönde</th><th className={th}>15m ters ya da yatay</th></tr></thead>
+            <tbody>{v.forms.map((f) => <tr key={f.id} className="border-t border-[#1c2635]"><td className={`${td} text-slate-200`}>{f.name}</td>{cell(f.same)}{cell(f.other)}</tr>)}</tbody>
+          </table></div>
+          <p className="font-semibold text-slate-200">Karne: şefin gerçek işlemleri</p>
+          {any ? <div className="overflow-x-auto"><table className="w-full min-w-[420px]">
+            <thead><tr className="text-slate-400"><th className={th}>Not</th><th className={th}>İşlem</th><th className={th}>Kazanan</th><th className={th}>Ortalama</th></tr></thead>
+            <tbody>{rows.map((r) => <tr key={r.v} className="border-t border-[#1c2635]"><td className={`${td} ${EXP_CLS[r.v]}`}>{r.v === "YOK" ? "Formasyon yok" : r.v}</td><td className={td}>{r.n}</td><td className={td}>{pct(r.win, r.n)}</td><td className={td}>{r.n ? `${r.avg >= 0 ? "+" : "−"}%${Math.abs(Math.round(r.avg * 100))}` : "—"}</td></tr>)}</tbody>
+          </table></div> : <p className="text-slate-400">Henüz notlu işlem yok. İlk seanstan itibaren dolar.</p>}
+        </>
+      )}
+    </div>
+  );
+}

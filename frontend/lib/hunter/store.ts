@@ -7,6 +7,7 @@
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
+import { expAt } from "../spyengine/experienceStore";
 import { LIVE_WORD, type Ticket } from "../spyengine/orderDesk";
 import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
@@ -130,6 +131,8 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual
     }
   } else d.trades.push(t);
   M.q[t.occ] = q[t.occ];
+  // deneyim notu alıştan sonra yazılır, girişi geciktirmez
+  void expAt(side, now).then((e) => { t.exp = e; M.dirty = true; });
   say(sym, `${side} ${strike} (${t.expiry.slice(8)}.${t.expiry.slice(5, 7)}) ${t.mode === "live" ? "GERÇEK alış gönderildi" : "alındı"}: ${t.qty} kontrat ${usd(t.entry)} · ${t.why}`);
   return null;
 }

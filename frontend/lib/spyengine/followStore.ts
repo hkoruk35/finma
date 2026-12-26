@@ -9,6 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
 import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { ENGINES } from "./engines";
+import { expAt } from "./experienceStore";
 import { newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
@@ -77,6 +78,7 @@ async function engine(now: number, ends: Map<string, number>): Promise<void> {
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
     const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry });
     M.items.push(by ? passOpen(n, by, now) : n);
+    void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
     M.warn = null; M.dirty = true;
   }
   if (M.warn && now >= M.warn.bar + 300 + LATE_SEC) M.warn = null; // mum kapandı, tetik gelmedi

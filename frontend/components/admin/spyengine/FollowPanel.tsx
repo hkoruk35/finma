@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { nyClock } from "@/lib/spyengine/core";
 import { fmtPct, FOLLOW_CFG, gainOf, heldOf, openOn, splitTargets, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
 import type { FollowView } from "@/lib/spyengine/followStore";
+import ExperienceBox, { EXP_CLS } from "./ExperienceBox";
 
 const TONE: Record<FollowStep, string> = {
   KIRILIM: "border-orange-400 bg-orange-500/15 text-orange-200", PAS: "border-slate-500 bg-slate-500/10 text-slate-200",
@@ -151,6 +152,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
               {f.phase === "BEKLE" && left > 0 && <span className="text-[12.5px]">teyit için en çok {left} sn</span>}
             </div>
             <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
+            {f.exp && <div className="mt-0.5 text-[12.5px] text-slate-300">Deneyim <b className={EXP_CLS[f.exp.v]}>{f.exp.v === "YOK" ? "" : f.exp.v}</b> · {f.exp.text}</div>}
             <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px] text-slate-300">
               <span>Tetik <b>{usd(f.trig)}</b></span><span>Dip <b>{usd(f.low)}</b></span>
               {f.buy && <><span>Elde <b>{held}/{f.buy.n}</b> kontrat</span><span>Ortalama alış <b>{usd(f.buy.prem)}</b></span></>}
@@ -175,6 +177,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
           </ul>
         </details>
       )}
+      <ExperienceBox who="sef" />
     </section>
   );
 }
