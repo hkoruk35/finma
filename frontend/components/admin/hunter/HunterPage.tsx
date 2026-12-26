@@ -93,8 +93,8 @@ export default function HunterPage() {
           <nav className="flex gap-1" aria-label="Motorlar">{HSYMS.map((x) => <Link key={x} href={`/admin/${x.toLowerCase()}engine/v1`} className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">{x} Engine</Link>)}</nav>
         </div>
         {v?.canWrite && <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-[12.5px] text-slate-300" title={v.state.env === "live" && !v.proof.ok ? `Gerçek hesapta son ${v.proof.need} işlem net artıda bitince açılır` : ""}>Kontrat
-            <select value={v.state.qty} disabled={busy || (v.state.env === "live" && !v.proof.ok)} onChange={(e) => void act({ a: "qty", qty: Number(e.target.value) })} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 text-[12.5px] disabled:opacity-60">{Array.from({ length: v.maxQty }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+          <label className="flex items-center gap-1.5 text-[12.5px] text-slate-300">Kontrat
+            <select value={v.state.qty} disabled={busy} onChange={(e) => void act({ a: "qty", qty: Number(e.target.value) })} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 text-[12.5px] disabled:opacity-60">{Array.from({ length: v.maxQty }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
           <button type="button" disabled={busy} onClick={() => void act({ a: "on", on: !v.state.on })} className={`${BTN} ${v.state.on ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-slate-500 text-slate-200"}`}>{v.state.on ? "Otomasyon açık · durdur" : "Otomasyon kapalı · başlat"}</button>
           <button type="button" disabled={busy || !open.length} onClick={() => void act({ a: "closeAll" })} className={`${BTN} border-rose-500/60 text-rose-200`}>Sat</button>
         </div>}
@@ -115,8 +115,8 @@ export default function HunterPage() {
           {v.canWrite && <div className="flex flex-wrap items-center gap-2">
             <button type="button" disabled={busy || open.length > 0 || v.chief.step === "KAPALI"} onClick={() => void act({ a: "buy", side: "CALL" })} className={`${BTN} border-emerald-500/70 bg-emerald-500/15 text-emerald-100`}>CALL al · {v.state.qty} ATM</button>
             <button type="button" disabled={busy || open.length > 0 || v.chief.step === "KAPALI"} onClick={() => void act({ a: "buy", side: "PUT" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>PUT al · {v.state.qty} ATM</button>
-            <button type="button" disabled={busy || !open.length || open[0].qty >= v.maxQty} onClick={() => void act({ a: "add", id: open[0].id, qty: 1 })} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle</button>
-            <button type="button" disabled={busy || !open.some((t) => t.qty > 1)} onClick={() => void act({ a: "half" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Yarısını kapat</button>
+            <button type="button" disabled={busy || !open.length || open.reduce((a, t) => a + (v.held[t.id] ?? t.qty), 0) >= v.maxQty} onClick={() => void act({ a: "add", id: open[0].id, qty: 1 })} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle</button>
+            <button type="button" disabled={busy || !open.some((t) => (v.held[t.id] ?? t.qty) > 1)} onClick={() => void act({ a: "half" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Yarısını kapat</button>
             <button type="button" disabled={busy || !open.length} onClick={() => void act({ a: "closeAll" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>Tüm pozisyonları kapat</button>
           </div>}
           <ExperienceBox who="hizli" />
@@ -134,12 +134,12 @@ export default function HunterPage() {
 
         <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
           <h2 className="border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">Açık işlemler</h2>
-          {open.length ? <table className="w-full min-w-[820px] text-[12.5px]"><tbody>{open.map((t) => { const bid = v.live[t.id], g = bid == null ? null : pctOf(t, bid); return (
+          {open.length ? <table className="w-full min-w-[820px] text-[12.5px]"><tbody>{open.map((t) => { const bid = v.live[t.id], g = bid == null ? null : pctOf(t, bid), left = v.held[t.id] ?? t.qty; return (
             <tr key={t.id} className="border-b border-[#151c28] last:border-0">
-              <td className="px-3 py-2 font-semibold"><span className={t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{contract(t)}</span> <span className="text-slate-400">{t.qty} adet</span></td>
+              <td className="px-3 py-2 font-semibold"><span className={t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}>{contract(t)}</span> <span className="text-slate-400">{left < t.qty ? `${t.qty} adet, elde ${left}` : `${t.qty} adet`}</span></td>
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
               <td className="px-2 font-mono">{t.entry.toFixed(2)} → {bid?.toFixed(2) ?? "—"}</td>
-              <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * t.qty)}`}</td>
+              <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * left)}`}</td>
               <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : ""}hedef {tpPx(t).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(holdOf(t) - (v.now - t.at) / 60))} dk kaldı</td>
               <td className="px-2 text-slate-300">{t.note}</td>
               <td className="px-2 text-right">{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/50 text-rose-200`}>Kapat</button>}</td>
@@ -156,10 +156,10 @@ export default function HunterPage() {
         <section className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-300">
           <h2 className="text-[13px] font-semibold text-slate-100">Gerçek hesap bağlantısı</h2>
           {v.state.env === "live"
-            ? <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-rose-200">Tradier gerçek hesabına bağlı.</span>{v.canWrite && <button type="button" disabled={busy || open.length > 0} onClick={() => void act({ a: "env", env: "sim" })} className={`${BTN} border-sky-500/60 text-sky-200`}>Simülasyona dön</button>}</div>
+            ? <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-rose-200">Tradier gerçek hesabına bağlı. Her işlemde {v.state.qty} kontrat.</span>{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "env", env: "sim" })} className={`${BTN} border-sky-500/60 text-sky-200`}>Bağlantıyı kapat (simülasyona dön)</button>}{open.some((t) => t.mode === "live") && <span className="text-slate-400">Bağlantıyı kapatırsan açık işlem satılmaz, hedef ya da stopla bitene kadar izlenir.</span>}</div>
             : <div className="mt-2 flex flex-wrap items-center gap-3">
-              <button type="button" disabled={busy || !v.canWrite || !v.proof.ok || !v.liveReady || open.length > 0} onClick={() => setLink(true)} className={`${BTN} border-rose-500/60 text-rose-200`}>Tradier gerçek hesaba bağla</button>
-              <span className="text-slate-400">{!v.proof.ok ? `Kilitli: ${v.proof.need} simülasyon işlemi net artıda bitince açılır (şimdi ${v.proof.n} işlem, son ${v.proof.need} için ${money(v.proof.net)}).` : !v.liveReady ? "Gerçek hesap anahtarı sunucuda yok." : open.length ? "Önce açık işlemler kapanmalı." : "Test tamamlandı, bağlanabilir."}</span>
+              <button type="button" disabled={busy || !v.canWrite || !v.liveReady} onClick={() => setLink(true)} className={`${BTN} border-rose-500/60 text-rose-200`}>Tradier gerçek hesaba bağla</button>
+              <span className="text-slate-400">{!v.liveReady ? "Gerçek hesap anahtarı sunucuda yok." : `İstediğin zaman bağlanıp kapatabilirsin. Bağlanınca her işlem ${v.state.qty} kontrat ve gerçek para; otomasyonu ayrıca başlatman gerekir.`}</span>
               {link && <span className="flex flex-wrap items-center gap-2"><input value={word} onChange={(e) => setWord(e.target.value)} placeholder={LIVE_WORD} aria-label={`Onay için ${LIVE_WORD} yaz`} className="rounded border border-rose-500/60 bg-[#111827] px-2 py-1 text-[12.5px]" /><button type="button" disabled={busy || word !== LIVE_WORD} onClick={() => void act({ a: "env", env: "live", word })} className={`${BTN} border-rose-500 bg-rose-500/20 text-rose-100`}>Onayla</button></span>}
             </div>}
         </section>

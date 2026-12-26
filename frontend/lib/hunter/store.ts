@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { expAt } from "../spyengine/experienceStore";
 import { pulseNow } from "../spyengine/pulseStore";
-import { LIVE_WORD, sellN, type Ticket } from "../spyengine/orderDesk";
+import { leftOf, LIVE_WORD, sellN, type Ticket } from "../spyengine/orderDesk";
 import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
@@ -72,12 +72,6 @@ async function ensure(now: number): Promise<{ st: HState; day: Day }> {
 /** tüm günlerin kapanan işlemleri (simülasyon ya da gerçek, hangisi açıksa) */
 const account = (env: HState["env"]) => statOf([...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === env), HUNTER_FEE);
 
-/** Gerçek hesap kilidi: bugünkü kurallarla (v1.4+) kapanan son 50 işlem net artıda mı (masraf dahil) */
-function proof() {
-  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim" && t.regime), main = all.filter((t) => !t.part), ids = new Set(main.slice(-RULES.proveTrades).map((t) => t.id)), s = statOf(all.filter((t) => ids.has(t.part ?? t.id)), HUNTER_FEE);
-  return { n: main.length, need: RULES.proveTrades, net: s.net, ok: main.length >= RULES.proveTrades && s.net > 0 };
-}
-
 function close(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: number): void {
   const st = M.st as HState;
   const u = M.q[t.sym]?.last ?? t.under;
@@ -87,6 +81,11 @@ function close(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: nu
   if (st.on && lossStreak((M.day as Day).trades.filter((y) => y.out && y.out.at >= st.since), HUNTER_FEE) >= RULES.maxLosses) {
     st.on = false; M.stDirty = true; say(null, `Hızlı Şef: art arda ${RULES.maxLosses} zarar, otomasyon durduruldu`);
   }
+}
+/** elde kalan (satışı istenmemiş) kontrat: gerçek hesapta fişten, simülasyonda işlemin adedi */
+function heldQty(t: HTrade): number {
+  const k = t.mode === "live" ? M.day?.tickets.find((y) => y.id === t.id) : null;
+  return k?.buy.settled ? k.legs.reduce((a, l) => a + (l.mkt ? 0 : leftOf(l)), 0) : t.qty;
 }
 /** çıkış kararı: sim hemen kapanır, gerçek hesapta satış emri istenir */
 function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: number): void {
@@ -119,7 +118,7 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual
   const x = q[occ[at]] as { bid: number; ask: number }, now = sec();
   if (now - sig > LATE_SEC) return fail("fiyat geç geldi");
   const t: HTrade = {
-    id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: st.env === "sim" || proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
+    id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: st.qty, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
     bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: manual ? "elle alış" : trig.text, regime: off ? "NORMAL" : dir.regime, tp: off ? RULES.tpNormal : dir.tp || RULES.tpNormal, stopPx: manual ? null : trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
   };
   if (d.trades.some((y) => y.id === t.id)) return "Bu tetik zaten alındı";
@@ -218,8 +217,9 @@ export async function hunterView() {
     last: day.trades.filter((t) => t.out).sort((a, b) => b.out!.at - a.out!.at)[0] ?? null, m1: barsOf("SPY"), vixMove: v && old ? (v / old[1] - 1) * 100 : null, now,
   });
   return {
-    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, proof: proof(), account: account(st.env), chief, liveReady: PROD && !!deskToken("live"),
+    version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, account: account(st.env), chief, liveReady: PROD && !!deskToken("live"),
     feed: { ...feedInfo(), quoteAt: M.qAt, error: M.err }, syms, trades: day.trades, live: Object.fromEntries(day.trades.filter((t) => !t.out).map((t) => [t.id, M.q[t.occ]?.bid ?? null])),
+    held: Object.fromEntries(day.trades.filter((t) => !t.out).map((t) => [t.id, heldQty(t)])),
     log: day.log.slice(-120), date: day.date,
   };
 }
@@ -254,20 +254,31 @@ export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
   }
   else if (x.a === "qty") {
     if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > HUNTER_MAX_QTY) bad(`Kontrat sayısı 1–${HUNTER_MAX_QTY} olmalı`);
-    if (x.qty > 1 && st.env === "live" && !proof().ok) bad(`Gerçek hesapta adet, son ${RULES.proveTrades} işlem net artıda bitince artırılabilir`);
     st.qty = x.qty; say(null, `Kontrat sayısı ${x.qty}`);
   } else if (x.a === "add") {
     const t = open.find((y) => y.id === x.id) ?? bad("Açık işlem yok"), q = M.q[t.occ];
-    if (t.mode === "live") bad("Gerçek hesapta kontrat ekleme SPY Engine sayfasındaki Gerçek Hesap sekmesinden yapılır");
-    if (!Number.isInteger(x.qty) || x.qty < 1 || t.qty + x.qty > HUNTER_MAX_QTY) bad(`Bir işlemde en çok ${HUNTER_MAX_QTY} kontrat olabilir`);
+    if (!Number.isInteger(x.qty) || x.qty < 1 || open.reduce((a, y) => a + heldQty(y), 0) + x.qty > HUNTER_MAX_QTY) bad(`Bir işlemde en çok ${HUNTER_MAX_QTY} kontrat olabilir`);
     if (!q?.ask || now - M.qAt > 10) bad("Canlı satıcı fiyatı yok");
     const ask = q.ask as number;
+    if (t.mode === "live") {
+      // gerçek hesapta eklenen kontrat ayrı emirdir: kendi alış fiyatından aynı hedef ve stop
+      const p = nyParts(now), root = t.part ?? t.id;
+      if (p.minutes < 570 || p.minutes >= rthCloseMinOf(p.ymd) - RULES.eod) bad("Seans kapalı");
+      if (day.asked[t.id]) bad("Bu işlem kapanıyor, kontrat eklenmez");
+      const n: HTrade = { ...t, id: `${root}-e${now}`, part: root, qty: x.qty, at: now, entry: ask, bid0: q.bid ?? ask, ask0: ask, under: M.q[t.sym]?.last ?? t.under, hi: q.bid ?? ask, lo: q.bid ?? ask, best: 0, bestAt: now, seen: now, why: "elle eklendi", note: "yeni eklendi", out: null };
+      let no: string | null = null;
+      try { no = await liveBuy(n, now, async (k) => { day.tickets.push(k); day.trades.push(n); await save(); }); }
+      catch (e) { if (!day.tickets.some((k) => k.id === n.id)) no = e instanceof Error ? e.message : String(e); } // emir gitmiş olabilir: fiş kayıtlıysa izlenir
+      if (no) { day.trades = day.trades.filter((y) => y !== n); say(t.sym, `Kontrat eklenmedi: ${no}`); await save(); bad(`Eklenmedi: ${no}`); }
+      say(t.sym, `${t.side} ${t.strike}: elle ${x.qty} kontrat ekleme GERÇEK emri gönderildi ${usd(ask)}`);
+      await save(); return;
+    }
     t.entry = (t.entry * t.qty + ask * x.qty) / (t.qty + x.qty); t.qty += x.qty;
     say(t.sym, `${t.side} ${t.strike}: elle ${x.qty} kontrat eklendi ${usd(ask)}, yeni ortalama ${usd(t.entry)}, toplam ${t.qty}`);
   } else if (x.a === "half") {
     let k = 0;
     for (const t of open) {
-      const n = Math.floor(t.qty / 2), bid = M.q[t.occ]?.bid;
+      const n = Math.floor(heldQty(t) / 2), bid = M.q[t.occ]?.bid;
       if (!n) continue;
       if (t.mode === "live") { const f = day.tickets.find((y) => y.id === t.id); if (f?.buy.settled) k += sellN(f, n); continue; }
       if (!bid || now - M.qAt > 10) bad("Canlı alıcı fiyatı yok");
@@ -286,15 +297,13 @@ export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
     }
   } else if (x.a === "env") {
     if (x.env !== "sim" && x.env !== "live") bad("Geçersiz hesap");
-    if (open.length) bad("Açık işlem var; önce kapanmalı");
     if (x.env === "live" && st.env !== "live") {
-      if (!proof().ok) bad(`Kilitli: önce son ${RULES.proveTrades} simülasyon işlemi net artıda bitmeli`);
       if (x.word !== LIVE_WORD) bad(`Onay için "${LIVE_WORD}" yazılmalı`);
       if (!PROD || !deskToken("live")) bad("Gerçek hesap yalnız canlı sunucuda bağlanır");
       await readBalance("live");
       st.on = false; // bağlanmak alım başlatmaz: Hunter ayrıca açılır
     }
-    st.env = x.env; say(null, x.env === "live" ? "GERÇEK HESABA bağlandı. Hunter kapalı; ayrıca açılmalı" : "Simülasyona dönüldü");
+    st.env = x.env; say(null, x.env === "live" ? `GERÇEK HESABA bağlandı, her işlemde ${st.qty} kontrat. Otomasyon kapalı; ayrıca açılmalı` : `Gerçek hesap bağlantısı kapatıldı, simülasyona dönüldü${open.some((t) => t.mode === "live") ? "; açık gerçek işlem kapanana kadar izlenir" : ""}`);
   } else bad("Geçersiz işlem");
   await write(`${PRE}:state`, st);
   await save();

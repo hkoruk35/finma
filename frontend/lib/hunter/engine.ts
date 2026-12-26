@@ -27,7 +27,7 @@
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.3";
+export const HUNTER_VERSION = "2.4";
 export const HUNTER_VERSION_DATE = "2026-12-26";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -45,8 +45,6 @@ export const RULES = {
   checkSec: 30, staleSec: 90,
   /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
   openAfter: 5, lastEntry: 30, eod: 10,
-  /** gerçek hesap ve adet kilidi: yeni kurallarla bu kadar işlem net artıda bitmeli */
-  proveTrades: 50,
 } as const;
 
 export type Dir = 1 | -1 | 0;

@@ -1,5 +1,5 @@
 /**
- * HUNTER → Tradier GERÇEK HESAP bağlantısı. Yalnız Hunter ayarı "live" iken çağrılır (store.ts; kilit: 50 işlem net artı + "GERÇEK PARA").
+ * HUNTER → Tradier GERÇEK HESAP bağlantısı. Yalnız Hunter ayarı "live" iken çağrılır (store.ts; v2.4: kullanıcı istediği an bağlar ve kapatır, onay "GERÇEK PARA").
  * Emir yaşam döngüsü yeniden yazılmadı: emir masasının sınanmış çekirdeği (orderDesk.stepTicket) kullanılır — alış limit (o anki satıcı
  * fiyatı), dolunca Tradier'da OCO (hedef / −%20); erken çıkışta OCO iptal → piyasadan satış. Fişler Hunter kaydındadır, SPY emir masasına karışmaz.
  */
