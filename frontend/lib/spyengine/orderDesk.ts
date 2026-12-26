@@ -85,6 +85,8 @@ export interface Ticket {
   noMix?: boolean;
   /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
   closing?: boolean;
+  /** v3.83 elle düğmesiyle alındı ya da otomatik işleme elle eklendi (günlük otomatik işlem sayısına girmez) */
+  add?: boolean;
   /** v3.54: kullanıcı elle değiştirdi */
   man?: "alış" | "çıkış";
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
@@ -96,6 +98,10 @@ export interface Ticket {
 export const DESK_MAX_QTY = 20;
 export const DESK_MAX_COST = 5000;
 export const DESK_MAX_OPEN = 5;
+/** v3.83 elle eklenenler dahil en çok açık fiş */
+export const DESK_MAX_ALL = 10;
+/** elle alış düğmesinin kontratı: canlı fiyata en yakın strike */
+export interface QuickPick { strike: number; expiry: string; ask: number | null }
 
 export const isFinal = (s: OrdStatus) => s === "filled" || s === "canceled" || s === "expired" || s === "rejected";
 const c2 = (v: number) => Math.round(v * 100) / 100;
@@ -528,6 +534,8 @@ export const autoText = (c: AutoCfg) => [
 
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
+  /** v3.83 elle al düğmelerinin kontratları (seans kapalıysa ya da okunamazsa null) */
+  quick?: Record<OptSide, QuickPick> | null;
   env: DeskEnv;
   /** sunucuda anahtar tanımlı */
   configured: boolean;
@@ -554,6 +562,10 @@ export type DeskAction =
   | { a: "retry"; id: string }
   | { a: "close"; id: string }
   | { a: "closeAll" }
+  /** v3.83 elle müdahale: piyasadan al · açık pozisyona kontrat ekle · bütün açık pozisyonların yarısını sat */
+  | { a: "buy"; id: string; side: OptSide; strike: number; expiry: string; qty: number }
+  | { a: "add"; id: string; to: string; qty: number }
+  | { a: "half" }
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
   /** v3.82 yalnız gerçek hesap: aç/kapat ve/veya sabit kontrat sayısı */

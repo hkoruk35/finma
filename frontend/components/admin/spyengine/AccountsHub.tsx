@@ -12,7 +12,7 @@ import type { AccountsView } from "@/lib/spyengine/accountsStore";
 import { avgBuy, avgSell, boughtN, broken, closed, costOf, ledgerStat, leftN, netOf, peakCapital, periods, soldN, type Account, type LTrade } from "@/lib/spyengine/ledger";
 import { AUTO_MAX_DAY, LIVE_MAX_QTY } from "@/lib/spyengine/orderDesk";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
-import { AutoPanel, Balances, type Desk, DeskPositions, LiveBoard, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
+import { AutoPanel, Balances, type Desk, DeskPositions, LiveBoard, ManualBar, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
 import PnlBars from "./PnlBars";
 
 export type AccTab = "genel" | Account;
@@ -172,7 +172,7 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
         </span>
       </button>);
   };
-  const lb = live.state?.balances?.live, sb = (sandbox.state?.balances ?? live.state?.balances)?.sandbox, lOpen = live.state?.tickets.some((t) => !t.done);
+  const lb = live.state?.balances?.live, sb = (sandbox.state?.balances ?? live.state?.balances)?.sandbox, lOpen = live.state?.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0));
   const days = [...new Set((["boga", "sandbox", "live"] as const).flatMap((k) => v[k].trades.filter(closed).map((t) => t.date)))].sort().reverse().slice(0, 15);
   return (
     <div className="flex flex-col gap-3">
@@ -239,6 +239,7 @@ function SandboxTab({ v, desk, dir }: { v: View | null; desk: Desk; dir: { text:
     <div className="flex flex-col gap-3">
       <Balances desk={desk} />
       <AutoPanel desk={desk} />
+      <ManualBar desk={desk} />
       {s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>}
       {v && <Report ts={v.sandbox.trades} today={v.today} capital={null} bids={null} fee={v.fee} hideToday />}
       <More title="Emir iletimi" bad={!!s.error || !!s.health?.feed.paused}><TradierTab desk={desk} dir={dir} /></More>
@@ -252,7 +253,7 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
   const [log, setLog] = useState(false);
   if (!s) return <Empty text="Gerçek hesap okunuyor…" />;
   if (!s.configured) return <Empty text="Gerçek hesap yalnız canlı sunucuda çalışır (anahtar tanımlı değil)." />;
-  const on = s.auto.on, qty = s.auto.cfg.qty ?? 1, nOpen = s.tickets.filter((t) => !t.done).length, winding = !on && nOpen > 0, b = s.balances?.live ?? null;
+  const on = s.auto.on, qty = s.auto.cfg.qty ?? 1, nOpen = s.tickets.filter((t) => !t.done).length, winding = !on && s.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0)), hand = !on && !winding && nOpen > 0, b = s.balances?.live ?? null;
   const have = b ? Math.min(b.power, b.cash) : null, cost = refPrem != null ? refPrem * qty * 100 : null, poor = have != null && (have < 1 || (cost != null && have < cost));
   return (
     <div className="flex flex-col gap-3">
@@ -263,26 +264,27 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
             <select value={qty} disabled={desk.busy} onChange={(e) => void desk.act({ a: "power", qty: Number(e.target.value) })} className="rounded border border-[#2a3648] bg-[#111827] px-2 py-1.5 font-mono text-[16px] font-bold text-white disabled:opacity-50">{Array.from({ length: LIVE_MAX_QTY }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
           {on ? <button type="button" disabled={desk.busy} onClick={() => void desk.act({ a: "power", on: false })} className="rounded-md border-2 border-slate-300 bg-slate-600/40 px-5 py-2 text-[15px] font-extrabold text-white hover:bg-slate-600/60 disabled:opacity-40">PASİF YAP</button>
             : <Sure key={qty} disabled={desk.busy} ask={`EMİN MİSİN? ${qty} kontrat, gerçek para`} onGo={() => void desk.act({ a: "power", on: true })} cls="border-rose-300 bg-rose-600/50 px-5 py-2 text-white hover:bg-rose-600/70">AKTİF YAP</Sure>}
-          {nOpen > 0 && <Sure disabled={desk.busy} ask="ONAYLA: hepsini piyasadan sat" onGo={() => void desk.act({ a: "closeAll" })} cls="border-rose-400/70 bg-rose-500/20 text-rose-100">Pozisyonu hemen sat ({nOpen})</Sure>}
           {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
         </div>
         <div className="text-[12.5px] leading-snug text-slate-200">
           Bir işlemde riske giren para: <b className="font-mono">{cost != null ? `yaklaşık ${usd(cost)}` : "ödenen primin tamamı"}</b>{cost != null && ` (${qty} × $${(refPrem as number).toFixed(2)} prim)`}. Stop yoktur: Şef satana kadar bu paranın tamamı kaybedilebilir.
           <div className="mt-0.5 text-slate-300">{qty === 1 ? "1 kontratta kademeli satış olmaz: tek kontrat Şef SAT deyene ya da gün sonuna kadar taşınır." : `${qty} kontratın ${qty - 1}'${["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][qty - 1]} +%10'dan başlayan hedeflerde satılır, 1'i Şef SAT deyene kadar taşınır.`}</div>
         </div>
-        {winding && <div className="text-[13px] font-semibold text-amber-200">Yeni alış yok. Açık pozisyonu Şef kendi planıyla bitiriyor, bitince izleme tamamen durur. Beklemek istemezsen &quot;Pozisyonu hemen sat&quot;.</div>}
+        {hand && <div className="text-[13px] font-semibold text-amber-200">Otomasyon kapalı. Elle aldığın pozisyon açık: kâr hedefleri çalışır, kalanı sen satarsın ya da gün sonunda kapanır.</div>}
+        {winding && <div className="text-[13px] font-semibold text-amber-200">Yeni alış yok. Açık pozisyonu Şef kendi planıyla bitiriyor, bitince izleme tamamen durur. Beklemek istemezsen &quot;Tüm pozisyonları kapat&quot;.</div>}
         {poor && <div className="text-[12.5px] font-semibold text-amber-200">{have != null && have < 1 ? "Hesapta kullanılabilir para yok; aktif olsa da alış yapılamaz." : `Hesapta kullanılabilir ${usd(have as number)} var; paranın yettiği kadar kontrat alınır, hiç yetmezse alınmaz.`}</div>}
         {b && b.type !== "cash" && b.equity < 25_000 && <div className="text-[12.5px] text-slate-400">Hesap marjin türünde ve 25.000 $ altında: gün içi al-sat sayısına aracı kurum sınır koyabilir. Kuralı Tradier&apos;dan doğrula.</div>}
         {s.auto.feed && <div className="text-[12.5px] font-semibold text-amber-200">{s.auto.feed}</div>}
         {(desk.msg || s.error) && <div role="alert" className="text-[12.5px] font-semibold text-rose-300">{desk.msg ?? s.error}</div>}
-        <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer, alış ve satış anını BOGA Şef söyler. Aktif kalırsa sonraki günlerde de çalışır, sayfa kapalı olsa bile. Açmadan önceki tetikler alınmaz. Günde en çok {AUTO_MAX_DAY} işlem.</div>
+        <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer, alış ve satış anını BOGA Şef söyler. Aktif kalırsa sonraki günlerde de çalışır, sayfa kapalı olsa bile. Açmadan önceki tetikler alınmaz. Günde en çok {AUTO_MAX_DAY} otomatik işlem.</div>
         {s.auto.log.length > 0 && <button type="button" onClick={() => setLog(!log)} className="self-start text-[12.5px] text-slate-400 hover:text-slate-200">{log ? "▾" : "▸"} Günlük ({s.auto.log.length})</button>}
         {log && <div className="flex flex-col gap-0.5 text-[12.5px] text-slate-300">{s.auto.log.slice().reverse().map((x, i) => <div key={i}><span className="font-mono text-slate-500">{nyClock(x.t, true)}</span> {x.text}</div>)}</div>}
       </div>
+      <ManualBar key={qty} desk={desk} qty0={qty} />
       <Balances desk={desk} />
       {s.tickets.length > 0 && <DeskPositions desk={desk} />}
       {v && <Report ts={v.live.trades} today={v.today} capital={null} bids={null} fee={v.fee} hideToday />}
-      {(on || winding || s.tickets.length > 0) && <More title="Emir iletimi" bad={!!s.error || !!s.health?.feed.paused}><TradierTab desk={desk} dir={dir} /></More>}
+      {(on || nOpen > 0 || s.tickets.length > 0) && <More title="Emir iletimi" bad={!!s.error || !!s.health?.feed.paused}><TradierTab desk={desk} dir={dir} /></More>}
     </div>
   );
 }

@@ -115,7 +115,9 @@ export default function HunterPage() {
           {v.canWrite && <div className="flex flex-wrap items-center gap-2">
             <button type="button" disabled={busy || open.length > 0 || v.chief.step === "KAPALI"} onClick={() => void act({ a: "buy", side: "CALL" })} className={`${BTN} border-emerald-500/70 bg-emerald-500/15 text-emerald-100`}>CALL al · {v.state.qty} ATM</button>
             <button type="button" disabled={busy || open.length > 0 || v.chief.step === "KAPALI"} onClick={() => void act({ a: "buy", side: "PUT" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>PUT al · {v.state.qty} ATM</button>
-            <button type="button" disabled={busy || !open.length} onClick={() => void act({ a: "closeAll" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Sat</button>
+            <button type="button" disabled={busy || !open.length || open[0].qty >= v.maxQty} onClick={() => void act({ a: "add", id: open[0].id, qty: 1 })} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle</button>
+            <button type="button" disabled={busy || !open.some((t) => t.qty > 1)} onClick={() => void act({ a: "half" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Yarısını kapat</button>
+            <button type="button" disabled={busy || !open.length} onClick={() => void act({ a: "closeAll" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>Tüm pozisyonları kapat</button>
           </div>}
           <ExperienceBox who="hizli" />
         </section>

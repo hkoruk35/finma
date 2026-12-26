@@ -27,7 +27,7 @@
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.2";
+export const HUNTER_VERSION = "2.3";
 export const HUNTER_VERSION_DATE = "2026-12-26";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -192,6 +192,7 @@ export interface HTrade {
   seen: number; note: string; /** girişteki deneyim notu: yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
   /** alış anındaki piyasa nabzı (pulseStore.ts): yalnız bilgi */ pulse?: { v: "DESTEKLİYOR" | "KARIŞIK" | "TERS"; text: string } | null;
   out?: { at: number; px: number; why: ExitWhy; under: number; text: string } | null;
+  /** v2.3: "yarısını kapat" ile ayrılan parça; asıl işlemin kimliği (art arda zarar ve test sayısında ayrı işlem sayılmaz) */ part?: string;
 }
 
 export const DIR = (s: OptSide) => (s === "CALL" ? 1 : -1);
@@ -243,7 +244,7 @@ export function statOf(ts: HTrade[], fee: number): Stat {
 /** art arda zarar (masraf dahil): kârlı kapanış sayacı sıfırlar */
 export function lossStreak(ts: HTrade[], fee: number): number {
   let k = 0;
-  for (const t of ts.filter((x) => x.out).sort((a, b) => a.out!.at - b.out!.at)) k = usdOf(t) - fee * 2 * t.qty < 0 ? k + 1 : 0;
+  for (const t of ts.filter((x) => x.out && !x.part).sort((a, b) => a.out!.at - b.out!.at)) k = usdOf(t) - fee * 2 * t.qty < 0 ? k + 1 : 0;
   return k;
 }
 

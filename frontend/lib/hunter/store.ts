@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { expAt } from "../spyengine/experienceStore";
 import { pulseNow } from "../spyengine/pulseStore";
-import { LIVE_WORD, type Ticket } from "../spyengine/orderDesk";
+import { LIVE_WORD, sellN, type Ticket } from "../spyengine/orderDesk";
 import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
@@ -74,8 +74,8 @@ const account = (env: HState["env"]) => statOf([...M.past, ...(M.day?.trades ?? 
 
 /** Gerçek hesap kilidi: bugünkü kurallarla (v1.4+) kapanan son 50 işlem net artıda mı (masraf dahil) */
 function proof() {
-  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim" && t.regime), s = statOf(all.slice(-RULES.proveTrades), HUNTER_FEE);
-  return { n: all.length, need: RULES.proveTrades, net: s.net, ok: all.length >= RULES.proveTrades && s.net > 0 };
+  const all = [...M.past, ...(M.day?.trades ?? [])].filter((t) => t.out && t.mode === "sim" && t.regime), main = all.filter((t) => !t.part), ids = new Set(main.slice(-RULES.proveTrades).map((t) => t.id)), s = statOf(all.filter((t) => ids.has(t.part ?? t.id)), HUNTER_FEE);
+  return { n: main.length, need: RULES.proveTrades, net: s.net, ok: main.length >= RULES.proveTrades && s.net > 0 };
 }
 
 function close(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: number): void {
@@ -236,7 +236,7 @@ export async function hunterBars(sym: HSym) {
   return barsOf(sym).slice(-4000);
 }
 
-export type HunterAct = { a: "on"; on: boolean } | { a: "buy"; side: "CALL" | "PUT" } | { a: "qty"; qty: number } | { a: "close"; id: string } | { a: "closeAll" } | { a: "env"; env: "sim" | "live"; word?: string };
+export type HunterAct = { a: "on"; on: boolean } | { a: "buy"; side: "CALL" | "PUT" } | { a: "qty"; qty: number } | { a: "close"; id: string } | { a: "add"; id: string; qty: number } | { a: "half" } | { a: "closeAll" } | { a: "env"; env: "sim" | "live"; word?: string };
 const bad = (m: string): never => { throw new Error(m); };
 
 export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
@@ -256,6 +256,26 @@ export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
     if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > HUNTER_MAX_QTY) bad(`Kontrat sayısı 1–${HUNTER_MAX_QTY} olmalı`);
     if (x.qty > 1 && st.env === "live" && !proof().ok) bad(`Gerçek hesapta adet, son ${RULES.proveTrades} işlem net artıda bitince artırılabilir`);
     st.qty = x.qty; say(null, `Kontrat sayısı ${x.qty}`);
+  } else if (x.a === "add") {
+    const t = open.find((y) => y.id === x.id) ?? bad("Açık işlem yok"), q = M.q[t.occ];
+    if (t.mode === "live") bad("Gerçek hesapta kontrat ekleme SPY Engine sayfasındaki Gerçek Hesap sekmesinden yapılır");
+    if (!Number.isInteger(x.qty) || x.qty < 1 || t.qty + x.qty > HUNTER_MAX_QTY) bad(`Bir işlemde en çok ${HUNTER_MAX_QTY} kontrat olabilir`);
+    if (!q?.ask || now - M.qAt > 10) bad("Canlı satıcı fiyatı yok");
+    const ask = q.ask as number;
+    t.entry = (t.entry * t.qty + ask * x.qty) / (t.qty + x.qty); t.qty += x.qty;
+    say(t.sym, `${t.side} ${t.strike}: elle ${x.qty} kontrat eklendi ${usd(ask)}, yeni ortalama ${usd(t.entry)}, toplam ${t.qty}`);
+  } else if (x.a === "half") {
+    let k = 0;
+    for (const t of open) {
+      const n = Math.floor(t.qty / 2), bid = M.q[t.occ]?.bid;
+      if (!n) continue;
+      if (t.mode === "live") { const f = day.tickets.find((y) => y.id === t.id); if (f?.buy.settled) k += sellN(f, n); continue; }
+      if (!bid || now - M.qAt > 10) bad("Canlı alıcı fiyatı yok");
+      const p: HTrade = { ...t, id: `${t.id}-y${day.trades.length}`, qty: n, part: t.id };
+      t.qty -= n; day.trades.push(p); k += n;
+      close(p, { why: "ELLE", px: bid as number, text: `yarısı elle kapatıldı (${n} kontrat)` }, now);
+    }
+    if (!k) bad("Yarısı satılacak işlem yok (en az 2 kontrat gerekir)");
   } else if (x.a === "close" || x.a === "closeAll") {
     const ts = x.a === "closeAll" ? open : open.filter((t) => t.id === x.id);
     if (!ts.length) bad("Açık işlem yok");

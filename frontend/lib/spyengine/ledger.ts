@@ -29,7 +29,7 @@ export function followTrade(f: Follow): LTrade {
 export function ticketTrade(t: Ticket, date: string): LTrade {
   const rungs = (t.rungs ?? []).filter((r) => r.filled > 0), last = t.legs.flatMap((l) => l.fills).sort((a, b) => a.t - b.t).at(-1);
   return {
-    id: t.id, date, at: t.auto?.t0 ?? t.createdAt, side: t.side, strike: t.strike, expiry: t.expiry, occ: t.occ, want: t.qty, manual: !t.auto,
+    id: t.id, date, at: t.auto?.t0 ?? t.createdAt, side: t.side, strike: t.strike, expiry: t.expiry, occ: t.occ, want: t.qty, manual: !t.auto || !!t.add,
     buys: rungs.length ? rungs.map((r) => ({ t: r.at, n: r.filled, px: r.avg ?? t.buy.avg ?? 0 })) : t.buy.filled ? [{ t: t.buy.at, n: t.buy.filled, px: t.buy.avg ?? 0 }] : [],
     sells: t.legs.flatMap((l) => l.fills.map((f) => ({ t: f.t, n: f.qty, px: f.px, why: f.why }))).sort((a, b) => a.t - b.t), done: t.done && (!t.buy.filled || deskHeld(t) <= 0), pass: t.done && !t.buy.filled ? t.buy.err ?? "alış dolmadı" : null, why: last?.why ?? null,
   };

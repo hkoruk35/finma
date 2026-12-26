@@ -19,7 +19,7 @@ import {
   AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC, budgetPlan, usesBudget,
-  type AccountBalance, type DeskEnv,
+  type AccountBalance, type DeskEnv, LIVE_MAX_QTY,
 } from "@/lib/spyengine/orderDesk";
 
 const f2 = (v: number) => v.toFixed(2);
@@ -345,6 +345,7 @@ function LegRow({ t, l, desk, entry }: { t: Ticket; l: Leg; desk: Desk; entry: n
 
 function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
   const [showLog, setShowLog] = useState(false);
+  const [more, setMore] = useState(1);
   const q = desk.state?.quotes[t.occ] ?? null, entry = t.buy.avg ?? t.limit ?? 0, held = heldOf(t);
   const waiting = !isFinal(t.buy.st) && !(t.rungs && t.buy.filled > 0), pend = pendingRungs(t), bid = q?.bid ?? null, real = realizedOf(t);
   const openPnl = bid != null && held > 0 && t.buy.avg != null ? (bid - t.buy.avg) * held * 100 : null;
@@ -355,7 +356,7 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
     <div className={`flex flex-col gap-2 rounded-md border px-3 py-2 ${t.done ? "border-[#1c2635] opacity-80" : "border-violet-400/50 bg-violet-500/[0.06]"}`}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <b className={`font-mono text-[14px] ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}</b>
-        {t.auto && <span className="rounded border border-sky-400/50 bg-sky-500/10 px-1.5 text-[11.5px] font-semibold text-sky-200">otomatik</span>}
+        {t.auto && <span className="rounded border border-sky-400/50 bg-sky-500/10 px-1.5 text-[11.5px] font-semibold text-sky-200">{t.add ? "elle" : "otomatik"}</span>}
         {waiting ? <span className="text-[12.5px] text-sky-200">Alış bekliyor: {t.qty} kontrat {t.rungs ? "kademeli" : t.type === "limit" ? `$${f2(t.limit as number)} limit` : "piyasa"}{t.buy.filled > 0 && `, ${t.buy.filled} doldu`}</span>
           : t.buy.filled > 0 ? <span className="font-mono text-[12.5px] text-slate-300">{t.buy.filled} kontrat, {t.rungs ? "ortalama alış" : "alış"} ${f2(entry)}{!t.done && `, elde ${held}`}</span>
           : <span className="text-[12.5px] text-slate-400">{t.buy.err ?? "Alış iptal edildi"}</span>}
@@ -384,6 +385,9 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
       {t.buy.settled && t.legs.length > 0 && <div className="rounded border border-[#1c2635] bg-[#0b1019] px-2">{t.legs.map((l) => <LegRow key={l.id} t={t} l={l} desk={desk} entry={entry} />)}</div>}
       {!t.done && t.buy.settled && (
         <div className="flex flex-wrap gap-1.5">
+          {free > 0 && !t.chiefOut && !t.closing && <><Num label="Eklenecek kontrat" value={more} onChange={setMore} step={1} min={1} max={LIVE_MAX_QTY} w="w-[36px]" />
+            <Sure key={more} disabled={b} ask={`ONAYLA: ${more} kontrat ekle${q?.ask ? ` ≈ $${Math.round(q.ask * more * 100)}` : ""}${t.env === "live" ? " GERÇEK PARA" : ""}`} onGo={() => go({ a: "add", id: newId(), to: t.id, qty: more })} cls="border-sky-400/70 bg-sky-500/15 text-sky-100">Kontrat ekle</Sure></>}
+          {free > 1 && <Sure disabled={b} ask={`ONAYLA: ${Math.floor(free / 2)} kontrat sat`} onGo={() => go({ a: "sell", id: t.id, qty: Math.floor(free / 2) })} cls="border-amber-400/60 bg-amber-500/10 text-amber-100">Yarısını kapat</Sure>}
           {free > 1 && <Sure disabled={b} ask="ONAYLA: 1 kontrat sat" onGo={() => go({ a: "sell", id: t.id, qty: 1 })} cls={PLAIN}>1 kontrat sat</Sure>}
           {free > 1 && <Sure disabled={b} ask={`ONAYLA: ${Math.floor(free / 2)} sat, stop alışa`} onGo={() => go({ a: "sell", id: t.id, qty: Math.floor(free / 2), be: true })} cls="border-emerald-400/60 bg-emerald-500/10 text-emerald-200">Yarısını sat + stopu alışa çek</Sure>}
           {free > 0 && <button type="button" disabled={b} onClick={() => go({ a: "be", id: t.id })} className={`${BTN} ${PLAIN}`}>Stopu alışa çek</button>}
@@ -398,6 +402,35 @@ function TicketCard({ t, desk }: { t: Ticket; desk: Desk }) {
       <button type="button" onClick={() => setShowLog((v) => !v)} className="self-start text-[11.5px] text-slate-500 hover:text-slate-300">{showLog ? "▾" : "▸"} Emir günlüğü ({t.log.length})</button>
       {showLog && <div className="flex flex-col gap-0.5 text-[11.5px] text-slate-400">{t.log.slice().reverse().map((x, i) => <div key={i}><span className="font-mono text-slate-500">{nyClock(x.t)}</span> {x.text}</div>)}</div>}
     </div>
+  );
+}
+
+/** v3.83 (kullanıcı talebi): otomasyon açıkken de kapalıyken de elle al · yarısını kapat · tümünü kapat. Kontrat ekleme her pozisyonun kartında. */
+export function ManualBar({ desk, qty0 }: { desk: Desk; qty0?: number }) {
+  const [qty, setQty] = useState(qty0 ?? 1);
+  const s = desk.state;
+  if (!s?.configured) return null;
+  const act = s.tickets.filter((t) => !t.done), real = s.env === "live";
+  const half = act.reduce((a, t) => { const f = t.buy.settled ? t.legs.reduce((x, l) => x + (l.mkt ? 0 : leftOf(l)), 0) : 0; return a + Math.floor(f / 2); }, 0);
+  const buy = (side: OptSide) => {
+    const p = s.quick?.[side], txt = p ? `${qty}× ${p.strike}${side === "CALL" ? "C" : "P"} ${p.expiry.slice(8)}.${p.expiry.slice(5, 7)}${p.ask ? ` ≈ $${Math.round(p.ask * qty * 100)}` : ""}` : "";
+    return (
+      <Sure key={side + qty + (p?.strike ?? "")} disabled={desk.busy || !p} ask={`ONAYLA: ${txt}${real ? " GERÇEK PARA" : ""}`} onGo={() => { if (p) void desk.act({ a: "buy", id: newId(), side, strike: p.strike, expiry: p.expiry, qty }); }}
+        cls={side === "CALL" ? "border-emerald-400/70 bg-emerald-500/20 text-emerald-100" : "border-rose-400/70 bg-rose-500/20 text-rose-100"}>{side} AL{p ? ` · ${p.strike}` : ""}</Sure>);
+  };
+  return (
+    <section aria-label="Elle müdahale" className="flex flex-col gap-1.5 rounded-md border border-[#2a3648] bg-[#0b1019] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <b className="text-[13px] text-slate-200">Elle müdahale</b><Badge d={s} />
+        <Num label="Elle alış kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={LIVE_MAX_QTY} w="w-[40px]" />
+        {buy("CALL")}{buy("PUT")}
+        <Sure disabled={desk.busy || !half} ask={`ONAYLA: ${half} kontrat sat`} onGo={() => void desk.act({ a: "half" })} cls="border-amber-400/60 bg-amber-500/10 text-amber-100">Yarısını kapat</Sure>
+        {real ? <Sure disabled={desk.busy || !act.length} ask="ONAYLA: hepsini piyasadan sat" onGo={() => void desk.act({ a: "closeAll" })} cls="border-rose-400 bg-rose-600/40 text-white">Tüm pozisyonları kapat{act.length ? ` (${act.length})` : ""}</Sure>
+          : <button type="button" disabled={desk.busy || !act.length} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları piyasadan satar. Otomasyon açık kalır." className="rounded border border-rose-400 bg-rose-600/40 px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-rose-600/60 disabled:opacity-40">Tüm pozisyonları kapat{act.length ? ` (${act.length})` : ""}</button>}
+        {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
+      </div>
+      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; Şef&apos;in kâr hedefleriyle satılır, son kontratı sen satarsın ya da gün sonunda kapanır. Kontrat ekleme açık pozisyonun kartındadır.</div>
+    </section>
   );
 }
 
@@ -444,7 +477,6 @@ export function DeskPositions({ desk }: { desk: Desk }) {
     <section className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <b className="text-[13px] text-slate-200">Emirlerim</b><Badge d={s} />
-        {act.length > 1 && <Sure disabled={desk.busy} ask="ONAYLA: bütün pozisyonları kapat" onGo={() => void desk.act({ a: "closeAll" })} cls="border-rose-400/70 bg-rose-500/20 text-rose-100">Bütün pozisyonları kapat</Sure>}
         {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
       </div>
       {(desk.msg || s.error) && <div className="rounded border border-rose-500/50 bg-rose-500/10 px-3 py-1.5 text-[12.5px] font-semibold text-rose-200">{desk.msg ?? `Tradier okunamadı: ${s.error}`}</div>}
@@ -587,7 +619,7 @@ export function TradierTab({ desk, dir }: { desk: Desk; dir: { text: string; cls
                   const acc = t.rungs ? `${t.rungs.filter((r) => r.id).length}/${t.rungs.length} kademe kabul` : t.buy.id ? "kabul edildi" : t.buy.st === "rejected" ? `reddedildi: ${t.buy.err ?? ""}` : "bekliyor";
                   return (
                     <tr key={t.id} className="border-t border-[#1c2635]">
-                      <td className={`${td} ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}{t.auto ? " · oto" : ""}</td>
+                      <td className={`${td} ${t.side === "CALL" ? "text-emerald-300" : "text-rose-300"}`}>{nameOf(t)}{t.add ? " · elle" : t.auto ? " · oto" : ""}</td>
                       <td className={td}>{t0 ? nyClock(t0) : "elle"}</td>
                       <td className={td}>{nyClock(t.createdAt, true)}{t0 ? <span className={t.auto || t.createdAt - t0 <= 20 ? "text-emerald-300" : "text-amber-300"}> (tetikten {ago(Math.max(0, t.createdAt - t0))} sonra)</span> : ""}</td>
                       <td className={`${td} font-sans ${t.buy.st === "rejected" ? "text-rose-300" : "text-slate-300"}`}>{acc}</td>
@@ -671,7 +703,6 @@ export function AutoPanel({ desk }: { desk: Desk }) {
   const setQty = (qty: number | null) => refit(qty, legsFor(c.legs, qty ?? AUTO_SHARES));
   /** açıkken tek dokunuş: kayıtlı ayarın yalnız ilgili kısmı değişir, hemen uygulanır */
   const quick = (p: Partial<AutoCfg>) => { setDraft(null); void desk.act({ a: "auto", on: true, cfg: { ...a.cfg, ...p } }); };
-  const nOpen = s.tickets.filter((t) => !t.done).length;
   const aN = a.cfg.qty ?? AUTO_SHARES, isPre = (k: BuyPreset) => (a.cfg.type === "ladder" ? samePreset(a.cfg.buys, k, aN) : k === "tetik" ? a.cfg.type === "market" : k === "alt" && a.cfg.type === "limit" && a.cfg.below === 0.12);
   const customSl = ownSl || !SLS.some(([, v]) => v === c.sl);
   return (
@@ -681,7 +712,6 @@ export function AutoPanel({ desk }: { desk: Desk }) {
         <span className={`rounded border px-2 py-0.5 text-[12.5px] font-bold ${a.on ? "border-emerald-300 bg-emerald-500/25 text-emerald-50" : "border-[#2a3648] text-slate-400"}`}>{a.on ? "AKTİF" : "PASİF, takip manuel"}</span>
         <Badge d={s} />
         {a.on ? <button type="button" disabled={desk.busy} onClick={() => void desk.act({ a: "auto", on: false })} className={`${BTN} border-rose-400/70 bg-rose-500/20 text-rose-100`}>Pasif yap</button> : null}
-        {(a.on || nOpen > 0) && <button type="button" disabled={desk.busy || !nOpen} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları (otomatik ve elle alınan) piyasadan satar. Otomasyon açık kalır." className={`${BTN} border-rose-400 bg-rose-600/40 text-white hover:bg-rose-600/60`}>Tüm pozisyonları kapat{nOpen > 0 && ` (${nOpen})`}</button>}
         <button type="button" onClick={() => { setOpen(!openU); setDraft(null); }} className={`${BTN} ${PLAIN}`}>{openU ? "Ayarları gizle" : a.on ? "Ayarı değiştir" : "Ayarla ve aç"}</button>
       </div>
       {a.on && (
