@@ -14,7 +14,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, RULES, sideOf, statOf, tickExit, tpOf,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, readTurn, RULES, sideOf, statOf, tickExit, tpOf,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { chiefOf } from "./chief";
@@ -101,7 +101,8 @@ function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: num
 async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual?: "CALL" | "PUT"): Promise<string | null> {
   const st = M.st as HState, d = M.day as Day, side = manual ?? sideOf(dir.d);
   const fail = (why: string) => { say(sym, `${side} ${manual ? "elle alış" : "tetiği"} ${nyClock(sig)}: alınmadı, ${why}`); return `Alınmadı: ${why}`; };
-  const spot = M.q[sym]?.last ?? dir.px;
+  // elle alış dönüşün ters yönündeyse normal hedef ve süreyle takip edilir
+  const off = !!manual && dir.regime === "DÖNÜŞ" && manual !== sideOf(dir.d), spot = M.q[sym]?.last ?? dir.px;
   if (!side || spot == null || dir.atr1 == null) return "Alınmadı: fiyat henüz okunmadı";
   const strike = Math.round(spot), exps = (await expirations(sym)).slice(0, 2);
   if (!exps.length) return fail("vade listesi okunamadı");
@@ -119,7 +120,7 @@ async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual
   if (now - sig > LATE_SEC) return fail("fiyat geç geldi");
   const t: HTrade = {
     id: `h${sym.toLowerCase()}${sig}`, sym, side, strike, expiry: exps[at], occ: occ[at], qty: st.env === "sim" || proof().ok ? st.qty : 1, mode: st.env, sig, at: now, entry: x.ask, under: spot, atr1: dir.atr1,
-    bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: manual ? "elle alış" : trig.text, regime: dir.regime, tp: dir.tp || RULES.tpNormal, stopPx: manual ? null : trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
+    bid0: x.bid, ask0: x.ask, rvol: trig.rvol, why: manual ? "elle alış" : trig.text, regime: off ? "NORMAL" : dir.regime, tp: off ? RULES.tpNormal : dir.tp || RULES.tpNormal, stopPx: manual ? null : trig.stopPx, hi: x.bid, lo: x.bid, best: 0, bestAt: now, seen: now, note: "yeni açıldı", out: null,
   };
   if (d.trades.some((y) => y.id === t.id)) return "Bu tetik zaten alındı";
   if (t.mode === "live") {
@@ -182,7 +183,7 @@ async function tick(): Promise<void> {
     if (!l) return;
     if (l.time + 60 !== slot || top < l.time) { if (now - slot > 20) M.min[sym] = slot; return; } // mum henüz gelmedi, sonraki turda yeniden
     M.min[sym] = slot;
-    const dir = readDir(m1, now), trig = readTrigger(m1, dir, now);
+    const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
     M.read[sym] = { dir, trig, at: slot };
     if (!rth) return;
     if (!trig.ok) return;

@@ -15,12 +15,19 @@
  *  (3 stopta gün bitirme kalktı) · çıkıştan sonra 5m yerine 1m kapanış beklenir · normal günde VWAP teması/seviye şartı kalktı.
  *  Ölçüm (18 seans, ATM, model prim, 2 zarar freniyle): v1.4 65 işlem $203 → 97 işlem $334 (%66); ilk 9 gün −$19, son 9 gün +$353.
  *  Reddedilen: +%10'da güçlüyse +%20'ye taşıma ($258 → $115), stop −%15/−%10, 15m+VIX kapısı. Kararları "Hızlı Şef" anlatır (chief.ts).
+ *
+ * v2.2 (2026-12-26, kullanıcı: "yön değişimini ve hızlanmayı mum ve hacimle yakala, fake yeme"): DÖNÜŞ girişi (readTurn). EMA/VWAP yönüne bakmaz:
+ *  sert gidiş → uç → ilk tepki → ucu koruyan geri çekilme → tepkinin tepesini kıran güçlü ve hacimli 1m mum. Hedef +%20, en çok 10 dk.
+ *  Ölçüm (18 seans, model prim, 2 zarar freniyle): 97 işlem $334 → 120 işlem $545 (dönüşler 22 işlem $218); ilk 9 gün −$19 → $74, son 9 gün $353 → $471.
+ *  Dönüşler tek başına 26 seansta, temkinli mum yolu ve +%10 hedefle: 57 işlem, %70, +$223; 17 komşu ayarın hepsi artıda. Fren olmadan katkı küçük ($393 → $434).
+ *  Reddedilen (tek başına zararda): uçtaki ilk ters mum, iğne, seviye süpürme, hacimli hızlanma mumu, EMA20/VWAP geri alma, sahte kırılım; 5m karşılıkları da
+ *  207 seansta zararda. +%30/+%50 beklemek ve 15–20 dk taşımak da kazancı düşürdü.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.1";
+export const HUNTER_VERSION = "2.2";
 export const HUNTER_VERSION_DATE = "2026-12-26";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -32,6 +39,8 @@ export const RULES = {
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
   /** öğleden sonra: hem son 20 muma hem aynı dakikanın önceki günlerine göre hacim */
   pmFrom: 720, volPm: 1.5,
+  /** DÖNÜŞ: hedef, süre, bayatlama · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
+  turn: { tp: 0.2, holdMin: 10, staleSec: 180, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
   checkSec: 30, staleSec: 90,
   /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
@@ -43,7 +52,8 @@ export const RULES = {
 export type Dir = 1 | -1 | 0;
 export const sideOf = (d: Dir): OptSide | null => (d === 1 ? "CALL" : d === -1 ? "PUT" : null);
 
-export type Regime = "TREND" | "NORMAL" | "YATAY";
+/** DÖNÜŞ: 5m okumasından bağımsız, mum ve hacimle yön değişimi (readTurn) */
+export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ";
 export interface DirRead {
   /** işlem aranan yön (yatayda ya da EMA ile VWAP çelişince 0) */
   d: Dir; regime: Regime; tp: number;
@@ -129,6 +139,41 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
 
+/** Yön değişimi: yalnız mum ve hacim. İlk ters muma atlamaz (sahte dönüşlerin çoğu orada), ikinci dip/tepe tutunca ve tepki ucu hacimle kırılınca girer. */
+export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; trig: Trigger } | null {
+  const T = RULES.turn, day = todayOf(m1c.slice(-900), now), i = day.length - 1, z = day[i];
+  if (i < 5) return null;
+  const rth = m1c.filter(isRthBar), a = mean(rth.slice(-14).map((b) => b.high - b.low)), rng = z.high - z.low;
+  if (!(a > 0) || !(rng > 0)) return null;
+  for (const d of [1, -1] as const) {
+    const lo = (b: Bar) => (d === 1 ? b.low : -b.high), hi = (b: Bar) => (d === 1 ? b.high : -b.low), cl = d * z.close;
+    if (((z.close - z.open) * d) / rng < T.body || (cl - lo(z)) / rng < T.loc) continue;
+    // uç: son 15 mumun en ucu, en az 3 en çok `back` mum önce
+    let j = i;
+    for (let k = i; k >= Math.max(0, i - 15); k--) if (lo(day[k]) < lo(day[j])) j = k;
+    if (i - j < 3 || i - j > T.back) continue;
+    const L = lo(day[j]), top = Math.max(...day.slice(Math.max(0, j - 25), j + 1).map(hi));
+    if ((top - L) / a < T.leg) continue;
+    // ilk tepkinin ucu, sonra geri çekilme
+    let q = j + 1;
+    for (let k = j + 1; k < i; k++) if (hi(day[k]) > hi(day[q])) q = k;
+    if (q >= i - 1) continue;
+    const pk = hi(day[q]), pull = Math.min(...day.slice(q + 1, i).map(lo));
+    if (pk - L <= T.react * a || pull <= L + T.keep * (pk - L) || cl <= pk || d * day[i - 1].close > pk) continue;
+    // hacim: önceki 5 seansın aynı saatine göre (±2 dk)
+    const ymd = nyParts(z.time).ymd, mins = nyParts(z.time).minutes, prev = [...new Set(rth.slice(-2800).map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
+    const at = new Map(rth.slice(-2800).map((b) => [b.time, b.volume || 0] as const));
+    const base = mean(prev.map((y) => mean([-2, -1, 0, 1, 2].map((k) => at.get(nyDateTimeToEpoch(y, mins + k))).filter((v): v is number => v != null))).filter((v) => v > 0)), rv = base > 0 ? (z.volume || 0) / base : 0;
+    if (rv < T.vol) continue;
+    const ext = Math.abs(L);
+    return {
+      dir: { ...r, d, regime: "DÖNÜŞ", tp: T.tp },
+      trig: { ok: true, rvol: Math.round(rv * 10) / 10, stopPx: d === 1 ? z.low : z.high, text: `dönüş · ${f2(ext)} ${d === 1 ? "dibi tuttu" : "tepesi tuttu"}, ${f2(Math.abs(pk))} hacimle kırıldı (${f2(rv)}×)` },
+    };
+  }
+  return null;
+}
+
 export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE";
 export interface HTrade {
   id: string; sym: HSym; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
@@ -152,6 +197,8 @@ export interface HTrade {
 export const DIR = (s: OptSide) => (s === "CALL" ? 1 : -1);
 export const pctOf = (t: Pick<HTrade, "entry">, px: number) => px / t.entry - 1;
 export const tpOf = (t: Pick<HTrade, "tp">) => t.tp ?? RULES.tpTrend;
+/** en çok taşıma (dk) */
+export const holdOf = (t: Pick<HTrade, "regime">) => (t.regime === "DÖNÜŞ" ? RULES.turn.holdMin : RULES.holdMin);
 export const tpPx = (t: Pick<HTrade, "entry" | "tp">) => Math.ceil(t.entry * (1 + tpOf(t)) * 100 - 1e-6) / 100;
 export const slPx = (entry: number) => Math.max(0.01, Math.floor(entry * (1 - RULES.sl) * 100 + 1e-6) / 100);
 const pct = (v: number) => `${v < 0 ? "−" : "+"}%${Math.abs(v * 100).toFixed(0)}`;
@@ -166,12 +213,12 @@ export function tickExit(t: HTrade, bid: number, under: number | null, now: numb
   if (bid <= slPx(t.entry)) return { why: "STOP", px: bid, text: "stop −%20" };
   const ymd = nyParts(now).ymd;
   if (now >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd) - RULES.eod)) return { why: "GÜN SONU", px: bid, text: "gün sonu kapanışı" };
-  if (now - t.at >= RULES.holdMin * 60) return { why: "SÜRE", px: bid, text: `${RULES.holdMin} dk doldu` };
+  if (now - t.at >= holdOf(t) * 60) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu` };
   if (now - Math.max(t.at, t.seen) < RULES.checkSec) return null;
   t.seen = now;
   if (under != null && t.stopPx != null && (under - t.stopPx) * d < 0) return { why: "YANLIŞ GİRİŞ", px: bid, text: `fiyat tetik mumunun ${d === 1 ? "dibinin altına indi" : "tepesinin üstüne çıktı"} (${f2(t.stopPx)})` };
   const stale = now - (t.bestAt ?? t.at);
-  if (gain <= 0 && stale >= RULES.staleSec) return { why: "MOMENTUM YOK", px: bid, text: `${Math.round(stale)} sn'dir yeni uç yok, işlem ekside` };
+  if (gain <= 0 && stale >= (t.regime === "DÖNÜŞ" ? RULES.turn.staleSec : RULES.staleSec)) return { why: "MOMENTUM YOK", px: bid, text: `${Math.round(stale)} sn'dir yeni uç yok, işlem ekside` };
   t.note = stale >= RULES.checkSec ? `yavaşladı: ${Math.round(stale)} sn'dir yeni uç yok (${pct(gain)})` : `momentum sürüyor (${pct(gain)}, tepe ${pct(pctOf(t, t.hi))})`;
   return null;
 }

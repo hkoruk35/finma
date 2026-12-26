@@ -45,7 +45,7 @@ export default function HunterReport({ closed }: { /** yeni kapanış olunca yen
     const ts = (data?.trades ?? []).filter((t) => t.mode === mode && t.sym === "SPY");
     const by = (f: (t: HTrade) => string) => { const m = new Map<string, HTrade[]>(); for (const t of ts) { const k = f(t); m.set(k, [...(m.get(k) ?? []), t]); } return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])); };
     const day = (t: HTrade) => nyParts(t.at).ymd;
-    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), style: by((t) => (t.regime ? `${t.regime === "TREND" ? "Trend" : "Normal gün"}, 12:00 ${nyParts(t.at).minutes < 720 ? "öncesi" : "sonrası"}` : "Eski kurallar (v1.3'e kadar)")) };
+    return { ts, days: by(day), weeks: by((t) => weekOf(day(t))), why: by((t) => t.out!.why), style: by((t) => (t.regime ? `${t.regime === "TREND" ? "Trend" : t.regime === "DÖNÜŞ" ? "Dönüş" : "Normal gün"}, 12:00 ${nyParts(t.at).minutes < 720 ? "öncesi" : "sonrası"}` : "Eski kurallar (v1.3'e kadar)")) };
   }, [data, mode]);
   if (err) return <p className="text-[13px] text-rose-300">{err}</p>;
   if (!data) return <p className="text-[13px] text-slate-400">Rapor yükleniyor…</p>;

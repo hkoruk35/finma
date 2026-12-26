@@ -15,7 +15,7 @@ export function ReadCard({ s, v }: { s: HSym; v: HView }) {
     <div className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-2 text-[12.5px] text-slate-300">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <b className="text-[14px] text-slate-100">{s}</b><span className="font-mono text-slate-100">{f2(x.px)}</span>
-        <b className={side === "CALL" ? "text-emerald-300" : side === "PUT" ? "text-rose-300" : "text-slate-400"}>{r ? `${{ TREND: "Trend", NORMAL: "Normal gün", YATAY: "Yatay" }[r.dir.regime]}${side ? ` · ${side} · hedef +%${Math.round(r.dir.tp * 100)}` : ""}` : "Okuma yok"}</b>
+        <b className={side === "CALL" ? "text-emerald-300" : side === "PUT" ? "text-rose-300" : "text-slate-400"}>{r ? `${{ TREND: "Trend", NORMAL: "Normal gün", YATAY: "Yatay", "DÖNÜŞ": "Dönüş" }[r.dir.regime]}${side ? ` · ${side} · hedef +%${Math.round(r.dir.tp * 100)}` : ""}` : "Okuma yok"}</b>
         {r?.dir.cross && <span className={r.dir.cross.d === 1 ? "text-sky-300" : "text-pink-300"}>Son kesişim {nyClock(r.dir.cross.t)} {r.dir.cross.d === 1 ? "yukarı" : "aşağı"}</span>}
       </div>
       {r ? <>

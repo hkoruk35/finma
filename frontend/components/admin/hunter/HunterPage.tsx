@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
-import { HSYMS, pctOf, RULES, slPx, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
+import { holdOf, HSYMS, pctOf, RULES, slPx, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
 import type { HunterAct, HView } from "@/lib/hunter/store";
 import { nyClock } from "@/lib/spyengine/core";
 import { LIVE_WORD } from "@/lib/spyengine/orderDesk";
@@ -138,7 +138,7 @@ export default function HunterPage() {
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
               <td className="px-2 font-mono">{t.entry.toFixed(2)} → {bid?.toFixed(2) ?? "—"}</td>
               <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * t.qty)}`}</td>
-              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : ""}hedef {tpPx(t).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(RULES.holdMin - (v.now - t.at) / 60))} dk kaldı</td>
+              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : ""}hedef {tpPx(t).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(holdOf(t) - (v.now - t.at) / 60))} dk kaldı</td>
               <td className="px-2 text-slate-300">{t.note}</td>
               <td className="px-2 text-right">{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/50 text-rose-200`}>Kapat</button>}</td>
             </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Açık işlem yok.</p>}
