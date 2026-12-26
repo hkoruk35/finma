@@ -868,6 +868,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const pollMs = POLL_MS;
   /** Tickerlar varsayılan GİZLİ — "göster" deyince görünür */
   const [showTickers, setShowTickers] = usePersistedState("spyengine_ui_tickers", false);
+  const [showRules, setShowRules] = usePersistedState("spyengine_ui_rules", false);
   /** Açılış Tahmini / Tahmin Günlüğü varsayılan GİZLİ */
   const [showOpenFc, setShowOpenFc] = usePersistedState("spyengine_ui_openfc", false);
   /** Kayıt bölümleri (sayfa altı) — varsayılan gizli */
@@ -1758,10 +1759,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
               {prewarn && chef?.hold && <span className="rounded-md bg-orange-400 px-2 py-0.5 text-[11px] font-extrabold text-[#0a0e17]">ŞEF: {chef.label} · {chef.side}</span>}
               {prewarn && !chef?.hold && <span className="rounded-md bg-green-500 px-2 py-0.5 text-[11px] font-extrabold text-[#0a0e17]">⚡ ERKEN UYARI · {prewarn.side} · {prewarn.clock}</span>}
             </h1>
-            <p className="hidden text-[10.5px] text-slate-500 sm:block">
+            {showRules && <p className="text-[10.5px] text-slate-500">
               Ana karar: 15m yön teyidi (VWAP + EMA20) → 5m tetik (VWAP · EMA20 · hacim [yön rengi + RVOL ≥ 1] ya da formasyon){E.cfg.gapCounterBlock && (E.cfg.gapFillRelease ? ` · gap yönüne ters giriş yok (gap dolunca${E.cfg.gapSweepRelease ? " ya da seviye süpürülüp dönüş güçlenince" : ""} kalkar)` : " · gap yönüne ters giriş yok")}{E.cfg.trendDayRelax && " · TREND GÜNÜNDE (VWAP trend yönünde eğimli, fiyat açılışın ve VWAP’ın o tarafında, günün karşı ucundan ≥ "+String(E.cfg.trendDayMoveAtrD).replace(".",",")+" günlük ATR uzakta) o yönde "+(E.cfg.trendDayGates === "gap" ? "gap kapısı" : E.cfg.trendDayGates === "chop" ? "VWAP kesişim/testere kuralları" : "gap kapısı ve VWAP kesişim/testere kuralları")+" uygulanmaz — bunlar yatay/belirsiz gün tedbiri"} · SIÇRAMA: sert hacimli 5m mum (RVOL ≥ 1,5) VWAP + EMA20&apos;yi keserse erken uyarı, sonraki 5m aynı yönde kapanırsa 15m beklenmeden giriş{E.cfg.brkBiasAlign && " (seans öncesi eğilime ters değilse)"} ·12:00 sonrası net trend günü değilse RVOL ≥ 1,5 · kontrat = sabit dolar riski ÷ stop → {fmtR(E.cfg.h1R)}&apos;de yarısı, kalan 15m izleyen stop (tampon {String(E.cfg.trailBufAtr15).replace(".", ",")} ATR15) · {fmtR(E.cfg.earlyExitArmR)} sonrası 2 ters mumda çıkış
               {" · v3.17: red mumlu (ters fitil ≥ %"}{E.cfg.rejectWickPct}{") tetik alınmaz"}{E.cfg.fakeRvolMin > 0 && ` · RVOL < ${String(E.cfg.fakeRvolMin).replace(".", ",")} tetik alınmaz`}{" · 15m EMA20 eğimi tersse 2×5m teyit · EMA8/EMA20×VWAP erken uyarısı"}{E.cfg.x8Entry && " · EMA8×VWAP 15m teyitli girişi"}{E.cfg.optLabel === "0DTE" && " · 12:00'ye kadar 0DTE işlemi yoksa yeni 0DTE yok, diğer vadeler kapanışa kadar sürer"}{E.cfg.reentry15 !== "off" && " · yeni tetik için önceki tetikten sonra yeni 15m kapanış şart"}{E.cfg.roomRule && " · sakin günde kalan yol stop riskinden kısaysa giriş yok"}{symbol === "SPY" && " · tetikten sonra alış ve satış zamanını BOGA Şef söyler"}
-            </p>
+            </p>}
             {symbol !== "SPY" && <p className="text-[10.5px] font-semibold text-sky-300/90">{E.note}</p>}
           </div>
         </div>
@@ -1807,6 +1808,13 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
             }`}
           >
             Piyasa takibi: {showTickers ? "gizle" : "göster"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRules((v) => !v)}
+            className="rounded border border-[#1c2635] bg-[#111827] px-2 py-1 text-[11px] font-semibold text-slate-400 transition-colors hover:bg-[#1c2635]"
+          >
+            Kurallar: {showRules ? "gizle" : "göster"}
           </button>
         </div>
       </header>
