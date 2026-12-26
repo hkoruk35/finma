@@ -32,4 +32,6 @@ export async function register() {
   startFollow();
   const { startExperience } = await import("./lib/spyengine/experienceStore");
   startExperience();
+  const { startPulse } = await import("./lib/spyengine/pulseStore");
+  startPulse();
 }

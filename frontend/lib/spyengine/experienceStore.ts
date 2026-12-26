@@ -14,6 +14,8 @@ import { EXPERIENCE_SEED } from "./experienceSeed";
 import type { Follow } from "./follow";
 import { liveTrackSpy } from "./liveTrack";
 import { FORM_IDS, FORMS, readSetups } from "./playbook";
+import type { PulseWord } from "./pulse";
+import { pulseView } from "./pulseStore";
 
 const PROD = process.platform === "linux";
 const KEY = PROD ? "spyengine_experience" : "spyenginedev_experience";
@@ -90,8 +92,8 @@ export function startExperience(): void {
   console.log("[deneyim] şeflerin hafızası başladı");
 }
 
-export interface CardRow { v: ExpNote["v"]; n: number; win: number; /** ortalama getiri (oran) */ avg: number }
-const card = (xs: { v: ExpNote["v"]; pct: number }[]): CardRow[] => (["İYİ", "NÖTR", "ZAYIF", "YOK"] as const).map((v) => {
+export interface CardRow { v: ExpNote["v"] | PulseWord; n: number; win: number; /** ortalama getiri (oran) */ avg: number }
+const card = (words: readonly CardRow["v"][], xs: { v?: CardRow["v"]; pct: number }[]): CardRow[] => words.map((v) => {
   const a = xs.filter((x) => x.v === v);
   return { v, n: a.length, win: a.filter((x) => x.pct > 0).length, avg: a.length ? a.reduce((s, x) => s + x.pct, 0) / a.length : 0 };
 });
@@ -101,20 +103,34 @@ const values = async (like: string) => {
   return (data ?? []).map((r) => r.value as unknown);
 };
 
+/** iki şefin biten işlemleri; gün belgeleri 5 dakikada bir okunur */
+let done: { at: number; sef: Done[]; hizli: Done[] } | null = null;
+interface Done { exp?: ExpNote["v"]; pulse?: PulseWord; pct: number }
+async function trades(now: number) {
+  if (done && now - done.at < 300) return done;
+  const [chief, fast] = await Promise.all([values(PROD ? "spyengine_follow:%" : "spyenginedev_follow:%"), values(PROD ? "hunter:day:%" : "hunterdev:day:%")]);
+  return (done = {
+    at: now,
+    sef: chief.flatMap((d) => (d as { items?: Follow[] }).items ?? []).flatMap((f) => (f.out ? [{ exp: f.exp?.v, pulse: f.pulse?.v, pct: f.out.pct }] : [])),
+    hizli: fast.flatMap((d) => (d as { trades?: HTrade[] }).trades ?? []).flatMap((t) => (t.out ? [{ exp: t.exp?.v, pulse: t.pulse?.v, pct: t.out.px / t.entry - 1 }] : [])),
+  });
+}
+const cards = (a: Done[]) => ({
+  exp: card(["İYİ", "NÖTR", "ZAYIF", "YOK"], a.map((x) => ({ v: x.exp, pct: x.pct }))),
+  pulse: card(["DESTEKLİYOR", "KARIŞIK", "TERS"], a.map((x) => ({ v: x.pulse, pct: x.pct }))),
+});
+
 export async function experienceView() {
   const now = sec(), doc = await load(), p = nyParts(now), open = isTradingDay(p.ymd) && p.minutes >= 580 && p.minutes < rthCloseMinOf(p.ymd);
-  const [r, chief, fast] = await Promise.all([open ? readNow(now).catch(() => null) : null, values(PROD ? "spyengine_follow:%" : "spyenginedev_follow:%"), values(PROD ? "hunter:day:%" : "hunterdev:day:%")]);
+  const [r, t, pulse] = await Promise.all([open ? readNow(now).catch(() => null) : null, trades(now), pulseView()]);
   const forms = FORM_IDS.map((f) => {
     const row = ([1, 0] as const).map((s) => { const c = doc.cells[cellKey(f, s)] ?? { n: 0, win: 0, sum: 0 }; return { n: c.n, win: c.win, avg: c.sum / (c.n + SHRINK) }; });
     return { id: f, name: FORMS[f], same: row[0], other: row[1] };
   });
   return {
-    now, from: doc.from, upTo: doc.upTo, days: doc.days, forms,
+    now, from: doc.from, upTo: doc.upTo, days: doc.days, forms, pulse,
     live: r ? { CALL: noteOf(judge(doc.cells, r, 1)), PUT: noteOf(judge(doc.cells, r, -1)), at: r.ctx.t } : null,
-    card: {
-      sef: card(chief.flatMap((d) => (d as { items?: Follow[] }).items ?? []).flatMap((f) => (f.exp && f.out ? [{ v: f.exp.v, pct: f.out.pct }] : []))),
-      hizli: card(fast.flatMap((d) => (d as { trades?: HTrade[] }).trades ?? []).flatMap((t) => (t.exp && t.out ? [{ v: t.exp.v, pct: t.out.px / t.entry - 1 }] : []))),
-    },
+    card: { sef: cards(t.sef), hizli: cards(t.hizli) },
   };
 }
 export type ExperienceView = Awaited<ReturnType<typeof experienceView>>;

@@ -10,6 +10,7 @@ import { barsOf, quotes, type Quote } from "../hunter/feed";
 import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
+import { pulseNow } from "./pulseStore";
 import { newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
@@ -119,6 +120,7 @@ async function tick(): Promise<void> {
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      if (e?.step === "AL" && !f.pulse) f.pulse = pulseNow(f.side, t);
       if (e) { M.dirty = true; console.log(`[takip] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }

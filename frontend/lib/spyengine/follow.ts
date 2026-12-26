@@ -160,6 +160,7 @@ export interface Follow {
   /** son karar anı (30 sn aralık) */ checkAt: number;
   say: string; events: FollowEvent[];
   /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
+  /** alış anındaki piyasa nabzı (pulseStore.ts): yalnız bilgi */ pulse?: { v: "DESTEKLİYOR" | "KARIŞIK" | "TERS"; text: string } | null;
 }
 
 const usd = (v: number) => `$${v.toFixed(2).replace(".", ",")}`;

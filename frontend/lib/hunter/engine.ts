@@ -145,6 +145,7 @@ export interface HTrade {
   hi: number; lo: number; best: number; bestAt?: number;
   /** son 30 sn kontrolünün anı ve takip notu */
   seen: number; note: string; /** girişteki deneyim notu: yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
+  /** alış anındaki piyasa nabzı (pulseStore.ts): yalnız bilgi */ pulse?: { v: "DESTEKLİYOR" | "KARIŞIK" | "TERS"; text: string } | null;
   out?: { at: number; px: number; why: ExitWhy; under: number; text: string } | null;
 }
 

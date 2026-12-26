@@ -10,7 +10,7 @@ const HOST = "https://api.tradier.com";
 const list = <T>(v: T | T[] | null | undefined): T[] => (Array.isArray(v) ? v : v ? [v] : []);
 const num = (v: unknown) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
-export interface Quote { bid: number | null; ask: number | null; last: number | null; /** en yeni alış/satış anı (sn) */ t: number }
+export interface Quote { bid: number | null; ask: number | null; last: number | null; /** dünkü kapanış */ prev?: number | null; /** en yeni alış/satış anı (sn) */ t: number }
 interface Feed { bars: Record<HSym, Bar[]>; barAt: Record<HSym, number>; day: string; pausedUntil: number; left: number | null; err: { t: number; text: string } | null; okAt: number; exp: Record<string, { ymd: string; v: string[] }> }
 const G = globalThis as typeof globalThis & { __hunterFeed?: Feed };
 const zero = <T>(f: () => T) => Object.fromEntries(HSYMS.map((s) => [s, f()])) as Record<HSym, T>;
@@ -45,7 +45,7 @@ export async function quotes(syms: string[]): Promise<Record<string, Quote>> {
   const j = await get("/v1/markets/quotes", { symbols: [...new Set(syms)].join(","), greeks: "false" });
   const out: Record<string, Quote> = {};
   for (const q of list((j?.quotes as { quote?: unknown } | undefined)?.quote) as Record<string, unknown>[])
-    out[String(q.symbol)] = { bid: num(q.bid), ask: num(q.ask), last: num(q.last), t: Math.max(num(q.bid_date) ?? 0, num(q.ask_date) ?? 0) / 1000 };
+    out[String(q.symbol)] = { bid: num(q.bid), ask: num(q.ask), last: num(q.last), prev: num(q.prevclose), t: Math.max(num(q.bid_date) ?? 0, num(q.ask_date) ?? 0) / 1000 };
   return out;
 }
 
