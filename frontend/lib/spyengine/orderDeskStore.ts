@@ -65,6 +65,8 @@ export type ChiefHold = (t0: number, side: OptSide) => "wait" | "stop" | null;
 
 function makeDesk(ENV: DeskEnv) {
 const LIVE = ENV === "live";
+/** v3.88 (kullanıcı kararı): gerçek hesapta tutar ve açık emir sayısı sınırı yok; üst sınır hesaptaki para ve seçilen adet */
+const MAX_COST = LIVE ? Infinity : DESK_MAX_COST;
 const KEY = `tradierdesk:${ENV}${process.platform === "linux" ? "" : ":local"}`;
 const mem: Mem = ((G.__orderDesks ??= {})[ENV] ??= { tickets: null, hist: [], chain: Promise.resolve(), syncedAt: 0, error: null });
 /** v3.57: hata sağlık satırına düşer (aynı hata art arda yazılmaz) */
@@ -164,7 +166,7 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   let why = "";
   if (a.after === "market" && s.rth) {
     const ask = (await deskQuotes(envOf(t), [t.occ]))[t.occ]?.ask ?? null;
-    if (ask != null && (t.rungs ? (b.avg ?? 0) * b.filled + ask * (t.qty - b.filled) : ask * t.qty) * 100 > DESK_MAX_COST) why = `, piyasa tutarı $${DESK_MAX_COST} sınırını aşıyor`;
+    if (ask != null && (t.rungs ? (b.avg ?? 0) * b.filled + ask * (t.qty - b.filled) : ask * t.qty) * 100 > MAX_COST) why = `, piyasa tutarı $${MAX_COST} sınırını aşıyor`;
     else try {
       if (t.rungs) for (const r of pend) { await repriceBuy(envOf(t), r.id as string, null); r.limit = null; }
       else { await repriceBuy(envOf(t), b.id as string, null); t.type = "market"; }
@@ -266,7 +268,7 @@ function autoFeed(error: string | null): void {
 /** v3.66 GERÇEK PARA adedi: hesap parası yeniden okunur; adet, canlı satış fiyatı ve Tradier ön kontrolüne (komisyon dahil) sığana kadar iner */
 async function fitLive(occ: string, want: number, prem: number, left: number): Promise<{ n: number; px: number; left: number; why: string | null }> {
   const cash = Math.min(left, spendable(await readBalance("live"))), ask = (await deskQuotes("live", [occ]))[occ]?.ask ?? null;
-  const px = Math.max(prem, ask ?? 0), max = Math.min(cash, DESK_MAX_COST);
+  const px = Math.max(prem, ask ?? 0), max = cash;
   let n = Math.min(want, DESK_MAX_QTY, Math.floor(max / (px * 100) + 1e-6)), why: string | null = null;
   for (let i = 0; n > 0 && i < 4; i++, n--) {
     const r = await previewBuy("live", "SPY", occ, n, null);
@@ -556,13 +558,13 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
   if (!s.rth || s.min >= s.close - 5) fail(s.close < 960 ? "Erken kapanış günü: alış emri yalnız 09:30–12:55 ET arasında gönderilir" : "Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
   const live = all.filter((t) => !t.done);
-  if (extra.add ? live.length >= DESK_MAX_ALL : live.filter((t) => !t.add).length >= DESK_MAX_OPEN) fail(`En çok ${extra.add ? DESK_MAX_ALL : DESK_MAX_OPEN} açık emir olabilir`);
+  if (!LIVE && (extra.add ? live.length >= DESK_MAX_ALL : live.filter((t) => !t.add).length >= DESK_MAX_OPEN)) fail(`En çok ${extra.add ? DESK_MAX_ALL : DESK_MAX_OPEN} açık emir olabilir`);
   if (x.buys && (x.type !== "limit" || !Array.isArray(x.buys) || !x.buys.length || x.buys.length > DESK_MAX_RUNGS || !x.buys.every((r) => Number.isInteger(r?.qty) && r.qty > 0 && (r.limit === null || okPrice(r.limit))) || x.buys.reduce((a, r) => a + r.qty, 0) !== x.qty)) fail("Alış kademeleri kontrat sayısına uymuyor");
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);
   const limit = x.type === "limit" ? Math.round((x.limit as number) * 100) / 100 : null;
   const est = limit ?? (await deskQuotes(ENV, [occ]))[occ]?.ask ?? null;
   if (est == null) fail("Kontratın fiyatı okunamadı; limit emir kullan");
-  if ((est as number) * x.qty * 100 > DESK_MAX_COST) fail(`Tutar $${Math.round((est as number) * x.qty * 100)}, sınır $${DESK_MAX_COST}`);
+  if ((est as number) * x.qty * 100 > MAX_COST) fail(`Tutar $${Math.round((est as number) * x.qty * 100)}, sınır $${MAX_COST}`);
   if (LIVE && !checked) {
     // GERÇEK PARA: hesaptaki nakit ve Tradier ön kontrolü geçmeden emir yok
     const have = spendable(await readBalance("live")), r = await previewBuy("live", sym, occ, x.qty, limit);

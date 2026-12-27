@@ -214,6 +214,7 @@
  * v3.85 (2026-12-27, kullanıcı talebi) — simülasyonda kâr koruma basamakları tek tek seçilir.
  * v3.86 (2026-12-27) — düzeltme: Şef pas geçerken simülasyonun aldığı işlem deftere girmiyordu ("pas" işareti kopyaya geçiyordu).
  * v3.87 (2026-12-27, kullanıcı talebi) — gerçek hesapta kâr hedefi ve kâr koruma seçenekleri; günde 5 otomatik işlem sınırı kaldırıldı.
+ * v3.88 (2026-12-27, kullanıcı kararı) — gerçek hesapta alış başına $5.000 ve 5 açık emir sınırları kaldırıldı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -225,7 +226,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.87";
+export const TRACK_VERSION = "3.88";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
