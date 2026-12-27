@@ -1,6 +1,6 @@
 /**
  * v3.82 (2026-12-26, kullanıcı talebi) — HESAP DEFTERİ (saf): Boga simülasyonu, Sandbox ve Gerçek hesap aynı biçimde raporlanır.
- *  · Boga simülasyonu = BOGA Şef'in kendi kaydı (follow.ts): alış canlı Tradier SATIŞ fiyatından (ask), satış ALIŞ fiyatından (bid), kademeler dahil.
+ *  · Boga simülasyonu = BOGA Şef'in tetik ve kurallarıyla yürüyen ayrı kayıt (followStore.ts `sim`, follow.ts): alış canlı Tradier SATIŞ fiyatından (ask), satış ALIŞ fiyatından (bid), kademeler dahil.
  *    Ayrı fiyat hesabı YAPILMAZ; burada yalnız kontrat adedi ve sermaye ile toplanır.
  *  · Sandbox / Gerçek hesap = Tradier'ın bildirdiği dolumlar (Ticket).
  * Net = brüt − ücret varsayımı (FEE, kontrat ve yön başına).
@@ -23,7 +23,7 @@ export function followTrade(f: Follow): LTrade {
   return {
     id: f.id, date: f.date, at: f.trigAt, side: f.side, strike: f.strike, expiry: f.expiry, occ: f.occ, want: f.qty,
     buys: !f.buy ? [] : rungs.length ? rungs.map((r) => ({ t: r.at as number, n: r.n, px: r.px as number })) : [{ t: f.buy.t, n: f.buy.n, px: f.buy.prem }],
-    sells: (f.sells ?? []).map((s) => ({ t: s.t, n: s.n, px: s.prem, why: s.why })), done: f.phase === "BİTTİ" && followHeld(f) <= 0, pass: f.pass?.why ?? null, why: f.out?.why ?? null,
+    sells: (f.sells ?? []).map((s) => ({ t: s.t, n: s.n, px: s.prem, why: s.why })), done: f.phase === "BİTTİ" && followHeld(f) <= 0, pass: f.pass?.why ?? null, why: f.out?.why ?? null, manual: !!f.manual,
   };
 }
 export function ticketTrade(t: Ticket, date: string): LTrade {

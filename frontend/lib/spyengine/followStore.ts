@@ -3,6 +3,8 @@
  *  · Erken uyarıda kontratı seçer (motorun kendi seçimi: modelPick) ve primini izlemeye başlar.
  *  · Motor tetik verince follow.ts kurallarıyla adım adım yönetir. Fiyat: gerçek Tradier alış/satışı (3 sn'de bir, yalnız takip varken).
  *  · Mumlar Hunter'ın Tradier 1m akışından; VIX Tradier'dan 30 sn'de bir.
+ *  · v3.84: aynı tetikler BOGA SİMÜLASYONU için ayrı bir kayıtta (`sim`) kullanıcının seçtiği adet, kâr hedefi ve kâr korumayla da yürütülür; elle al/ekle/
+ *    yarısını kapat/tümünü kapat (simAct) yalnız o kaydı değiştirir. Şef'in kendi kaydı (`items`, otomasyonun okuduğu) bunlardan etkilenmez.
  * EMİR GÖNDERMEZ. Sistem kaydına ve arşive dokunmaz. Emir otomasyonu alış kararını buradan OKUR (chiefNow, v3.73). Kendi kaydı: shared_store `spyengine_follow:{tarih}`.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -11,12 +13,15 @@ import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyPart
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { gateOf, newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, gateOf, halfFollow, heldOf, manualFollow, newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
 import type { OptSide } from "./optionPick";
 import { modelPick, trackOption } from "./optionTrack";
+import { quickPicks } from "./quickPick";
+import { simCfg, type SimCfg } from "./simCfg";
+import { SIM_MAX_QTY, type SimAction } from "./simRules";
 import { occSymbol } from "./tradier";
 import type { TrackTrade } from "./tracker";
 
@@ -28,21 +33,23 @@ const STALE_SEC = 30;
 
 export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string; /** yönün önündeki güçlü direnç/destek: varsa kırılmadan alınmaz */ zone: StrongZone | null }
 interface Mem {
-  date: string; items: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; /** alış anı kontrolü: son 1m kapanış, 15m yön, VIX */ entry: Partial<Record<OptSide, EntryRead>>; readAt: number;
+  date: string; items: Follow[]; /** Boga simülasyonunun kaydı */ sim: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; /** alış anı kontrolü: son 1m kapanış, 15m yön, VIX */ entry: Partial<Record<OptSide, EntryRead>>; readAt: number;
   seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; /** gün başı seviyeleri */ lv: Level[]; lvAt: number; err: string | null; timer?: NodeJS.Timeout;
 }
 const G = globalThis as typeof globalThis & { __bogaFollow?: Mem };
-const M = (G.__bogaFollow ??= { date: "", items: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, entry: {}, readAt: 0, seen: {}, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
+const M = (G.__bogaFollow ??= { date: "", items: [], sim: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, entry: {}, readAt: 0, seen: {}, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
 const sec = () => Math.floor(Date.now() / 1000);
 
-async function ensure(date: string): Promise<void> {
-  if (M.date === date) return;
+let loading: Promise<void> | null = null;
+const ensure = (date: string): Promise<void> => (M.date === date ? Promise.resolve() : (loading ??= load(date).finally(() => { loading = null; })));
+async function load(date: string): Promise<void> {
   const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + date).maybeSingle();
   if (error) throw new Error(`takip kaydı okunamadı: ${error.message}`);
-  Object.assign(M, { date, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, vix: [], read: {}, entry: {}, seen: {}, lv: [], lvAt: 0 });
+  const v = data?.value as { items?: Follow[]; sim?: Follow[] } | undefined;
+  Object.assign(M, { date, items: v?.items ?? [], sim: v?.sim ?? [], warn: null, vix: [], read: {}, entry: {}, seen: {}, lv: [], lvAt: 0 });
 }
 async function save(): Promise<void> {
-  const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + M.date, value: { date: M.date, items: M.items }, updated_at: new Date().toISOString() }, { onConflict: "key" });
+  const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + M.date, value: { date: M.date, items: M.items, sim: M.sim }, updated_at: new Date().toISOString() }, { onConflict: "key" });
   if (error) throw new Error(`takip kaydı yazılamadı: ${error.message}`);
   M.dirty = false; M.savedAt = sec();
 }
@@ -65,13 +72,13 @@ function ahead(side: OptSide, t: number): StrongZone | null {
 const lastClose = (t: number) => { const b = barsOf("SPY").filter((x) => x.time + 60 <= t).at(-1); return b && t - b.time - 60 < 90 ? b.close : null; };
 
 /** motoru okur: yeni tetik → takip aç, açık takiplerin bitişini güncelle, erken uyarıda kontratı seç */
-async function engine(now: number, ends: Map<string, number>): Promise<void> {
+async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null): Promise<void> {
   const lt = await liveTrackSpy(now), date = lt.date, lim = nyDateTimeToEpoch(date, rthCloseMinOf(date) - 10);
   if (date !== M.date) return;
   if (!M.lv.length || now - M.lvAt > 900) { M.lv = dayLevels([...(lt.hist5 ?? []).filter((b) => nyParts(b.time).ymd < date), ...(lt.inp?.m5 ?? []).filter((b) => nyParts(b.time).ymd === date)], date); M.lvAt = now; }
   for (const t of lt.read?.trades ?? []) {
-    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id);
-    if (f?.phase === "BİTTİ" || (!f && now - t0 > LATE_SEC)) continue;
+    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, M.sim.find((x) => x.id === id)];
+    if (f ? both.every((x) => !x || x.phase === "BİTTİ") : now - t0 > LATE_SEC) continue;
     const c = await pickOf(t, date);
     if (!c) continue;
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
@@ -79,6 +86,10 @@ async function engine(now: number, ends: Map<string, number>): Promise<void> {
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
     const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry });
     M.items.push(by ? passOpen(n, by, now) : n);
+    if (cfg) {
+      const s = { ...newFollow({ ...n, qty: cfg.qty ?? n.qty }), mq: n.qty }, sb = openOn(M.sim, c.side);
+      M.sim.push(sb ? passOpen(s, sb, now) : s);
+    }
     void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
     M.warn = null; M.dirty = true;
   }
@@ -98,11 +109,12 @@ async function tick(): Promise<void> {
   if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return;
   await ensure(p.ymd);
   let bad: string | null = null;
-  if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
-  const live = M.items.filter((f) => f.phase !== "BİTTİ"), t = sec();
+  const cfg = await simCfg().catch((e) => { bad = e instanceof Error ? e.message : String(e); return null; });
+  if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends, cfg); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
+  const live = [...M.items, ...M.sim].filter((f) => f.phase !== "BİTTİ"), t = sec();
   // ortak Tradier kotası dakikada 120: takipte 3 sn, uyarıda ya da yalnız taşınan işlem varken 5 sn, boşta 30 sn
   if (t - M.qAt >= (live.some((f) => f.phase !== "TAŞI") ? 3 : M.warn || live.length ? 5 : 30)) {
-    const q = await quotes(["SPY", "VIX", ...live.map((f) => f.occ), ...(M.warn ? [M.warn.occ] : [])]);
+    const q = await quotes(["SPY", "VIX", ...new Set(live.map((f) => f.occ)), ...(M.warn ? [M.warn.occ] : [])]);
     if (Object.keys(q).length) { M.q = q; M.qAt = t; }
     const v = q.VIX?.last;
     if (v && t - (M.vix.at(-1)?.[0] ?? 0) >= 30) { M.vix.push([t, v]); if (M.vix.length > 60) M.vix.shift(); }
@@ -115,13 +127,16 @@ async function tick(): Promise<void> {
     const ok = (o: string) => { const x = q[o]; return x?.bid != null && x.ask != null && x.bid > 0 && x.ask >= x.bid && t - x.t <= STALE_SEC ? { bid: x.bid, ask: x.ask } : null; };
     if (M.warn && M.warn.first == null) M.warn.first = ok(M.warn.occ)?.ask ?? null;
     for (const f of live) {
-      const by = f.buy ? undefined : openOn(M.items, f.side, f);
+      const own = M.sim.includes(f) ? M.sim : M.items, sim = own === M.sim;
+      if (f.phase === "BİTTİ") continue; // fiyat okunurken elle kapatıldı
+      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
+      const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
-      if (e?.step === "AL" && !f.pulse) f.pulse = pulseNow(f.side, t);
-      if (e) { M.dirty = true; console.log(`[takip] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
+      if (e?.step === "AL" && !sim && !f.pulse) f.pulse = pulseNow(f.side, t);
+      if (e) { M.dirty = true; console.log(`[${sim ? "simülasyon" : "takip"}] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }
   M.err = bad;
@@ -140,6 +155,49 @@ export function startFollow(): void {
   console.log("[takip] BOGA şef başladı (emir göndermez)");
 }
 
+/** v3.84 simülasyonda elle işlem: gerçek Tradier fiyatıyla kâğıt üstünde alır/satar, EMİR GÖNDERMEZ */
+export async function simAct(x: SimAction): Promise<void> {
+  const day = nyParts(sec());
+  if (!simOpen()) throw new Error("Seans kapalı");
+  await ensure(day.ymd);
+  const cfg = await simCfg(), open = () => M.sim.filter((f) => f.phase !== "BİTTİ"), had = () => open().filter((f) => !!f.buy);
+  const price = async (occs: string[]) => {
+    const q = await quotes(["SPY", ...new Set(occs)]), t = sec();
+    return (occ: string) => { const o = q[occ]; if (!o?.bid || !o.ask || o.ask < o.bid || t - o.t > STALE_SEC) throw new Error("Canlı opsiyon fiyatı gelmiyor, yeniden dene"); M.q[occ] = o; return { t, bid: o.bid, ask: o.ask, under: q.SPY?.last ?? px() }; };
+  };
+  if (x.a === "buy") {
+    const busy = () => { const o = had().find((f) => f.side === x.side); if (o) throw new Error(`Açık ${o.side} ${o.strike} var; adet artırmak için +1 kontrat ekle`); };
+    busy();
+    const p = (await quickPicks())?.[x.side];
+    if (!p) throw new Error("Kontrat seçilemedi, yeniden dene");
+    const occ = occSymbol("SPY", p.expiry, x.side, p.strike), k = (await price([occ]))(occ);
+    busy();
+    // tetik bekleyen aynı yönlü işlem varsa elle alış onun yerine geçer (openOn sonraki okumada PAS yazar)
+    M.sim.push(manualFollow({ id: `${day.ymd}|m${Date.now()}`, date: day.ymd, side: x.side, strike: p.strike, expiry: p.expiry, occ, qty: cfg.qty ?? 1 }, k));
+  } else if (x.a === "add") {
+    const find = () => { const f = had().find((o) => o.id === x.id); if (!f) throw new Error("Açık pozisyon yok"); if (heldOf(f) >= SIM_MAX_QTY) throw new Error(`En çok ${SIM_MAX_QTY} kontrat`); return f; };
+    const occ = find().occ, k = (await price([occ]))(occ);
+    addFollow(find(), 1, k);
+  } else {
+    const at = await price(open().map((f) => f.occ));
+    const list = had().filter((f) => x.a === "closeAll" || heldOf(f) > 1).map((f) => ({ f, k: at(f.occ) })); // fiyatı olmayan varsa hiçbiri satılmaz
+    if (x.a === "half") { if (!list.length) throw new Error("Bölünecek pozisyon yok"); for (const { f, k } of list) halfFollow(f, k); }
+    else {
+      for (const { f, k } of list) closeFollow(f, k, k.bid, "elle kapatıldı");
+      for (const f of open().filter((o) => !o.buy)) { f.pass = { t: sec(), why: "Elle iptal edildi" }; f.phase = "BİTTİ"; f.say = f.pass.why; f.events.push({ t: f.pass.t, step: "PAS", prem: null, under: null, text: f.say }); }
+    }
+  }
+  M.dirty = true;
+  await save();
+}
+/** simülasyonda elle işlem yapılabilir mi (seans içi, son 10 dk hariç) */
+export function simOpen(now = sec()): boolean {
+  const p = nyParts(now);
+  return isTradingDay(p.ymd) && p.minutes >= 570 && p.minutes < rthCloseMinOf(p.ymd) - 10;
+}
+/** simülasyonun bugünkü kaydı */
+export const simToday = (): readonly Follow[] => (M.date === nyParts(sec()).ymd ? M.sim : []);
+
 /** Otomasyon için şefin bugünkü işlemleri. `err`: şef şu an karar veremiyor */
 export function chiefNow(date: string, now = sec()): { items: readonly Follow[]; err: string | null } {
   if (M.date !== date) return { items: [], err: "Şef henüz çalışmıyor" };
@@ -153,13 +211,13 @@ export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
 }
 
 const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };
-/** bugünden önceki günlerin kayıtları (günde bir kez okunur) */
-export async function followPast(): Promise<Follow[]> {
+/** bugünden önceki günlerin simülasyon kayıtları (günde bir kez okunur); v3.84 öncesi günlerde simülasyon = Şef'in kaydı */
+export async function simPast(): Promise<Follow[]> {
   const today = nyParts(sec()).ymd;
   if (pastC.__bogaPast?.date !== today) {
     const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", `${PRE}%`).order("key", { ascending: false }).limit(1000);
     if (error) throw new Error(`takip geçmişi okunamadı: ${error.message}`);
-    pastC.__bogaPast = { date: today, items: (data ?? []).map((r) => r.value as { date: string; items?: Follow[] }).filter((d) => d.date < today).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.items ?? []) };
+    pastC.__bogaPast = { date: today, items: (data ?? []).map((r) => r.value as { date: string; items?: Follow[]; sim?: Follow[] }).filter((d) => d.date < today).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.sim ?? d.items ?? []) };
   }
   return pastC.__bogaPast.items;
 }
