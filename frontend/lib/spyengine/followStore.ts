@@ -87,7 +87,7 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
     const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry });
     M.items.push(by ? passOpen(n, by, now) : n);
     if (cfg) {
-      const s = { ...newFollow({ ...n, qty: cfg.qty ?? n.qty }), mq: n.qty }, sb = openOn(M.sim, c.side);
+      const s = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
       M.sim.push(sb ? passOpen(s, sb, now) : s);
     }
     void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
