@@ -219,10 +219,18 @@ export function closeFollow(f: Follow, k: Pick<FollowTick, "t" | "under">, prem:
 }
 
 /** kâr korumanın şu an koruduğu kazanç; basamağa gelinmediyse null */
-export function lockOf(f: Follow): number | null {
+export function lockAt(lock: readonly number[] | undefined, pk: number | null | undefined): number | null {
   let v: number | null = null;
-  for (const [a, b] of FOLLOW_CFG.lock) if (f.lock?.includes(a) && (f.pk ?? -1) >= a - 1e-9) v = b;
+  for (const [a, b] of FOLLOW_CFG.lock) if (lock?.includes(a) && (pk ?? -1) >= a - 1e-9) v = b;
   return v;
+}
+export const lockOf = (f: Follow) => lockAt(f.lock, f.pk);
+/** v3.87 kâr koruma satışı (simülasyon ve gerçek hesap ortak): g = şu anki kazanç, pk = görülen en iyi, idle = yeni tepesiz geçen sn; satılmayacaksa null */
+export function lockSell(lock: readonly number[], g: number, pk: number, idle: number): string | null {
+  const C = FOLLOW_CFG, v = lockAt(lock, pk);
+  if (v == null) return null;
+  if (idle >= C.lockSec && g <= v) return `seyir kararsız (${Math.floor(idle / 60)} dk yeni tepe yok), kâr koruma`;
+  return lock.includes(C.lock[0][0]) && g <= C.lock[0][1] ? `kâr geri veriliyor (en iyi ${fmtPct(pk)}), kâr koruma` : null;
 }
 
 /** Her fiyatta çağrılır. Alış kademeleri, satış hedefleri anında, diğer kararlar 30 sn'de bir verilir. f'yi günceller, yeni adım varsa döndürür. */
@@ -324,8 +332,8 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     if (f.pk == null || g > f.pk + 0.01) { f.pk = f.pk == null ? f.hi : g; f.pkAt = k.t; }
     // çok kontratlı işlemde taşınan son kontrat hariç: onu 15m yön dönüşü bitirir
     const v = f.phase === "TAŞI" && buy.n > 1 && heldOf(f) <= 1 ? null : lockOf(f), idle = k.t - (f.pkAt ?? k.t);
-    if (v != null && idle >= C.lockSec && g <= v) return sell(k.bid, `seyir kararsız (${Math.floor(idle / 60)} dk yeni tepe yok), kâr koruma`);
-    if (v != null && f.lock.includes(C.lock[0][0]) && g <= C.lock[0][1]) return sell(k.bid, `kâr geri veriliyor (en iyi ${fmtPct(f.pk)}), kâr koruma`);
+    const why = v == null ? null : lockSell(f.lock, g, f.pk, idle);
+    if (why) return sell(k.bid, why);
     if (v != null) safe = ` · korunan kâr +%${Math.round(v * 100)}`;
   }
 

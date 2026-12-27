@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  AUTO_MAX_DAY, AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
+  AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC, budgetPlan, usesBudget,
   type AccountBalance, type DeskEnv, LIVE_MAX_QTY,
@@ -429,7 +429,7 @@ export function ManualBar({ desk, qty0 }: { desk: Desk; qty0?: number }) {
           : <button type="button" disabled={desk.busy || !act.length} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları piyasadan satar. Otomasyon açık kalır." className="rounded border border-rose-400 bg-rose-600/40 px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-rose-600/60 disabled:opacity-40">Tüm pozisyonları kapat{act.length ? ` (${act.length})` : ""}</button>}
         {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
       </div>
-      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; Şef&apos;in kâr hedefleriyle satılır, son kontratı sen satarsın ya da gün sonunda kapanır. Kontrat ekleme açık pozisyonun kartındadır.</div>
+      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; {s.auto.cfg.goal ? `seçtiğin +%${Math.round(s.auto.cfg.goal * 100)} hedefinde satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır.` : "Şef'in kâr hedefleriyle satılır, son kontratı sen satarsın ya da gün sonunda kapanır."} Kontrat ekleme açık pozisyonun kartındadır.</div>
     </section>
   );
 }
@@ -766,7 +766,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             <Sure key={`${a.on}${JSON.stringify(c)}`} disabled={desk.busy} ask={a.on ? "ONAYLA: yeni ayarı uygula" : s.env === "live" ? "ONAYLA: GERÇEK PARAYLA otomasyonu aç" : "ONAYLA: otomasyonu aç"} onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">{a.on ? "Yeni ayarı uygula" : "Otomasyonu aç"}</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır: günde en çok {AUTO_MAX_DAY}, aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}

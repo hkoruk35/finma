@@ -14,7 +14,7 @@
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
-import { FOLLOW_CFG, splitTargets } from "./follow";
+import { FOLLOW_CFG, lockSell, splitTargets } from "./follow";
 import type { OptSide } from "./optionPick";
 import { rthCloseMinOf } from "./core";
 
@@ -87,6 +87,11 @@ export interface Ticket {
   closing?: boolean;
   /** v3.83 elle düğmesiyle alındı ya da otomatik işleme elle eklendi (günlük otomatik işlem sayısına girmez) */
   add?: boolean;
+  /** v3.87 gerçek hesap: alışta seçili kâr hedefi (yok = Şefin satış planı) */
+  goal?: number;
+  /** v3.87 kâr koruma: alıcı fiyatıyla görülen en iyi kazanç ve anı */
+  pk?: number;
+  pkAt?: number;
   /** v3.54: kullanıcı elle değiştirdi */
   man?: "alış" | "çıkış";
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
@@ -153,10 +158,21 @@ export const chiefLegs = (n: number): { id: number; qty: number; tp: Target }[] 
   ...splitTargets(n).map((x) => ({ id: FOLLOW_CFG.targets.indexOf(x.pct as (typeof FOLLOW_CFG.targets)[number]) + 1, qty: x.n, tp: { k: "pct" as const, v: x.pct } })),
   { id: FOLLOW_CFG.targets.length + 1, qty: 1, tp: { k: "none" as const } },
 ]);
+/** v3.87 satış planı: seçilen hedef varsa hepsi orada satılır, yoksa Şefin planı */
+export const salePlan = (n: number, goal?: number | null): { id: number; qty: number; tp: Target }[] => (goal && n > 0 ? [{ id: 1, qty: n, tp: { k: "pct", v: goal } }] : chiefLegs(n));
+/** v3.87 kâr koruma (gerçek hesap): kural simülasyonla ortak (follow.lockSell). Tepeyi günceller; satılacaksa nedeni döner.
+ *  Çok kontratlı işlemde taşınan son kontrat hariç: onu Şef satar. */
+export function guardProfit(t: Ticket, bid: number | null, now: number, lock: readonly number[]): string | null {
+  if (!t.chief || t.done || t.chiefOut || t.closing || !t.buy.settled || !t.buy.avg || !bid || bid <= 0 || !t.legs.some((l) => !l.mkt && leftOf(l) > 0)) return null;
+  const g = bid / t.buy.avg - 1;
+  if (t.pk == null || g > t.pk + 0.01) { t.pk = g; t.pkAt = now; }
+  if (!t.goal && t.buy.filled > 1 && heldOf(t) <= 1) return null;
+  return lockSell(lock, g, t.pk, now - (t.pkAt ?? now));
+}
 /** yeni dolan kontratlar Şefin planına göre eklenir: toplam `was` → `now`. Hedef adetleri dolan adetle hiç azalmaz. */
-function growChief(legs: Leg[], was: number, now: number, make: (id: number, tp: Target) => Leg): void {
-  const old = chiefLegs(was);
-  for (const p of chiefLegs(now)) {
+function growChief(legs: Leg[], was: number, now: number, goal: number | undefined, make: (id: number, tp: Target) => Leg): void {
+  const old = salePlan(was, goal);
+  for (const p of salePlan(now, goal)) {
     const add = p.qty - (old.find((x) => x.id === p.id)?.qty ?? 0);
     if (add <= 0) continue;
     let l = legs.find((x) => x.id === p.id);
@@ -208,7 +224,7 @@ async function stepRungs(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): P
     const keep = t.legs.find((l) => !l.mkt && leftOf(l) > 0);
     const own = t.man === "çıkış" || t.legs.some((l) => l.fills.length > 0);
     const stop = own && keep ? keep.stop ?? keep.soft ?? null : t.sl && b.avg ? Math.max(0.01, c2(b.avg * (1 - t.sl))) : null;
-    if (t.chief) growChief(t.legs, was, b.filled, (id, tp) => ({ id, qty: 0, tp, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
+    if (t.chief) growChief(t.legs, was, b.filled, t.goal, (id, tp) => ({ id, qty: 0, tp, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
     else growLegs(t.plan ?? [{ qty: t.qty }], t.legs, b.filled, (i) => ({ id: i + 1, qty: 0, tp: t.plan?.[i].tp ?? { k: "none" }, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
     for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { if (l.soft != null) l.soft = stop; else l.stop = stop; }
   }
@@ -258,7 +274,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   }
   if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
-    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = chiefLegs(b.filled); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
+    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
     else fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
@@ -417,6 +433,9 @@ export interface AutoCfg {
   eod: boolean;
   /** v3.65 bütçeye göre adet ve kâr al (yok = açık); false → eski dağılım (`legs`) */
   budget?: boolean;
+  /** v3.87 gerçek hesap: kâr hedefi (yok/null = Şefin satış planı) ve açık kâr koruma basamakları (yok/boş = kapalı) */
+  goal?: number | null;
+  lock?: number[];
 }
 export const AUTO_SHARES = 4;
 /** v3.45 (kullanıcı kararı): adet motorun önerisi, stop yok */
@@ -479,7 +498,6 @@ export function budgetLeft(b: Budget, tickets: Ticket[], ymdOf: (t: number) => s
   return Math.max(0, left);
 }
 /** otomasyonun günde alacağı en çok işlem */
-export const AUTO_MAX_DAY = 5;
 /** gün sonu satışı: kapanıştan 10 dk önce — 15:50 (v3.51: erken kapanış günü 12:50) */
 export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
 /**
@@ -569,6 +587,6 @@ export type DeskAction =
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
   /** v3.82 yalnız gerçek hesap: aç/kapat ve/veya sabit kontrat sayısı */
-  | { a: "power"; on?: boolean; qty?: number }
+  | { a: "power"; on?: boolean; qty?: number; /** v3.87 */ goal?: number | null; lock?: number[] }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };

@@ -3,14 +3,14 @@
 /**
  * v3.82 (2026-12-26, kullanıcı talebi) — HESAPLAR: Genel · 1 Boga Simülasyon · 2 Sandbox · 3 Gerçek Hesap, tek bölümde sekmeler (yalnız "admin", yalnız SPY).
  *  Boga simülasyonu: BOGA Şef'in tetikleri, canlı Tradier fiyatı; adet, kâr hedefi ve kâr koruma seçilir, elle al/sat yapılır (v3.84, emir gitmez). Sandbox: sanal para, eski hâliyle.
- *  Gerçek hesap: kontrat sayısı baştan seçilir, tek düğmeyle açılır/kapanır; alış ve satışı Şef yönetir. Kapalıyken hiçbir işlem izlenmez.
+ *  Gerçek hesap: kontrat sayısı, kâr hedefi ve kâr koruma seçilir (v3.87), tek düğmeyle açılır/kapanır; alış ve satışı Şef yönetir. Kapalıyken hiçbir işlem izlenmez.
  *  Üç hesap aynı defterle raporlanır (lib/spyengine/ledger.ts); paraları birbirine EKLENMEZ.
  */
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { nyClock } from "@/lib/spyengine/core";
 import type { AccountsView } from "@/lib/spyengine/accountsStore";
 import { avgBuy, avgSell, boughtN, broken, closed, costOf, ledgerStat, leftN, netOf, peakCapital, periods, soldN, type Account, type LTrade } from "@/lib/spyengine/ledger";
-import { AUTO_MAX_DAY, LIVE_MAX_QTY } from "@/lib/spyengine/orderDesk";
+import { LIVE_MAX_QTY } from "@/lib/spyengine/orderDesk";
 import { FOLLOW_CFG } from "@/lib/spyengine/follow";
 import { SIM_MAX_QTY, SIM_TPS, type SimAction } from "@/lib/spyengine/simRules";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
@@ -205,6 +205,27 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
   );
 }
 
+/** v3.87: kâr hedefi ve kâr koruma seçenekleri — simülasyon ve gerçek hesap ortak */
+function SaleOptions({ tp, lock, busy, set }: { tp: number | null; lock: readonly number[]; busy: boolean; set: (x: { tp?: number | null; lock?: number[] }) => void }) {
+  const pick = (on: boolean) => `${BTN} ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kâr hedefi">
+        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr hedefi</span>
+        <button type="button" aria-pressed={tp == null} disabled={busy} onClick={() => set({ tp: null })} className={pick(tp == null)}>Şef karar versin</button>
+        {SIM_TPS.map((x) => <button key={x} type="button" aria-pressed={tp === x} disabled={busy} onClick={() => set({ tp: x })} className={pick(tp === x)}>+%{Math.round(x * 100)}</button>)}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr koruma</span>
+        <button type="button" aria-pressed={!lock.length} disabled={busy} onClick={() => set({ lock: [] })} className={pick(!lock.length)}>Kapalı</button>
+        {FOLLOW_CFG.lock.map(([a, c]) => { const on = lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => set({ lock: on ? lock.filter((x) => x !== a) : [...lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
+        <button type="button" disabled={busy || lock.length === FOLLOW_CFG.lock.length} onClick={() => set({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
+        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi satış sınırı. İlk seçenek hemen satar; diğerleri prim 5 dk yeni tepe yapmadıysa satar.</span>
+      </div>
+    </>
+  );
+}
+
 /** v3.84: adet, kâr hedefi, kâr koruma ve elle işlem — yalnız simülasyon */
 function SimControls({ b, day, post }: { b: View["boga"]; day: LTrade[]; post: (x: object) => Promise<string | null> }) {
   const [busy, setBusy] = useState(false);
@@ -222,18 +243,7 @@ function SimControls({ b, day, post }: { b: View["boga"]; day: LTrade[]; post: (
         <select aria-label="Sabit kontrat sayısı" value={fixed} disabled={busy} onChange={(e) => { const x = Number(e.target.value); setFixed(x); void act({ qty: x }); }} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 font-mono text-[14px] font-bold text-white disabled:opacity-50">{Array.from({ length: SIM_MAX_QTY }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
         <button type="button" aria-pressed={b.qty == null} disabled={busy} onClick={() => void act({ qty: null })} className={pick(b.qty == null)}>Motorun önerdiği adet</button>
       </div>
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kâr hedefi">
-        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr hedefi</span>
-        <button type="button" aria-pressed={b.tp == null} disabled={busy} onClick={() => void act({ tp: null })} className={pick(b.tp == null)}>Şef karar versin</button>
-        {SIM_TPS.map((x) => <button key={x} type="button" aria-pressed={b.tp === x} disabled={busy} onClick={() => void act({ tp: x })} className={pick(b.tp === x)}>+%{Math.round(x * 100)}</button>)}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr koruma</span>
-        <button type="button" aria-pressed={!b.lock.length} disabled={busy} onClick={() => void act({ lock: [] })} className={pick(!b.lock.length)}>Kapalı</button>
-        {FOLLOW_CFG.lock.map(([a, c]) => { const on = b.lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => void act({ lock: on ? b.lock.filter((x) => x !== a) : [...b.lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
-        <button type="button" disabled={busy || b.lock.length === FOLLOW_CFG.lock.length} onClick={() => void act({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
-        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi satış sınırı. İlk seçenek hemen satar; diğerleri prim 5 dk yeni tepe yapmadıysa satar.</span>
-      </div>
+      <SaleOptions tp={b.tp} lock={b.lock} busy={busy} set={(x) => void act(x)} />
       <div className="flex flex-wrap items-center gap-2 border-t border-[#1c2635] pt-2.5">
         {buy("CALL")}{buy("PUT")}
         <button type="button" disabled={busy || !b.open || !last || leftN(last) >= SIM_MAX_QTY} onClick={() => { if (last) void act({ a: "add", id: last.id }); }} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle{open.length > 1 ? ` (${last.side} ${last.strike})` : ""}</button>
@@ -306,7 +316,7 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
   const [log, setLog] = useState(false);
   if (!s) return <Empty text="Gerçek hesap okunuyor…" />;
   if (!s.configured) return <Empty text="Gerçek hesap yalnız canlı sunucuda çalışır (anahtar tanımlı değil)." />;
-  const on = s.auto.on, qty = s.auto.cfg.qty ?? 1, nOpen = s.tickets.filter((t) => !t.done).length, winding = !on && s.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0)), hand = !on && !winding && nOpen > 0, b = s.balances?.live ?? null;
+  const on = s.auto.on, qty = s.auto.cfg.qty ?? 1, goal = s.auto.cfg.goal ?? null, nOpen = s.tickets.filter((t) => !t.done).length, winding = !on && s.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0)), hand = !on && !winding && nOpen > 0, b = s.balances?.live ?? null;
   const have = b ? Math.min(b.power, b.cash) : null, cost = refPrem != null ? refPrem * qty * 100 : null, poor = have != null && (have < 1 || (cost != null && have < cost));
   return (
     <div className="flex flex-col gap-3">
@@ -321,15 +331,18 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
         </div>
         <div className="text-[12.5px] leading-snug text-slate-200">
           Bir işlemde riske giren para: <b className="font-mono">{cost != null ? `yaklaşık ${usd(cost)}` : "ödenen primin tamamı"}</b>{cost != null && ` (${qty} × $${(refPrem as number).toFixed(2)} prim)`}. Stop yoktur: Şef satana kadar bu paranın tamamı kaybedilebilir.
-          <div className="mt-0.5 text-slate-300">{qty === 1 ? "1 kontratta kademeli satış olmaz: tek kontrat Şef SAT deyene ya da gün sonuna kadar taşınır." : `${qty} kontratın ${qty - 1}'${["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][qty - 1]} +%10'dan başlayan hedeflerde satılır, 1'i Şef SAT deyene kadar taşınır.`}</div>
+          <div className="mt-0.5 text-slate-300">{goal ? `Prim +%${Math.round(goal * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır; ulaşmazsa Şef SAT deyince ya da gün sonunda satılır.` : qty === 1 ? "1 kontratta kademeli satış olmaz: tek kontrat Şef SAT deyene ya da gün sonuna kadar taşınır." : `${qty} kontratın ${qty - 1}'${["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][qty - 1]} +%10'dan başlayan hedeflerde satılır, 1'i Şef SAT deyene kadar taşınır.`}</div>
+        </div>
+        <div className="flex flex-col gap-2 border-t border-[#1c2635] pt-2.5">
+          <SaleOptions tp={goal} lock={s.auto.cfg.lock ?? []} busy={desk.busy} set={(x) => void desk.act({ a: "power", ...(x.tp !== undefined ? { goal: x.tp } : {}), ...(x.lock ? { lock: x.lock } : {}) })} />
+          <span className="text-[12.5px] text-slate-400">Kâr hedefi sonraki alıştan geçerlidir. Kâr koruma açık pozisyona da hemen uygulanır.</span>
         </div>
         {hand && <div className="text-[13px] font-semibold text-amber-200">Otomasyon kapalı. Elle aldığın pozisyon açık: kâr hedefleri çalışır, kalanı sen satarsın ya da gün sonunda kapanır.</div>}
         {winding && <div className="text-[13px] font-semibold text-amber-200">Yeni alış yok. Açık pozisyonu Şef kendi planıyla bitiriyor, bitince izleme tamamen durur. Beklemek istemezsen &quot;Tüm pozisyonları kapat&quot;.</div>}
         {poor && <div className="text-[12.5px] font-semibold text-amber-200">{have != null && have < 1 ? "Hesapta kullanılabilir para yok; aktif olsa da alış yapılamaz." : `Hesapta kullanılabilir ${usd(have as number)} var; paranın yettiği kadar kontrat alınır, hiç yetmezse alınmaz.`}</div>}
-        {b && b.type !== "cash" && b.equity < 25_000 && <div className="text-[12.5px] text-slate-400">Hesap marjin türünde ve 25.000 $ altında: gün içi al-sat sayısına aracı kurum sınır koyabilir. Kuralı Tradier&apos;dan doğrula.</div>}
         {s.auto.feed && <div className="text-[12.5px] font-semibold text-amber-200">{s.auto.feed}</div>}
         {(desk.msg || s.error) && <div role="alert" className="text-[12.5px] font-semibold text-rose-300">{desk.msg ?? s.error}</div>}
-        <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer, alış ve satış anını BOGA Şef söyler. Aktif kalırsa sonraki günlerde de çalışır, sayfa kapalı olsa bile. Açmadan önceki tetikler alınmaz. Günde en çok {AUTO_MAX_DAY} otomatik işlem.</div>
+        <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer, alış ve satış anını BOGA Şef söyler. Aktif kalırsa sonraki günlerde de çalışır, sayfa kapalı olsa bile. Açmadan önceki tetikler alınmaz.</div>
         {s.auto.log.length > 0 && <button type="button" onClick={() => setLog(!log)} className="self-start text-[12.5px] text-slate-400 hover:text-slate-200">{log ? "▾" : "▸"} Günlük ({s.auto.log.length})</button>}
         {log && <div className="flex flex-col gap-0.5 text-[12.5px] text-slate-300">{s.auto.log.slice().reverse().map((x, i) => <div key={i}><span className="font-mono text-slate-500">{nyClock(x.t, true)}</span> {x.text}</div>)}</div>}
       </div>
