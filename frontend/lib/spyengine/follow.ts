@@ -74,7 +74,7 @@ export const FOLLOW_CFG = {
   zonePct: 0.05,
   /** v3.84 KÂR KORUMA (KULLANICI KURALI 2026-12-27: "kararsız seyre düşerse kademeli stop ile kârı garantilesin"): [görülen en iyi kazanç, korunan kazanç]
    *  basamakları. İlk basamak (+%20 gören işlem +%5'in altına bırakılmaz) hemen, üstündekiler prim lockSec boyunca yeni tepe yapmadıysa (kararsız seyir)
-   *  çalışır. Yalnız Follow.lock açıkken. Ölçüm (22 Eki–24 Ara, çoğu model prim): 1 kontrat +$9294 → +$4957 (kazanan %58 → %79, artı gün 24 → 31/43);
+   *  çalışır. v3.85: hangi basamakların çalışacağını kullanıcı seçer (Follow.lock). Ölçüm (22 Eki–24 Ara, çoğu model prim): 1 kontrat +$9294 → +$4957 (kazanan %58 → %79, artı gün 24 → 31/43);
    *  motor adedi (son kontrat hariç) +$31341 → +$24788. Taban olmadan +$5308 ama +%30 gören işlem −%29'da satılabiliyordu. Denenen bütün biçimleri toplamı düşürdü → Sandbox ve Gerçek Hesap'ın okuduğu Şef kaydında KAPALI, Boga simülasyonunda açık */
   lock: [[0.2, 0.05], [0.3, 0.12], [0.5, 0.25], [0.8, 0.45], [1.2, 0.75]],
   lockSec: 300,
@@ -166,7 +166,7 @@ export interface Follow {
   /** son karar anı (30 sn aralık) */ checkAt: number;
   say: string; events: FollowEvent[];
   /** v3.84 yalnız simülasyon (simDesk.ts): bu kazançta hepsi satılır (null = Şef'in kademeleri) */ tp?: number | null;
-  /** kâr koruma açık mı */ lock?: boolean; /** görülen en iyi kazanç ve anı (kâr koruma için) */ pk?: number; pkAt?: number;
+  /** açık kâr koruma basamakları (FOLLOW_CFG.lock'un ilk sayıları); boş = kapalı */ lock?: readonly number[]; /** görülen en iyi kazanç ve anı (kâr koruma için) */ pk?: number; pkAt?: number;
   /** motorun önerdiği adet */ mq?: number; /** elle alındı */ manual?: boolean;
   /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
   /** alış anındaki piyasa nabzı (pulseStore.ts): yalnız bilgi */ pulse?: { v: "DESTEKLİYOR" | "KARIŞIK" | "TERS"; text: string } | null;
@@ -221,8 +221,8 @@ export function closeFollow(f: Follow, k: Pick<FollowTick, "t" | "under">, prem:
 /** kâr korumanın şu an koruduğu kazanç; basamağa gelinmediyse null */
 export function lockOf(f: Follow): number | null {
   let v: number | null = null;
-  for (const [a, b] of FOLLOW_CFG.lock) if ((f.pk ?? -1) >= a - 1e-9) v = b;
-  return f.lock ? v : null;
+  for (const [a, b] of FOLLOW_CFG.lock) if (f.lock?.includes(a) && (f.pk ?? -1) >= a - 1e-9) v = b;
+  return v;
 }
 
 /** Her fiyatta çağrılır. Alış kademeleri, satış hedefleri anında, diğer kararlar 30 sn'de bir verilir. f'yi günceller, yeni adım varsa döndürür. */
@@ -325,7 +325,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     // çok kontratlı işlemde taşınan son kontrat hariç: onu 15m yön dönüşü bitirir
     const v = f.phase === "TAŞI" && buy.n > 1 && heldOf(f) <= 1 ? null : lockOf(f), idle = k.t - (f.pkAt ?? k.t);
     if (v != null && idle >= C.lockSec && g <= v) return sell(k.bid, `seyir kararsız (${Math.floor(idle / 60)} dk yeni tepe yok), kâr koruma`);
-    if (v != null && g <= C.lock[0][1]) return sell(k.bid, `kâr geri veriliyor (en iyi ${fmtPct(f.pk)}), kâr koruma`);
+    if (v != null && f.lock.includes(C.lock[0][0]) && g <= C.lock[0][1]) return sell(k.bid, `kâr geri veriliyor (en iyi ${fmtPct(f.pk)}), kâr koruma`);
     if (v != null) safe = ` · korunan kâr +%${Math.round(v * 100)}`;
   }
 

@@ -211,6 +211,7 @@
  *     gerçek hesap ayrı masalar (orderDeskStore desks); gerçek hesapta sabit adet, tek düğme, alış-satış Şef'te. Tetik ve Şef kuralları değişmedi.
  * v3.83 (2026-12-26, kullanıcı talebi) — elle müdahale: CALL/PUT al, kontrat ekle, yarısını kapat, tümünü kapat (sandbox + gerçek hesap).
  * v3.84 (2026-12-27, kullanıcı talebi) — Boga simülasyonu Şef'in kaydından ayrıldı: sabit adet/motor adedi, kâr hedefi +%5…30, kâr koruma, elle al/ekle/yarısını kapat/tümünü kapat (simCfg.ts, followStore.ts).
+ * v3.85 (2026-12-27, kullanıcı talebi) — simülasyonda kâr koruma basamakları tek tek seçilir.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -222,7 +223,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.84";
+export const TRACK_VERSION = "3.85";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

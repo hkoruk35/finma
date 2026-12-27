@@ -3,10 +3,10 @@
  * shared_store `spyengine_sim`. Yalnız simülasyonu etkiler; Şef'in kendi kaydı, Sandbox ve Gerçek Hesap bunları okumaz.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { SIM_CAPITAL, SIM_MAX_QTY, SIM_TPS } from "./simRules";
+import { SIM_CAPITAL, SIM_LOCKS, SIM_MAX_QTY, SIM_TPS } from "./simRules";
 
-export interface SimCfg { capital: number; /** null = motorun önerdiği adet */ qty: number | null; /** null = Şef'in satış planı */ tp: number | null; lock: boolean }
-const DEF: SimCfg = { capital: SIM_CAPITAL.def, qty: 1, tp: null, lock: true };
+export interface SimCfg { capital: number; /** null = motorun önerdiği adet */ qty: number | null; /** null = Şef'in satış planı */ tp: number | null; /** açık kâr koruma basamakları; boş = kapalı */ lock: number[] }
+const DEF: SimCfg = { capital: SIM_CAPITAL.def, qty: 1, tp: null, lock: [...SIM_LOCKS] };
 const KEY = process.platform === "linux" ? "spyengine_sim" : "spyengine_sim:local";
 const G = globalThis as typeof globalThis & { __bogaSimCfg?: SimCfg };
 
@@ -14,7 +14,9 @@ export async function simCfg(): Promise<SimCfg> {
   if (!G.__bogaSimCfg) {
     const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", KEY).maybeSingle();
     if (error) throw new Error(`Simülasyon ayarı okunamadı: ${error.message}`);
-    G.__bogaSimCfg ??= { ...DEF, ...((data?.value as Partial<SimCfg> | undefined) ?? {}) };
+    const v = { ...DEF, ...((data?.value as Partial<SimCfg> | undefined) ?? {}) }, old: unknown = v.lock;
+    // v3.84'te lock açık/kapalı idi
+    G.__bogaSimCfg ??= { ...v, lock: Array.isArray(old) ? SIM_LOCKS.filter((x) => old.includes(x)) : old === false ? [] : [...SIM_LOCKS] };
   }
   return G.__bogaSimCfg;
 }
@@ -33,8 +35,9 @@ export async function setSimCfg(p: { [K in keyof SimCfg]?: unknown }): Promise<v
     next.tp = p.tp as number | null;
   }
   if (p.lock !== undefined) {
-    if (typeof p.lock !== "boolean") throw new Error("Geçersiz ayar");
-    next.lock = p.lock;
+    const w = p.lock;
+    if (!Array.isArray(w) || !w.every((x) => SIM_LOCKS.includes(x))) throw new Error("Geçersiz koruma");
+    next.lock = SIM_LOCKS.filter((x) => w.includes(x));
   }
   const { error } = await supabaseAdmin.from("shared_store").upsert({ key: KEY, value: next, updated_at: new Date().toISOString() }, { onConflict: "key" });
   if (error) throw new Error(`Simülasyon ayarı yazılamadı: ${error.message}`);

@@ -11,6 +11,7 @@ import { nyClock } from "@/lib/spyengine/core";
 import type { AccountsView } from "@/lib/spyengine/accountsStore";
 import { avgBuy, avgSell, boughtN, broken, closed, costOf, ledgerStat, leftN, netOf, peakCapital, periods, soldN, type Account, type LTrade } from "@/lib/spyengine/ledger";
 import { AUTO_MAX_DAY, LIVE_MAX_QTY } from "@/lib/spyengine/orderDesk";
+import { FOLLOW_CFG } from "@/lib/spyengine/follow";
 import { SIM_MAX_QTY, SIM_TPS, type SimAction } from "@/lib/spyengine/simRules";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 import { AutoPanel, Balances, type Desk, DeskPositions, LiveBoard, ManualBar, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
@@ -228,8 +229,10 @@ function SimControls({ b, day, post }: { b: View["boga"]; day: LTrade[]; post: (
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-[96px] text-[12.5px] text-slate-400">Kâr koruma</span>
-        <button type="button" aria-pressed={b.lock} disabled={busy} onClick={() => void act({ lock: !b.lock })} className={pick(b.lock)}>{b.lock ? "Açık" : "Kapalı"}</button>
-        <span className="text-[12.5px] text-slate-400">+%20 gören işlem +%5&apos;e düşerse satılır. Prim 5 dk yeni tepe yapmazsa sınır yükselir: +%30 gördüyse +%12, +%50 gördüyse +%25.</span>
+        <button type="button" aria-pressed={!b.lock.length} disabled={busy} onClick={() => void act({ lock: [] })} className={pick(!b.lock.length)}>Kapalı</button>
+        {FOLLOW_CFG.lock.map(([a, c]) => { const on = b.lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => void act({ lock: on ? b.lock.filter((x) => x !== a) : [...b.lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
+        <button type="button" disabled={busy || b.lock.length === FOLLOW_CFG.lock.length} onClick={() => void act({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
+        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi satış sınırı. İlk seçenek hemen satar; diğerleri prim 5 dk yeni tepe yapmadıysa satar.</span>
       </div>
       <div className="flex flex-wrap items-center gap-2 border-t border-[#1c2635] pt-2.5">
         {buy("CALL")}{buy("PUT")}
