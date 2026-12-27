@@ -11,7 +11,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_QTY, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  AUTO_DEFAULT, autoEodMin, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
   guardProfit, LIVE_MAX_QTY, liveBuys, liveCfg, salePlan,
 } from "./orderDesk";
@@ -265,7 +265,7 @@ function autoFeed(error: string | null): void {
 async function fitLive(occ: string, want: number, prem: number, left: number): Promise<{ n: number; px: number; left: number; why: string | null }> {
   const cash = Math.min(left, spendable(await readBalance("live"))), ask = (await deskQuotes("live", [occ]))[occ]?.ask ?? null;
   const px = Math.max(prem, ask ?? 0), max = cash;
-  let n = Math.min(want, DESK_MAX_QTY, Math.floor(max / (px * 100) + 1e-6)), why: string | null = null;
+  let n = Math.min(want, Math.floor(max / (px * 100) + 1e-6)), why: string | null = null;
   for (let i = 0; n > 0 && i < 4; i++, n--) {
     const r = await previewBuy("live", "SPY", occ, n, null);
     if ("cost" in r && r.cost <= max + 1e-6) return { n, px, left: cash, why: null };
@@ -471,8 +471,8 @@ function deskAct(sym: string, x: DeskAction): Promise<void> {
       } else if (x.a === "arm") {
         if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
         if (!(typeof x.strike === "number" && x.strike > 0 && x.strike < 10000) || !/^\d{4}-\d{2}-\d{2}$/.test(x.expiry) || x.expiry < s.ymd) fail("Geçersiz kontrat");
-        if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > DESK_MAX_QTY) fail(`Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`);
-        if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((q, l) => q + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
+        if (!Number.isInteger(x.qty) || x.qty < 1) fail("Kontrat sayısı en az 1 olmalı");
+        if (!Array.isArray(x.legs) || !x.legs.length || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((q, l) => q + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
         if (!Number.isInteger(x.bar) || x.bar % 300 !== 0 || now < x.bar || now >= x.bar + 300) fail("Erken uyarının 5m mumu kapandı; kurulum yalnız uyarı sürerken yapılır");
         if (!s.rth || s.min >= s.close - 5) fail("Alış emri yalnız seans içinde gönderilir");
         const a = auto();
@@ -547,10 +547,10 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
   if (!(typeof x.strike === "number" && x.strike > 0 && x.strike < 10000) || !/^\d{4}-\d{2}-\d{2}$/.test(x.expiry) || x.expiry < s.ymd) fail("Geçersiz kontrat");
-  if (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > DESK_MAX_QTY) fail(`Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`);
+  if (!Number.isInteger(x.qty) || x.qty < 1) fail("Kontrat sayısı en az 1 olmalı");
   if (x.type !== "limit" && x.type !== "market") fail("Geçersiz emir türü");
   if (x.type === "limit" && !okPrice(x.limit)) fail("Geçersiz limit fiyatı");
-  if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
+  if (!Array.isArray(x.legs) || !x.legs.length || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
   if (!s.rth || s.min >= s.close - 5) fail(s.close < 960 ? "Erken kapanış günü: alış emri yalnız 09:30–12:55 ET arasında gönderilir" : "Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
   if (x.buys && (x.type !== "limit" || !Array.isArray(x.buys) || !x.buys.length || x.buys.length > DESK_MAX_RUNGS || !x.buys.every((r) => Number.isInteger(r?.qty) && r.qty > 0 && (r.limit === null || okPrice(r.limit))) || x.buys.reduce((a, r) => a + r.qty, 0) !== x.qty)) fail("Alış kademeleri kontrat sayısına uymuyor");
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);

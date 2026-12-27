@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
+  AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC, budgetPlan, usesBudget,
   type AccountBalance, type DeskEnv, LIVE_MAX_QTY,
@@ -249,7 +249,7 @@ function BuyForm({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; 
   const cKey = `${seed.side}|${seed.strike}|${seed.expiry}`;
   const limU = limSet?.key === cKey ? limSet.v : null;
   const setLim = (v: number | null) => setLimSet(v == null ? null : { key: cKey, v });
-  const qty = qtyU ?? Math.min(DESK_MAX_QTY, Math.max(1, seed.qty)), limit = limU ?? (ladder ? seed.ask ?? seed.limit : seed.limit); // önerilen limit zaten −%12: kademeli alış canlı satış fiyatından başlar
+  const qty = qtyU ?? Math.max(1, seed.qty), limit = limU ?? (ladder ? seed.ask ?? seed.limit : seed.limit); // önerilen limit zaten −%12: kademeli alış canlı satış fiyatından başlar
   const rows = fitRows(rowsU, qty);
   const buys = buysU ? (buysU.reduce((a, r) => a + r.qty, 0) === qty ? buysU : shareOut(buysU, qty)) : buyLadder(qty);
   const rungs = buys.map((r) => ({ qty: r.qty, limit: rungPrice(r.off, limit) })), rungAvg = rungs.reduce((a, r) => a + r.qty * (r.limit ?? seed.ask ?? limit), 0) / qty;
@@ -271,7 +271,7 @@ function BuyForm({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; 
       <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
         <div>
           <div className="mb-1 text-[12.5px] text-slate-400">Kontrat <span className="text-slate-500">(öneri {seed.qty})</span></div>
-          <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />
+          <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={Infinity} w="w-[52px]" />
         </div>
         <div>
           <div className="mb-1 flex items-center gap-1.5 text-[12.5px]">
@@ -526,7 +526,7 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
   const s = desk.state;
   if (!s?.configured) return null;
   const arm = s.auto.arm ?? null, byBud = s.budget && seed.ask != null && usesBudget(s.auto.cfg) ? budgetPlan(seed.qty, seed.ask, s.budget.left) : null;
-  const qty = qtyU ?? Math.min(DESK_MAX_QTY, Math.max(1, byBud?.n ?? seed.qty));
+  const qty = qtyU ?? Math.max(1, byBud?.n ?? seed.qty);
   const legs = byBud && qty === byBud.n ? byBud.legs : [{ qty, tp: { k: "pct" as const, v: 0.2 } }];
   const pwOk = !!prewarn && prewarn.side === seed.side && nowSec < prewarn.t + 300;
   const bought = trig ? s.tickets.some((t) => t.src === trig.tradeId) : false;
@@ -546,7 +546,7 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />
+          <Num label="Kontrat sayısı" value={qty} onChange={setQty} step={1} min={1} max={Infinity} w="w-[52px]" />
           {pwOk && prewarn && (
             <button type="button" disabled={dis} onClick={() => void desk.act({ a: "arm", side: seed.side, strike: seed.strike, expiry: seed.expiry, qty, legs, bar: prewarn.t })}
               className="rounded-md border-2 border-[#facc15] bg-[#facc15]/25 px-4 py-2 text-[15px] font-extrabold text-white hover:bg-[#facc15]/40 disabled:opacity-40">
@@ -731,7 +731,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             <Field label="Kontrat">
               <button type="button" onClick={() => c.qty != null && setQty(null)} className={pick(c.qty == null)}>Motor önerisi</button>
               <button type="button" onClick={() => c.qty == null && setQty(2)} className={pick(c.qty != null)}>Elle</button>
-              {c.qty != null && <Num label="Otomasyon kontrat sayısı" value={c.qty} onChange={(v) => refit(v, fitRows(c.legs, v))} step={1} min={1} max={DESK_MAX_QTY} w="w-[52px]" />}
+              {c.qty != null && <Num label="Otomasyon kontrat sayısı" value={c.qty} onChange={(v) => refit(v, fitRows(c.legs, v))} step={1} min={1} max={Infinity} w="w-[52px]" />}
             </Field>
             <Field label="Alış emri">{([["Limit", "limit"], ["Kademeli", "ladder"], ["Piyasa", "market"]] as const).map(([t, v]) => <button key={v} type="button" onClick={() => set({ type: v, ...(v === "ladder" ? { buys } : {}) })} className={pick(c.type === v)}>{t}</button>)}</Field>
             {c.type !== "market" && (
@@ -765,7 +765,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             <Sure key={`${a.on}${JSON.stringify(c)}`} disabled={desk.busy} ask={a.on ? "ONAYLA: yeni ayarı uygula" : s.env === "live" ? "ONAYLA: GERÇEK PARAYLA otomasyonu aç" : "ONAYLA: otomasyonu aç"} onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">{a.on ? "Yeni ayarı uygula" : "Otomasyonu aç"}</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && "Adet, tetikte panelde yazan öneridir. "}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}

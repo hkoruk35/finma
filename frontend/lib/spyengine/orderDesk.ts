@@ -100,7 +100,6 @@ export interface Ticket {
   done: boolean;
 }
 
-export const DESK_MAX_QTY = 20;
 /** elle alış düğmesinin kontratı: canlı fiyata en yakın strike */
 export interface QuickPick { strike: number; expiry: string; ask: number | null }
 
@@ -404,7 +403,7 @@ export const buyPreset = (k: BuyPreset, n: number): BuyRow[] => shareOut(PRESETS
 export const buyLadder = (n: number): BuyRow[] => buyPreset("kademe", n);
 export const samePreset = (rows: BuyRow[] | undefined, k: BuyPreset, n: number) => JSON.stringify((rows ?? []).map((r) => [r.qty, r.off])) === JSON.stringify(buyPreset(k, n).map((r) => [r.qty, r.off]));
 const buyRowsOk = (rows: unknown, n: number) => Array.isArray(rows) && rows.length > 0 && rows.length <= DESK_MAX_RUNGS
-  && rows.every((r: BuyRow) => int(r?.qty, 1, DESK_MAX_QTY) && (r.off === null || frac(r.off, 0, 0.5))) && rows.reduce((a: number, r: BuyRow) => a + r.qty, 0) === n;
+  && rows.every((r: BuyRow) => int(r?.qty, 1, Infinity) && (r.off === null || frac(r.off, 0, 0.5))) && rows.reduce((a: number, r: BuyRow) => a + r.qty, 0) === n;
 
 // ── v3.44 otomasyon ──
 export interface AutoCfg {
@@ -449,8 +448,7 @@ export const legsFor = (legs: AutoCfg["legs"], n: number): AutoCfg["legs"] => sh
 export function autoQty(c: AutoCfg, suggested: number | null): { n: number; cut: string | null } {
   if (c.one) return { n: 1, cut: (c.qty ?? suggested ?? 1) > 1 ? `tek kontrat sınırı, ${c.qty != null ? "ayar" : "öneri"} ${c.qty ?? suggested}` : null };
   if (c.qty != null) return { n: c.qty, cut: null };
-  const want = Math.max(1, Math.floor(suggested ?? 1)), n = Math.min(want, DESK_MAX_QTY);
-  return { n, cut: n < want ? `öneri ${want}, ${DESK_MAX_QTY} kontrat sınırı için ${n}` : null };
+  return { n: Math.max(1, Math.floor(suggested ?? 1)), cut: null };
 }
 /**
  * v3.65 (2026-12-22, kullanıcı kuralı) — BÜTÇEYE GÖRE ADET VE KÂR AL.
@@ -471,7 +469,7 @@ export const usesBudget = (c: AutoCfg) => c.budget !== false && c.qty == null &&
 export const budgetLegs = (n: number, suggested: number): { qty: number; tp: Target }[] =>
   shareOut((suggested >= STRONG_MIN ? TP_STRONG : TP_WEAK).slice(0, n).map((v) => ({ qty: 1, tp: { k: "pct" as const, v } })), n);
 export function budgetPlan(suggested: number | null, prem: number, left: number): { n: number; want: number; strong: boolean; legs: { qty: number; tp: Target }[]; cut: string | null } {
-  const want = Math.min(DESK_MAX_QTY, Math.max(1, Math.floor(suggested ?? 1))), one = prem * 100;
+  const want = Math.max(1, Math.floor(suggested ?? 1)), one = prem * 100;
   const byBudget = Math.max(0, Math.floor(left / one + 1e-6)), n = Math.min(want, byBudget);
   return {
     n, want, strong: want >= STRONG_MIN, legs: n > 0 ? budgetLegs(n, want) : [],
@@ -520,12 +518,12 @@ const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as n
 const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
 /** gelen ayarı doğrular; geçersizse hata metni */
 export function autoCfgError(c: AutoCfg | null | undefined): string | null {
-  if (!c || (c.qty !== null && !int(c.qty, 1, DESK_MAX_QTY))) return `Kontrat sayısı 1–${DESK_MAX_QTY} olmalı`;
+  if (!c || (c.qty !== null && !int(c.qty, 1, Infinity))) return "Kontrat sayısı en az 1 olmalı";
   if (c.type !== "limit" && c.type !== "market" && c.type !== "ladder") return "Geçersiz emir türü";
   if (c.type === "ladder" && !buyRowsOk(c.buys, c.qty ?? AUTO_SHARES)) return "Alış kademeleri kontrat sayısına uymuyor";
   if (!frac(c.below, 0, 0.5)) return "Limit, tetik priminin en çok %50 altı olabilir";
   if (!int(c.wait, 1, 30) || (c.after !== "market" && c.after !== "cancel")) return "Geçersiz bekleme ayarı";
-  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, DESK_MAX_QTY) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== (c.qty ?? AUTO_SHARES)) return "Kâr al dağılımı kontrat sayısına uymuyor";
+  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, Infinity) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== (c.qty ?? AUTO_SHARES)) return "Kâr al dağılımı kontrat sayısına uymuyor";
   if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
   return null;
 }

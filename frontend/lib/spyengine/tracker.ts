@@ -216,6 +216,7 @@
  * v3.87 (2026-12-27, kullanıcı talebi) — gerçek hesapta kâr hedefi ve kâr koruma seçenekleri; günde 5 otomatik işlem sınırı kaldırıldı.
  * v3.88 (2026-12-27, kullanıcı kararı) — gerçek hesapta alış başına $5.000 ve 5 açık emir sınırları kaldırıldı.
  * v3.89 (2026-12-27, kullanıcı talebi) — aynı iki sınır Sandbox'tan da kaldırıldı.
+ * v3.90 (2026-12-27, kullanıcı kararı) — Sandbox'ta işlem başına 20 kontrat sınırı kaldırıldı.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -227,7 +228,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.89";
+export const TRACK_VERSION = "3.90";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
