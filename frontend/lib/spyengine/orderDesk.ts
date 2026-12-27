@@ -101,10 +101,6 @@ export interface Ticket {
 }
 
 export const DESK_MAX_QTY = 20;
-export const DESK_MAX_COST = 5000;
-export const DESK_MAX_OPEN = 5;
-/** v3.83 elle eklenenler dahil en çok açık fiş */
-export const DESK_MAX_ALL = 10;
 /** elle alış düğmesinin kontratı: canlı fiyata en yakın strike */
 export interface QuickPick { strike: number; expiry: string; ask: number | null }
 
@@ -450,12 +446,11 @@ export function shareOut<T extends { qty: number }>(legs: T[], n: number): T[] {
 }
 export const legsFor = (legs: AutoCfg["legs"], n: number): AutoCfg["legs"] => shareOut(legs, n);
 /** alınacak adet: motorun önerisi adet ve tutar sınırına sığdırılır; `cut` = kısıldıysa nedeni */
-export function autoQty(c: AutoCfg, suggested: number | null, prem: number | null): { n: number; cut: string | null } {
+export function autoQty(c: AutoCfg, suggested: number | null): { n: number; cut: string | null } {
   if (c.one) return { n: 1, cut: (c.qty ?? suggested ?? 1) > 1 ? `tek kontrat sınırı, ${c.qty != null ? "ayar" : "öneri"} ${c.qty ?? suggested}` : null };
   if (c.qty != null) return { n: c.qty, cut: null };
-  const want = Math.max(1, Math.floor(suggested ?? 1)), byCost = prem ? Math.max(1, Math.floor(DESK_MAX_COST / (prem * 100))) : Infinity;
-  const n = Math.min(want, DESK_MAX_QTY, byCost);
-  return { n, cut: n < want ? `öneri ${want}, ${n === byCost ? `$${DESK_MAX_COST} tutar` : `${DESK_MAX_QTY} kontrat`} sınırı için ${n}` : null };
+  const want = Math.max(1, Math.floor(suggested ?? 1)), n = Math.min(want, DESK_MAX_QTY);
+  return { n, cut: n < want ? `öneri ${want}, ${DESK_MAX_QTY} kontrat sınırı için ${n}` : null };
 }
 /**
  * v3.65 (2026-12-22, kullanıcı kuralı) — BÜTÇEYE GÖRE ADET VE KÂR AL.
@@ -477,10 +472,10 @@ export const budgetLegs = (n: number, suggested: number): { qty: number; tp: Tar
   shareOut((suggested >= STRONG_MIN ? TP_STRONG : TP_WEAK).slice(0, n).map((v) => ({ qty: 1, tp: { k: "pct" as const, v } })), n);
 export function budgetPlan(suggested: number | null, prem: number, left: number): { n: number; want: number; strong: boolean; legs: { qty: number; tp: Target }[]; cut: string | null } {
   const want = Math.min(DESK_MAX_QTY, Math.max(1, Math.floor(suggested ?? 1))), one = prem * 100;
-  const byBudget = Math.max(0, Math.floor(left / one + 1e-6)), n = Math.min(want, byBudget, Math.floor(DESK_MAX_COST / one + 1e-6));
+  const byBudget = Math.max(0, Math.floor(left / one + 1e-6)), n = Math.min(want, byBudget);
   return {
     n, want, strong: want >= STRONG_MIN, legs: n > 0 ? budgetLegs(n, want) : [],
-    cut: n < want ? `öneri ${want}, ${n === byBudget ? `kalan bütçe $${Math.floor(left)}` : `$${DESK_MAX_COST} tutar sınırı`} için ${n}` : null,
+    cut: n < want ? `öneri ${want}, kalan bütçe $${Math.floor(left)} için ${n}` : null,
   };
 }
 /** bütçeden kalan ($): bugünkü alışlar düşülür, satışlar eklenir (nakit hesapta eklenmez), bekleyen alışlar ayrılmış sayılır */

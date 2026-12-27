@@ -11,9 +11,9 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_COST, DESK_MAX_OPEN, DESK_MAX_QTY, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  AUTO_DEFAULT, autoEodMin, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_QTY, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
-  DESK_MAX_ALL, guardProfit, LIVE_MAX_QTY, liveBuys, liveCfg, salePlan,
+  guardProfit, LIVE_MAX_QTY, liveBuys, liveCfg, salePlan,
 } from "./orderDesk";
 import { ticketTrade, type LTrade } from "./ledger";
 import { quickPicks } from "./quickPick";
@@ -65,8 +65,6 @@ export type ChiefHold = (t0: number, side: OptSide) => "wait" | "stop" | null;
 
 function makeDesk(ENV: DeskEnv) {
 const LIVE = ENV === "live";
-/** v3.88 (kullanıcı kararı): gerçek hesapta tutar ve açık emir sayısı sınırı yok; üst sınır hesaptaki para ve seçilen adet */
-const MAX_COST = LIVE ? Infinity : DESK_MAX_COST;
 const KEY = `tradierdesk:${ENV}${process.platform === "linux" ? "" : ":local"}`;
 const mem: Mem = ((G.__orderDesks ??= {})[ENV] ??= { tickets: null, hist: [], chain: Promise.resolve(), syncedAt: 0, error: null });
 /** v3.57: hata sağlık satırına düşer (aynı hata art arda yazılmaz) */
@@ -165,9 +163,7 @@ async function autoStep(t: Ticket, s: ReturnType<typeof session>): Promise<boole
   a.wait = null;
   let why = "";
   if (a.after === "market" && s.rth) {
-    const ask = (await deskQuotes(envOf(t), [t.occ]))[t.occ]?.ask ?? null;
-    if (ask != null && (t.rungs ? (b.avg ?? 0) * b.filled + ask * (t.qty - b.filled) : ask * t.qty) * 100 > MAX_COST) why = `, piyasa tutarı $${MAX_COST} sınırını aşıyor`;
-    else try {
+    try {
       if (t.rungs) for (const r of pend) { await repriceBuy(envOf(t), r.id as string, null); r.limit = null; }
       else { await repriceBuy(envOf(t), b.id as string, null); t.type = "market"; }
       t.log.push({ t: now, text: `${lim} ${min} dakikada dolmadı, piyasadan alınıyor` });
@@ -341,7 +337,7 @@ function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pi
         const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, cost as number, left);
         if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((cost as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
         ({ n, cut } = p);
-      } else ({ n, cut } = autoQty(c, g.contracts, cost));
+      } else ({ n, cut } = autoQty(c, g.contracts));
       const goal = real ? c.goal : null, legs = salePlan(n, goal).map((l) => ({ qty: l.qty, tp: l.tp })); // satış Şefin planı; gerçek hesapta seçiliyse kâr hedefi
       const buys = real ? liveBuys(n, g.prem as number, !!g.whole) : c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
       await open("SPY", {
@@ -504,7 +500,6 @@ function deskAct(sym: string, x: DeskAction): Promise<void> {
             if (isFinal(t.buy.st) || !t.buy.id) fail("Alış emri değiştirilemez durumda");
             if (x.price != null && !okPrice(x.price)) fail("Geçersiz fiyat");
             if (!s.rth) fail("Seans kapalı");
-            if (x.price != null && x.price * t.qty * 100 > DESK_MAX_COST) fail(`Tutar sınırı $${DESK_MAX_COST}`);
             await repriceBuy(envOf(t), t.buy.id as string, x.price);
             t.type = x.price == null ? "market" : "limit";
             if (x.price != null) t.limit = x.price;
@@ -557,14 +552,11 @@ async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Tic
   if (x.type === "limit" && !okPrice(x.limit)) fail("Geçersiz limit fiyatı");
   if (!Array.isArray(x.legs) || !x.legs.length || x.legs.length > DESK_MAX_QTY || !x.legs.every((l) => Number.isInteger(l.qty) && l.qty > 0 && okTarget(l.tp)) || x.legs.reduce((a, l) => a + l.qty, 0) !== x.qty) fail("Kâr al dağılımı kontrat sayısına uymuyor");
   if (!s.rth || s.min >= s.close - 5) fail(s.close < 960 ? "Erken kapanış günü: alış emri yalnız 09:30–12:55 ET arasında gönderilir" : "Alış emri yalnız 09:30–15:55 ET arasında gönderilir");
-  const live = all.filter((t) => !t.done);
-  if (!LIVE && (extra.add ? live.length >= DESK_MAX_ALL : live.filter((t) => !t.add).length >= DESK_MAX_OPEN)) fail(`En çok ${extra.add ? DESK_MAX_ALL : DESK_MAX_OPEN} açık emir olabilir`);
   if (x.buys && (x.type !== "limit" || !Array.isArray(x.buys) || !x.buys.length || x.buys.length > DESK_MAX_RUNGS || !x.buys.every((r) => Number.isInteger(r?.qty) && r.qty > 0 && (r.limit === null || okPrice(r.limit))) || x.buys.reduce((a, r) => a + r.qty, 0) !== x.qty)) fail("Alış kademeleri kontrat sayısına uymuyor");
   const occ = occSymbol(sym, x.expiry, x.side, x.strike);
   const limit = x.type === "limit" ? Math.round((x.limit as number) * 100) / 100 : null;
   const est = limit ?? (await deskQuotes(ENV, [occ]))[occ]?.ask ?? null;
   if (est == null) fail("Kontratın fiyatı okunamadı; limit emir kullan");
-  if ((est as number) * x.qty * 100 > MAX_COST) fail(`Tutar $${Math.round((est as number) * x.qty * 100)}, sınır $${MAX_COST}`);
   if (LIVE && !checked) {
     // GERÇEK PARA: hesaptaki nakit ve Tradier ön kontrolü geçmeden emir yok
     const have = spendable(await readBalance("live")), r = await previewBuy("live", sym, occ, x.qty, limit);

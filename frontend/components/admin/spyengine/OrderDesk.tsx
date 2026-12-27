@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { nyClock, nyParts } from "@/lib/spyengine/core";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import {
-  AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_COST, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
+  AUTO_SHARES, autoText, buyLadder, buyPreset, DESK_MAX_QTY, DESK_MAX_RUNGS, fitRows, offLabel, pendingRungs, rungPrice, samePreset, shareOut, heldOf, capitalOf, isFinal, ladderRows, leftOf, legsFor, realizedOf, soldOf, targetLabel, tpPrice,
   type AutoCfg, type BuyPreset, type BuyRow, type DeskAction, type DeskState, type Leg, type Target, type Ticket,
   ARM_GRACE_SEC, budgetPlan, usesBudget,
   type AccountBalance, type DeskEnv, LIVE_MAX_QTY,
@@ -301,10 +301,10 @@ function BuyForm({ desk, seed, sample, block }: { desk: Desk; seed: TicketSeed; 
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
-        <Sure key={`${cKey}|${qty}|${market ? "m" : limit}|${ladder ? JSON.stringify(rungs) : ""}|${JSON.stringify(rows)}`} disabled={!!why || desk.busy || cost > DESK_MAX_COST} onGo={() => void go()} ask={`ONAYLA${s.env === "live" ? " (GERÇEK PARA)" : ""}: ${qty} kontrat ${market ? "piyasadan" : ladder ? `${rungs.length} kademede` : `$${f2(limit)} limit`} al`} cls={s.env === "live" ? "border-rose-300 bg-rose-600/50 text-white hover:bg-rose-600/70" : "border-violet-300 bg-violet-500/30 text-white hover:bg-violet-500/45"}>
+        <Sure key={`${cKey}|${qty}|${market ? "m" : limit}|${ladder ? JSON.stringify(rungs) : ""}|${JSON.stringify(rows)}`} disabled={!!why || desk.busy} onGo={() => void go()} ask={`ONAYLA${s.env === "live" ? " (GERÇEK PARA)" : ""}: ${qty} kontrat ${market ? "piyasadan" : ladder ? `${rungs.length} kademede` : `$${f2(limit)} limit`} al`} cls={s.env === "live" ? "border-rose-300 bg-rose-600/50 text-white hover:bg-rose-600/70" : "border-violet-300 bg-violet-500/30 text-white hover:bg-violet-500/45"}>
           {desk.busy ? "Gönderiliyor…" : s.env === "live" ? "GERÇEK PARAYLA AL" : "SANDBOX'TA AL"}
         </Sure>
-        <span className="text-[12.5px] text-slate-400">Toplam <b className="font-mono text-slate-100">${Math.round(cost).toLocaleString("en-US")}</b>{cost > DESK_MAX_COST && <b className="text-rose-300"> · sınır ${DESK_MAX_COST.toLocaleString("en-US")}</b>}</span>
+        <span className="text-[12.5px] text-slate-400">Toplam <b className="font-mono text-slate-100">${Math.round(cost).toLocaleString("en-US")}</b></span>
         {why && <span className="text-[12.5px] font-semibold text-amber-200">{why}</span>}
         {desk.msg ? <span className="text-[12.5px] font-semibold text-rose-300">{desk.msg}</span> : sent && <span className="text-[12.5px] text-emerald-300">{sent}</span>}
       </div>
@@ -532,8 +532,8 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
   const bought = trig ? s.tickets.some((t) => t.src === trig.tradeId) : false;
   const nowOk = !!trig && !bought && nowSec - trig.t0 < 120 && !arm;
   if (!arm && !pwOk && !nowOk) return null;
-  const cost = (seed.ask ?? 0) * qty * 100, over = seed.ask != null && cost > DESK_MAX_COST;
-  const dis = desk.busy || !!block || over;
+  const cost = (seed.ask ?? 0) * qty * 100;
+  const dis = desk.busy || !!block;
   const name = (c: { side: OptSide; strike: number; expiry: string }) => nameOf(c);
   return (
     <div className={`flex flex-col gap-2 rounded-md border-2 px-3 py-2.5 ${arm ? "border-emerald-400 bg-emerald-500/15" : "animate-pulse border-[#facc15] bg-[#facc15]/10"}`}>
@@ -566,7 +566,6 @@ export function ArmCard({ desk, seed, prewarn, trig, nowSec, block }: {
       <div className="text-[11.5px] leading-snug text-slate-400">
         {s.env === "live" && <b className="text-rose-300">GERÇEK PARA. </b>}Tek dokunuş, onay sorulmaz. Kâr al {legs.map((l) => `${l.qty}× ${targetLabel(l.tp)}`).join(", ")}, stop yok;{byBud && byBud.n < 1 && <b className="text-amber-200"> Kalan bütçe (${Math.floor(s.budget?.left ?? 0)}) bir kontrata yetmiyor.</b>} alındıktan sonra Emirlerim&apos;de değiştirilebilir. Elle alınan emir gibi yönetilir: 15:50&apos;de kendiliğinden satılmaz.
         {s.auto.on && " Otomasyon açık: kurulum varsa o tetikte otomasyon yerine bu kontrat ve adet alınır."}
-        {over && <b className="text-rose-300"> Tutar ${DESK_MAX_COST.toLocaleString("en-US")} sınırını aşıyor.</b>}
         {block && <b className="text-amber-200"> {block}</b>}
         {desk.msg && <b className="text-rose-300"> {desk.msg}</b>}
       </div>
@@ -766,7 +765,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
             <Sure key={`${a.on}${JSON.stringify(c)}`} disabled={desk.busy} ask={a.on ? "ONAYLA: yeni ayarı uygula" : s.env === "live" ? "ONAYLA: GERÇEK PARAYLA otomasyonu aç" : "ONAYLA: otomasyonu aç"} onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">{a.on ? "Yeni ayarı uygula" : "Otomasyonu aç"}</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat ve $${DESK_MAX_COST.toLocaleString("en-US")}). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && `Adet, tetikte panelde yazan öneridir (en çok ${DESK_MAX_QTY} kontrat). `}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}
