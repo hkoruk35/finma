@@ -1,41 +1,17 @@
 {
-  "generated_at": "2026-12-25T17:04:35.734094-05:00",
+  "generated_at": "2026-12-28T14:03:33.587546-05:00",
   "picks": [
-    {
-      "ticker": "ANF",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-24",
-      "score": 34.5
-    },
-    {
-      "ticker": "TPR",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-25",
-      "score": 37.5
-    },
     {
       "ticker": "WING",
       "sector": "Consumer Cyclical",
-      "date_added": "2026-12-25",
-      "score": 37.5
+      "date_added": "2026-12-28",
+      "score": 29.5
     },
     {
-      "ticker": "ANET",
-      "sector": "Technology",
-      "date_added": "2026-12-25",
-      "score": 36.0
-    },
-    {
-      "ticker": "BBIO",
+      "ticker": "SYRE",
       "sector": "Healthcare",
-      "date_added": "2026-12-25",
-      "score": 34.0
-    },
-    {
-      "ticker": "FTNT",
-      "sector": "Technology",
-      "date_added": "2026-12-25",
-      "score": 26.5
+      "date_added": "2026-12-28",
+      "score": 26.0
     }
   ]
 }

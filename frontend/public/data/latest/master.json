@@ -1,29 +1,29 @@
 {
-  "date": "2026-12-25",
-  "generated_at": "2026-12-25T17:04:35.108138-05:00",
+  "date": "2026-12-28",
+  "generated_at": "2026-12-28T14:03:32.285142-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 37,
+  "active_scores_count": 20,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "DINO",
-        "FDX",
-        "RAL",
-        "DPC",
-        "DAL",
-        "GEN",
-        "PYPL",
-        "DHR",
-        "GXO",
-        "NTAP"
+        "DT",
+        "DPZ",
+        "WST",
+        "TKO",
+        "TRGP",
+        "MOH",
+        "CLF",
+        "HPQ",
+        "RGEN",
+        "GEN"
       ]
     },
     "breakout": {
       "count": 1,
       "tickers": [
-        "DPC"
+        "TPR"
       ]
     },
     "value": {
@@ -45,42 +45,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "DINO",
-      "score": 64.0,
+      "ticker": "DT",
+      "score": 63.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "FDX",
-      "score": 57.0,
+      "ticker": "DPZ",
+      "score": 58.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "RAL",
-      "score": 54.0,
+      "ticker": "WST",
+      "score": 58.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 738.64,
-      "change_pct": -0.21
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 678.05,
-      "change_pct": -0.41
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 504.31,
-      "change_pct": -0.04
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 15.56,
-      "change_pct": 0.0
-    },
-    "RUSSELL2000": {
-      "value": 267.265,
-      "change_pct": -0.3
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-28T15:30:10.540879-05:00"
+  }
 }
