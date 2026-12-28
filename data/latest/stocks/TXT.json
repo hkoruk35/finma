@@ -1,0 +1,89 @@
+{
+  "ticker": "TXT",
+  "company": "Textron Inc.",
+  "date": "2026-12-28",
+  "generated_at": "2026-12-28T20:56:57.297Z",
+  "sector": "Industrials",
+  "industry": "Aerospace & Defense",
+  "price": {
+    "current": 82.31999969482422,
+    "open": 82.81999969482422,
+    "high": 83.12000274658203,
+    "low": 82.16500091552734,
+    "prev_close": 82.41000366210938,
+    "change_pct": -0.10921485655331727,
+    "change_pct_1w": 4.652931429340714,
+    "change_pct_1m": 1.9695234383439009,
+    "change_pct_1y": -8.756374882497854,
+    "volume": 765353,
+    "avg_volume_30d": 67669853
+  },
+  "scores": {
+    "master_score": 68,
+    "technical_score": 70,
+    "fundamental_score": 56.6,
+    "momentum_score": 71,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 54.45093860081682,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 81.09587074624007,
+    "ema_50": 81.30180723251013,
+    "ema_200": 84.7013242853346,
+    "ema_stack_bullish": false,
+    "bb_upper": 86.43599967956543,
+    "bb_middle": 82.31999969482422,
+    "bb_lower": 78.20399971008301,
+    "bb_width": 10,
+    "atr": 1.66,
+    "atr_pct": 2.02,
+    "rvol": 0.5270163362110452,
+    "52w_high": 101.56999969482422,
+    "52w_low": 71.87000274658203
+  },
+  "fundamental": {
+    "pe_ratio": 14.805756,
+    "pb_ratio": 1.718688,
+    "gross_margin": 0.1753,
+    "operating_margin": 0.08344,
+    "net_margin": 0.062989995,
+    "market_cap": 13945007104,
+    "revenue_growth_ttm": 0.041,
+    "fcf_yield": 0.054248804777087906,
+    "institutional_ownership_pct": 0.93964,
+    "dividend_rate": 0.08,
+    "dividend_yield": 0.001
+  },
+  "scores_detail": {
+    "entry_range_low": 80.69,
+    "entry_range_high": 82.49,
+    "target_range_low": 85.67,
+    "target_range_high": 93.82,
+    "target_1": 85.67,
+    "target_2": 89.9,
+    "target_3": 93.82,
+    "stop_loss": 78.2,
+    "risk_reward_ratio": 2.46,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $80.69 – $82.49 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $83.12 direnci veya $80.35 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $78.20 olarak belirlenmiştir. Fiyatın EMA20 ($81.10) veya günlük VWAP ($82.40) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($81.30) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($82.40) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.5x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 54 ile dengeli/nötr bir görünümde."
+  }
+}
