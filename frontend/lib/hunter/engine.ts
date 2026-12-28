@@ -135,11 +135,12 @@ export function pmPush(rth: Bar[], d: 1 | -1): string | null {
   return null;
 }
 
-export interface Trigger { ok: boolean; text: string; rvol: number | null; /** tetik mumunun ters ucu: burası aşılırsa giriş yanlıştı */ stopPx: number | null }
+export interface Trigger { ok: boolean; text: string; rvol: number | null; /** tetik mumunun ters ucu: burası aşılırsa giriş yanlıştı */ stopPx: number | null; /** 12:00 sonrası momentum eksikse sebebi (yalnız ekran yazısı) */ push?: string | null }
 /** Son kapanan 1m mum tetik mi. Eksik olan ilk koşul yazıyla döner. */
 export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   const d = r.d, rth = m1c.filter(isRthBar).slice(-600), day = todayOf(m1c.slice(-900), now), b = day.at(-1), p = rth.at(-2);
-  const no = (text: string, rvol: number | null = null): Trigger => ({ ok: false, text, rvol, stopPx: null });
+  const push = d && b && nyParts(b.time).minutes + 1 >= RULES.pmFrom ? pmPush(m1c.filter(isRthBar), d) : null;
+  const no = (text: string, rvol: number | null = null): Trigger => ({ ok: false, text, rvol, stopPx: null, push });
   if (!d) return no(r.regime === "YATAY" ? "yatay piyasa: işlem aranmıyor" : "EMA ve VWAP aynı yönü göstermiyor");
   if (!b || !p || day.length < 5 || r.vwap == null || !r.atr1 || !r.atr5) return no("1m mum bekleniyor");
   const c1 = m1c.slice(-150).map((x) => x.close), e8 = ema(c1, 8).at(-1) ?? null, e20 = ema(c1, 20).at(-1) ?? null, above = d === 1;
@@ -156,8 +157,7 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
     for (let k = 1; k <= 12 && prev.length < 5; k++) { const v = at.get(nyDateTimeToEpoch(nyParts(b.time - k * 86400).ymd, mins)); if (v) prev.push(v); }
     const base = mean(prev), rt = base > 0 ? (b.volume || 0) / base : 0;
     if (rt < RULES.volPm) return no(base > 0 ? `12:00 sonrası hacim bu saatin normaline göre ${f2(rt)}×, en az ${f2(RULES.volPm)}× gerekli` : "bu saatin geçmiş hacmi yok", rvol);
-    const weak = pmPush(m1c.filter(isRthBar), d);
-    if (weak) return no(weak, rvol);
+    if (push) return no(push, rvol);
   }
   const how = "önceki mum kırıldı";
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };

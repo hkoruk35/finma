@@ -26,6 +26,8 @@ export function chiefOf(x: { on: boolean; gate: string | null; dir: DirRead | nu
   if (x.gate === "seans kapalı") return say("KAPALI", "Seans kapalı. Seans açılınca kendiliğinden okur.");
   const why = x.gate ?? (x.trig && !x.trig.ok ? x.trig.text : null);
   if (!x.dir || !x.trig) return say("BEKLE", "İlk 1m kapanışı bekleniyor.");
+  // 12:00 sonrası momentum yoksa tek mumla alış gelmez: HAZIR denmez
+  if (!x.gate && side && x.trig.push) return say("BEKLE", `${side} yönü. ${x.trig.push.replace("12:00 sonrası momentum yok", "Momentum bekleniyor")}.`);
   if (why) return say(side ? "HAZIR" : "BEKLE", `${side ? `${side} yönü. ` : ""}${cap(why)}.`);
   return x.on ? say("AL", `${side} al · ${x.trig.text} · hedef +%${Math.round(x.dir.tp * 100)}`) : say("HAZIR", `${side} tetiği var (${x.trig.text}). Otomasyon kapalı: almak için düğmeye bas.`);
 }
