@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T03:00:02.453777-05:00",
+  "generated_at": "2026-12-28T03:00:02.854562-05:00",
   "scan_mode": "intraday",
-  "scan_duration_s": 5.9,
+  "scan_duration_s": 6.9,
   "total_scanned": 2,
   "layer1_passed": 2,
   "final_picks": 2,
@@ -23,7 +23,7 @@
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1798185608.3032317
+        "ts": 1798444809.7279055
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",
@@ -78,7 +78,7 @@
         "catalyst_score": 5,
         "headline": "",
         "confidence": "low",
-        "ts": 1798185608.1420512
+        "ts": 1798444809.7027123
       },
       "gap_fill": {
         "fill_risk": "Bilinmiyor",

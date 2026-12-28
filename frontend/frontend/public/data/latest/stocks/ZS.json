@@ -1,8 +1,8 @@
 {
   "ticker": "ZS",
   "company": "Zscaler, Inc.",
-  "date": "2026-12-24",
-  "generated_at": "2026-12-24T22:14:27.562Z",
+  "date": "2026-12-28",
+  "generated_at": "2026-12-28T02:22:23.937Z",
   "sector": "Technology",
   "industry": "Software - Infrastructure",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 7.627090657213416,
     "change_pct_1m": 12.18699166699099,
     "change_pct_1y": 26.054009466031452,
-    "volume": 558594,
-    "avg_volume_30d": 97480994
+    "volume": 559800,
+    "avg_volume_30d": 97482200
   },
   "scores": {
     "master_score": 77,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 14.33,
     "atr_pct": 4.95,
-    "rvol": 0.48159504815882365,
+    "rvol": 0.4816633190469645,
     "52w_high": 309.5799865722656,
     "52w_low": 114.625
   },
@@ -60,7 +60,7 @@
     "market_cap": 47502131200,
     "revenue_growth_ttm": 0.205,
     "fcf_yield": 0.022679399445555824,
-    "institutional_ownership_pct": 0.54464,
+    "institutional_ownership_pct": 0.54538,
     "dividend_rate": 0,
     "dividend_yield": 0
   },
