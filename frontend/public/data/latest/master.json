@@ -1,8 +1,8 @@
 {
   "date": "2026-12-28",
-  "generated_at": "2026-12-28T14:03:32.285142-05:00",
+  "generated_at": "2026-12-28T17:01:59.520781-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 20,
+  "active_scores_count": 26,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
@@ -46,7 +46,7 @@
   "top_3_overall": [
     {
       "ticker": "DT",
-      "score": 63.0,
+      "score": 64.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
