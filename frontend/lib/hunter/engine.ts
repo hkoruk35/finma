@@ -5,7 +5,7 @@
  * v1.4 (kullanıcı tarifi, SPY + ATM): 5m grafik yönü ve günün tarzını, 1m grafik girişi, opsiyon primi çıkışı belirler.
  *  1. Rejim    : TREND (altı koşulun hepsi) hedef +%20 · NORMAL hedef +%10 · YATAY işlem yok. Yalnız kapanmış 5m mumlar.
  *  2. Giriş    : kapanan 1m mum: EMA8/EMA20 ve VWAP yönünde, güçlü gövde, hacim, önceki mumun ucunu kapanışla kırma.
- *                12:00 sonrası hacim ≥ 1,5×.
+ *                12:00 sonrası hacim ≥ 1,5× ve son 5 dk momentumu (v2.5, pmPush).
  *  3. Kontrat  : ATM, prim ≥ $0,50. Bugünün vadesi ucuzsa bir sonraki vadenin ATM'si. Yalnız SPY.
  *  4. Çıkış    : hedef / −%20 / en çok 5 dk; 30 saniyede bir yanlış giriş ve momentum kontrolü.
  *  5. Fren     : kapanıştan sonra bir 1m mum kapanışı beklenir; art arda 2 zararda otomasyon durur (elle al/sat açık kalır).
@@ -22,13 +22,18 @@
  *  Dönüşler tek başına 26 seansta, temkinli mum yolu ve +%10 hedefle: 57 işlem, %70, +$223; 17 komşu ayarın hepsi artıda. Fren olmadan katkı küçük ($393 → $434).
  *  Reddedilen (tek başına zararda): uçtaki ilk ters mum, iğne, seviye süpürme, hacimli hızlanma mumu, EMA20/VWAP geri alma, sahte kırılım; 5m karşılıkları da
  *  207 seansta zararda. +%30/+%50 beklemek ve 15–20 dk taşımak da kazancı düşürdü.
+ *
+ * v2.5 (2026-12-28, kullanıcı: "12'den sonra momentum şartı olmalı, hacimsiz işlem açılmamalı, 0DTE hızla değer kaybeder"): 12:00 sonrası her otomatik girişte
+ *  (dönüş dahil) son 5 dk toplam hacmi bu saatin normalinin ≥ 1,2 katı ve fiyat işlem yönünde ≥ 1 ATR (5 dk) gitmiş olmalı (pmPush). Tek mumluk hacim yetmez.
+ *  Ölçüm (18 seans, model prim, 2 zarar freniyle): 12:00 sonrası 33 işlem $22 → 6 işlem $40; toplam 120 işlem $545 → 93 işlem $564. Kazanç farkı küçük, asıl etki
+ *  işlem elemek; komşu ayarlar $484–546. 12:00 sonrası hiç işlem açmamak $523.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.4";
-export const HUNTER_VERSION_DATE = "2026-12-26";
+export const HUNTER_VERSION = "2.5";
+export const HUNTER_VERSION_DATE = "2026-12-28";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
@@ -39,6 +44,8 @@ export const RULES = {
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
   /** öğleden sonra: hem son 20 muma hem aynı dakikanın önceki günlerine göre hacim */
   pmFrom: 720, volPm: 1.5,
+  /** 12:00 sonrası momentum: son 5 dk hacmi (bu saatin normaline göre) ve yönde gidiş (5 dk ATR katı) */
+  push: { vol: 1.2, move: 1 },
   /** DÖNÜŞ: hedef, süre, bayatlama · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
   turn: { tp: 0.2, holdMin: 10, staleSec: 180, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
@@ -111,6 +118,23 @@ export function readDir(m1c: Bar[], now: number): DirRead {
   return { d: regime === "YATAY" ? 0 : dir, regime, tp: regime === "TREND" ? RULES.tpTrend : RULES.tpNormal, vwap, px, atr1, atr5, cross, checks };
 }
 
+/** 12:00 sonrası momentum şartı: son 5 kapanmış 1m mum. Eksikse sebebi, tamamsa null. rth: seans içi 1m mumlar */
+export function pmPush(rth: Bar[], d: 1 | -1): string | null {
+  const z = rth.at(-1), w = rth.slice(-75);
+  if (!z || w.length < 75) return "12:00 sonrası momentum ölçülemedi";
+  const at = new Map(rth.slice(-3600).map((b) => [b.time, b.volume || 0] as const));
+  const v5 = (t: number) => { let v = 0; for (let k = 0; k < 5; k++) { const x = at.get(t - 60 * k); if (x == null) return null; v += x; } return v; };
+  const mins = nyParts(z.time).minutes, prev: number[] = [];
+  for (let k = 1; k <= 12 && prev.length < 5; k++) { const v = v5(nyDateTimeToEpoch(nyParts(z.time - k * 86400).ymd, mins)); if (v) prev.push(v); }
+  const base = mean(prev), rv = base > 0 ? (v5(z.time) ?? 0) / base : 0;
+  const rng: number[] = [];
+  for (let k = w.length; k >= 5 && rng.length < 14; k -= 5) { const g = w.slice(k - 5, k); rng.push(Math.max(...g.map((b) => b.high)) - Math.min(...g.map((b) => b.low))); }
+  const a = mean(rng), mv = a > 0 ? ((z.close - w[w.length - 6].close) * d) / a : 0, P = RULES.push;
+  if (rv < P.vol) return `12:00 sonrası momentum yok: son 5 dk hacmi bu saatin normalinin ${f2(rv)} katı, en az ${f2(P.vol)} gerekli`;
+  if (mv < P.move) return `12:00 sonrası momentum yok: son 5 dk hareketi yönde ${f2(mv)} ATR, en az ${f2(P.move)} gerekli`;
+  return null;
+}
+
 export interface Trigger { ok: boolean; text: string; rvol: number | null; /** tetik mumunun ters ucu: burası aşılırsa giriş yanlıştı */ stopPx: number | null }
 /** Son kapanan 1m mum tetik mi. Eksik olan ilk koşul yazıyla döner. */
 export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
@@ -132,6 +156,8 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
     for (let k = 1; k <= 12 && prev.length < 5; k++) { const v = at.get(nyDateTimeToEpoch(nyParts(b.time - k * 86400).ymd, mins)); if (v) prev.push(v); }
     const base = mean(prev), rt = base > 0 ? (b.volume || 0) / base : 0;
     if (rt < RULES.volPm) return no(base > 0 ? `12:00 sonrası hacim bu saatin normaline göre ${f2(rt)}×, en az ${f2(RULES.volPm)}× gerekli` : "bu saatin geçmiş hacmi yok", rvol);
+    const weak = pmPush(m1c.filter(isRthBar), d);
+    if (weak) return no(weak, rvol);
   }
   const how = "önceki mum kırıldı";
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
@@ -162,7 +188,7 @@ export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
     const ymd = nyParts(z.time).ymd, mins = nyParts(z.time).minutes, prev = [...new Set(rth.slice(-2800).map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
     const at = new Map(rth.slice(-2800).map((b) => [b.time, b.volume || 0] as const));
     const base = mean(prev.map((y) => mean([-2, -1, 0, 1, 2].map((k) => at.get(nyDateTimeToEpoch(y, mins + k))).filter((v): v is number => v != null))).filter((v) => v > 0)), rv = base > 0 ? (z.volume || 0) / base : 0;
-    if (rv < T.vol) continue;
+    if (rv < T.vol || (mins + 1 >= RULES.pmFrom && pmPush(rth, d))) continue;
     const ext = Math.abs(L);
     return {
       dir: { ...r, d, regime: "DÖNÜŞ", tp: T.tp },
