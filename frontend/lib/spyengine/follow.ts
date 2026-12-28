@@ -116,13 +116,13 @@ export function readEntry(m1: Bar[], side: OptSide, now: number, vixMove: number
 }
 
 const vixText = (e: EntryRead | null | undefined) => (e?.vix == null ? "VIX ölçülemedi" : Math.abs(e.vix) < 0.05 ? "VIX yatay" : `VIX ${e.vix > 0 ? "+" : "−"}%${Math.abs(e.vix).toFixed(1).replace(".", ",")}`);
-/** alışı durduran sebep; yoksa null. Okuma gelmediyse durdurmaz */
-export function gateOf(e: EntryRead | null | undefined, side: OptSide): string | null {
-  const why = [e?.m15 === false ? "15m yön bozuldu" : "", e?.vix != null && e.vix * (side === "CALL" ? 1 : -1) >= FOLLOW_CFG.vixPct ? `${vixText(e)}, işleme karşı` : ""].filter(Boolean);
+/** alışı durduran sebep; yoksa null. Okuma gelmediyse durdurmaz · rev: dipten/tepeden dönüş alımı (T5_REV) — 15m yönü henüz dönmemiştir, aranmaz */
+export function gateOf(e: EntryRead | null | undefined, side: OptSide, rev = false): string | null {
+  const why = [e?.m15 === false && !rev ? "15m yön bozuldu" : "", e?.vix != null && e.vix * (side === "CALL" ? 1 : -1) >= FOLLOW_CFG.vixPct ? `${vixText(e)}, işleme karşı` : ""].filter(Boolean);
   return why.length ? why.join(" · ") : null;
 }
 /** alış anı özeti: "15m yön korunuyor · VIX −%0,4" */
-const okText = (e: EntryRead | null | undefined) => `${e?.m15 == null ? "15m okunamadı" : "15m yön korunuyor"} · ${vixText(e)}`;
+const okText = (e: EntryRead | null | undefined) => `${e?.m15 === false ? "dönüş alımı, 15m beklenmez" : e?.m15 == null ? "15m okunamadı" : "15m yön korunuyor"} · ${vixText(e)}`;
 
 /** brk: 1m mum bunun ötesinde kapanınca bölge kırılmış sayılır */
 export interface StrongZone extends Zone { brk: number }
@@ -167,6 +167,7 @@ export interface Follow {
   say: string; events: FollowEvent[];
   /** v3.84 yalnız simülasyon (simDesk.ts): bu kazançta hepsi satılır (null = Şef'in kademeleri) */ tp?: number | null;
   /** açık kâr koruma basamakları (FOLLOW_CFG.lock'un ilk sayıları); boş = kapalı */ lock?: readonly number[]; /** görülen en iyi kazanç ve anı (kâr koruma için) */ pk?: number; pkAt?: number;
+  /** dipten/tepeden dönüş alımı (T5_REV) */ rev?: boolean;
   /** motorun önerdiği adet */ mq?: number; /** elle alındı */ manual?: boolean;
   /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
   /** alış anındaki piyasa nabzı (pulseStore.ts): yalnız bilgi */ pulse?: { v: "DESTEKLİYOR" | "KARIŞIK" | "TERS"; text: string } | null;
@@ -175,7 +176,7 @@ export interface Follow {
 const usd = (v: number) => `$${v.toFixed(2).replace(".", ",")}`;
 export const fmtPct = (v: number) => `${v >= 0 ? "+" : "−"}%${Math.abs(Math.round(v * 100))}`;
 
-export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty" | "trigAt" | "src" | "close">): Follow =>
+export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty" | "trigAt" | "src" | "close" | "rev">): Follow =>
   ({ ...x, trig: null, phase: "BEKLE", low: null, lowAt: null, dip: false, prev: null, buy: null, rungs: null, sells: [], targets: null, hi: 0, lo: 0, out: null, checkAt: 0, say: "", events: [] });
 
 export interface FollowTick { /** alış anı okuması */ entry?: EntryRead | null; t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu ya da motorun işlemi bitirdiği an */ endAt: number; /** son KAPANAN 1m mumun kapanışı */ c1?: number | null; /** şu an yönün önündeki güçlü bölge */ ahead?: StrongZone | null }
@@ -249,7 +250,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }
     if (!due) return null;
     f.checkAt += Math.floor((k.t - f.checkAt) / C.checkSec) * C.checkSec;
-    const z = f.zone as StrongZone, e = z.brk, gate = gateOf(k.entry, f.side), left = C.breakSec - (k.t - f.trigAt);
+    const z = f.zone as StrongZone, e = z.brk, gate = gateOf(k.entry, f.side, f.rev), left = C.breakSec - (k.t - f.trigAt);
     if (k.c1 != null && k.under != null && (k.c1 - e) * d > 0 && (k.under - e) * d > 0) {
       if (k.ask > f.trig * (1 + C.chasePct)) {
         const why = `Bölge kırıldı ama prim ${usd(k.ask)}, tetiktekinin (${usd(f.trig)}) iki katından pahalı: kovalanmadı`;
@@ -269,7 +270,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
   }
 
   if (f.phase === "BEKLE") {
-    const d = f.side === "CALL" ? 1 : -1, green = d > 0 ? "yeşil" : "kırmızı", age = k.t - f.trigAt, gate = gateOf(k.entry, f.side);
+    const d = f.side === "CALL" ? 1 : -1, green = d > 0 ? "yeşil" : "kırmızı", age = k.t - f.trigAt, gate = gateOf(k.entry, f.side, f.rev);
     if (f.trig == null) {
       f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt;
       return ev("BEKLE", k.ask, `Tetik geldi. Hemen alma: 1m ${green} kapanış ya da %${C.dipPct * 100} geri çekilme bekleniyor (en çok ${C.waitSec / 60} dk) · ${gate ?? okText(k.entry)}`);
@@ -311,7 +312,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
 
   const buy = f.buy as NonNullable<Follow["buy"]>, sells = (f.sells ??= []);
   // bekleyen alış kademeleri: fiyat inince limitten, süre dolunca piyasadan
-  const gate = gateOf(k.entry, f.side), wait = f.phase === "TUT" ? (f.rungs ?? []).filter((r) => r.at == null) : []; // satış başlayınca alış biter
+  const gate = gateOf(k.entry, f.side, f.rev), wait = f.phase === "TUT" ? (f.rungs ?? []).filter((r) => r.at == null) : []; // satış başlayınca alış biter
   if (wait.length && !gate && k.t < k.endAt) {
     const late = k.t - buy.t >= C.rungSec, hit = wait.filter((r) => late || k.ask <= r.limit);
     if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }

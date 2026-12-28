@@ -84,7 +84,7 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
-    const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry });
+    const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) });
     M.items.push(by ? passOpen(n, by, now) : n);
     if (cfg) {
       const s = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
@@ -207,7 +207,7 @@ export function chiefNow(date: string, now = sec()): { items: readonly Follow[];
 /** v3.82 gerçek hesap: Şef bu işlemde kalan alışı durdurdu mu (15m/VIX bozuk → "wait") ya da bitirdi mi ("stop") */
 export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
   const f = M.items.find((x) => x.trigAt === t0 && x.side === side);
-  return !f ? null : f.phase !== "TUT" ? "stop" : gateOf(M.entry[side], side) ? "wait" : null;
+  return !f ? null : f.phase !== "TUT" ? "stop" : gateOf(M.entry[side], side, f.rev) ? "wait" : null;
 }
 
 const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };

@@ -26,7 +26,7 @@ export const FEAT_KEYS: FeatKey[] = ["side", "tag", "tod", "bias", "gap", "vol",
 
 export const FEAT_TEXT: Record<FeatKey, Record<string, string>> = {
   side: { CALL: "CALL", PUT: "PUT" },
-  tag: { T5_TREND: "yeni hiza tetiği", T5_PB: "geri çekilme tetiği", T5_BRK: "sıçrama kırılımı", T5_X8: "EMA8×VWAP tetiği" },
+  tag: { T5_TREND: "yeni hiza tetiği", T5_PB: "geri çekilme tetiği", T5_BRK: "sıçrama kırılımı", T5_X8: "EMA8×VWAP tetiği", T5_REV: "dönüş tetiği" },
   tod: { A: "09:45–10:30", B: "10:30–12:00", C: "12:00–13:30", D: "13:30–15:00" },
   bias: { WITH: "seans öncesi eğilim yönünde", AGAINST: "seans öncesi eğilime ters", N: "eğilim nötr" },
   gap: { WITH: "gap yönünde", AGAINST: "gap'e ters", FLAT: "gapsiz gün" },
