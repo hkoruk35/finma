@@ -1,17 +1,47 @@
 {
-  "generated_at": "2026-12-28T14:03:33.587546-05:00",
+  "generated_at": "2026-12-28T17:01:59.816423-05:00",
   "picks": [
     {
-      "ticker": "WING",
-      "sector": "Consumer Cyclical",
+      "ticker": "CLF",
+      "sector": "Basic Materials",
       "date_added": "2026-12-28",
-      "score": 29.5
+      "score": 52.0
     },
     {
-      "ticker": "SYRE",
+      "ticker": "ICLR",
       "sector": "Healthcare",
       "date_added": "2026-12-28",
-      "score": 26.0
+      "score": 50.5
+    },
+    {
+      "ticker": "CPAY",
+      "sector": "Technology",
+      "date_added": "2026-12-28",
+      "score": 50.0
+    },
+    {
+      "ticker": "CMG",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-28",
+      "score": 44.5
+    },
+    {
+      "ticker": "VMC",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-28",
+      "score": 41.5
+    },
+    {
+      "ticker": "RHP",
+      "sector": "Real Estate",
+      "date_added": "2026-12-28",
+      "score": 41.5
+    },
+    {
+      "ticker": "QLYS",
+      "sector": "Technology",
+      "date_added": "2026-12-28",
+      "score": 39.5
     }
   ]
 }
