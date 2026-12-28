@@ -218,7 +218,9 @@
  * v3.89 (2026-12-27, kullanıcı talebi) — aynı iki sınır Sandbox'tan da kaldırıldı.
  * v3.90 (2026-12-27, kullanıcı kararı) — Sandbox'ta işlem başına 20 kontrat sınırı kaldırıldı.
  * v3.91 (2026-12-28, kullanıcı kuralı) — YALNIZ SPY, 29 Ara'dan: gap kapısı 10:30'da kalkar; öncesinde dönüş alımı ve hacimli kırılım (VWAP kırılımı dahil)
- *     kapıya takılmaz · DÖNÜŞ ALIMI (T5_REV) 09:45–10:30: günün yeni ucundan dönen yutan 5m mum, 15m beklenmez (ölçüm: engines.ts REV).
+ *     kapıya takılmaz · DÖNÜŞ ALIMI (T5_REV) 09:45–10:30: günün yeni ucundan dönen, hacimli (RVOL ≥ 1 ya da yuttuğu mumdan yüksek) yutan 5m mum +
+ *     en çok 2 mum içinde VWAP/EMA8'i geçen 5m kapanış; 15m beklenmez · UZAK TETİK: 10:30'a kadar fiyat VWAP'tan ≥ 1 ATR5 uzak ve RVOL < 0,8 ise
+ *     hemen girilmez, sonraki 5m kapanış yönü sürdürmeli (28 Ara 09:45 PUT) — ölçüm: engines.ts REV.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -526,6 +528,20 @@ export const TRACK_CFG = {
   revUntil: 630,
   revMoveAtr5: 3,
   revFrom: "",
+  /** v3.91 dönüş teyidi (kullanıcı: "tek başına yetmez, hacim ve VWAP/EMA yön teyidi de olmalı"): dönüş mumu RVOL ≥ revRvol ya da (revVolRel) yuttuğu mumdan
+   *  yüksek RVOL · revConfirm: 5m kapanışın geçmesi gereken çizgi · revWaitBars: teyit için dönüş mumundan sonra beklenen 5m mum */
+  revRvol: 1,
+  revVolRel: true,
+  revConfirm: "any" as "none" | "vwap" | "ema8" | "any" | "both",
+  revWaitBars: 2,
+  /** v3.91 VWAP'TAN UZAK TETİK (kullanıcı: "fiyat VWAP'tan uzaklaşınca sistem şüphelensin ve kontrol etsin"): kapanış VWAP'tan yönde ≥ farVwapAtr5 × ATR5
+   *  uzakta ve RVOL < farRvol ise hemen girilmez; farBars adet aynı yönde 5m kapanış beklenir · 0 = kapalı */
+  farVwapAtr5: 0,
+  farRvol: 1,
+  farBars: 1,
+  /** kural bu dakikaya (ET) kadar geçerli · 0 = bütün gün */
+  farUntil: 0,
+  farFrom: "",
   /** YENİ İŞLEM İÇİN YENİ 15m KAPANIŞ (v3.46, kullanıcı kuralı): önceki tetikten sonra bir 15m mum kapanmadan yeni tetik alınmaz; sonra
    *  momentum aranır: "wait" = yalnız bekle · "color" = son 15m mum yönde · "beyond" = ve önceki 15m kapanışın ötesinde · "impulse" = 30 dk itki
    *  ≥ reentryImpulse ATR5 · "all" = beyond + impulse. reentrySide "same" = yalnız aynı yön. reentryFrom: "YYYY-AA-GGTSS:DD" (ET) ve sonrası */
@@ -633,7 +649,7 @@ export const TAG_TEXT: Record<SetupTag, string> = {
   T5_PB: "5m tetik · 15m teyitli (EMA20/VWAP geri çekilmesi sonrası)",
   T5_BRK: "sıçrama kırılımı · sert hacimli 5m mum VWAP+EMA20'yi kesti, sonraki 5m aynı yönde (15m beklenmez)",
   T5_X8: "EMA8 × VWAP kesişimi · 15m teyitli, hacimli 5m kapanış",
-  T5_REV: "dipten/tepeden dönüş · günün yeni ucundan dönen yutan 5m mum (15m beklenmez)",
+  T5_REV: "dipten/tepeden dönüş · günün yeni ucundan dönen hacimli yutan 5m mum + VWAP/EMA8 teyidi (15m beklenmez)",
   K1_ORB5: "OR5 kırılımı", K2_TREND_CLOSE: "09:45 trend mumu", K2_TREND_PB: "09:45 trend mumu · geri çekilme",
   K3_BREAK: "OR15 kırılımı", K3_FAKEOUT: "OR15 başarısız kırılım", K4_PB_VWAP: "VWAP geri çekilmesi", K4_PB_EMA: "EMA20 geri çekilmesi",
   T_PB_VWAP: "trend · VWAP geri çekilmesi", T_PB_EMA: "trend · EMA20 geri çekilmesi", T_BRK: "trend · 30 dk kırılım",
@@ -1191,6 +1207,11 @@ export function trackerRead(inp: TrackInput): TrackRead {
   /** v3.91: hacimli kırılımın gap kapısını açtığı yön (0 = yok) */
   const gapNew = !C.gapReleaseFrom || date >= C.gapReleaseFrom;
   let gapVolD: D = 0;
+  let revArm: RevArm | null = null;
+  /** önceki 5m mumun RVOL'ü */
+  let rvolPrev: number | null = null;
+  let rvolCur: number | null = null;
+  const farOn = C.farVwapAtr5 > 0 && (!C.farFrom || date >= C.farFrom);
   const revOn = C.revEntry && (!C.revFrom || date >= C.revFrom);
   let curMin = 0;
   /** bu mumda canlı trend günü yönü (v3.16 · döngüde güncellenir) — trend yönündeki giriş gap kapısına takılmaz */
@@ -1223,7 +1244,9 @@ export function trackerRead(inp: TrackInput): TrackRead {
   /** öğrenme: günün önceki işleminin sonucu (yoksa undefined = günün ilk işlemi) */
   const prevROf = (): number | null | undefined => (trades.length ? trades[trades.length - 1].resultR ?? trades[trades.length - 1].liveR : undefined);
   /** zayıf 15m teyidinde bekleyen tetik (bir 5m kapanış teyidi aranıyor) */
-  type PendingWeak = { side: D; close: number; clock: string; tag: SetupTag; what: string; left: number };
+  type PendingWeak = { side: D; close: number; clock: string; tag: SetupTag; what: string; left: number; n: number; far?: boolean };
+  /** v3.91 teyit bekleyen dönüş: uç, dönüş mumu, hacmi (rv) ve yuttuğu mumun hacmi (rp) */
+  type RevArm = { d: 1 | -1; ext: number; clock: string; left: number; rv: number; rp: number | null };
   let pendingWeak: PendingWeak | null = null;
   const runners: TrackTrade[] = [];
   let armedNext: TrackRead["armed"] = null;
@@ -1363,6 +1386,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const barDir: D = c > b.open ? 1 : c < b.open ? -1 : 0;
     const volUp = C.volMode === "rvol" ? rvol5 != null && rvol5 >= C.volRvolMin : avgV != null && vol >= avgV * C.volK;
     const volD: D = volUp ? barDir : 0;
+    rvolPrev = rvolCur;
+    rvolCur = rvol5;
     // v3.91: hacimli kırılım (VWAP'ı kesen ya da son 3 mumun ucunu aşan) gap kapısını o yönde açar
     if (C.gapVolBreak && gapNew && vwap != null) {
       if (gapVolD && gapVolD * (c - vwap) <= 0) gapVolD = 0;
@@ -1711,15 +1736,32 @@ export function trackerRead(inp: TrackInput): TrackRead {
 
     // ── v3.91 DİPTEN / TEPEDEN DÖNÜŞ (T5_REV): 15m, gap ve "yeni 15m" şartı aranmaz ──
     if (revOn && !entered && i >= 2 && atr5 && m >= C.firstEntry && m <= C.revUntil && m + 5 <= C.lastEntry && trades.length < C.maxTrades) {
-      const p1 = today[i - 1], pre = today.slice(0, i - 1);
+      const p1 = today[i - 1], pre = today.slice(0, i - 1), rvPrev = rvolPrev;
       for (const sd of [1, -1] as const) {
-        const P0 = pos as TrackTrade | null;
-        if (P0 && dOfSide(P0.side) === sd) continue;
-        const ext = sd > 0 ? Math.min(p1.low, b.low) : Math.max(p1.high, b.high);
+        const nm = sd > 0 ? "CALL" : "PUT", ex2 = sd > 0 ? Math.min(p1.low, b.low) : Math.max(p1.high, b.high);
         const old = sd > 0 ? Math.min(...pre.map((x) => x.low)) : Math.max(...pre.map((x) => x.high));
         const far = sd > 0 ? Math.max(...pre.map((x) => x.high)) : Math.min(...pre.map((x) => x.low));
-        // son 2 mumda günün yeni ucu + ters renkli mumu yutan dönüş mumu + öncesinde yeterli hareket
-        if (sd * (old - ext) < 0 || sd * (c - b.open) <= 0 || sd * (p1.close - p1.open) >= 0 || sd * (c - p1.open) <= 0 || sd * (far - ext) < C.revMoveAtr5 * atr5) continue;
+        // 1) kurulum: son 2 mumda günün yeni ucu + ters renkli mumu yutan dönüş mumu + öncesinde yeterli hareket + hacim
+        if (sd * (old - ex2) >= 0 && sd * (c - b.open) > 0 && sd * (p1.close - p1.open) < 0 && sd * (c - p1.open) > 0 && sd * (far - ex2) >= C.revMoveAtr5 * atr5) {
+          const rv = rvol5 ?? 0, volOk = C.revRvol <= 0 || rv >= C.revRvol || (C.revVolRel && rvPrev != null && rv > rvPrev);
+          if (volOk) revArm = { d: sd, ext: ex2, clock: nyClock(T), left: C.revWaitBars, rv, rp: rvPrev };
+          else ev.push(`${nm} dönüş mumu hacimsiz (RVOL ${rv.toFixed(2)}, yuttuğu mum ${rvPrev?.toFixed(2) ?? "—"}) — sayılmadı`);
+        }
+        const A = revArm as RevArm | null;
+        if (!A || A.d !== sd) continue;
+        const ext = sd > 0 ? Math.min(A.ext, b.low) : Math.max(A.ext, b.high);
+        // 2) teyit: 5m kapanış VWAP'ın ya da EMA8'in dönüş tarafında (dönüş mumunda ya da sonraki revWaitBars mumda)
+        const overV = vwap != null && sd * (c - vwap) > 0, overE = ema8 != null && sd * (c - ema8) > 0;
+        const line = C.revConfirm === "none" ? true : C.revConfirm === "vwap" ? overV : C.revConfirm === "ema8" ? overE : C.revConfirm === "both" ? overV && overE : overV || overE;
+        if (sd * (c - A.ext) <= 0) { revArm = null; ev.push(`${nm} dönüşü bozuldu — uç ${f2(A.ext)} kırıldı`); continue; }
+        if (!line || sd * (c - b.open) <= 0) {
+          if (A.left-- <= 0) { revArm = null; ev.push(`${A.clock} ${nm} dönüşü teyit edilmedi (VWAP / EMA8 geçilmedi)`); }
+          else ev.push(`${A.clock} ${nm} dönüş mumu hacimli — VWAP ${vwap != null ? f2(vwap) : "—"} ya da EMA8 ${ema8 != null ? f2(ema8) : "—"} ${sd > 0 ? "üstünde" : "altında"} 5m kapanış bekleniyor`);
+          continue;
+        }
+        const P0 = pos as TrackTrade | null;
+        if (P0 && dOfSide(P0.side) === sd) continue;
+        revArm = null;
         const s: Side = sd > 0 ? "CALL" : "PUT";
         const minStop = Math.max(C.minStopAtr5 * atr5, C.minStopPts);
         let stop = ext - sd * C.stopPad;
@@ -1728,7 +1770,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const rPts = r2(Math.abs(c - stop));
         const sc = sizeScore(C, { rvol: rvol5, impulse: sd * impulse, both: volD === sd && candleD === sd, ext: newExt === sd, m30: m30.d === sd, h1: h1.d === sd, runner: false, extLabel: `gün içi yeni ${sd > 0 ? "tepe" : "dip"}` });
         const tp1 = r2(c + sd * C.h1R * rPts);
-        const why = `günün ${sd > 0 ? "dibinden" : "tepesinden"} dönüş: ${f2(ext)} sonrası ${sd > 0 ? "yeşil" : "kırmızı"} mum önceki mumu yuttu (15m beklenmedi)`;
+        const why = `günün ${sd > 0 ? "dibinden" : "tepesinden"} dönüş: ${f2(ext)} sonrası yutan ${sd > 0 ? "yeşil" : "kırmızı"} mum (${A.clock}) hacimli (RVOL ${A.rv.toFixed(2)}${A.rp != null ? `, yuttuğu mum ${A.rp.toFixed(2)}` : ""}), 5m kapanış ${[overV && "VWAP", overE && "EMA8"].filter(Boolean).join(" ve ")} ${sd > 0 ? "üstünde" : "altında"} (15m beklenmedi)`;
         const feat = featOf({ side: s, tag: "T5_REV", entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
         const lesson = lessonHit(inp.lessons, feat, b.time);
         // ters yöndeki açık işlem kendi stop/çıkış kurallarıyla sürer
@@ -1891,19 +1933,19 @@ export function trackerRead(inp: TrackInput): TrackRead {
         return `15m EMA20 eğimi ${d > 0 ? "aşağı" : "yukarı"} (yöne ters)`;
       })() : "";
       // bekleyen zayıf-teyit tetiği: bu 5m kapanış onaylıyor mu?
-      let confirmed: { tag: SetupTag; clock: string; what: string } | null = null;
+      let confirmed: { tag: SetupTag; clock: string; what: string; n: number; far?: boolean } | null = null;
       if (pendingWeak) {
         const pw: PendingWeak = pendingWeak;
         pendingWeak = null;
         const dirBar = d * (c - b.open) > 0 && cd.body >= C.confirmBody && (d > 0 ? cd.closePos : 100 - cd.closePos) >= C.confirmClosePos;
         const ok = !pos && pw.side === d && vSide === d && eSide === d && d * (c - pw.close) > 0 && (C.confirmBody === 0 || dirBar);
-        if (ok && pw.left <= 1) confirmed = { tag: pw.tag, clock: pw.clock, what: pw.what };
+        if (ok && pw.left <= 1) confirmed = { tag: pw.tag, clock: pw.clock, what: pw.what, n: pw.n, far: pw.far };
         else if (ok) {
           pendingWeak = { ...pw, close: r2(c), left: pw.left - 1 };
-          ev.push(`${pw.clock} tetiği: 5m kapanış teyidi ${C.confirmBars - pw.left + 1}/${C.confirmBars} — bir kapanış daha bekleniyor`);
+          ev.push(`${pw.clock} tetiği: 5m kapanış teyidi ${pw.n - pw.left + 1}/${pw.n} — bir kapanış daha bekleniyor`);
         } else if (!pos) {
           ev.push(`${pw.clock} tetiğinin 5m kapanış teyidi gelmedi — iptal`);
-          pushAlert(b.time, "İPTAL", pw.tag, d > 0 ? "CALL" : "PUT", `İPTAL · ${pw.clock} tetiği teyit edilmedi (${C.confirmBars - pw.left + 1}. teyit kapanışı ${f2(c)} onaylamadı)`);
+          pushAlert(b.time, "İPTAL", pw.tag, d > 0 ? "CALL" : "PUT", `İPTAL · ${pw.clock} tetiği teyit edilmedi (${pw.n - pw.left + 1}. teyit kapanışı ${f2(c)} onaylamadı)`);
         }
       }
       // v3.34 KARARSIZ TETİK: hacim ve isimli formasyon desteği yok (yalnız genel güçlü mum) + yatay çizgiler / taze 15m / VWAP'tan yeni çıkış
@@ -1947,12 +1989,17 @@ export function trackerRead(inp: TrackInput): TrackRead {
       }
       stop = r2(stop);
       // zayıf 15m teyidinde tetik mumunda girme: bir sonraki 5m kapanış teyidini bekle
-      const needConfirm = weak15 || C.confirmAll;
+      // v3.91: VWAP'tan uzak ve hacimsiz tetik şüphelidir — sonraki 5m kapanış yönü sürdürmeli
+      const farAtr = vwap != null && atr5 ? (d * (c - vwap)) / atr5 : 0;
+      const farDoubt = farOn && !(C.farUntil && m > C.farUntil) && farAtr >= C.farVwapAtr5 && (rvol5 ?? 0) < C.farRvol;
+      const farWhat = `fiyat VWAP'tan uzak (${farAtr.toFixed(1).replace(".", ",")} ATR5) ve hacimsiz (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"})`;
+      const needConfirm = weak15 || C.confirmAll || farDoubt;
+      const needN = weak15 || C.confirmAll ? C.confirmBars : C.farBars;
       const gapWhy = gapGateWhy(d);
       if (!pos && !confirmed && !pendingWeak && trigOk && needConfirm && !gapWhy && !fakeWhy.length && trades.length < C.maxTrades && (!exited || entryLockFree) && m + 5 <= C.lastEntry) {
-        pendingWeak = { side: d, close: r2(c), clock: nyClock(T), tag, what: weak15 ? weakWhat : "teyit kuralı", left: C.confirmBars };
-        ev.push(`${s} tetiği oluştu${weak15 ? ` ama 15m teyit zayıf (${weakWhat})` : ""} — ${C.confirmBars} adet aynı yönde 5m kapanış bekleniyor (her biri öncekinin ${d > 0 ? "üstünde" : "altında"} ve VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}); ilki ${hm(m + 5)} kapanışı ${f2(c)} ${d > 0 ? "üstünde" : "altında"}`);
-        pushAlert(b.time, "KADEME", tag, s, `${s} tetiği${weak15 ? " · 15m teyit zayıf" : ""} — ${C.confirmBars} aynı yönde 5m kapanış (ilk 3 dk yönde) gelirse giriş (ilki ${hm(m + 5)}: ${f2(c)} ${d > 0 ? "üstünde" : "altında"})${fridayNote}`);
+        pendingWeak = { side: d, close: r2(c), clock: nyClock(T), tag, what: weak15 ? weakWhat : farDoubt ? farWhat : "teyit kuralı", left: needN, n: needN, ...(farDoubt && !weak15 ? { far: true } : {}) };
+        ev.push(`${s} tetiği oluştu${weak15 ? ` ama 15m teyit zayıf (${weakWhat})` : farDoubt ? ` ama ${farWhat}` : ""} — ${needN} adet aynı yönde 5m kapanış bekleniyor (her biri öncekinin ${d > 0 ? "üstünde" : "altında"} ve VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}); ilki ${hm(m + 5)} kapanışı ${f2(c)} ${d > 0 ? "üstünde" : "altında"}`);
+        pushAlert(b.time, "KADEME", tag, s, `${s} tetiği${weak15 ? " · 15m teyit zayıf" : farDoubt ? ` · ${farWhat}` : ""} — ${needN} aynı yönde 5m kapanış (ilk 3 dk yönde) gelirse giriş (ilki ${hm(m + 5)}: ${f2(c)} ${d > 0 ? "üstünde" : "altında"})${fridayNote}`);
       }
       if (pmVolWhy) fakeWhy.push(pmVolWhy); // zayıf 15m'de 2×5m teyit beklemesi başlayabilir; hacim, girişin açılacağı mumda aranır
       const brkHit = !!brkOk && brkOk.side === d;
@@ -2067,7 +2114,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const why = brkHit && brkOk
           ? `${brkOk.clock} sert hacimli kırılım + destek hacimli 5m kapanış + 15m ${arrow(d)} teyidi · VWAP · EMA20`
           : confirmed
-          ? `${confirmed.clock} tetiği + ${C.confirmBars} aynı yönde 5m kapanış teyidi${confirmed.what === "teyit kuralı" ? "" : ` (15m zayıftı: ${confirmed.what})`} · VWAP · EMA20`
+          ? `${confirmed.clock} tetiği + ${confirmed.n} aynı yönde 5m kapanış teyidi${confirmed.what === "teyit kuralı" ? "" : confirmed.far ? ` (${confirmed.what})` : ` (15m zayıftı: ${confirmed.what})`} · VWAP · EMA20`
           : x8Only
           ? `EMA8 × VWAP ${arrow(d)} kesişimi · 15m teyitli · VWAP · EMA8 · hacim (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"})${candleD === d ? ` · ${pattern ?? "formasyon"}` : ""}`
           : [vSide === d && "VWAP", eSide === d && "EMA20", volD === d && "hacim", candleD === d && (pattern ?? "formasyon"), tiebreak && "RVOL+RSI teyidi", x8Hit && "EMA8×VWAP"].filter(Boolean).join(" · ");
@@ -2091,9 +2138,9 @@ export function trackerRead(inp: TrackInput): TrackRead {
         checklist = entered ? checklist : [];
       } else if (pendingWeak) {
         const pw: PendingWeak = pendingWeak;
-        checklist = [...checklist, { key: "confirm5", ok: false, price: true, text: `${pw.what === "teyit kuralı" ? "5m kapanış teyidi bekleniyor" : `15m teyit zayıf (${pw.what})`} — aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars}: sonraki kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} olmalı` }];
+        checklist = [...checklist, { key: "confirm5", ok: false, price: true, text: `${pw.what === "teyit kuralı" ? "5m kapanış teyidi bekleniyor" : pw.far ? pw.what : `15m teyit zayıf (${pw.what})`} — aynı yönde 5m kapanış ${pw.n - pw.left + 1}/${pw.n}: sonraki kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} olmalı` }];
         // v3.33: giriş bir kurala takılıysa (blockNote) HAZIR gösterilmez — emir paneli/ön uyarı "emri hazırla" demesin
-        setup = { tag: pw.tag, side: s, status: blockNote ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — zayıf 15m teyidinin ${C.confirmBars - pw.left + 1}/${C.confirmBars}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${C.confirmBars - pw.left + 1}/${C.confirmBars} (${pw.what})`] };
+        setup = { tag: pw.tag, side: s, status: blockNote ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — ${pw.far ? "uzak tetik" : "zayıf 15m"} teyidinin ${pw.n - pw.left + 1}/${pw.n}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${pw.n - pw.left + 1}/${pw.n} (${pw.what})`] };
         if (!blockNote) armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
       } else {
         const missing = checklist.filter((x) => !x.ok && x.key !== "fresh" && x.key !== "tiebreak" && x.key !== "fakevol" && x.key !== "wick" && x.key !== "x8" && x.key !== "pmvol" && !(confirmVC && (x.key === "volume" || x.key === "candle")) && !(x.key === "volume" && candleD === d) && !(x.key === "candle" && volD === d));

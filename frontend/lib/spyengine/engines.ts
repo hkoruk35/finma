@@ -47,7 +47,7 @@ export interface EngineDef {
 
 /** kayıt sürümü = motor sürümü + sembol + TRACK_CFG'den farkların kısa parmak izi (ayar değişince geriye dönük kayıtlar yenilenir) */
 /** yalnız ileri tarihten (…From) itibaren çalışan ayarlar geçmiş günleri değiştirmez → kayıt sürümüne girmez (arşiv yeniden üretilmez) */
-const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From", "indecMode", "indecFlatBars", "indecFlatAtr5", "indecFrom", "pmRvolStrict", "pmRvolStrictFrom", "gapSweepRelease", "gapSweepSlopeBars", "gapSweepFrom", "reentry15", "reentrySide", "reentryImpulse", "reentryFrom", "roomRule", "roomFrom", "gapReleaseMin", "gapReleaseFrom", "gapVolBreak", "revEntry", "revUntil", "revMoveAtr5", "revFrom"]);
+const FUTURE_ONLY_KEYS = new Set(["pmWeakMode", "pmWeakOpenAtr5", "pmWeakFrom", "pmWeakTrendExempt", "m30Release", "pmAlign", "v333From", "indecMode", "indecFlatBars", "indecFlatAtr5", "indecFrom", "pmRvolStrict", "pmRvolStrictFrom", "gapSweepRelease", "gapSweepSlopeBars", "gapSweepFrom", "reentry15", "reentrySide", "reentryImpulse", "reentryFrom", "roomRule", "roomFrom", "gapReleaseMin", "gapReleaseFrom", "gapVolBreak", "revEntry", "revUntil", "revMoveAtr5", "revFrom", "revRvol", "revVolRel", "revConfirm", "revWaitBars", "farVwapAtr5", "farRvol", "farBars", "farUntil", "farFrom"]);
 
 function versionOf(sym: string, cfg: TrackCfg): string {
   const diff = JSON.stringify(Object.keys(cfg).filter((k) => !FUTURE_ONLY_KEYS.has(k)).filter((k) => JSON.stringify(cfg[k as keyof TrackCfg]) !== JSON.stringify(TRACK_CFG[k as keyof TrackCfg])).sort().map((k) => [k, cfg[k as keyof TrackCfg]]));
@@ -141,9 +141,11 @@ const REENTRY: Partial<TrackCfg> = { reentry15: "color", reentryFrom: "2026-12-1
 const ROOM: Partial<TrackCfg> = { roomRule: true, roomFrom: TRACK_ROOM_FROM };
 /** v3.91 GAP 10:30 + HACİMLİ KIRILIM + DÖNÜŞ ALIMI (2026-12-28, KULLANICI KURALI) — YALNIZ SPY, 29 Ara'dan. Neden: 28 Ara'da 09:45 PUT yanlıştı, gün boyu
  *  CALL tetikleri aşağı gap kapısına takıldı. Ölçüm 46 seans (opsiyon +%20, model prim; işlem · TP'siz · $ · R): önceki 147 · 4 · 15.869 · 30,9 →
- *  gap 10:30 151 · 5 · 16.124 · 31,1 → + hacimli kırılım 152 · 6 · 15.315 · 30,4 → + dönüş (hepsi) 172 · 8 · 16.658 · 41,1.
- *  Hacimli kırılım tek başına zararlı (−$809, tek işlem farkı); dönüş alımı 20 işlemde 18 TP — örnek küçük. Dönüş 11:00'e uzatılınca 15.858, hareket ≥ 4 ATR5'te 15.599. */
-const REV: Partial<TrackCfg> = { gapReleaseMin: 630, gapVolBreak: true, gapReleaseFrom: "2026-12-29", revEntry: true, revFrom: "2026-12-29" };
+ *  gap 10:30 151 · 5 · 16.124 · 31,1 → + hacimli kırılım 152 · 6 · 15.315 · 30,4 → + teyitsiz dönüş 172 · 8 · 16.658 · 41,1 →
+ *  dönüşe hacim + VWAP/EMA8 teyidi (kullanıcı kuralı) 159 · 7 · 15.940 · 34,4 → + VWAP'tan uzak hacimsiz tetikte 5m teyit (YAYINDAKİ) 157 · 7 · 15.916 · 35,5.
+ *  Uzaklık kuralı bütün gün / RVOL < 1 olunca 15.211; hacme bakmadan 9.973 (uzak ama hacimli tetikler en iyi işlemler). Dönüşte RVOL ≥ 1 katı 15.989 ama 28 Ara'yı kaçırır.
+ *  Hacimli kırılım tek başına zararlı (−$809, tek işlem farkı); teyitli dönüş 9 işlemde 8 TP — örnek küçük. Teyitsiz ölçümde Dönüş 11:00'e uzatılınca 15.858, hareket ≥ 4 ATR5'te 15.599. */
+const REV: Partial<TrackCfg> = { gapReleaseMin: 630, gapVolBreak: true, gapReleaseFrom: "2026-12-29", revEntry: true, revFrom: "2026-12-29", farVwapAtr5: 1, farRvol: 0.8, farUntil: 630, farFrom: "2026-12-29" };
 export const IWM_TRACK_CFG: TrackCfg = { ...TRACK_CFG, ...SPY_ONLY_OFF, net15Atr: 0.3, live15: true, live15Exit: true, ...PM_WEAK, ...INDEC };
 /** NVDA — sert ve hızlı: çok geniş stoplu (> 2 ATR5) girişler yok, zayıf 15m teyidinde ek 5m onayı beklenmez (geç kalıyordu),
  *  aşırı testere günde (VWAP 8+ kez kesildi) yeni giriş yok. 139 işlem +0,2R (−5,7 / −2,0 / +7,9) → 128 işlem %52 +13,0R (−0,3 / −0,7 / +14,0).
@@ -210,7 +212,7 @@ export const ENGINES: Record<EngineSymbol, EngineDef> = {
     stream: "/api/admin/spyengine/v2", optlevels: "/api/admin/spyengine/v2/optlevels",
     openForecast: "/api/admin/spyengine/v2/openforecast", closeForecast: "/api/admin/spyengine/v2/forecast",
     riskKey: "spyengine_risk_usd", cls: "border-amber-500/60 bg-amber-500/15 text-amber-300 hover:bg-amber-500/30",
-    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333, ...INDEC, ...PM_VOL, ...GAP_SWEEP, ...REENTRY, ...ROOM, ...REV }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca, 17 Ara'dan seviye süpürülüp dönüş güçlenince, 29 Ara'dan hacimli kırılımda ve 10:30'da kalkar) · 29 Ara'dan 09:45–10:30 dönüş alımı: günün yeni ucundan dönen yutan 5m mum, 15m ve gap aranmaz · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası RVOL ≥ 1,5 (16 Ara'dan trend gününde de) · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
+    cfg: { ...TRACK_CFG, ...PM_WEAK, ...V333, ...INDEC, ...PM_VOL, ...GAP_SWEEP, ...REENTRY, ...ROOM, ...REV }, version: TRACK_LOG_VERSION, versionLabel: `v${TRACK_VERSION}`, versionDate: TRACK_VERSION_DATE, expiry: "0DTE", note: "SPY v3.15: kararsız açılış 15m mumunda (gövde < %30) 2×5m teyit · 5m ana zaman dilimi (tüm motorlarda) · 15m teyidi oluşan 15m mumdan (15m kapanışı beklenmez) · v2.18 çekirdeği · gap yönüne ters giriş yok (gap dolunca, 17 Ara'dan seviye süpürülüp dönüş güçlenince, 29 Ara'dan hacimli kırılımda ve 10:30'da kalkar) · 29 Ara'dan 09:45–10:30 dönüş alımı: günün yeni ucundan dönen hacimli yutan 5m mum + VWAP/EMA8'in dönüş tarafında 5m kapanış, 15m ve gap aranmaz · 10:30'a kadar VWAP'tan ≥ 1 ATR5 uzak ve hacimsiz (RVOL < 0,8) tetikte bir 5m teyit daha beklenir · sıçrama kırılımı (RVOL ≥ 1,5, seans öncesi eğilime ters değilse) · ilk hedef 0,5R · 0,45R sonrası 2 ters mumda çıkış · izleyen stop tamponu 0,4 · 12:00 sonrası RVOL ≥ 1,5 (16 Ara'dan trend gününde de) · 12:00 sonrası 3+ VWAP kesişiminde giriş yok.",
   },
   QQQ: {
     symbol: "QQQ", name: "Nasdaq 100 ETF", page: "/admin/qqqengine/v1",
