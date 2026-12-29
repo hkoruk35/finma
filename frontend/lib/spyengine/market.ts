@@ -436,7 +436,7 @@ export const STRIP_SYMBOLS: { label: string; symbol: string; name: string }[] = 
   { label: "AMZN", symbol: "AMZN",  name: "Amazon" },
 ];
 
-async function quoteOne(entry: { label: string; symbol: string; name: string }): Promise<TickerQuote> {
+async function quoteOne(entry: { label: string; symbol: string; name: string }, preFix = false): Promise<TickerQuote> {
   const base: TickerQuote = {
     label: entry.label, symbol: entry.symbol, name: entry.name,
     price: null, prevClose: null, change: null, changePct: null, changePctHour: null,
@@ -462,7 +462,10 @@ async function quoteOne(entry: { label: string; symbol: string; name: string }):
     }
     if (price == null) return { ...base, error: "fiyat yok" };
 
-    const prevClose = c.previousClose;
+    // preFix: 09:30 öncesi Yahoo previousClose bir gün geride kalır (hisse/ETF) → dünkü kapanış = son seansın resmi fiyatı
+    const dayOf = (t: number) => new Date(t * 1000).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const stale = preFix && /^[A-Z]+$/.test(entry.symbol) && time != null && c.marketTime != null && c.marketPrice != null && dayOf(time) > dayOf(c.marketTime);
+    const prevClose = stale ? c.marketPrice : c.previousClose;
     const change = prevClose != null ? price - prevClose : null;
     const changePct = prevClose != null && prevClose !== 0 ? (change as number) / prevClose * 100 : null;
 
@@ -499,7 +502,7 @@ async function quoteOne(entry: { label: string; symbol: string; name: string }):
 }
 
 export async function fetchStripQuotes(): Promise<TickerQuote[]> {
-  return cached("strip", TTL.quotes, async () => Promise.all(STRIP_SYMBOLS.map(quoteOne)));
+  return cached("strip", TTL.quotes, async () => Promise.all(STRIP_SYMBOLS.map((e) => quoteOne(e))));
 }
 
 /** Yönetim ana sayfası / merkez sayfaları: verilen Yahoo sembolleri için canlı fiyat (aynı önbellek TTL'i). */
@@ -544,7 +547,7 @@ export const SPY_WATCH_SYMBOLS: { group: string; label: string; symbol: string; 
 
 export async function fetchSpyWatchQuotes(): Promise<(TickerQuote & { group: string })[]> {
   return cached("spywatch", TTL.quotes, async () =>
-    Promise.all(SPY_WATCH_SYMBOLS.map(async (e) => ({ ...(await quoteOne(e)), group: e.group }))),
+    Promise.all(SPY_WATCH_SYMBOLS.map(async (e) => ({ ...(await quoteOne(e, true)), group: e.group }))),
   );
 }
 
