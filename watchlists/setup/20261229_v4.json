@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "ZS",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 295.96,
+        "entry_zone": "289.95 - 301.97",
+        "SL": 271.92,
+        "TP": 344.04
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "OKTA",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 241.6,
+        "entry_zone": "236.17 - 247.03",
+        "SL": 219.86,
+        "TP": 285.08
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "PLTR",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 209.35,
+        "entry_zone": "205.75 - 212.96",
+        "SL": 194.92,
+        "TP": 238.22
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "YOU",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 60.61,
+        "entry_zone": "58.96 - 62.26",
+        "SL": 54.0,
+        "TP": 73.82
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "CRWD",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 264.99,
+        "entry_zone": "259.46 - 270.53",
+        "SL": 242.87,
+        "TP": 309.24
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "MSM",
+        "sector": "Industrials",
+        "action": "BUY",
+        "price": 120.62,
+        "entry_zone": "119.27 - 121.97",
+        "SL": 115.21,
+        "TP": 128.73
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "MO",
+        "sector": "Consumer Defensive",
+        "action": "BUY",
+        "price": 77.22,
+        "entry_zone": "76.44 - 78.00",
+        "SL": 74.09,
+        "TP": 83.48
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "TNK",
+        "sector": "Energy",
+        "action": "BUY",
+        "price": 97.9,
+        "entry_zone": "96.35 - 99.46",
+        "SL": 91.7,
+        "TP": 110.32
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "SNOW",
+        "sector": "Technology",
+        "action": "BUY",
+        "price": 304.14,
+        "entry_zone": "298.01 - 310.27",
+        "SL": 279.61,
+        "TP": 353.19
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "CON",
+        "sector": "Healthcare",
+        "action": "BUY",
+        "price": 45.91,
+        "entry_zone": "45.38 - 46.44",
+        "SL": 43.79,
+        "TP": 50.14
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "CRWV",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 57.4,
+        "entry_zone": "55.27 - 59.53",
+        "SL": 48.86,
+        "TP": 74.48
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "DELL",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 358.8,
+        "entry_zone": "348.88 - 368.72",
+        "SL": 319.11,
+        "TP": 438.19
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "DAR",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 48.4,
+        "entry_zone": "47.78 - 49.02",
+        "SL": 45.92,
+        "TP": 53.36
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "C",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 111.67,
+        "entry_zone": "110.54 - 112.79",
+        "SL": 107.16,
+        "TP": 120.67
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "APO",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 116.6,
+        "entry_zone": "114.84 - 118.36",
+        "SL": 109.54,
+        "TP": 130.72
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "MP",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 43.29,
+        "entry_zone": "41.62 - 44.96",
+        "SL": 36.62,
+        "TP": 56.63
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "UPS",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 115.72,
+        "entry_zone": "114.62 - 116.82",
+        "SL": 111.31,
+        "TP": 124.54
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "V",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 446.05,
+        "entry_zone": "442.66 - 449.44",
+        "SL": 432.48,
+        "TP": 473.18
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "CVX",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 214.29,
+        "entry_zone": "212.17 - 216.40",
+        "SL": 205.81,
+        "TP": 231.23
+    },
+    {
+        "date": "2026-12-29 16:00",
+        "symbol": "CIFR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 7.05,
+        "entry_zone": "6.65 - 7.46",
+        "SL": 5.44,
+        "TP": 10.28
+    }
+]
