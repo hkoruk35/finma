@@ -39,10 +39,12 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 }
 
 /** şefin AL dediği yeni işlemler → alış; PAS geçtikleri günlüğe yazılır. Her tetik bir kez denenir. */
-async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
+async function chiefBuy({ autoBuy, autoExit, autoTrim, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
   for (const f of c.items) if (f.out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, f.out.why);
+    else if (f.solo?.why && a.single.includes(f.trigAt)) await autoExit(f.trigAt, f.solo.why, true);
+    else if (f.trim && a.open.includes(f.trigAt)) await autoTrim(f.trigAt, f.trim.why);
   if (!a.on) { autoFeed(feed); return; } // kapatılmış gerçek hesap: yalnız açık pozisyon bitirilir
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;

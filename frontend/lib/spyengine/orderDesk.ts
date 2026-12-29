@@ -14,7 +14,7 @@
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
-import { FOLLOW_CFG, lockSell, splitTargets } from "./follow";
+import { FOLLOW_CFG, fmtPct, givesBack, lockAt, splitTargets } from "./follow";
 import type { OptSide } from "./optionPick";
 import { rthCloseMinOf } from "./core";
 
@@ -81,6 +81,8 @@ export interface Ticket {
   chief?: boolean;
   /** Şefin son satışı bu fişe uygulandı */
   chiefOut?: boolean;
+  /** v3.92 Şefin kâr koruması uygulandı: 1 kontrat bırakıldı */
+  trimmed?: boolean;
   /** Tradier bekleyen alış varken satışı kabul etmedi: alışlar kapanmadan satış konmaz */
   noMix?: boolean;
   /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
@@ -155,14 +157,15 @@ export const chiefLegs = (n: number): { id: number; qty: number; tp: Target }[] 
 ]);
 /** v3.87 satış planı: seçilen hedef varsa hepsi orada satılır, yoksa Şefin planı */
 export const salePlan = (n: number, goal?: number | null): { id: number; qty: number; tp: Target }[] => (goal && n > 0 ? [{ id: 1, qty: n, tp: { k: "pct", v: goal } }] : chiefLegs(n));
-/** v3.87 kâr koruma (gerçek hesap): kural simülasyonla ortak (follow.lockSell). Tepeyi günceller; satılacaksa nedeni döner.
- *  Çok kontratlı işlemde taşınan son kontrat hariç: onu Şef satar. */
-export function guardProfit(t: Ticket, bid: number | null, now: number, lock: readonly number[]): string | null {
-  if (!t.chief || t.done || t.chiefOut || t.closing || !t.buy.settled || !t.buy.avg || !bid || bid <= 0 || !t.legs.some((l) => !l.mkt && leftOf(l) > 0)) return null;
+/** Gerçek hesapta ELLE alınan pozisyonun kâr koruması (Şef onu izlemez): Şef'in basamaklarıyla aynı. Tepeyi günceller; satılacaksa nedeni döner.
+ *  Şef'in işlemlerine bakmaz: onları Şef'in kendi koruması satar (v3.92, iki kural çakışmasın). Çok kontratlı işlemde son kontrat hariç. */
+export function guardProfit(t: Ticket, bid: number | null, now: number): string | null {
+  if (!t.chief || t.auto?.t0 || t.done || t.chiefOut || t.closing || !t.buy.settled || !t.buy.avg || !bid || bid <= 0 || !t.legs.some((l) => !l.mkt && leftOf(l) > 0)) return null;
   const g = bid / t.buy.avg - 1;
   if (t.pk == null || g > t.pk + 0.01) { t.pk = g; t.pkAt = now; }
   if (!t.goal && t.buy.filled > 1 && heldOf(t) <= 1) return null;
-  return lockSell(lock, g, t.pk, now - (t.pkAt ?? now));
+  const idle = now - (t.pkAt ?? now);
+  return givesBack(g, lockAt(undefined, t.pk), idle) ? `kâr koruma (en iyi ${fmtPct(t.pk)}): ${Math.floor(idle / 60)} dk yeni tepe yok, kâr geri veriliyor` : null;
 }
 /** yeni dolan kontratlar Şefin planına göre eklenir: toplam `was` → `now`. Hedef adetleri dolan adetle hiç azalmaz. */
 function growChief(legs: Leg[], was: number, now: number, goal: number | undefined, make: (id: number, tp: Target) => Leg): void {
@@ -428,7 +431,7 @@ export interface AutoCfg {
   eod: boolean;
   /** v3.65 bütçeye göre adet ve kâr al (yok = açık); false → eski dağılım (`legs`) */
   budget?: boolean;
-  /** v3.87 gerçek hesap: kâr hedefi (yok/null = Şefin satış planı) ve açık kâr koruma basamakları (yok/boş = kapalı) */
+  /** v3.87 gerçek hesap: kâr hedefi (yok/null = Şefin satış planı); lock v3.92'den beri okunmaz (koruma Şef'te) */
   goal?: number | null;
   lock?: number[];
 }
@@ -580,6 +583,6 @@ export type DeskAction =
   | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
   | { a: "disarm" }
   /** v3.82 yalnız gerçek hesap: aç/kapat ve/veya sabit kontrat sayısı */
-  | { a: "power"; on?: boolean; qty?: number; /** v3.87 */ goal?: number | null; lock?: number[] }
+  | { a: "power"; on?: boolean; qty?: number; /** v3.87 */ goal?: number | null }
   | { a: "auto"; on: true; cfg: AutoCfg }
   | { a: "auto"; on: false };

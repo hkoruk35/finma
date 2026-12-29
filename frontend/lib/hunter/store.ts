@@ -14,7 +14,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, readTurn, RULES, sideOf, statOf, tickExit, tpOf,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, readTurn, readVwap, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { chiefOf } from "./chief";
@@ -169,7 +169,7 @@ async function tick(): Promise<void> {
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
     if (bid == null || (k && !k.buy.settled)) continue;
-    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now);
+    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)));
     if (t.seen !== seen) M.dirty = true;
     if (x) exit(t, x, now);
   }
@@ -182,7 +182,7 @@ async function tick(): Promise<void> {
     if (!l) return;
     if (l.time + 60 !== slot || top < l.time) { if (now - slot > 20) M.min[sym] = slot; return; } // mum henüz gelmedi, sonraki turda yeniden
     M.min[sym] = slot;
-    const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
+    const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now) ?? readVwap(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
     M.read[sym] = { dir, trig, at: slot };
     if (!rth) return;
     if (!trig.ok) return;

@@ -221,6 +221,8 @@
  *     kapıya takılmaz · DÖNÜŞ ALIMI (T5_REV) 09:45–10:30: günün yeni ucundan dönen, hacimli (RVOL ≥ 1 ya da yuttuğu mumdan yüksek) yutan 5m mum +
  *     en çok 2 mum içinde VWAP/EMA8'i geçen 5m kapanış; 15m beklenmez · UZAK TETİK: 10:30'a kadar fiyat VWAP'tan ≥ 1 ATR5 uzak ve RVOL < 0,8 ise
  *     hemen girilmez, sonraki 5m kapanış yönü sürdürmeli (28 Ara 09:45 PUT) — ölçüm: engines.ts REV.
+ * v3.92 (2026-12-28, kullanıcı kuralı) — BOGA Şef: tek kademeli kâr koruma, +%5'ten başlar (eski basamaklarla birleşti), trend yoksa 20 dk sınırı (follow.ts lock + protect); Sandbox ve Gerçek Hesap
+ *     aynı satışı yapar (autoTrim / autoExit). Motorun giriş kuralları ve sistem kaydı değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -232,7 +234,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.91";
+export const TRACK_VERSION = "3.92";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

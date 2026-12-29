@@ -3,11 +3,11 @@
  * SPY Engine'den (tracker.ts) tamamen bağımsızdır; yalnız ortak gösterge fonksiyonlarını kullanır.
  *
  * v1.4 (kullanıcı tarifi, SPY + ATM): 5m grafik yönü ve günün tarzını, 1m grafik girişi, opsiyon primi çıkışı belirler.
- *  1. Rejim    : TREND (altı koşulun hepsi) hedef +%20 · NORMAL hedef +%10 · YATAY işlem yok. Yalnız kapanmış 5m mumlar.
+ *  1. Rejim    : TREND (altı koşulun hepsi) hedef +%20 · NORMAL hedef +%10 · YATAY yalnız VWAP dönüşü (v2.6). Yalnız kapanmış 5m mumlar.
  *  2. Giriş    : kapanan 1m mum: EMA8/EMA20 ve VWAP yönünde, güçlü gövde, hacim, önceki mumun ucunu kapanışla kırma.
  *                12:00 sonrası hacim ≥ 1,5× ve son 5 dk momentumu (v2.5, pmPush).
  *  3. Kontrat  : ATM, prim ≥ $0,50. Bugünün vadesi ucuzsa bir sonraki vadenin ATM'si. Yalnız SPY.
- *  4. Çıkış    : hedef / −%20 / en çok 5 dk; 30 saniyede bir yanlış giriş ve momentum kontrolü.
+ *  4. Çıkış    : hedef / −%20 / en çok 10 dk (v2.6); +%5 sonrası kâr koruma; 30 saniyede bir yanlış giriş ve momentum kontrolü.
  *  5. Fren     : kapanıştan sonra bir 1m mum kapanışı beklenir; art arda 2 zararda otomasyon durur (elle al/sat açık kalır).
  * Ölçüm 1–24 Ara (18 seans, SPY + ATM, model prim): 71 işlem, %62 kazanan, +$316; önceki kural −$515.
  *
@@ -27,19 +27,26 @@
  *  (dönüş dahil) son 5 dk toplam hacmi bu saatin normalinin ≥ 1,2 katı ve fiyat işlem yönünde ≥ 1 ATR (5 dk) gitmiş olmalı (pmPush). Tek mumluk hacim yetmez.
  *  Ölçüm (18 seans, model prim, 2 zarar freniyle): 12:00 sonrası 33 işlem $22 → 6 işlem $40; toplam 120 işlem $545 → 93 işlem $564. Kazanç farkı küçük, asıl etki
  *  işlem elemek; komşu ayarlar $484–546. 12:00 sonrası hiç işlem açmamak $523.
+ *
+ * v2.6 (2026-12-28, kullanıcı: "+%5 ve üzeri kâr momentum kaybında korunsun, en çok 10 dk, yatay sabahlarda VWAP etrafındaki hareketlerden de kâr alınsın"):
+ *  KÂR KORUMA: +%5 gören işlemde kapanan 1m mum ters renkteyse kârdayken satılır. SÜRE 5 → 10 dk.
+ *  VWAP DÖNÜŞÜ (readVwap): 09:40–12:00, son 30 dk'da VWAP en az 3 kez kesilmişse, güçlü ve hacimli 1m mum VWAP'ı geri alınca o yönde, hedef +%10.
+ *  Ölçüm (18 seans, model prim, 2 zarar freniyle): 93 işlem %70 $564 → koruma + 10 dk 95 işlem %74 $495 → VWAP dönüşüyle 105 işlem %75 $576, artı gün 11 → 13/18. VWAP dönüşü 10 işlem
+ *  (%90, $81): örnek küçük; komşu ayarlar toplamı $412–537. Reddedilen: VWAP'a geri çekilme, uçtan VWAP'a dönüş, 5 mum kırılımı (hepsi zararda), kârı tepenin
+ *  %40–70'ine düşünce satmak ($55–296: 0DTE priminin sıradan oynaması satıyor).
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.5";
+export const HUNTER_VERSION = "2.6";
 export const HUNTER_VERSION_DATE = "2026-12-28";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
 
 export const RULES = {
-  tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 5, maxLosses: 2, minPrem: 0.5,
+  tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 10, maxLosses: 2, minPrem: 0.5,
   /** 1m tetik: gövde/aralık, aralık (ATR katı), hacim (son 20 muma göre) */
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
   /** öğleden sonra: hem son 20 muma hem aynı dakikanın önceki günlerine göre hacim */
@@ -48,6 +55,10 @@ export const RULES = {
   push: { vol: 1.2, move: 1 },
   /** DÖNÜŞ: hedef, süre, bayatlama · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
   turn: { tp: 0.2, holdMin: 10, staleSec: 180, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
+  /** v2.6 KÂR KORUMA: arm gören işlem, kapanan 1m mum ters renkteyse kâr ≥ keep iken satılır */
+  protect: { arm: 0.05, keep: 0.01 },
+  /** v2.6 VWAP DÖNÜŞÜ (yatay sabah): saat aralığı (ET dk), son `look` dk'da en az `cross` VWAP kesişimi, tetik mumunun gövdesi, kapanış yeri, hacmi (bu saatin normaline göre) */
+  vwap: { tp: 0.1, from: 580, to: 720, look: 30, cross: 3, body: 0.5, loc: 0.6, vol: 1.2 },
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
   checkSec: 30, staleSec: 90,
   /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
@@ -163,6 +174,13 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
 
+/** bu dakikanın önceki 5 seanstaki ortalama hacmi (±2 dk) */
+function volNorm(rth: Bar[], time: number): number {
+  const w = rth.slice(-2800), ymd = nyParts(time).ymd, mins = nyParts(time).minutes, prev = [...new Set(w.map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
+  const at = new Map(w.map((b) => [b.time, b.volume || 0] as const));
+  return mean(prev.map((y) => mean([-2, -1, 0, 1, 2].map((k) => at.get(nyDateTimeToEpoch(y, mins + k))).filter((v): v is number => v != null))).filter((v) => v > 0));
+}
+
 /** Yön değişimi: yalnız mum ve hacim. İlk ters muma atlamaz (sahte dönüşlerin çoğu orada), ikinci dip/tepe tutunca ve tepki ucu hacimle kırılınca girer. */
 export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; trig: Trigger } | null {
   const T = RULES.turn, day = todayOf(m1c.slice(-900), now), i = day.length - 1, z = day[i];
@@ -185,9 +203,7 @@ export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
     const pk = hi(day[q]), pull = Math.min(...day.slice(q + 1, i).map(lo));
     if (pk - L <= T.react * a || pull <= L + T.keep * (pk - L) || cl <= pk || d * day[i - 1].close > pk) continue;
     // hacim: önceki 5 seansın aynı saatine göre (±2 dk)
-    const ymd = nyParts(z.time).ymd, mins = nyParts(z.time).minutes, prev = [...new Set(rth.slice(-2800).map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
-    const at = new Map(rth.slice(-2800).map((b) => [b.time, b.volume || 0] as const));
-    const base = mean(prev.map((y) => mean([-2, -1, 0, 1, 2].map((k) => at.get(nyDateTimeToEpoch(y, mins + k))).filter((v): v is number => v != null))).filter((v) => v > 0)), rv = base > 0 ? (z.volume || 0) / base : 0;
+    const mins = nyParts(z.time).minutes, base = volNorm(rth, z.time), rv = base > 0 ? (z.volume || 0) / base : 0;
     if (rv < T.vol || (mins + 1 >= RULES.pmFrom && pmPush(rth, d))) continue;
     const ext = Math.abs(L);
     return {
@@ -196,6 +212,26 @@ export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
     };
   }
   return null;
+}
+
+/** VWAP DÖNÜŞÜ: VWAP'ın sürekli kesildiği sabahta, 1m mum VWAP'ı güçlü gövde ve hacimle geri alınca o yönde. Trend/normal tetik yoksa bakılır. */
+export function readVwap(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; trig: Trigger } | null {
+  const W = RULES.vwap, day = todayOf(m1c.slice(-900), now), i = day.length - 1, z = day[i];
+  if (i < 10) return null;
+  const m = nyParts(z.time).minutes + 1, rng = z.high - z.low;
+  if (m < W.from || m > W.to || !(rng > 0)) return null;
+  const vw = sessionVwap(day) as number[], up = (k: number) => day[k].close > vw[k];
+  let n = 0;
+  for (let k = Math.max(1, i - W.look); k <= i; k++) if (up(k) !== up(k - 1)) n++;
+  const d = sgn(z.close - vw[i]);
+  if (!d || n < W.cross || (day[i - 1].close - vw[i - 1]) * d > 0) return null;
+  if (((z.close - z.open) * d) / rng < W.body || (d === 1 ? z.close - z.low : z.high - z.close) / rng < W.loc) return null;
+  const base = volNorm(m1c.filter(isRthBar), z.time), rv = base > 0 ? (z.volume || 0) / base : 0;
+  if (rv < W.vol) return null;
+  return {
+    dir: { ...r, d, regime: "YATAY", tp: W.tp },
+    trig: { ok: true, rvol: Math.round(rv * 10) / 10, stopPx: d === 1 ? z.low : z.high, text: `VWAP dönüşü · ${f2(vw[i])} ${d === 1 ? "üstüne" : "altına"} hacimle geçti (${f2(rv)}×)` },
+  };
 }
 
 export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE";
@@ -228,14 +264,18 @@ export const tpPx = (t: Pick<HTrade, "entry" | "tp">) => Math.ceil(t.entry * (1 
 export const slPx = (entry: number) => Math.max(0.01, Math.floor(entry * (1 - RULES.sl) * 100 + 1e-6) / 100);
 const pct = (v: number) => `${v < 0 ? "−" : "+"}%${Math.abs(v * 100).toFixed(0)}`;
 
-/** Her fiyat okumasında: hedef, stop, gün sonu, süre; 30 saniyede bir yanlış giriş ve momentum kontrolü */
-export function tickExit(t: HTrade, bid: number, under: number | null, now: number): { why: ExitWhy; text: string; px: number } | null {
+/** m1c'nin son kapanan mumu alıştan sonra kapandı ve işlemin tersi renkte mi (v2.6 kâr koruma) */
+export const turnedBar = (t: Pick<HTrade, "side" | "at">, b: Bar | undefined) => !!b && b.time + 60 > t.at && (b.close - b.open) * DIR(t.side) < 0;
+
+/** Her fiyat okumasında: hedef, stop, kâr koruma, gün sonu, süre; 30 saniyede bir yanlış giriş ve momentum kontrolü */
+export function tickExit(t: HTrade, bid: number, under: number | null, now: number, turned = false): { why: ExitWhy; text: string; px: number } | null {
   t.hi = Math.max(t.hi, bid); t.lo = Math.min(t.lo, bid);
   const d = DIR(t.side), way = under == null ? null : (under - t.under) * d, gain = pctOf(t, bid);
   if (way != null && way > t.best + 1e-6) { t.best = way; t.bestAt = now; }
   // hedef limit satıştır: hedef fiyattan dolar · stop piyasadan: o anki alıcı fiyatı
   if (bid >= tpPx(t)) return { why: "TP", px: tpPx(t), text: `hedef ${pct(tpOf(t))}` };
   if (bid <= slPx(t.entry)) return { why: "STOP", px: bid, text: "stop −%20" };
+  if (turned && pctOf(t, t.hi) >= RULES.protect.arm - 1e-9 && gain >= RULES.protect.keep) return { why: "KÂR KORUMA", px: bid, text: `en iyi ${pct(pctOf(t, t.hi))}, 1m mum ters kapandı, ${pct(gain)} ile satıldı` };
   const ymd = nyParts(now).ymd;
   if (now >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd) - RULES.eod)) return { why: "GÜN SONU", px: bid, text: "gün sonu kapanışı" };
   if (now - t.at >= holdOf(t) * 60) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu` };

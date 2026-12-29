@@ -3,7 +3,7 @@
 /**
  * v3.82 (2026-12-26, kullanıcı talebi) — HESAPLAR: Genel · 1 Boga Simülasyon · 2 Sandbox · 3 Gerçek Hesap, tek bölümde sekmeler (yalnız "admin", yalnız SPY).
  *  Boga simülasyonu: BOGA Şef'in tetikleri, canlı Tradier fiyatı; adet, kâr hedefi ve kâr koruma seçilir, elle al/sat yapılır (v3.84, emir gitmez). Sandbox: sanal para, eski hâliyle.
- *  Gerçek hesap: kontrat sayısı, kâr hedefi ve kâr koruma seçilir (v3.87), tek düğmeyle açılır/kapanır; alış ve satışı Şef yönetir. Kapalıyken hiçbir işlem izlenmez.
+ *  Gerçek hesap: kontrat sayısı ve kâr hedefi seçilir (v3.87), kâr koruma Şef'te (v3.92), tek düğmeyle açılır/kapanır; alış ve satışı Şef yönetir. Kapalıyken hiçbir işlem izlenmez.
  *  Üç hesap aynı defterle raporlanır (lib/spyengine/ledger.ts); paraları birbirine EKLENMEZ.
  */
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -206,7 +206,7 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
 }
 
 /** v3.87: kâr hedefi ve kâr koruma seçenekleri — simülasyon ve gerçek hesap ortak */
-function SaleOptions({ tp, lock, busy, set }: { tp: number | null; lock: readonly number[]; busy: boolean; set: (x: { tp?: number | null; lock?: number[] }) => void }) {
+function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = koruma seçilmez, Şef'inki geçerli */ lock?: readonly number[]; busy: boolean; set: (x: { tp?: number | null; lock?: number[] }) => void }) {
   const pick = (on: boolean) => `${BTN} ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`;
   return (
     <>
@@ -215,13 +215,13 @@ function SaleOptions({ tp, lock, busy, set }: { tp: number | null; lock: readonl
         <button type="button" aria-pressed={tp == null} disabled={busy} onClick={() => set({ tp: null })} className={pick(tp == null)}>Şef karar versin</button>
         {SIM_TPS.map((x) => <button key={x} type="button" aria-pressed={tp === x} disabled={busy} onClick={() => set({ tp: x })} className={pick(tp === x)}>+%{Math.round(x * 100)}</button>)}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr koruma</span>
+      {lock ? <div className="flex flex-wrap items-center gap-2">
+        <span className="w-[96px] text-[12.5px] text-slate-400" title="+%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır (15m trend sürüyorsa 1 kontrat taşınır). 20 dk dolunca 15m trend yoksa kapatılır.">Kâr koruma</span>
         <button type="button" aria-pressed={!lock.length} disabled={busy} onClick={() => set({ lock: [] })} className={pick(!lock.length)}>Kapalı</button>
         {FOLLOW_CFG.lock.map(([a, c]) => { const on = lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => set({ lock: on ? lock.filter((x) => x !== a) : [...lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
         <button type="button" disabled={busy || lock.length === FOLLOW_CFG.lock.length} onClick={() => set({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
-        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi satış sınırı. İlk seçenek hemen satar; diğerleri prim 5 dk yeni tepe yapmadıysa satar.</span>
-      </div>
+        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi korunan kazanç. Prim 10 dk yeni tepe yapmaz ve korunan kazanca inerse kârdayken satılır; tepeye yakın kalırsa taşınır.</span>
+      </div> : <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır (15m trend sürüyorsa 1 kontrat taşınır). 20 dk dolunca 15m trend yoksa kapatılır.</div>}
     </>
   );
 }
@@ -331,11 +331,11 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
         </div>
         <div className="text-[12.5px] leading-snug text-slate-200">
           Bir işlemde riske giren para: <b className="font-mono">{cost != null ? `yaklaşık ${usd(cost)}` : "ödenen primin tamamı"}</b>{cost != null && ` (${qty} × $${(refPrem as number).toFixed(2)} prim)`}. Stop yoktur: Şef satana kadar bu paranın tamamı kaybedilebilir.
-          <div className="mt-0.5 text-slate-300">{goal ? `Prim +%${Math.round(goal * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır; ulaşmazsa Şef SAT deyince ya da gün sonunda satılır.` : qty === 1 ? "1 kontratta kademeli satış olmaz: tek kontrat Şef SAT deyene ya da gün sonuna kadar taşınır." : `${qty} kontratın ${qty - 1}'${["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][qty - 1]} +%10'dan başlayan hedeflerde satılır, 1'i Şef SAT deyene kadar taşınır.`}</div>
+          <div className="mt-0.5 text-slate-300">{goal ? `Prim +%${Math.round(goal * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır; ulaşmazsa Şef SAT deyince ya da gün sonunda satılır.` : qty === 1 ? "1 kontratta kademeli satış olmaz: kontrat kâr koruma satana, Şef SAT deyene ya da gün sonuna kadar taşınır." : `${qty} kontratın ${qty - 1}'${["", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"][qty - 1]} +%10'dan başlayan hedeflerde satılır, 1'i Şef SAT deyene kadar taşınır.`}</div>
         </div>
         <div className="flex flex-col gap-2 border-t border-[#1c2635] pt-2.5">
-          <SaleOptions tp={goal} lock={s.auto.cfg.lock ?? []} busy={desk.busy} set={(x) => void desk.act({ a: "power", ...(x.tp !== undefined ? { goal: x.tp } : {}), ...(x.lock ? { lock: x.lock } : {}) })} />
-          <span className="text-[12.5px] text-slate-400">Kâr hedefi sonraki alıştan geçerlidir. Kâr koruma açık pozisyona da hemen uygulanır.</span>
+          <SaleOptions tp={goal} busy={desk.busy} set={(x) => void desk.act({ a: "power", ...(x.tp !== undefined ? { goal: x.tp } : {}) })} />
+          <span className="text-[12.5px] text-slate-400">Kâr hedefi sonraki alıştan geçerlidir.</span>
         </div>
         {hand && <div className="text-[13px] font-semibold text-amber-200">Otomasyon kapalı. Elle aldığın pozisyon açık: kâr hedefleri çalışır, kalanı sen satarsın ya da gün sonunda kapanır.</div>}
         {winding && <div className="text-[13px] font-semibold text-amber-200">Yeni alış yok. Açık pozisyonu Şef kendi planıyla bitiriyor, bitince izleme tamamen durur. Beklemek istemezsen &quot;Tüm pozisyonları kapat&quot;.</div>}

@@ -750,7 +750,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
           )}
           {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet bütçeye göre</label>}
           {usesBudget(c) && <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır.</div>}
-          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%10, +%20, +%30, +%40 ve +%50&apos;de kademeli kâr al. Son kontrat taşınır; Şef SAT deyince (15m yön dönünce, dirençte takılınca ya da gün sonunda) kalan piyasadan satılır.</div>
+          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%10, +%20, +%30, +%40 ve +%50&apos;de kademeli kâr al. Son kontrat taşınır; Şef SAT deyince (15m yön dönünce, dirençte takılınca ya da gün sonunda) kalan piyasadan satılır. +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır (15m trend sürüyorsa 1 kontrat taşınır). 20 dk dolunca 15m trend yoksa kapatılır.</div>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
               {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}
