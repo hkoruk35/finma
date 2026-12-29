@@ -16,6 +16,8 @@ import { SIM_MAX_QTY, SIM_TPS, type SimAction } from "@/lib/spyengine/simRules";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
 import { AutoPanel, Balances, type Desk, DeskPositions, LiveBoard, ManualBar, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
 import PnlBars from "./PnlBars";
+import { sumDays, useSideAccounts, type SideKey, type SideState } from "./useSideAccounts";
+import Link from "next/link";
 
 export type AccTab = "genel" | Account;
 const TABS: [AccTab, string][] = [["genel", "Genel"], ["boga", "1 · Boga Simülasyon"], ["sandbox", "2 · Sandbox"], ["live", "3 · Gerçek Hesap"]];
@@ -167,8 +169,28 @@ function Report({ ts, today, capital, bids, fee, hideToday }: { ts: LTrade[]; to
 
 const openNet = (ts: LTrade[], bids: Record<string, number | null> | null) => { const o = ts.filter((t) => t.buys.length && !t.done); let v: number | null = 0; for (const t of o) { const n = netOf(t, bids?.[t.occ]); v = n == null || v == null ? null : v + n; } return { n: o.length, v }; };
 
+/** v3.96: Opsiyon Şefi ve Hunter kartları; tıklayınca kendi sayfası açılır. Başlangıç sermayesi Boga Simülasyon ile aynı varsayım. */
+const SIDE: Record<SideKey, { name: string; cls: string }> = { opsefi: { name: "Opsiyon Şefi", cls: "border-amber-400/50" }, hunter: { name: "Hunter", cls: "border-emerald-400/50" } };
+function SideCard({ k, s, today, capital }: { k: SideKey; s: SideState[SideKey]; today: string; capital: number }) {
+  const box = `flex flex-1 flex-col gap-2 rounded-md border bg-[#0b1019] px-3 py-2.5 text-left ${SIDE[k].cls}`;
+  if (!s || s === "hata") return <div className={box}><b className="text-[14px] text-slate-100">{SIDE[k].name}</b><span className="text-[12.5px] text-slate-400">{s ? "Kayıt okunamadı, yeniden deneniyor" : "Yükleniyor…"}</span></div>;
+  const day = sumDays(s, today), mon = sumDays(s, today.slice(0, 7)), all = sumDays(s, "");
+  return (
+    <Link href={s.href} className={`${box} hover:bg-[#0f1623]`}>
+      <span className="flex flex-wrap items-center gap-2"><b className="text-[14px] text-slate-100">{s.name}</b><span className={`rounded border px-1.5 py-0.5 text-[11.5px] font-bold ${s.on ? "border-emerald-400 bg-emerald-500/20 text-emerald-100" : "border-[#2a3648] text-slate-400"}`}>{s.on ? "OTOMASYON AÇIK" : "OTOMASYON KAPALI"}</span></span>
+      <span className="text-[12.5px] text-slate-400">{s.real ? "GERÇEK PARA" : "canlı Tradier fiyatı, emir gitmez"} · sayfayı aç →</span>
+      <span className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <Stat k={s.real ? "Bakiye" : "Sermaye"} v={s.real ? "—" : usd(capital + all.net)} sub={s.real ? "Gerçek Hesap kartında" : undefined} />
+        <Stat k="Bugün net" v={day.n ? sgn(day.net) : "—"} c={tone(day.n ? day.net : null)} sub={s.openN ? `${s.openN} açık${s.openNet != null ? `, ${sgn(s.openNet)}` : ""}` : `${day.n} işlem`} />
+        <Stat k="Bu ay net" v={mon.n ? sgn(mon.net) : "—"} c={tone(mon.n ? mon.net : null)} sub={`${mon.n} işlem`} />
+        <Stat k="Toplam net" v={all.n ? sgn(all.net) : "—"} c={tone(all.n ? all.net : null)} sub={all.n ? `${all.win}/${all.n} kazanan` : "kayıt yok"} />
+      </span>
+    </Link>
+  );
+}
+
 function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk; go: (t: AccTab) => void }) {
-  const month = v.today.slice(0, 7);
+  const month = v.today.slice(0, 7), side = useSideAccounts(), sideDays = (k: SideKey) => { const s = side[k]; return s && s !== "hata" ? s.days : {}; };
   const card = (k: Account, state: { text: string; on: boolean }, balance: string, balLabel: string) => {
     const ts = v[k].trades, bids = k === "boga" ? v.boga.bids : null, day = ledgerStat(ts.filter((t) => t.date === v.today)), mon = ledgerStat(ts.filter((t) => t.date.startsWith(month))), all = ledgerStat(ts), op = openNet(ts.filter((t) => t.date === v.today), bids);
     return (
@@ -184,7 +206,7 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
       </button>);
   };
   const lb = live.state?.balances?.live, sb = (sandbox.state?.balances ?? live.state?.balances)?.sandbox, lOpen = live.state?.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0));
-  const days = [...new Set((["boga", "sandbox", "live"] as const).flatMap((k) => v[k].trades.filter(closed).map((t) => t.date)))].sort().reverse().slice(0, 15);
+  const days = [...new Set((["boga", "sandbox", "live"] as const).flatMap((k) => v[k].trades.filter(closed).map((t) => t.date)).concat(Object.keys(sideDays("opsefi")), Object.keys(sideDays("hunter"))))].sort().reverse().slice(0, 15);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 lg:flex-row">
@@ -192,15 +214,16 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
         {card("sandbox", { text: v.sandbox.on ? "OTOMASYON AÇIK" : "OTOMASYON KAPALI", on: v.sandbox.on }, sb ? usd(sb.equity) : "—", "Bakiye")}
         {card("live", { text: v.live.on ? "AÇIK" : lOpen ? "KAPANIYOR" : "KAPALI", on: v.live.on }, lb ? usd(lb.equity) : "—", "Bakiye")}
       </div>
+      <div className="flex flex-col gap-2 lg:flex-row">{(["opsefi", "hunter"] as const).map((k) => <SideCard key={k} k={k} s={side[k]} today={v.today} capital={v.boga.capital} />)}</div>
       {days.length > 0 ? (
         <div className="overflow-x-auto rounded-md border border-[#1c2635]">
-          <table className="w-full min-w-[520px] text-[12.5px] text-slate-200">
-            <thead className="bg-[#0f1623]"><tr><th className={TH}>Gün</th>{(["boga", "sandbox", "live"] as const).map((k) => <th key={k} className={TH}>{ACC[k].name}</th>)}</tr></thead>
-            <tbody>{days.map((d) => <tr key={d} className="border-t border-[#1c2635]"><td className={TD}>{dmy(d)}</td>{(["boga", "sandbox", "live"] as const).map((k) => { const s = ledgerStat(v[k].trades.filter((t) => t.date === d)); return <td key={k} className={`${TD} ${tone(s.n ? s.net : null)}`}>{s.n ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}</tr>)}</tbody>
+          <table className="w-full min-w-[760px] text-[12.5px] text-slate-200">
+            <thead className="bg-[#0f1623]"><tr><th className={TH}>Gün</th>{(["boga", "sandbox", "live"] as const).map((k) => <th key={k} className={TH}>{ACC[k].name}</th>)}{(["opsefi", "hunter"] as const).map((k) => <th key={k} className={TH}>{SIDE[k].name}</th>)}</tr></thead>
+            <tbody>{days.map((d) => <tr key={d} className="border-t border-[#1c2635]"><td className={TD}>{dmy(d)}</td>{(["boga", "sandbox", "live"] as const).map((k) => { const s = ledgerStat(v[k].trades.filter((t) => t.date === d)); return <td key={k} className={`${TD} ${tone(s.n ? s.net : null)}`}>{s.n ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}{(["opsefi", "hunter"] as const).map((k) => { const s = sideDays(k)[d]; return <td key={k} className={`${TD} ${tone(s ? s.net : null)}`}>{s ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}</tr>)}</tbody>
           </table>
         </div>
       ) : <Empty />}
-      <p className="text-[11.5px] leading-snug text-slate-500">Üç hesap ayrıdır, sonuçları toplanmaz. Sandbox fiyatları 15 dakika gecikmeli olduğu için aynı işlemde Boga Simülasyon ile farklı sonuç verebilir.</p>
+      <p className="text-[11.5px] leading-snug text-slate-500">Hesaplar ayrıdır, sonuçları toplanmaz. Sandbox fiyatları 15 dakika gecikmeli olduğu için aynı işlemde Boga Simülasyon ile farklı sonuç verebilir.</p>
     </div>
   );
 }
