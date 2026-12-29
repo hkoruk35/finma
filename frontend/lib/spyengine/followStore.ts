@@ -14,7 +14,7 @@ import { putChiefNoon } from "./chiefNoon";
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { addFollow, closeFollow, FOLLOW_CFG, gateOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, deskOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -63,7 +63,7 @@ const pickOf = async (t: TrackTrade, date: string) => {
 };
 
 /** 12:00 kuralı Şef'in kendi alışlarına bakar; simülasyon da aynı karara uyar */
-const noonNow = (t: number) => noonShut(M.date, M.items.flatMap((f) => (f.buy ? [f.buy.t] : [])), t);
+const noonNow = (t: number) => noonShut(M.date, M.items.flatMap((f) => (f.buy ? [f.trigAt] : [])), t);
 const px = () => M.q.SPY?.last ?? barsOf("SPY").at(-1)?.close ?? null;
 /** şu an yönün önündeki güçlü bölge */
 function ahead(side: OptSide, t: number): StrongZone | null {
@@ -80,17 +80,17 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
   if (date !== M.date) return;
   if (!M.lv.length || now - M.lvAt > 900) { M.lv = dayLevels([...(lt.hist5 ?? []).filter((b) => nyParts(b.time).ymd < date), ...(lt.inp?.m5 ?? []).filter((b) => nyParts(b.time).ymd === date)], date); M.lvAt = now; }
   for (const t of lt.read?.trades ?? []) {
-    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, M.sim.find((x) => x.id === id)];
+    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, f?.desk, M.sim.find((x) => x.id === id)];
     if (f ? both.every((x) => !x || x.phase === "BİTTİ") : now - t0 > LATE_SEC) continue;
     const c = await pickOf(t, date);
     if (!c) continue;
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
-    const by = openOn(M.items, c.side), n: Follow = { sys: true, tp: FOLLOW_CFG.sysTp, lock: [], ...newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) }) };
+    const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) });
     M.items.push(by ? passOpen(n, by, now) : n);
     if (cfg) {
-      const s: Follow = { sys: true, ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
+      const s: Follow = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
       M.sim.push(sb ? passOpen(s, sb, now) : s);
     }
     void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
@@ -115,7 +115,7 @@ async function tick(): Promise<void> {
   let bad: string | null = null;
   const cfg = await simCfg().catch((e) => { bad = e instanceof Error ? e.message : String(e); return null; });
   if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends, cfg); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
-  const live = [...M.items, ...M.sim].filter((f) => f.phase !== "BİTTİ"), t = sec();
+  const live = [...M.items, ...M.items.flatMap((f) => (f.desk ? [f.desk] : [])), ...M.sim].filter((f) => f.phase !== "BİTTİ"), t = sec();
   // ortak Tradier kotası dakikada 120: takipte 3 sn, uyarıda ya da yalnız taşınan işlem varken 5 sn, boşta 30 sn
   if (t - M.qAt >= (live.some((f) => f.phase !== "TAŞI") ? 3 : M.warn || live.length ? 5 : 30)) {
     const q = await quotes(["SPY", "VIX", ...new Set(live.map((f) => f.occ)), ...(M.warn ? [M.warn.occ] : [])]);
@@ -133,15 +133,15 @@ async function tick(): Promise<void> {
     for (const f of live) {
       const own = M.sim.includes(f) ? M.sim : M.items, sim = own === M.sim;
       if (f.phase === "BİTTİ") continue; // fiyat okunurken elle kapatıldı
-      if (sim && cfg) { f.tp = cfg.tp ?? (f.sys ? FOLLOW_CFG.sysTp : null); f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
+      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
-      if (!f.buy && f.expiry === f.date && noonNow(t)) { passNoon(f, t); M.dirty = true; continue; }
+      if (!f.buy && f.expiry === f.date && noonNow(f.trigAt)) { passNoon(f, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
-      if (e?.step === "AL" && !sim && !f.pulse) f.pulse = pulseNow(f.side, t);
-      if (e) { M.dirty = true; console.log(`[${sim ? "simülasyon" : "takip"}] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
+      if (e?.step === "AL" && !sim) { f.pulse ??= pulseNow(f.side, t); f.desk = deskOf(f); }
+      if (e) { M.dirty = true; console.log(`[${sim ? "simülasyon" : own.includes(f) ? "takip" : "masa izi"}] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }
   M.err = bad;
@@ -209,10 +209,10 @@ export function chiefNow(date: string, now = sec()): { items: readonly Follow[];
   return { items: M.items, err: M.err ?? (now - M.qAt > 60 ? "Şef canlı fiyat alamıyor" : null) };
 }
 
-/** v3.82 gerçek hesap: Şef bu işlemde kalan alışı durdurdu mu (15m/VIX bozuk → "wait") ya da bitirdi mi ("stop") */
+/** gerçek hesap: Şef bu işlemi bitirdiyse bekleyen alış iptal edilir */
 export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
   const f = M.items.find((x) => x.trigAt === t0 && x.side === side);
-  return !f ? null : f.phase !== "TUT" ? "stop" : !f.sys && gateOf(M.entry[side], side, f.rev) ? "wait" : null;
+  return f && (f.desk ?? f).phase !== "TUT" ? "stop" : null;
 }
 
 const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };

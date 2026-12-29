@@ -27,7 +27,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isRthBar, normalizeBars, nyDateTimeToEpoch, nyParts, snapToInterval, type Bar } from "./core";
 import { chart } from "./openForecastFetch";
-import { applyReal, carryGate, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, trackOption, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
+import { applyReal, carryGate, dayIvOf, modelPick, OPT_REC_V, OPT_TP_MORE, OPT_TP_PCT, OPT_CHIEF_FROM, trackOption, withChief, type ChiefFill, type OptEvent, type OptPick, type OptRec, type PremBar } from "./optionTrack";
 import type { TrackStep, TrackTrade } from "./tracker";
 import { ENGINES, type EngineSymbol } from "./engines";
 import { refSymbolOf, replayTrackDay } from "./trackerStore";
@@ -244,10 +244,19 @@ export async function freezeOptArchive(sym: EngineSymbol, force = false): Promis
   return n;
 }
 
+/** v3.98: Şef'in günlük kayıtları (motor kaydı onunla aynı gösterilir) */
+async function chiefDocs(sym: string): Promise<Map<string, ChiefFill[]>> {
+  if (sym !== "SPY") return new Map();
+  const pre = process.platform === "linux" ? "spyengine_follow:" : "spyenginedev_follow:";
+  const { data, error } = await supabaseAdmin.from("shared_store").select("key,value").like("key", `${pre}%`).gte("key", pre + OPT_CHIEF_FROM).order("key", { ascending: false }).limit(300);
+  if (error) throw new Error(`Şef kayıtları okunamadı: ${error.message}`);
+  return new Map((data ?? []).map((x) => [String(x.key).slice(pre.length), (x.value as { items?: ChiefFill[] } | null)?.items ?? []]));
+}
+
 export async function readOptArchive(sym: string, days = 60): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }[]> {
-  const store = await readStore(sym);
+  const store = await readStore(sym), chief = await chiefDocs(sym);
   return Object.keys(store.days).sort().reverse().slice(0, days)
-    .map((d) => ({ date: d, recs: visible(store, d), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
+    .map((d) => ({ date: d, recs: visible(store, d).map((r) => withChief(r, chief.get(d) ?? [])).filter((r) => !r.skip), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
 }
 
 /** Günün model primli kayıtlarını gerçek 1m primle değiştirir (sayfa kapalıyken oluşanlar dahil). barsOf: kontratın mumları. */

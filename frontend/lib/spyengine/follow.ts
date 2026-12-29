@@ -1,59 +1,32 @@
 /**
- * BOGA ŞEF — karar kuralları (saf). KULLANICI TALEBİ (2026-12-24): "bu şef hem karar verecek hem de yönetecek" — uyarıdan kapanışa kadar
- * DİRENÇ (zones.ts): yönün önünde 0,5 ATR5 içinde ≥2 bağımsız seviye varsa tetikte ALINMAZ → KIRILIM beklenir (1m kapanış bölgeyi 0,15 ATR5 aşmalı),
- *   30 dk'da kırılmazsa PAS. Alıştan sonra güçlü bölgenin önünde toplam 5 dk kalan işlem kâra geçer geçmez (+%2) kapatılır.
- *   Ölçüm (144 işlem, model prim): bu kurallarla +$3163, onlarsız +$3121 (IV×1: 2954 / 2945) → toplam kâr AYNI, işlem 144 → 135, gerçek primli 21 işlem +$57.
- *   Prim iki katına çıktıysa kovalanmaz (sınırsız +$3434 ama fark 2 işlemden). Kırılım payı 0–0,35 ATR arasında sonuç aynı; 0,75 ATR'lik geniş bölge zararlı ($2583); her yatayda çıkmak zararlı.
- * tek işlemi izler ve her an TEK sıradaki adımı söyler:
- *   HAZIRLAN → BEKLE → AL (kademeli) → TUT → +%10'dan itibaren KISMEN SAT → son kontratı TAŞI (15m yön dönene kadar) → SAT → BİTTİ
- * v3.70 (2026-12-25, KULLANICI TASARIMI: "kademeli alım ve satım; pozisyonu momentum ve günlük trend sürdüğü müddetçe taşı"):
- *   · ALIŞ TEYİDİ (v3.72, KULLANICI KURALI 2026-12-25: "yeni 5m mum ilk 2-3 dk fitil atabilir; 1m takiple gir, 15m yön korunuyor mu ve VIX'e bak"):
- *     tetikte hemen alınmaz. 1m mum işlem yönünde kapanınca ya da prim %5 gerileyince (fitil) alış başlar, en çok 3 dk beklenir.
- *     Her alışta 15m yön (EMA20 + VWAP) korunmalı, VIX son 15 dk'da işleme karşı ≥%1 oynamamış olmalı; bozuksa alınmaz, 30 dk'da düzelmezse PAS.
- *     Ölçüm (144 tetik, kontrat başı, çoğu model prim): +$4925 → +$4831 (fark −455…+286: toplam aynı), kazanan %74 → %77, artı gün 24 → 28/43, gerçek primli 20 işlem 558 → 628.
- *     Reddedilen: yalnız 1m kapanış beklemek (−$606), 3 dk'da teyit yoksa pas (−$1190), kademeleri açmak (−%8…−%25). 15m ve VIX tetikte zaten çoğu kez uygun (144'te 1 ve 2 ters).
- *   · KADEME: 2+ kontratta dörde bölünür: teyitte, sonra tetik priminin −%4, −%8, −%12 altı; ilk alıştan 2 dk sonra kalan piyasadan. 15m/VIX bozulursa kalan alış durur.
- *     Tek kontratta fitilin dönüşü beklenir. Dirençte ("KIRILIM") tamamı kırılımda alınır.
- *   · SATIŞ (KULLANICI KURALI 2026-12-25): ortalama alışa göre +%10, 20, 30, 40, 50 hedeflerinde kademeli satılır; 1 kontrat hedefsiz taşınır,
- *     motorun 15m yönü ters dönünce ya da gün sonunda satılır (v3.71, kullanıcı kararı: 5m mum stopu son kontratı erken kapatıyordu).
- *     Hedef bekleyen kontratlara da stop konmaz.
- *   · KÂR KORUMA + SÜRE (v3.92): FOLLOW_CFG.protect, protectSell. Tek kontrat da korunur.
- *   Ölçüm ve denenen diğer çıkışlar: hafıza spyengine_v370_scale_carry.
- * Okuma: 1m, 5m, 15m mumlarında aynı anda mum yönü, EMA8/20, VWAP, RSI; ayrıca VIX. Fiyat: gerçek Tradier alış/satışı.
- * ÖLÇÜM (2026-12-24; 22 Eki–24 Ara 142 SPY işlemi, 1 kontrat, model prim, yalnız 19'u gerçek primli): sistem (5 sn gecikmeyle tetikte alış,
- *   +%20) +$2075 · bu kurallar +$3169 (%90 aralık fark −128…+2357); ama Aralık −$390, gerçek primli 19 işlem −$28 → üstünlük KANITLI DEĞİL.
- *   Alıştan sonra +%20 öncesi erken çıkışların hepsi zarar yazdı → ters okumada yalnız DİKKAT yazar, satmaz.
- * Motorun tetiğini, sistem kaydını, arşivi ve emirleri DEĞİŞTİRMEZ; kendi kaydını tutar.
+ * BOGA ŞEF — karar kuralları (saf). v3.98 KULLANICI KURALI (2026-12-29): motorun kaydı, Şef, Boga simülasyonu, Sandbox ve Gerçek Hesap AYNI kuralla yürür.
+ *  ALIŞ: motorun tetiği esastır, onay İŞLEMİ ENGELLEMEZ. Dört onaya bakılır (1m mum, 15m yön, VIX, önünde güçlü direnç/destek yok):
+ *   en az 2'si uygunsa hemen alınır, değilse en çok 3 dk uygun an beklenir ve her durumda alınır. Hepsi tek seferde alınır.
+ *  SATIŞ: 1 kontrat → +%20. Daha çok kontrat → kademeli: +%20, +%30, +%40, +%50 (artan kontrat yakın hedefe).
+ *   KÂR KORUMA (kalanın hepsi satılır): +%5'ten başlayan basamaklar (lock) · 15m trend yokken 1m ters kapanış · 20 dk dolunca 15m trend yoksa ·
+ *   dirençte/destekte 2 dk kalınca +%5, 5 dk kalınca +%2.
+ *   15m yön dönünce ya da gün sonunda kalanın hepsi kapanır.
  */
 import { bucketAggregate, ema, lastNum, nyDateTimeToEpoch, rsi, sessionVwap, isRthBar, type Bar } from "./core";
 import type { OptSide } from "./optionPick";
 import { zoneAhead, type Level, type Zone } from "./zones";
 
 export const FOLLOW_CFG = {
-  /** v3.98 KULLANICI KURALI (2026-12-29: "Şef engine sistemine uysun, gereksiz onay mekanizması eklemesin"): motor tetik verince ilk canlı fiyattan hepsi alınır,
-   *  prim bu kazanca gelince hepsi satılır; gelmezse motorun işlemi bitirdiği an (15m yön dönüşü ya da gün sonu). 1m/15m/VIX/direnç/20 dk kuralları uygulanmaz (stepSys). */
+  /** tek kontratın kâr hedefi */
   sysTp: 0.2,
+  /** onay sayısı: 4 onaydan en az bu kadarı uygunsa beklenmez */
+  minOk: 2,
   /** karar aralığı (sn) — kullanıcı kuralı */
   checkSec: 30,
-  /** tetikten sonra dönüşü en çok bu kadar bekler, sonra alır (kaçırılan işlem ölçümde en pahalı seçenek) */
+  /** onay azsa en çok bu kadar beklenir, sonra yine alınır */
   waitSec: 180,
-  /** ters fitil sayılması için primin tetik priminden gerilemesi */
-  dipPct: 0.05,
-  /** fitil gelmeden prim tetiğin bu kadar üstüne çıktıysa beklemez, alır */
-  runPct: 0.03,
-  /** kaçış da 30 sn'lik kontrolde aranır: anında alış ölçümde sıçramanın tepesinden aldırdı */
-  /** kademeli alış: tetik priminin bu kadar altı (0 = tetikte) · dolmayan kademe bu süre sonunda piyasadan */
-  rungs: [0, 0.04, 0.08, 0.12],
-  rungSec: 120,
   /** VIX son ~15 dakikada işleme karşı bu kadar (%) oynadıysa alış durur (CALL'da yükseliş, PUT'ta düşüş) */
   vixPct: 1,
-  /** 15m yön ya da VIX bu süre içinde düzelmezse işlem PAS geçilir */
-  gateSec: 1800,
   /** KULLANICI KURALI (2026-12-25): aynı yönde açık işlem varken yenisi önerilmez. true = son kontrat taşınırken de (v3.74); false = yalnız son kontrat taşınırken izin (v3.75, kullanıcı kararı).
    *  Ölçüm (motor adedi, 22 Eki–24 Ara): sınırsız 135 işlem +$33958 · false 110 işlem +$31275 · true 48 işlem +$11636 */
   carryBlocks: false,
-  /** satış hedefleri (ortalama alışa göre); son 1 kontrat hedefsiz taşınır */
-  targets: [0.1, 0.2, 0.3, 0.4, 0.5],
+  /** birden çok kontratta kademeli satış hedefleri (ortalama alışa göre) */
+  targets: [0.2, 0.3, 0.4, 0.5],
   /** "trend onaylıyor" yazısı için okuma payı */
   strong: 0.7,
   /** DİRENÇ: yönün önünde bu kadar ATR5 içinde en az zoneN bağımsız seviye üst üste ise güçlü bölgedir */
@@ -64,10 +37,6 @@ export const FOLLOW_CFG = {
   chainMax: 1.5,
   /** kırılım sayılması için 1m kapanış bölgeyi bu kadar ATR5 aşmalı (birkaç sentlik sahte kırılım sayılmaz) */
   breakAtr: 0.15,
-  /** kırılım en çok bu kadar beklenir, gelmezse işlem PAS geçilir */
-  breakSec: 1800,
-  /** kırılımda prim tetiğin bu kadar üstündeyse kovalamaz, PAS geçer */
-  chasePct: 1,
   /** alıştan sonra güçlü bölgenin önünde bu kadar kalan işlem takılmıştır: kâr stuckPct olunca kapatılır */
   stuckSec: 300,
   stuckPct: 0.02,
@@ -78,10 +47,10 @@ export const FOLLOW_CFG = {
   zonePct: 0.05,
   /** KÂR KORUMA (v3.84 basamakları + v3.92 koruması TEK kural oldu, KULLANICI KURALI 2026-12-28: "+%5'ten başlat, çakışmasın, kâr taşıma potansiyeli kalsın"):
    *  [görülen en iyi kazanç, korunan kazanç]. idleSec boyunca yeni tepe gelmez VE kazanç basamağın korunan kazancına inerse kârdayken (≥ keep) satılır;
-   *  tepeye yakın duran kontrat taşınmaya devam eder. 15m yön sürüyorsa ve birden çok kontrat varsa 1'i taşınır. */
+   *  tepeye yakın duran kontrat taşınmaya devam eder. */
   lock: [[0.05, 0.02], [0.1, 0.04], [0.2, 0.1], [0.3, 0.17], [0.5, 0.3], [0.8, 0.5], [1.2, 0.8]],
   /** 15m yön bozukken ilk basamağı görmüş işlem, 1m mum ters kapanınca beklemeden satılır. maxSec dolunca 15m yön yoksa kapatılır (kâr şartı yok).
-   *  Çok kontratlı işlemde taşınan son kontrat hariç: onu 15m yön dönüşü bitirir. Ölçüm (43 gün, 22 Eki–24 Ara, çoğu model prim): 1 kontrat korumasız +$8973 (kazanan %59, artı gün 24)
+   *  Ölçüm (43 gün, 22 Eki–24 Ara, çoğu model prim): 1 kontrat korumasız +$8973 (kazanan %59, artı gün 24)
    *  → +$6407 (%79, 31); motor adedi +$31341 (28) → +$28583 (29). Tepeye bakmadan 10 dk'da satmak +$4847, eski ve yeni kural üst üste +$2032, 5 dk beklemek +$3975, eşikleri tepeye yaklaştırmak +$4690.
    *  Zarara dönmüşken satmak kazananı %50'ye düşürüyor → keep şartı */
   protect: { keep: 0.01, idleSec: 600, maxSec: 1200 },
@@ -129,7 +98,7 @@ export function gateOf(e: EntryRead | null | undefined, side: OptSide, rev = fal
   return why.length ? why.join(" · ") : null;
 }
 /** alış anı özeti: "15m yön korunuyor · VIX −%0,4" */
-const okText = (e: EntryRead | null | undefined) => `${e?.m15 === false ? "dönüş alımı, 15m beklenmez" : e?.m15 == null ? "15m okunamadı" : "15m yön korunuyor"} · ${vixText(e)}`;
+
 
 /** brk: 1m mum bunun ötesinde kapanınca bölge kırılmış sayılır */
 export interface StrongZone extends Zone { brk: number }
@@ -157,7 +126,6 @@ export interface FollowTarget { pct: number; n: number; at: number | null; px: n
 export interface FollowEvent { t: number; step: FollowStep; prem: number | null; under: number | null; text: string }
 export interface Follow {
   id: string; date: string; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
-  /** v3.98 motorun kuralıyla yürür: tetikte al, +%20'de sat */ sys?: boolean;
   /** motor işlem kimliği ve tetik mumunun kapanışı (otomasyon için) */ src?: string; close?: number;
   /** tetik anı (5m mum kapanışı) */ trigAt: number; /** tetik anındaki satıcı fiyatı */ trig: number | null;
   phase: FollowPhase; low: number | null; lowAt: number | null; dip: boolean; prev: number | null;
@@ -175,9 +143,8 @@ export interface Follow {
   say: string; events: FollowEvent[];
   /** v3.84 yalnız simülasyon (simDesk.ts): bu kazançta hepsi satılır (null = Şef'in kademeleri) */ tp?: number | null;
   /** açık kâr koruma basamakları (FOLLOW_CFG.lock'un ilk sayıları); yok = hepsi, boş = kapalı */ lock?: readonly number[]; /** görülen en iyi kazanç ve anı (kâr koruma için) */ pk?: number; pkAt?: number;
-  /** v3.92 aynı tetik 1 kontratla tutulsaydı: tepe ve kâr korumanın satış anı/nedeni (elinde 1 kontrat olan masa buna göre satar) */
-  solo?: { pk?: number; pkAt?: number; t?: number; why?: string };
-  /** v3.92 kâr koruma 1 kontrat bırakıp gerisini sattı (emir masası da aynısını yapar) */ trim?: { t: number; why: string } | null;
+  /** v3.98 emir masalarının izi: aynı alış, bütün kademeler açık. Masanın adedi Şef'inkinden farklı olabilir (hedefleri kendi kâr al emirleri satar);
+   *  kâr koruma, süre ve 15m dönüşü satışını masalar buradan okur (deskOut) */ desk?: Follow;
   /** dipten/tepeden dönüş alımı (T5_REV) */ rev?: boolean;
   /** motorun önerdiği adet */ mq?: number; /** elle alındı */ manual?: boolean;
   /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
@@ -192,9 +159,11 @@ export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "e
 
 export interface FollowTick { /** alış anı okuması */ entry?: EntryRead | null; t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu ya da motorun işlemi bitirdiği an */ endAt: number; /** son KAPANAN 1m mumun kapanışı */ c1?: number | null; /** şu an yönün önündeki güçlü bölge */ ahead?: StrongZone | null }
 
-/** v3.98 KULLANICI KURALI (2026-12-29): trend devamı tetiğinde (T5_TREND) önündeki eski seviyelerin kırılması beklenmez, 1m teyidiyle alınır.
- *  29 Ara 10:55 PUT 736, 24 Ara dibi ve 4 Ara zirvesi yüzünden 30 dk bekletilip kaçırılmıştı. Bölge, alıştan sonraki takılma kuralında (+%5) geçerli kalır. */
-export const freeOf = (src: string | null | undefined): boolean => /T5_TREND$/.test(src ?? "");
+
+/** Şef alınca açılan masa izi */
+export const deskOf = (f: Follow): Follow => ({ ...f, qty: FOLLOW_CFG.targets.length, buy: f.buy && { ...f.buy, n: FOLLOW_CFG.targets.length }, sells: [], targets: splitTargets(FOLLOW_CFG.targets.length), events: [], desk: undefined });
+/** masalarda kalanın satılacağı an ve nedeni */
+export const deskOut = (f: Follow) => (f.desk ?? f).out;
 
 /** elde kalan kontrat */
 export const heldOf = (f: Follow) => (f.buy?.n ?? 0) - (f.sells ?? []).reduce((a, s) => a + s.n, 0);
@@ -206,7 +175,7 @@ export function gainOf(f: Follow, bid: number | null | undefined): number | null
   return ((f.sells ?? []).reduce((a, s) => a + s.prem * s.n, 0) + h * (bid ?? 0) - f.buy.prem * f.buy.n) * 100;
 }
 /** bu yönde yeni işlem önerilmesini engelleyen açık işlem */
-export const openOn = (items: readonly Follow[], side: OptSide, self?: Follow) => items.find((x) => x !== self && x.side === side && !!x.buy && !x.out && (FOLLOW_CFG.carryBlocks || x.phase !== "TAŞI" || heldOf(x) > 1));
+export const openOn = (items: readonly Follow[], side: OptSide, self?: Follow) => items.find((x) => x !== self && x.side === side && !!x.buy && !x.out && (FOLLOW_CFG.carryBlocks || heldOf(x) > 1 || !x.sells?.length));
 /** aynı yönde açık işlem var: alınmadan kapatılır */
 export function passOpen(f: Follow, by: Follow, t: number): Follow {
   const why = `Açık ${by.side} ${by.strike} var, yeni ${f.side} alınmaz`;
@@ -221,16 +190,17 @@ export const noonShut = (date: string, boughtAt: readonly number[], now: number)
   return date >= NOON_STOP.from && now >= end && !boughtAt.some((t) => t < end);
 };
 /** Şef bu gün 12:00'ye kadar alış yaptı mı (motorun 12:00 kuralı da buna bakar, chiefNoon.ts) */
-export const boughtByNoon = (date: string, items: readonly Follow[]): boolean => items.some((f) => !!f.buy && f.buy.t < nyDateTimeToEpoch(date, NOON_STOP.min + 1));
+export const boughtByNoon = (date: string, items: readonly Follow[]): boolean => items.some((f) => !!f.buy && f.trigAt < nyDateTimeToEpoch(date, NOON_STOP.min + 1));
 export function passNoon(f: Follow, t: number): Follow {
   f.pass = { t, why: NOON_STOP.why }; f.phase = "BİTTİ"; f.say = NOON_STOP.why;
   f.events.push({ t, step: "PAS", prem: null, under: null, text: NOON_STOP.why });
   return f;
 }
-/** n kontratı kademelere dağıtır; artan yakın kademeye */
-const splitRungs = (n: number, trig: number): FollowRung[] => FOLLOW_CFG.rungs.map((off, i, a) => ({ off, n: Math.floor(n / a.length) + (i < n % a.length ? 1 : 0), limit: Math.round(trig * (1 - off) * 100) / 100, at: null, px: null })).filter((r) => r.n > 0);
-/** alınan n kontratın satış planı: 1'i taşınır, kalanı hedeflere dağıtılır; artan yakın hedefe. above: yalnız bu kazancın üstündeki hedefler */
-export const splitTargets = (n: number, above = -1): FollowTarget[] => FOLLOW_CFG.targets.filter((pct) => pct > above).map((pct, i, a) => ({ pct, n: Math.floor((n - 1) / a.length) + (i < (n - 1) % a.length ? 1 : 0), at: null, px: null })).filter((x) => x.n > 0);
+/** n kontratın satış planı: 1 kontrat +%20; daha çoğu +%20…+%50 kademelerine bölünür, artan yakın hedefe. above: yalnız bu kazancın üstündeki hedefler */
+export function splitTargets(n: number, above = -1): FollowTarget[] {
+  const all = FOLLOW_CFG.targets.filter((pct) => pct > above), use = all.length ? all : FOLLOW_CFG.targets.slice(-1);
+  return (n <= 1 ? use.slice(0, 1) : use).map((pct, i, a) => ({ pct, n: Math.floor(n / a.length) + (i < n % a.length ? 1 : 0), at: null, px: null })).filter((x) => x.n > 0);
+}
 
 const px2 = (v: number) => v.toFixed(2).replace(".", ",");
 /** "740,00–740,24 direnci (740 yuvarlak, pivot R2, 1.12 zirvesi)" */
@@ -258,210 +228,76 @@ export const lockOf = (f: Follow) => lockAt(f.lock, f.pk);
 /** yeni tepe gelmedi ve kazanç basamağın altına indi; kârda değilse satılmaz (Şef kaydı ve gerçek hesapta elle alınan pozisyon ortak) */
 export const givesBack = (g: number, floor: number | null, idle: number) => floor != null && g >= FOLLOW_CFG.protect.keep - 1e-9 && g <= floor + 1e-9 && idle >= FOLLOW_CFG.protect.idleSec;
 
-/** Kâr koruma ve süre sınırı (FOLLOW_CFG.lock + protect). keep1: 15m yön sürüyor, 1 kontrat taşınır. Okuma yoksa trend bozuldu sayılmaz. */
-function guardRule(x: { at: number; pk: number; pkAt: number; lock?: readonly number[]; many: boolean }, k: FollowTick, g: number): { why: string; keep1: boolean } | null {
-  const P = FOLLOW_CFG.protect, e = k.entry, flat = e?.m15 === false, idle = k.t - x.pkAt, v = lockAt(x.lock, x.pk), pk = fmtPct(x.pk);
-  if (v != null && g >= P.keep - 1e-9 && flat && e?.c1 && e.c1.t > x.at && e.c1.d < 0) return { why: `kâr koruma (en iyi ${pk}): 15m trend yok, 1m mum ters kapandı`, keep1: false };
-  if (givesBack(g, v, idle)) return { why: `kâr koruma (en iyi ${pk}): ${Math.floor(idle / 60)} dk yeni tepe yok, kâr geri veriliyor`, keep1: !flat && x.many };
-  return flat && k.t - x.at >= P.maxSec ? { why: `${P.maxSec / 60} dk doldu, 15m trend yok`, keep1: false } : null;
-}
-export function protectSell(f: Follow, k: FollowTick, g: number): { why: string; keep1: boolean } | null {
-  const buy = f.buy;
-  if (!buy || (f.phase === "TAŞI" && buy.n > 1 && heldOf(f) <= 1)) return null;
-  return guardRule({ at: buy.t, pk: f.pk ?? g, pkAt: f.pkAt ?? k.t, lock: f.lock, many: !f.tp && heldOf(f) > 1 }, k, g);
-}
-/** Şef çok kontratla izlerken masada 1 kontrat olabilir: aynı kural tek kontrata göre de yürütülür (Follow.solo). İlk kademenin fiyatından sayılır. */
-function stepSolo(f: Follow, k: FollowTick): void {
-  const buy = f.buy, o = (f.solo ??= {});
-  if (!buy || o.why || f.qty <= 1) return;
-  const g = k.bid / (f.rungs?.find((r) => r.at != null)?.px ?? buy.prem) - 1;
-  if (o.pk == null || g > o.pk + 0.01) { o.pk = g; o.pkAt = k.t; }
-  const w = guardRule({ at: buy.t, pk: o.pk, pkAt: o.pkAt ?? k.t, many: false }, k, g);
-  if (w) { o.why = w.why; o.t = k.t; }
-}
-
-/** v3.98 motorun kuralı: tetikte hepsi alınır, hedefte (f.tp) hepsi satılır. Kâr koruma yalnız simülasyonda elle seçildiyse çalışır. */
-function stepSys(f: Follow, k: FollowTick): FollowEvent | null {
-  const tp = f.tp ?? FOLLOW_CFG.sysTp;
-  if (!f.buy) {
-    if (k.t >= k.endAt) { f.pass = { t: k.t, why: "Alış olmadan motor işlemi bitirdi" }; f.phase = "BİTTİ"; f.say = f.pass.why; const e: FollowEvent = { t: k.t, step: "PAS", prem: k.ask, under: k.under, text: f.say }; f.events.push(e); return e; }
-    const g0 = k.bid / k.ask - 1;
-    f.trig = f.low = f.prev = k.ask; f.lowAt = f.checkAt = k.t; f.phase = "TUT"; f.hi = f.lo = g0;
-    f.buy = { t: k.t, prem: k.ask, under: k.under, why: "motor tetiği", n: f.qty };
-    f.say = `${f.qty} kontrat ${usd(k.ask)} · motor tetiği · hedef ${usd(k.ask * (1 + tp))} (+%${Math.round(tp * 100)})`;
-    const e: FollowEvent = { t: k.t, step: "AL", prem: k.ask, under: k.under, text: f.say };
-    f.events.push(e);
-    return e;
-  }
-  const g = k.bid / f.buy.prem - 1;
-  f.hi = Math.max(f.hi, g); f.lo = Math.min(f.lo, g);
-  if (g >= tp - 1e-9) return closeFollow(f, k, k.bid, `+%${Math.round(tp * 100)} kâr hedefi`);
-  if (f.pk == null || g > f.pk + 0.01) { f.pk = g; f.pkAt = k.t; }
-  const floor = f.lock?.length ? lockOf(f) : null;
-  if (givesBack(g, floor, k.t - (f.pkAt ?? k.t))) return closeFollow(f, k, k.bid, `kâr koruma (en iyi ${fmtPct(f.pk)})`);
-  if (k.t >= k.endAt) return closeFollow(f, k, k.bid, "motor işlemi bitirdi (15m yön döndü ya da gün sonu)");
-  if (k.t - f.checkAt >= FOLLOW_CFG.checkSec) {
-    f.checkAt = k.t;
-    f.say = `Tut ${fmtPct(g)} · hedef ${usd(f.buy.prem * (1 + tp))} (+%${Math.round(tp * 100)})${floor != null ? ` · korunan kâr +%${Math.round(floor * 100)}` : ""}`;
-  }
+/** Kâr koruma ve süre sınırı: kalanın hepsi satılır. Okuma yoksa trend bozuldu sayılmaz. */
+export function protectSell(f: Follow, k: FollowTick, g: number): string | null {
+  if (!f.buy) return null;
+  const C = FOLLOW_CFG, P = C.protect, e = k.entry, flat = e?.m15 === false, pk = f.pk ?? g, idle = k.t - (f.pkAt ?? k.t), v = lockAt(f.lock, pk), best = fmtPct(pk);
+  if (v != null && g >= P.keep - 1e-9 && flat && e?.c1 && e.c1.t > f.buy.t && e.c1.d < 0) return `kâr koruma (en iyi ${best}): 15m trend yok, 1m mum ters kapandı`;
+  if (givesBack(g, v, idle)) return `kâr koruma (en iyi ${best}): ${Math.floor(idle / 60)} dk yeni tepe yok, kâr geri veriliyor`;
+  if (flat && k.t - f.buy.t >= P.maxSec) return `${P.maxSec / 60} dk doldu, 15m trend yok`;
+  const z = f.zone, stuck = f.stuck ?? 0;
+  if (z && stuck >= C.stuckSec && g >= C.stuckPct) return `${zoneText(z, f.side)} önünde takıldı, kâra geçince kapatıldı`;
+  if (z && stuck >= C.zoneSec && g >= C.zonePct) return `${zoneText(z, f.side)} geçilemedi, +%${Math.round(C.zonePct * 100)}'te kapatıldı`;
   return null;
 }
 
-/** Her fiyatta çağrılır. Alış kademeleri, satış hedefleri anında, diğer kararlar 30 sn'de bir verilir. f'yi günceller, yeni adım varsa döndürür. */
+/** ESNEK ONAY: dört okumadan kaçı işlem yönünü destekliyor. Yalnız alış anını en çok waitSec geciktirir, işlemi engellemez. */
+export function confirmOf(f: Pick<Follow, "side" | "rev">, e: EntryRead | null | undefined, ahead: StrongZone | null | undefined): { ok: number; text: string } {
+  const d = f.side === "CALL" ? 1 : -1, list: [string, boolean][] = [
+    ["1m", !!e?.c1 && e.c1.d > 0], ["15m", !!f.rev || e?.m15 === true],
+    ["VIX", e?.vix == null || e.vix * d < FOLLOW_CFG.vixPct], [f.side === "CALL" ? "direnç" : "destek", !ahead],
+  ];
+  const ok = list.filter((x) => x[1]).length;
+  return { ok, text: `onay ${ok}/${list.length}: ${list.map(([n, y]) => `${n} ${y ? "✓" : "✗"}`).join(" ")}` };
+}
+
+/** kalan kontratın satış planı: seçilmiş tek hedef ya da kademeler */
+export const planOf = (f: Follow): FollowTarget[] => (f.tp ? [{ pct: f.tp, n: heldOf(f) || f.qty, at: null, px: null }] : (f.targets ?? splitTargets(f.qty)).filter((x) => x.at == null));
+
+/** Her fiyatta çağrılır. Alış, satış hedefleri ve kâr koruma anında; ekran yazısı ve direnç süresi 30 sn'de bir. f'yi günceller, yeni adım varsa döndürür. */
 export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
   const C = FOLLOW_CFG;
   const ev = (step: FollowStep, prem: number, text: string) => { const e = { t: k.t, step, prem, under: k.under, text }; f.events.push(e); f.say = text; return e; };
   if (f.phase === "BİTTİ" || f.phase === "HAZIRLAN") return null;
-  if (f.sys) return stepSys(f, k);
-  const due = k.t - f.checkAt >= C.checkSec;
 
-  if (f.phase === "KIRILIM" || (f.phase === "BEKLE" && f.trig == null && k.ahead && !freeOf(f.src))) {
-    const d = f.side === "CALL" ? 1 : -1, word = d > 0 ? "üstünde" : "altında";
-    if (f.trig == null) {
-      f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt; f.zone = k.ahead as StrongZone; f.phase = "KIRILIM";
-      return ev("KIRILIM", k.ask, `Tetik geldi ama fiyat ${zoneText(f.zone, f.side)} önünde. Alma: 1m kapanış ${px2(f.zone.brk)} ${word} olursa alınır`);
-    }
+  if (!f.buy) {
+    const first = f.trig == null, c = confirmOf(f, k.entry, k.ahead), left = C.waitSec - (k.t - f.trigAt);
+    if (first) { f.trig = f.prev = k.ask; f.checkAt = k.t; }
     if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }
-    if (!due) return null;
-    f.checkAt += Math.floor((k.t - f.checkAt) / C.checkSec) * C.checkSec;
-    const z = f.zone as StrongZone, e = z.brk, gate = gateOf(k.entry, f.side, f.rev), left = C.breakSec - (k.t - f.trigAt);
-    if (k.c1 != null && k.under != null && (k.c1 - e) * d > 0 && (k.under - e) * d > 0) {
-      if (k.ask > f.trig * (1 + C.chasePct)) {
-        const why = `Bölge kırıldı ama prim ${usd(k.ask)}, tetiktekinin (${usd(f.trig)}) iki katından pahalı: kovalanmadı`;
-        f.pass = { t: k.t, why }; f.phase = "BİTTİ"; return ev("PAS", k.ask, why);
-      }
-      if (gate && left > 0 && k.t < k.endAt) { f.say = `Bölge kırıldı ama alma: ${gate}. Düzelirse alınır (${Math.ceil(left / 60)} dk)`; return null; }
-      if (gate) { f.pass = { t: k.t, why: gate }; f.phase = "BİTTİ"; return ev("PAS", k.ask, `${gate}, işlem alınmadı`); }
-      f.buy = { t: k.t, prem: k.ask, under: k.under, why: "kırılım", n: f.qty }; f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.stuck = 0;
-      return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · 1m mum ${px2(e)} ${word} kapandı, bölge kırıldı · ${okText(k.entry)}`);
+    if (k.t >= k.endAt) { f.pass = { t: k.t, why: "Alış olmadan motor işlemi bitirdi" }; f.phase = "BİTTİ"; return ev("PAS", k.ask, f.pass.why); }
+    if (c.ok < C.minOk && left > 0) {
+      if (first) return ev("BEKLE", k.ask, `Tetik geldi, ${c.text}. Uygun an bekleniyor, en geç ${C.waitSec / 60} dk içinde alınır`);
+      f.say = `Prim ${usd(k.ask)} · ${c.text}. En geç ${Math.ceil(left)} sn içinde alınır`;
+      return null;
     }
-    if (left <= 0 || k.t >= k.endAt) {
-      const why = left <= 0 ? `${px2(e)} ${C.breakSec / 60} dakikada kırılmadı, işlem alınmadı` : "Bölge kırılmadan motor işlemi bitirdi, alınmadı";
-      f.pass = { t: k.t, why }; f.phase = "BİTTİ"; return ev("PAS", k.ask, why);
-    }
-    f.say = `${zoneText(z, f.side)} kırılmadı. 1m kapanış ${px2(e)} ${word} bekleniyor (${Math.ceil(left / 60)} dk)`;
-    return null;
+    const why = c.ok >= C.minOk ? c.text : `${C.waitSec / 60} dk doldu, ${c.text}`;
+    f.buy = { t: k.t, prem: k.ask, under: k.under, why, n: f.qty };
+    f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.pk = f.hi; f.pkAt = f.checkAt = k.t; f.stuck = 0; f.targets = splitTargets(f.qty);
+    return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · ${why} · hedef ${planOf(f).map((x) => `${x.n} × ${usd(k.ask * (1 + x.pct))}`).join(", ")}`);
   }
 
-  if (f.phase === "BEKLE") {
-    const d = f.side === "CALL" ? 1 : -1, green = d > 0 ? "yeşil" : "kırmızı", age = k.t - f.trigAt, gate = gateOf(k.entry, f.side, f.rev);
-    if (f.trig == null) {
-      f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt;
-      return ev("BEKLE", k.ask, `Tetik geldi. Hemen alma: 1m ${green} kapanış ya da %${C.dipPct * 100} geri çekilme bekleniyor (en çok ${C.waitSec / 60} dk) · ${gate ?? okText(k.entry)}`);
-    }
-    if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }
-    if (k.t >= k.endAt || (gate && age >= C.gateSec)) {
-      const why = k.t >= k.endAt ? "Alış teyidi gelmeden motor işlemi bitirdi, alınmadı" : `${gate}, ${C.gateSec / 60} dakikada düzelmedi, işlem alınmadı`;
-      f.pass = { t: k.t, why }; f.phase = "BİTTİ"; return ev("PAS", k.ask, why);
-    }
-    const c1 = k.entry?.c1, conf = !!c1 && c1.t > f.trigAt && c1.d > 0, back = k.ask <= f.trig * (1 - C.dipPct);
-    const hold = () => { f.say = gate ? `Alma: ${gate}. Düzelirse alınır (${Math.max(1, Math.ceil((C.gateSec - age) / 60))} dk)` : `Prim ${usd(k.ask)}. 1m ${green} kapanış ya da geri çekilme bekleniyor · ${okText(k.entry)}`; return null; };
-    // engel uzun sürdüyse süre dolmuş sayılmaz: taze 1m teyit ya da geri çekilme gerekir
-    const timeUp = age >= C.waitSec && age < C.waitSec + 2 * C.checkSec;
-    if (f.qty > 1) {
-      if (gate || !(conf || back || timeUp)) return hold();
-      f.rungs = splitRungs(f.qty, f.trig);
-      let n = 0;
-      for (const [i, r] of f.rungs.entries()) if (!i || k.ask <= r.limit) { r.at = k.t; r.px = k.ask; n += r.n; }
-      const why = conf ? `1m ${green} kapandı` : back ? `fitilden (${fmtPct(k.ask / f.trig - 1)})` : `${C.waitSec / 60} dk doldu`, rest = f.rungs.filter((r) => r.at == null);
-      f.buy = { t: k.t, prem: k.ask, under: k.under, why, n }; f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.checkAt = k.t;
-      return ev("AL", k.ask, `${n} kontrat ${usd(k.ask)} · ${why} · ${okText(k.entry)}${rest.length ? `. Kalan ${f.qty - n}: ${rest.map((x) => `${x.n} × ${usd(x.limit)}`).join(", ")}. ${C.rungSec / 60} dk'da dolmayan piyasadan` : ""}`);
-    }
-    const run = !f.dip && k.ask >= f.trig * (1 + C.runPct);
-    if (!due) return null;
-    f.checkAt += Math.floor((k.t - f.checkAt) / C.checkSec) * C.checkSec;
-    const was = f.dip, turned = was && f.prev != null && k.ask > f.prev;
-    if (k.ask <= f.trig * (1 - C.dipPct)) f.dip = true;
-    f.prev = k.ask;
-    if (gate) return hold();
-    if (turned || run || conf && age >= C.waitSec || timeUp) {
-      const why = turned ? "dipten döndü" : run ? "fitil gelmedi, fiyat gidiyor" : !timeUp ? `1m ${green} kapandı` : `${C.waitSec / 60} dk doldu`;
-      f.buy = { t: k.t, prem: k.ask, under: k.under, why, n: f.qty }; f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1;
-      const diff = k.ask / f.trig - 1;
-      return ev("AL", k.ask, `${usd(k.ask)} · ${why} · tetik ${usd(f.trig)} (${fmtPct(diff)}), dip ${usd(f.low as number)}`);
-    }
-    f.say = f.dip ? `Prim ${usd(k.ask)}, tetiğin ${fmtPct(k.ask / f.trig - 1)} altında. Dönüş bekleniyor` : `Prim ${usd(k.ask)}. Ters fitil henüz gelmedi`;
-    return null;
-  }
-
-  const buy = f.buy as NonNullable<Follow["buy"]>, sells = (f.sells ??= []);
-  // bekleyen alış kademeleri: fiyat inince limitten, süre dolunca piyasadan
-  const gate = gateOf(k.entry, f.side, f.rev), wait = f.phase === "TUT" ? (f.rungs ?? []).filter((r) => r.at == null) : []; // satış başlayınca alış biter
-  if (wait.length && !gate && k.t < k.endAt) {
-    const late = k.t - buy.t >= C.rungSec, hit = wait.filter((r) => late || k.ask <= r.limit);
-    if (k.ask < (f.low ?? Infinity)) { f.low = k.ask; f.lowAt = k.t; }
-    if (hit.length) {
-      let n = 0, cost = 0;
-      for (const r of hit) { r.at = k.t; r.px = k.ask <= r.limit ? r.limit : k.ask; n += r.n; cost += r.px * r.n; }
-      buy.prem = (buy.prem * buy.n + cost) / (buy.n + n); buy.n += n;
-      return ev("AL", cost / n, `${n} kontrat daha ${usd(cost / n)} · ${late ? `${C.rungSec / 60} dk doldu, piyasadan` : "fiyat kademeye indi"} · ortalama ${usd(buy.prem)}, ${buy.n}/${f.qty} kontrat`);
-    }
-  }
-  const g = k.bid / buy.prem - 1;
+  const buy = f.buy, sells = (f.sells ??= []), g = k.bid / buy.prem - 1;
   f.hi = Math.max(f.hi, g); f.lo = Math.min(f.lo, g);
-  const sell = (prem: number, why: string) => closeFollow(f, k, prem, why);
-  // v3.84 seçilen kâr hedefi: hepsi satılır, Şef'in kademeleri çalışmaz
-  if (f.tp && g >= f.tp) return sell(k.bid, `+%${Math.round(f.tp * 100)} kâr hedefi`);
-  let safe = "";
-  if (f.pk == null || g > f.pk + 0.01) { f.pk = f.pk == null ? f.hi : g; f.pkAt = k.t; }
-  const floor = f.phase === "TAŞI" && buy.n > 1 && heldOf(f) <= 1 ? null : lockOf(f);
-  if (floor != null) safe = ` · korunan kâr +%${Math.round(floor * 100)}`;
-  stepSolo(f, k);
+  if (f.pk == null || g > f.pk + 0.01) { f.pk = g; f.pkAt = k.t; }
+  const plan = planOf(f), hit = plan.filter((x) => g >= x.pct - 1e-9), name = (x: FollowTarget) => `+%${Math.round(x.pct * 100)} kâr hedefi`;
+  if (hit.length) {
+    for (const x of hit) { x.at = k.t; x.px = k.bid; }
+    const n = hit.reduce((a, x) => a + x.n, 0), top = hit[hit.length - 1];
+    if (n >= heldOf(f)) return closeFollow(f, k, k.bid, name(top));
+    sells.push({ t: k.t, prem: k.bid, n, why: name(top) });
+    return ev("KISMİ", k.bid, `${n} kontrat ${usd(k.bid)} (${fmtPct(g)}) satıldı · kalan ${heldOf(f)}: ${planOf(f).map((x) => `${x.n} × ${usd(buy.prem * (1 + x.pct))}`).join(", ")}`);
+  }
   const guard = protectSell(f, k, g);
-  if (guard) {
-    if (!guard.keep1) return sell(k.bid, guard.why);
-    const n = heldOf(f) - 1;
-    sells.push({ t: k.t, prem: k.bid, n, why: "kâr koruma" });
-    f.trim = { t: k.t, why: guard.why }; f.phase = "TAŞI"; f.checkAt = k.t;
-    f.targets = f.targets?.filter((x) => x.at != null) ?? []; f.rungs = f.rungs?.filter((r) => r.at != null) ?? null;
-    return ev("KISMİ", k.bid, `${n} kontrat ${usd(k.bid)} (${fmtPct(g)}) satıldı: ${guard.why}. Son kontrat 15m yön dönene kadar taşınıyor`);
-  }
-
-  if (f.phase === "TUT" && !f.tp && g >= C.targets[0]) {
-    f.phase = "TAŞI"; f.checkAt = k.t; f.targets = splitTargets(heldOf(f));
-    if (!f.targets.length) return ev("TAŞI", k.bid, `${fmtPct(g)}. Tek kontrat taşınıyor; kâr geri verilirse ya da 15m trend biterse satılır`);
-  }
-  if (f.phase === "TAŞI") {
-    if (k.t >= k.endAt) return sell(k.bid, "15m yön döndü ya da gün sonu");
-    // hedefi gelen kontratlar satılır
-    const tg = f.tp ? [] : f.targets ?? [], hit = tg.filter((x) => x.at == null && g >= x.pct);
-    const rest = tg.filter((x) => x.at == null && g < x.pct);
-    const next = () => (rest.length ? `sıradaki satış ${rest[0].n} × ${usd(Math.ceil(buy.prem * (1 + rest[0].pct) * 100 - 1e-6) / 100)} (+%${Math.round(rest[0].pct * 100)})` : f.tp ? `hedef +%${Math.round(f.tp * 100)}` : buy.n > 1 && heldOf(f) <= 1 ? "15m yön dönene kadar tut" : "kâr koruma açık, trend sürdükçe tut");
-    if (hit.length) {
-      const n = hit.reduce((a, x) => a + x.n, 0);
-      for (const x of hit) { x.at = k.t; x.px = k.bid; }
-      sells.push({ t: k.t, prem: k.bid, n, why: `+%${Math.round(hit[hit.length - 1].pct * 100)} hedef` });
-      return ev("KISMİ", k.bid, `${n} kontrat ${usd(k.bid)} (${fmtPct(g)}) satıldı. ${rest.length ? `Kalan ${heldOf(f)} kontrat` : "Son kontrat taşınıyor"} · ${next()}`);
-    }
-    if (due) {
-      f.checkAt = k.t;
-      f.say = `${heldOf(f)} kontrat ${fmtPct(g)} · ${next()}${safe}`;
-    }
-    return null;
-  }
-
-  if (k.t >= k.endAt) return sell(k.bid, "gün sonu, hedefe ulaşmadı");
-  const stuck = (f.stuck ?? 0) >= C.stuckSec && !!f.zone;
-  if (stuck && g >= C.stuckPct) return sell(k.bid, `${zoneText(f.zone as StrongZone, f.side)} önünde takıldı, kâra geçince kapatıldı`);
-  if (f.zone && (f.stuck ?? 0) >= C.zoneSec && g >= C.zonePct) return sell(k.bid, `${zoneText(f.zone, f.side)} geçilemedi, +%${Math.round(C.zonePct * 100)}'te kapatıldı`);
-  if (due) {
-    const d = f.side === "CALL" ? 1 : -1;
+  if (guard) return closeFollow(f, k, k.bid, guard);
+  if (k.t >= k.endAt) return closeFollow(f, k, k.bid, "15m yön döndü ya da gün sonu");
+  const past = k.t - f.checkAt;
+  if (past >= C.checkSec) {
+    const d = f.side === "CALL" ? 1 : -1, r = k.read, safe = lockOf(f), next = plan[0];
     if (f.zone && k.c1 != null && (k.c1 - f.zone.brk) * d > 0) f.stuck = 0; // bölge gerçekten kırıldı
-    f.stuck = k.ahead ? (f.stuck ?? 0) + Math.min(60, k.t - f.checkAt) : f.stuck ?? 0;
+    f.stuck = k.ahead ? (f.stuck ?? 0) + Math.min(60, past) : f.stuck ?? 0;
     f.checkAt = k.t;
     if (k.ahead) f.zone = k.ahead;
-    if (f.zone && f.stuck >= C.stuckSec) {
-      f.say = `${fmtPct(g)} · ${zoneText(f.zone, f.side)} önünde takıldı. Kâra geçer geçmez sat`;
-      return null;
-    }
-    if (f.zone && f.stuck >= C.zoneSec) {
-      f.say = `${fmtPct(g)} · ${zoneText(f.zone, f.side)} geçilemiyor. +%${Math.round(C.zonePct * 100)}'te sat`;
-      return null;
-    }
-    const r = k.read;
-    const more = wait.length && gate ? ` · kalan alış durdu: ${gate}` : wait.length ? ` · ${wait.reduce((a, x) => a + x.n, 0)} kontrat daha alınacak` : "";
-    f.say = !r ? `Tut ${fmtPct(g)}` : r.score >= C.strong ? `Tut ${fmtPct(g)} · trend onaylıyor (${r.yes}/${r.total})` : r.no > r.yes ? `Tut ${fmtPct(g)} · DİKKAT, okumaların çoğu ters (${r.no}/${r.total})` : `Tut ${fmtPct(g)} · yön kararsız (${r.yes}/${r.total})`;
-    f.say += (f.tp ? ` · hedef +%${Math.round(f.tp * 100)}` : "") + safe + more;
+    f.say = `Tut ${fmtPct(g)}${next ? ` · sıradaki satış ${next.n} × ${usd(buy.prem * (1 + next.pct))} (+%${Math.round(next.pct * 100)})` : ""}${safe != null ? ` · korunan kâr +%${Math.round(safe * 100)}` : ""}${r ? ` · yönü onaylayan ${r.yes}/${r.total}` : ""}`;
   }
   return null;
 }
@@ -469,11 +305,11 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
 /* ---------------- v3.84 elle işlem (yalnız Boga simülasyonu) ---------------- */
 /** satış başladıysa hedefleri elde kalana göre yeniden kurar; geçilmiş hedeflere dönülmez */
 function replan(f: Follow, g: number): void {
-  if (f.targets) f.targets = [...f.targets.filter((x) => x.at != null), ...splitTargets(heldOf(f), g)];
+  f.targets = [...(f.targets ?? []).filter((x) => x.at != null), ...splitTargets(heldOf(f), g)];
 }
 export function manualFollow(x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty">, k: { t: number; bid: number; ask: number; under: number | null }): Follow {
   const f = newFollow({ ...x, trigAt: k.t }), g = k.bid / k.ask - 1, text = `${x.qty} kontrat ${usd(k.ask)} · elle alındı`;
-  return { ...f, manual: true, sys: true, tp: FOLLOW_CFG.sysTp, trig: k.ask, low: k.ask, lowAt: k.t, prev: k.ask, phase: "TUT", buy: { t: k.t, prem: k.ask, under: k.under, why: "elle", n: x.qty }, hi: g, lo: g, checkAt: k.t, stuck: 0, say: text, events: [{ t: k.t, step: "AL", prem: k.ask, under: k.under, text }] };
+  return { ...f, manual: true, targets: splitTargets(x.qty), trig: k.ask, low: k.ask, lowAt: k.t, prev: k.ask, phase: "TUT", buy: { t: k.t, prem: k.ask, under: k.under, why: "elle", n: x.qty }, hi: g, lo: g, checkAt: k.t, stuck: 0, say: text, events: [{ t: k.t, step: "AL", prem: k.ask, under: k.under, text }] };
 }
 export function addFollow(f: Follow, n: number, k: { t: number; bid: number; ask: number; under: number | null }): void {
   const b = f.buy as NonNullable<Follow["buy"]>;

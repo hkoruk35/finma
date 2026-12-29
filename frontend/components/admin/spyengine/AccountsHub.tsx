@@ -235,7 +235,7 @@ function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = kor
     <>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kâr hedefi">
         <span className="w-[96px] text-[12.5px] text-slate-400">Kâr hedefi</span>
-        <button type="button" aria-pressed={tp == null} disabled={busy} onClick={() => set({ tp: null })} className={pick(tp == null)}>Şef: +%{Math.round(FOLLOW_CFG.sysTp * 100)}</button>
+        <button type="button" aria-pressed={tp == null} disabled={busy} onClick={() => set({ tp: null })} className={pick(tp == null)}>Şef karar versin</button>
         {SIM_TPS.map((x) => <button key={x} type="button" aria-pressed={tp === x} disabled={busy} onClick={() => set({ tp: x })} className={pick(tp === x)}>+%{Math.round(x * 100)}</button>)}
       </div>
       {lock ? <div className="flex flex-wrap items-center gap-2">
@@ -244,7 +244,7 @@ function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = kor
         {FOLLOW_CFG.lock.map(([a, c]) => { const on = lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => set({ lock: on ? lock.filter((x) => x !== a) : [...lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
         <button type="button" disabled={busy || lock.length === FOLLOW_CFG.lock.length} onClick={() => set({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
         <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi korunan kazanç. Prim 10 dk yeni tepe yapmaz ve korunan kazanca inerse kârdayken satılır; tepeye yakın kalırsa taşınır.</span>
-      </div> : <div className="text-[12.5px] leading-snug text-slate-300">Şef motorun kuralıyla çalışır: tetikte alır, hedefte satar; hedef gelmezse 15m yön dönünce ya da gün sonunda kapatır. Kâr koruma yalnız elle aldığın pozisyonda çalışır.</div>}
+      </div> : <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır. 20 dk dolunca 15m trend yoksa kapatılır. 15m yön dönünce hepsi kapanır.</div>}
     </>
   );
 }
@@ -293,7 +293,7 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
   };
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] leading-snug text-slate-300">Motorun verdiği kontratları BOGA Şef tetikte alır, +%{Math.round(FOLLOW_CFG.sysTp * 100)}&apos;de satar. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır. Kendiliğinden çalışır, emir göndermez. Buradaki ayarlar Sandbox ve Gerçek Hesap&apos;ı değiştirmez.</p>
+      <p className="text-[12.5px] leading-snug text-slate-300">Motorun verdiği kontratları BOGA Şef&apos;in kurallarıyla alıp satar: 1 kontrat +%20&apos;de, daha çoğu +%20/30/40/50 kademelerinde; kâr koruma açık. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır. Kendiliğinden çalışır, emir göndermez. Buradaki ayarlar Sandbox ve Gerçek Hesap&apos;ı değiştirmez.</p>
       <SimControls b={v.boga} day={day} post={post} />
       <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-sky-500/40 bg-[#0b1019] px-3 py-2.5 sm:flex sm:flex-wrap">
         <Stat k="Gün başı sermaye" v={usd(start)} />
@@ -354,7 +354,7 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
         </div>
         <div className="text-[12.5px] leading-snug text-slate-200">
           Bir işlemde riske giren para: <b className="font-mono">{cost != null ? `yaklaşık ${usd(cost)}` : "ödenen primin tamamı"}</b>{cost != null && ` (${qty} × $${(refPrem as number).toFixed(2)} prim)`}. Stop yoktur: Şef satana kadar bu paranın tamamı kaybedilebilir.
-          <div className="mt-0.5 text-slate-300">{`Prim +%${Math.round((goal ?? FOLLOW_CFG.sysTp) * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır; ulaşmazsa Şef SAT deyince ya da gün sonunda satılır.`}</div>
+          <div className="mt-0.5 text-slate-300">{goal || qty === 1 ? `Prim +%${Math.round((goal ?? FOLLOW_CFG.sysTp) * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır.` : `${qty} kontrat +%20'den başlayarak +%50'ye kadar kademeli satılır.`} Kâr koruma ve 15m yön dönüşü daha önce kapatabilir.</div>
         </div>
         <div className="flex flex-col gap-2 border-t border-[#1c2635] pt-2.5">
           <SaleOptions tp={goal} busy={desk.busy} set={(x) => void desk.act({ a: "power", ...(x.tp !== undefined ? { goal: x.tp } : {}) })} />

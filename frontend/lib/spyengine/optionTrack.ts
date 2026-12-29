@@ -131,6 +131,7 @@ export type CutWhy = "sıkışma" | "süre";
 export const OPT_REC_V = 4;
 
 export interface OptRec {
+  /** v3.98 Şef'in satışları (withChief) · carry: takip sonuna kadar taşınsaydı */ chief?: { n: number; sells: { t: number; clock: string; prem: number; n: number; why: string }[]; carry: number | null };
   v: 4;
   /** `${tarih}|${işlem kimliği}` */
   id: string;
@@ -601,6 +602,30 @@ export function tpEstimates(p: {
   mk("theta", "Yerinde sayarsa", p.spot, t0 + 1800, "30 dk sonra (zaman kaybı)");
   return out;
 }
+
+/* ---------------- v3.98 motor kaydı = Şef (SPY) ---------------- */
+/** KULLANICI KURALI (2026-12-29): SPY'de motorun opsiyon kaydı Şef'in alış ve satışlarıyla aynıdır. Arşivdeki ham kayıt (zirve, +%30/40/50) değişmez, bu yalnız okurken eklenir. */
+export const OPT_CHIEF_FROM = "2026-12-30";
+export interface ChiefFill { side: OptSide; trigAt: number; manual?: boolean; buy: { t: number; prem: number; under: number | null; n: number } | null; sells?: { t: number; prem: number; n: number; why: string }[]; out: { t: number; prem: number; pct: number; under: number | null; why: string } | null; pass?: { t: number; why: string } | null }
+export function withChief(r: OptRec, items: readonly ChiefFill[]): OptRec {
+  const t0 = (r.trig ?? r.buy).t, S0 = (r.trig ?? r.buy).under;
+  if (r.sym !== "SPY" || r.date < OPT_CHIEF_FROM) return r;
+  const f = items.find((x) => !x.manual && x.side === r.side && x.trigAt === t0);
+  if (!f) return r;
+  if (f.pass) return asSkip(r, { ...ev(f.pass.t, r.buy.prem, S0), why: f.pass.why, by: "kapı" });
+  if (!f.buy) return r;
+  const b = f.buy, rp = (v: number) => Math.round(v * 1000) / 1000, re = <T extends OptEvent & { pct: number }>(e: T | null) => (e ? { ...e, pct: rp(e.prem / b.prem - 1) } : null);
+  const sells = (f.sells ?? []).map((s) => ({ t: s.t, clock: nyClock(s.t), prem: s.prem, n: s.n, why: s.why }));
+  const first = sells.find((s) => s.prem >= b.prem * (1 + OPT_TP_PCT) - 0.005), pct = f.out ? rp(f.out.pct) : null;
+  const tp = f.out && first ? { t: first.t, clock: first.clock, prem: first.prem, under: S0 } : null;
+  return {
+    ...r, buy: ev(b.t, b.prem, b.under ?? S0), fill: undefined, tpPrem: r2(b.prem * (1 + OPT_TP_PCT)), tp, peak: re(r.peak), low: re(r.low), cut: null, cutAt: undefined,
+    end: f.out ? { ...ev(f.out.t, f.out.prem, f.out.under ?? S0), reason: f.out.why, pct: pct as number } : null,
+    status: !f.out ? "AÇIK" : tp ? "TP ALINDI" : "KAPANDI", resultPct: pct, chief: { n: b.n, sells, carry: r.end?.pct ?? null },
+  };
+}
+/** kaydın sonucu: Şef'li kayıtta kademelerin ortalaması; diğerlerinde +%20 ya da takip sonu. Açıksa null */
+export const resultOf = (r: OptRec): number | null => (r.chief ? r.resultPct : r.tp ? OPT_TP_PCT : r.end?.pct ?? null);
 
 export interface OptArchiveSummary { n: number; done: number; tp: number; stop: number; avgPct: number | null; avgPeak: number | null; avgLow: number | null }
 

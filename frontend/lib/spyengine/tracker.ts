@@ -224,7 +224,8 @@
  * v3.92 (2026-12-28, kullanıcı kuralı) — BOGA Şef: tek kademeli kâr koruma, +%5'ten başlar (eski basamaklarla birleşti), trend yoksa 20 dk sınırı (follow.ts lock + protect); Sandbox ve Gerçek Hesap
  *     aynı satışı yapar (autoTrim / autoExit). Motorun giriş kuralları ve sistem kaydı değişmedi.
  * v3.98 (2026-12-29, kullanıcı kuralı) — YALNIZ SPY: 12:00 kuralında ölçü Şef'in alışıdır; Şef 12:00'ye kadar almadıysa motor da yeni işlem açmaz (29 Ara 14:30 PUT
- *     böyle açılmıştı). BOGA Şef motorun kuralıyla çalışır: tetikte alır, +%20'de satar (follow.ts stepSys); simülasyon, Sandbox ve Gerçek Hesap aynı. 12:00 sonrası hacim şartı (RVOL ≥ 1,5) aynen.
+ *     böyle açılmıştı). Motorun opsiyon kaydı, BOGA Şef, simülasyon, Sandbox ve Gerçek Hesap aynı kuralla yürür (follow.ts):
+ *     esnek onay (engellemez, en çok 3 dk), 1 kontrat +%20, daha çoğu +%20…+%50 kademeli, kâr koruma, 15m yön dönünce hepsi kapanır. 12:00 sonrası hacim şartı (RVOL ≥ 1,5) aynen.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";

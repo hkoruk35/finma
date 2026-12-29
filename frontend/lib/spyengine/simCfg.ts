@@ -5,8 +5,8 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { SIM_CAPITAL, SIM_LOCKS, SIM_MAX_QTY, SIM_TPS } from "./simRules";
 
-export interface SimCfg { capital: number; /** null = motorun önerdiği adet */ qty: number | null; /** null = Şef'in kuralı (+%20, FOLLOW_CFG.sysTp) */ tp: number | null; /** açık kâr koruma basamakları; boş = kapalı */ lock: number[]; /** v3.92: basamaklar +%5'ten başlıyor */ lv?: number }
-const DEF: SimCfg = { capital: SIM_CAPITAL.def, qty: 1, tp: null, lock: [], lv: 2 };
+export interface SimCfg { capital: number; /** null = motorun önerdiği adet */ qty: number | null; /** null = Şef'in satış planı */ tp: number | null; /** açık kâr koruma basamakları; boş = kapalı */ lock: number[]; /** v3.92: basamaklar +%5'ten başlıyor */ lv?: number }
+const DEF: SimCfg = { capital: SIM_CAPITAL.def, qty: 1, tp: null, lock: [...SIM_LOCKS], lv: 2 };
 const KEY = process.platform === "linux" ? "spyengine_sim" : "spyengine_sim:local";
 const G = globalThis as typeof globalThis & { __bogaSimCfg?: SimCfg };
 

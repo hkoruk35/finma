@@ -429,7 +429,7 @@ export function ManualBar({ desk, qty0 }: { desk: Desk; qty0?: number }) {
           : <button type="button" disabled={desk.busy || !act.length} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları piyasadan satar. Otomasyon açık kalır." className="rounded border border-rose-400 bg-rose-600/40 px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-rose-600/60 disabled:opacity-40">Tüm pozisyonları kapat{act.length ? ` (${act.length})` : ""}</button>}
         {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
       </div>
-      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; {s.auto.cfg.goal ? `seçtiğin +%${Math.round(s.auto.cfg.goal * 100)} hedefinde satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır.` : "+%20'de satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır."} Kontrat ekleme açık pozisyonun kartındadır.</div>
+      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; {s.auto.cfg.goal ? `seçtiğin +%${Math.round(s.auto.cfg.goal * 100)} hedefinde satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır.` : "1 kontrat +%20'de, daha çoğu +%20/30/40/50 kademelerinde satılır; ulaşmazsa sen satarsın ya da gün sonunda kapanır."} Kontrat ekleme açık pozisyonun kartındadır.</div>
     </section>
   );
 }
@@ -716,7 +716,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
       {a.on && (
         <div className="text-[12.5px] leading-snug">
           {s.env === "live" && <b className="text-rose-300">Gerçek parayla alıyor. </b>}{autoText(a.cfg)}
-          <div className="mt-0.5 text-slate-400">Motor tetik verince BOGA Şef hemen AL der, sunucu kendisi alır. Satış da Şef&apos;e göredir. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
+          <div className="mt-0.5 text-slate-400">Motor tetik verince BOGA Şef AL der (esnek onay en çok 3 dk bekletir, engellemez), sunucu kendisi alır. Satış da Şef&apos;e göredir. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t.replace("tetikten", "onayda")}</button>)}
@@ -750,7 +750,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
           )}
           {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet bütçeye göre</label>}
           {usesBudget(c) && <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır.</div>}
-          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%20&apos;de kontratların hepsi satılır (kâr al emri alıştan sonra hemen konur). Hedef gelmezse 15m yön dönünce ya da gün sonunda piyasadan satılır.</div>
+          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> 1 kontrat +%20&apos;de, daha çoğu +%20, +%30, +%40 ve +%50&apos;de kademeli satılır; kâr al emirleri alıştan sonra hemen konur. +%5 gören işlem korunur, 20 dk dolunca 15m trend yoksa ve 15m yön dönünce kalanın hepsi piyasadan satılır.</div>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
               {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}

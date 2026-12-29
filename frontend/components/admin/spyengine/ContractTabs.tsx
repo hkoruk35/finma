@@ -100,6 +100,7 @@ export default function ContractTabs({ symbol, today, recs, feed, liveOf, nameOf
 
   /** sekmedeki sonuç: kâr alındıysa +%20, açıkken canlı, bitince takip sonu */
   const resOf = (x: OptRec) => {
+    if (x.chief && x.resultPct != null) return x.resultPct;
     if (x.tp) return OPT_TP_PCT;
     if (x.end) return x.end.pct;
     const p = isToday ? liveOf(x)?.now : null;

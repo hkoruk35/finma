@@ -27,7 +27,7 @@ import AccountsHub from "@/components/admin/spyengine/AccountsHub";
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
-  applyReal, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TRIGGER_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
+  applyReal, OPT_CHIEF_FROM, resultOf, withChief, type ChiefFill, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TRIGGER_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
   usesCarry, usesCheck, usesLimit, usesRealPrem, type OptRec, type PremBar, type TpEstimate,
 } from "@/lib/spyengine/optionTrack";
 import { dteLabel, halfDayCfg, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
@@ -316,9 +316,24 @@ export default function ContractPanel({
   const gated = useMemo(() => carryGate(allRecs), [allRecs]);
   /** emir bekliyor: limit konuldu, dolmadı, 3 dk geçmedi */
   const waiting = gated.find((r) => r.pending) ?? null;
-  const recs = useMemo(() => gated.filter((r) => !r.pending && !r.skip), [gated]);
+  /** motorun ham kaydı: arşive bu yazılır */
+  const rawRecs = useMemo(() => gated.filter((r) => !r.pending && !r.skip), [gated]);
+  /** v3.98: SPY'de gösterilen kayıt Şef'in alış ve satışlarıyla aynıdır */
+  const chiefOn = symbol === "SPY" && !replay && today >= OPT_CHIEF_FROM;
+  const [fills, setFills] = useState<ChiefFill[]>([]);
+  useEffect(() => {
+    if (!chiefOn) return;
+    let alive = true;
+    const load = () => void fetch(`/api/admin/spyengine/v2/follow?date=${today}`, { credentials: "include", cache: "no-store" })
+      .then((r) => r.json()).then((j) => { if (alive && j.ok) setFills((j.items ?? []) as ChiefFill[]); }).catch(() => { /* sonraki denemede */ });
+    load();
+    const id = setInterval(load, 4000);
+    return () => { alive = false; clearInterval(id); };
+  }, [chiefOn, today]);
+  const seenRecs = useMemo(() => (chiefOn ? rawRecs.map((r) => withChief(r, fills)) : rawRecs), [rawRecs, chiefOn, fills]);
+  const recs = useMemo(() => seenRecs.filter((r) => !r.skip), [seenRecs]);
   /** v3.52: alınmayan tetikler (3. dakika teyidi geçmedi · taşıma kapısı) — arşive yazılmaz, tabloda bilgi satırı */
-  const skipped = useMemo(() => gated.filter((r) => r.skip), [gated]);
+  const skipped = useMemo(() => [...gated, ...(chiefOn ? seenRecs : [])].filter((r) => r.skip), [gated, chiefOn, seenRecs]);
   const checkOn = usesCheck(symbol, today, 0);
 
   useEffect(() => { onRecs?.(recs); }, [recs, onRecs]);
@@ -346,7 +361,7 @@ export default function ContractPanel({
     }
     const seen = alarmed.current;
     for (const r of recs) {
-      if (unread(r)) continue;
+      if (unread(r) || r.chief) continue; // Şef'in alış/satış sesleri FollowPanel'de
       const name = ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg));
       const live = r.status === "AÇIK" ? liveOf(r) : null;
       if (r.fill && !seen.has(`${r.id}|FILL`)) {
@@ -391,8 +406,8 @@ export default function ContractPanel({
   // ── arşiv: değişen kayıtlar sunucuya (yalnız canlı gün) ──
   const posted = useRef<Map<string, string>>(new Map());
   useEffect(() => {
-    if (replay || !recs.length || !dayOk) return;
-    const changed = recs.filter((r) => {
+    if (replay || !rawRecs.length || !dayOk) return;
+    const changed = rawRecs.filter((r) => {
       if (unread(r)) return false; // gerçek prim bekleniyor
       const sig = JSON.stringify({ ...r, updatedAt: 0 });
       return posted.current.get(r.id) !== sig;
@@ -405,7 +420,7 @@ export default function ContractPanel({
       for (const r of changed) posted.current.set(r.id, JSON.stringify({ ...r, updatedAt: 0 }));
       setArchTick((x) => x + 1);
     }).catch(() => { /* kayıt ana akışı etkilemesin */ });
-  }, [recs, replay, symbol, dayOk, real, premFail]);
+  }, [rawRecs, replay, symbol, dayOk, real, premFail]);
 
   useEffect(() => {
     if (!open || !showArch) return;
@@ -575,19 +590,21 @@ export default function ContractPanel({
   const rowOf = (r: OptRec, isLive: boolean) => {
     const nCtr = isLive ? ctrOf.get(r.tradeId) ?? null : null;
     const live = isLive && !r.end && !r.tp && !replay ? liveOf(r) : null;
-    const out = r.tp ?? r.end;
+    const out = r.chief ? r.end : r.tp ?? r.end;
     const nowP = out ? out.prem : live?.now ?? null;
     /** şimdiki / çıkış primi, alışa göre — v3.60: kâr alındıysa pozisyon o fiyattan kapandı, taşınmaz */
     const carry = nowP != null ? nowP / r.buy.prem - 1 : null;
-    const tpLive = !r.tp && !r.end && live != null && live.now >= r.tpPrem;
+    const tpLive = !r.chief && !r.tp && !r.end && live != null && live.now >= r.tpPrem;
     // başarı kriteri: TP +%20 değdiyse +%20 (kâr alındı) · değmediyse taşıma (açıkken şimdiki)
-    const res = r.tp || tpLive ? OPT_TP_PCT : carry;
+    const res = r.chief ? r.resultPct ?? carry : r.tp || tpLive ? OPT_TP_PCT : carry;
     const est = isLive && !r.tp && !r.end && spot != null && !replay
       ? tpEstimates({ side: r.side, pick: r, buyPrem: r.buy.prem, spot, nowSec, h1: r.buy.under + (r.side === "CALL" ? 1 : -1) * Math.abs(r.buy.under - r.stopUnder), h2: null, rv }).find((e) => e.key === "tp20")
       : null;
-    const stLabel = tpLive ? "KAPAT — KÂR AL" : r.status === "TP ALINDI" ? "✓ KÂR ALINDI" : r.fix ? `${pct(r.resultPct ?? 0)}'TE KAPATILDI` : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
+    const stLabel = tpLive ? "KAPAT — KÂR AL" : r.status === "TP ALINDI" || (r.chief && (r.resultPct ?? 0) > 0) ? "✓ KÂR ALINDI" : r.fix ? `${pct(r.resultPct ?? 0)}'TE KAPATILDI` : r.status === "KAPANDI" ? "TP'SİZ BİTTİ" : r.status === "AÇIK" ? "AÇIK" : r.status;
     const stCls = tpLive ? STATUS_CLS["TP ALINDI"] : STATUS_CLS[r.status];
-    const note = r.tp ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}), pozisyon kapandı.`
+    const sold = r.chief?.sells.map((s) => `${s.clock} ${s.n} × $${f2(s.prem)} (${s.why})`).join(" · ");
+    const note = r.chief ? `${sold ? `Satış: ${sold}` : "Henüz satış yok"}${r.end ? "." : ` · kalan ${r.chief.n - r.chief.sells.reduce((a, s) => a + s.n, 0)} kontrat.`}`
+      : r.tp ? `Kâr ${r.tp.clock}'de alındı (${tpPctTxt}), pozisyon kapandı.`
       : r.fix ? `${r.end?.clock}'te kapatıldı. ${r.fix.note} Sistemin asıl sonucu: ${r.fix.orig.end?.clock} ${pct(r.fix.orig.resultPct ?? 0)}.`
       : r.end ? `${tpPctTxt}'ye değmedi; ${r.end.clock}'de ${r.end.reason} (${pct(r.end.pct)}).`
       : tpLive ? `Prim kâr al seviyesinde — KAPAT.`
@@ -618,12 +635,12 @@ export default function ContractPanel({
 
   /** v3.60: Canlı takip sekmesi = bu tablonun aynı kayıtları; adet de tablodaki motor önerisi (emir masasındaki fişin adedi değil) */
   const sysRows: SysRow[] = replay ? [] : recs.slice().sort((a, b) => (b.trig ?? b.buy).t - (a.trig ?? a.buy).t).map((r) => {
-    const out = r.tp ?? r.end, now = out ? out.prem : liveOf(r)?.now ?? null;
+    const out = r.chief ? r.end : r.tp ?? r.end, now = out ? out.prem : liveOf(r)?.now ?? null;
     return {
       id: r.id, name: ctrName(symbol, r.side, r.strike, r.expiry, dteLabel(r.dte, cfg)), side: r.side, trig: (r.trig ?? r.buy).clock,
       n: ctrOf.get(r.tradeId) ?? 2,
       buy: r.buy.prem, buyClock: r.buy.clock, real: r.src === "tradier", tp: r.tpPrem, tpClock: r.tp?.clock ?? null, now, nowClock: out?.clock ?? null,
-      res: r.tp ? OPT_TP_PCT : now != null ? now / r.buy.prem - 1 : null, st: r.tp ? "KÂR ALINDI" : r.end ? "BİTTİ" : "AÇIK",
+      res: resultOf(r) ?? (now != null ? now / r.buy.prem - 1 : null), st: r.tp || (r.chief && (r.resultPct ?? 0) > 0) ? "KÂR ALINDI" : r.end ? "BİTTİ" : "AÇIK",
     };
   });
 
@@ -816,7 +833,7 @@ export default function ContractPanel({
                 open={showToday}
                 onToggle={() => setShowToday((v) => !v)}
                 title="Bugünkü opsiyon takibi"
-                sub={`${tpPctTxt}'de kâr alınır ve pozisyon kapanır; +%30/40/50 kutuları ve zirve yalnız bilgi`}
+                sub={chiefOn ? "1 kontrat +%20'de, daha çoğu +%20/30/40/50 kademelerinde satılır; kâr koruma açık. Şef ile aynı kayıt" : `${tpPctTxt}'de kâr alınır ve pozisyon kapanır; +%30/40/50 kutuları ve zirve yalnız bilgi`}
                 right={
                   <span className="flex flex-wrap gap-1.5 text-[12.5px]">
                     <span className="whitespace-nowrap rounded border border-[#1c2635] px-2 py-0.5 text-slate-300">{recs.length} işlem</span>
@@ -997,10 +1014,10 @@ export default function ContractPanel({
             {showNotes ? "▾" : "▸"} Açıklamalar
           </button>
           {showNotes && <ul className="list-disc space-y-0.5 pl-5 text-[11.5px] leading-snug text-slate-500">
-            <li>{OPT_TRIGGER_SYMS.has(symbol) ? "Sistem kaydında alış: TETİK mumunun kapanışında, o anki primle (22 Aralık'tan; 17–22 Aralık 0DTE kayıtları da böyle yeniden hesaplandı). Gerçek alışta zamanı BOGA Şef söyler: 1m teyidi ya da küçük geri çekilme, direnç önünde kırılım." : OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
+            <li>{OPT_TRIGGER_SYMS.has(symbol) ? "Sistem kaydında alış: TETİK mumunun kapanışında, o anki primle. 30 Aralık'tan itibaren Şef ile aynı alış: 1m, 15m, VIX ve direnç/destek onayından en az 2'si uygunsa hemen, değilse en geç 3 dk içinde alınır; onay işlemi engellemez." : OPT_LIMIT_SYMS.has(symbol) ? `Alış (0DTE): tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit; ${OPT_LIMIT_MIN} dakikada dolmazsa piyasadan. Kayıtlarda 17 Aralık'tan itibaren geçerli; önceki kayıtlarda ve diğer vadelerde alış tetik primiyle.` : "Alış: TETİK mumunun kapanışındaki prim. Erken uyarıda emri hazırla, tetikte gönder."}</li>
             {OPT_LIMIT_SYMS.has(symbol) && !OPT_TRIGGER_SYMS.has(symbol) && <li>21 Aralık&apos;tan (0DTE): limit {OPT_LIMIT_MIN} dakikada dolmazsa 3. dakikanın kapanışında kontrol — son 1m mum işlem yönüne ters kapanmamış, fiyat oluşan 5m ve 15m mumun açılışının işlem tarafında olmalı; biri tutmazsa alınmaz (düşene giriş yok). Ölçüm: 194 işlem (19 Kas–15 Ara) toplam −%182 → +%332, {tpPctTxt} isabeti %77 → %81; şimdiki motorla 92 işlem (10–17 Ara) +%421 → +%565. Alınmayanlar tabloda &quot;ALINMADI&quot; satırıdır, arşive yazılmaz.</li>}
             {symbol === "SPY" && <li>Yeni işlem (SPY, 17 Aralık 12:00 ET&apos;den): önceki tetikten sonra yeni bir 15m mum kapanmadan ve o mum işlem yönünde olmadan yeni tetik önerilmez.</li>}
-            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Sistem kaydı orada kapanır; sonrası (zirve, +%30/40/50) yalnız bilgi olarak izlenir.{symbol === "SPY" && " BOGA Şef ayrı yönetir: +%10'dan +%50'ye kademeli satar, son kontratı 15m yön dönene kadar taşır; +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır (15m trend sürüyorsa 1 kontrat taşınır). 20 dk dolunca 15m trend yoksa kapatılır. Başarı oranları bu tabloda sistem kaydına göredir."} Değmezse 15m yön dönünce ya da {hhmm(closeMin - 5)}&apos;te biter; prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
+            <li>Kâr al {tpPctTxt}: prim alışın %{Math.round(OPT_TP_PCT * 100)} üstüne değince sesli &quot;KAPAT&quot;. Sistem kaydı orada kapanır; sonrası (zirve, +%30/40/50) yalnız bilgi olarak izlenir.{symbol === "SPY" && " 30 Aralık'tan itibaren kayıt Şef ile aynıdır: 1 kontrat +%20'de, daha çoğu +%20/30/40/50'de kademeli satılır. +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır; 20 dk dolunca 15m trend yoksa kapatılır; dirençte/destekte takılırsa +%5'te satılır. 15m yön dönünce hepsi kapanır."} Değmezse 15m yön dönünce ya da {hhmm(closeMin - 5)}&apos;te biter; prim stopu yok, &quot;motor stopunda prim&quot; yalnız bilgi.</li>
             {OPT_LIMIT_SYMS.has(symbol) && <li>Canlı yönlendirme (0DTE, 17 Aralık&apos;tan): kayıtta tek kural {tpPctTxt} kâr al. Çıkış önerisi, kârı alabilirsin, sıkışıyor ve zayıfladı yalnız bilgidir; kaydı kapatmaz, emir göndermez. Çıkış önerisi {OPT_SMART_SYMS.has(symbol) ? `${OPT_SQ_MIN} dakikalık sıkışmada ya da ${OPT_CUT_MIN}. dakikada 5m kapanış yönü desteklemiyorsa (en geç ${OPT_CUT_MAX}. dakikada)` : `${OPT_CUT_MIN}. dakikada ${tpPctTxt} gelmediyse`} gelir.</li>}
             <li>{usesRealPrem(symbol) ? "16 Aralık'tan itibaren primler gerçek 1 dk opsiyon işlemleridir (Tradier, \"gerçek\" etiketi). Önceki günler Black-Scholes modelidir ve çoğunlukla gerçeğin altındadır; ikisini doğrudan karşılaştırma." : "Primler Black-Scholes modeli, günün sabit IV'siyle — emir öncesi zinciri kontrol et."} Seçim: delta hedefine en yakın strike (0DTE 0,50 · 1–10 gün 0,55 · 11+ gün 0,60); spread &gt; %12 ya da IV/RV ≥ 1,5 olan seçilmez.</li>
             {!OPT_TRIGGER_SYMS.has(symbol) && <li>Ölçüm (18 seans 1m, 194 işlem, SPY + QQQ + IWM): limit + 3. dakikada piyasa kuralı {tpPctTxt} isabetini %70&apos;ten %77&apos;ye çıkardı. Geçmiş sonuç, gelecek için garanti değildir.</li>}

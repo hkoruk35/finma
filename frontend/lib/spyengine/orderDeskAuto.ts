@@ -3,8 +3,8 @@
  * v3.73 (2026-12-25, KULLANICI KARARI: "otomasyonu da şefin teyidine bağla"): otomasyon tetikte değil, BOGA Şef AL deyince alır
  *   (followStore.chiefNow: 1m teyidi, 15m yön, VIX, direnç kırılımı). Şef PAS geçerse alınmaz. Kontrat ve önerilen adet şefinki; alış
  *   kademeleri, stop ve bütçe panel ayarı.
- * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (chiefLegs: +%10…+%50 kâr al emirleri, 1 kontrat taşınır);
- *   Şef işlemi bitirince (15m yön döndü, takıldı, gün sonu) kalan piyasadan satılır (autoExit). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
+ * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (salePlan: 1 kontrat +%20, daha çoğu +%20…+%50 kâr al emirleri);
+ *   Şefin koruması satınca (deskOut: 15m yön döndü, kâr koruma, 20 dk, takıldı, gün sonu) kalan piyasadan satılır (autoExit). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
  * Açıkken panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
@@ -20,6 +20,7 @@ import { ENGINES } from "./engines";
 import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
 import { liveTrackSpy } from "./liveTrack";
+import { deskOut } from "./follow";
 import { chiefHold, chiefNow } from "./followStore";
 import { desks, type OrderDeskSide } from "./orderDeskStore";
 import { ARM_GRACE_SEC } from "./orderDesk";
@@ -39,12 +40,10 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 }
 
 /** şefin AL dediği yeni işlemler → alış; PAS geçtikleri günlüğe yazılır. Her tetik bir kez denenir. */
-async function chiefBuy({ autoBuy, autoExit, autoTrim, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
+async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
-  for (const f of c.items) if (f.out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, f.out.why);
-    else if (f.solo?.why && a.single.includes(f.trigAt)) await autoExit(f.trigAt, f.solo.why, true);
-    else if (f.trim && a.open.includes(f.trigAt)) await autoTrim(f.trigAt, f.trim.why);
+  for (const f of c.items) { const out = deskOut(f); if (out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, out.why); }
   if (!a.on) { autoFeed(feed); return; } // kapatılmış gerçek hesap: yalnız açık pozisyon bitirilir
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;

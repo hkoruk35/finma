@@ -7,7 +7,7 @@
  * Başarı: opsiyon TP +%20 (lib/spyengine/optionTrack — Kontrat panelinin opsiyon takibiyle aynı kayıt).
  */
 
-import { OPT_TP_PCT, type OptRec } from "./optionTrack";
+import { OPT_TP_PCT, resultOf, type OptRec } from "./optionTrack";
 import type { TrackTrade } from "./tracker";
 
 export interface TradeRow {
@@ -53,9 +53,9 @@ export function tradeRow(date: string, a: TrackTrade, idx?: OptIndex): TradeRow 
     opt: o ? {
       contract: `${o.dte === 0 ? "0DTE" : `${o.dte}DTE`} ${o.strike}${o.side === "CALL" ? "C" : "P"}`, buy: o.buy.prem,
       tpClock: o.tp?.clock ?? null, tpPct: OPT_TP_PCT,
-      res: o.tp ? OPT_TP_PCT : o.end ? o.end.pct : null,
+      res: resultOf(o),
       peak: o.peak?.pct ?? null, peakClock: o.peak?.clock ?? null,
-      carry: o.end ? o.end.pct : null, endClock: o.end?.clock ?? null, open: !o.end,
+      carry: o.chief ? o.chief.carry ?? o.resultPct : o.end ? o.end.pct : null, endClock: o.end?.clock ?? null, open: !o.end,
     } : null,
   };
 }
