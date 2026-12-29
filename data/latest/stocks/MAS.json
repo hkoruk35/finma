@@ -1,0 +1,89 @@
+{
+  "ticker": "MAS",
+  "company": "Masco Corporation",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T22:16:30.959Z",
+  "sector": "Industrials",
+  "industry": "Building Products & Equipment",
+  "price": {
+    "current": 77.05999755859375,
+    "open": 76.58999633789062,
+    "high": 77.0999984741211,
+    "low": 76.16000366210938,
+    "prev_close": 77.0999984741211,
+    "change_pct": -0.051881862929958694,
+    "change_pct_1w": -0.2330402772579734,
+    "change_pct_1m": -0.11666100519125155,
+    "change_pct_1y": 19.287924734958253,
+    "volume": 1656248,
+    "avg_volume_30d": 66502248
+  },
+  "scores": {
+    "master_score": 59,
+    "technical_score": 45,
+    "fundamental_score": 76.4,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 4,
+      "msg": "🔥 15m ONAY: Son 2 saat net trend (+0.61%)"
+    }
+  },
+  "technical": {
+    "rsi_14": 35.08688545319123,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 79.7683233637195,
+    "ema_50": 79.83796231072236,
+    "ema_200": 74.74792771554695,
+    "ema_stack_bullish": false,
+    "bb_upper": 80.91299743652344,
+    "bb_middle": 77.05999755859375,
+    "bb_lower": 73.20699768066406,
+    "bb_width": 10,
+    "atr": 2.11,
+    "atr_pct": 2.74,
+    "rvol": 0.696531160871434,
+    "52w_high": 88.5999984741211,
+    "52w_low": 58.15999984741211
+  },
+  "fundamental": {
+    "pe_ratio": 16.715834,
+    "pb_ratio": 0,
+    "gross_margin": 0.36606997,
+    "operating_margin": 0.16941,
+    "net_margin": 0.12076,
+    "market_cap": 14854787072,
+    "revenue_growth_ttm": 0.026,
+    "fcf_yield": 0.05490654427066028,
+    "institutional_ownership_pct": 1.04498,
+    "dividend_rate": 1.28,
+    "dividend_yield": 0.0166
+  },
+  "scores_detail": {
+    "entry_range_low": 75.79,
+    "entry_range_high": 77.27,
+    "target_range_low": 80.36,
+    "target_range_high": 88.01,
+    "target_1": 80.36,
+    "target_2": 84.18,
+    "target_3": 88.01,
+    "stop_loss": 73.21,
+    "risk_reward_ratio": 2.3,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $75.79 – $77.27 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $78.15 direnci veya $75.37 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $73.21 olarak belirlenmiştir. Fiyatın EMA200 ($74.75) veya günlük VWAP ($76.68) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($79.84) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($76.68) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 35 seviyesinde zayıf momentum görünümü sergiliyor."
+  }
+}
