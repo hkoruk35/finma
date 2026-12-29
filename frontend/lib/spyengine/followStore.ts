@@ -13,7 +13,7 @@ import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyPart
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { addFollow, closeFollow, gateOf, halfFollow, heldOf, manualFollow, newFollow, openOn, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, gateOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -61,6 +61,8 @@ const pickOf = async (t: TrackTrade, date: string) => {
   return { p, side: t.side as OptSide, strike: p.strike, expiry: p.expiry, occ: occSymbol("SPY", p.expiry, t.side as OptSide, p.strike) };
 };
 
+/** 12:00 kuralı Şef'in kendi alışlarına bakar; simülasyon da aynı karara uyar */
+const noonNow = (t: number) => noonShut(M.date, M.items.flatMap((f) => (f.buy ? [f.buy.t] : [])), t);
 const px = () => M.q.SPY?.last ?? barsOf("SPY").at(-1)?.close ?? null;
 /** şu an yönün önündeki güçlü bölge */
 function ahead(side: OptSide, t: number): StrongZone | null {
@@ -96,7 +98,7 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
   if (M.warn && now >= M.warn.bar + 300 + LATE_SEC) M.warn = null; // mum kapandı, tetik gelmedi
   if (now % 300 < 120) return;
   const w = livePrewarnSpy(lt, now);
-  if (!w || openOn(M.items, w.trade.side as OptSide)) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
+  if (!w || noonNow(now) || openOn(M.items, w.trade.side as OptSide)) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
   const c = await pickOf(w.trade, date);
   if (!c) return;
   if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = ahead(c.side, now); }
@@ -132,6 +134,7 @@ async function tick(): Promise<void> {
       if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
+      if (!f.buy && f.expiry === f.date && noonNow(t)) { passNoon(f, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
@@ -227,9 +230,9 @@ export async function followView(date?: string) {
   if (day !== M.date) {
     const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + day).maybeSingle();
     if (error) throw new Error(error.message);
-    return { now, date: day, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, prem: {}, read: {}, vix: null, error: null, live: false };
+    return { now, date: day, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, prem: {}, read: {}, vix: null, error: null, live: false, noon: null };
   }
   const prem = Object.fromEntries(Object.entries(M.q).filter(([k]) => k !== "SPY" && k !== "VIX").map(([k, q]) => [k, { bid: q.bid, ask: q.ask }]));
-  return { now, date: day, items: M.items, warn: M.warn, prem, read: M.read, vix: M.q.VIX?.last ?? null, error: M.err, live: now - M.qAt < 60 };
+  return { now, date: day, items: M.items, warn: M.warn, prem, read: M.read, vix: M.q.VIX?.last ?? null, error: M.err, live: now - M.qAt < 60, noon: noonNow(now) ? NOON_STOP.why : null };
 }
 export type FollowView = Awaited<ReturnType<typeof followView>>;

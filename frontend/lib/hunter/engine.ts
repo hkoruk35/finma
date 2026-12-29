@@ -37,10 +37,11 @@
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
+import { noonShut, NOON_STOP } from "../spyengine/follow";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.6";
-export const HUNTER_VERSION_DATE = "2026-12-28";
+export const HUNTER_VERSION = "2.8";
+export const HUNTER_VERSION_DATE = "2026-12-29";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
@@ -319,6 +320,7 @@ export function gateOf(day: HTrade[], now: number): string | null {
   if (p.minutes < 570 + RULES.openAfter) return "ilk 5m mum bekleniyor";
   if (p.minutes >= close - RULES.lastEntry) return "son giriş saati geçti";
   if (day.some((t) => !t.out)) return "açık işlem var";
+  if (noonShut(p.ymd, day.map((t) => t.at), now)) return NOON_STOP.why;
   const last = Math.max(0, ...day.filter((t) => t.out).map((t) => t.out!.at)), free = Math.ceil(last / 60) * 60;
   return now < free ? `${nyClock(free)} 1m kapanışı bekleniyor` : null;
 }

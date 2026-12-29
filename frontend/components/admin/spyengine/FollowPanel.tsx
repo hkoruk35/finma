@@ -164,7 +164,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
           </div>
         );
       })}
-      {!shown.length && !warn && <div className="text-[13px] text-slate-400">{v.live ? "Uyarı bekleniyor. Uyarı gelince kontratı seçip izlemeye başlar." : "Seans kapalı. Seans açılınca kendiliğinden çalışır."}</div>}
+      {!shown.length && !warn && <div className="text-[13px] text-slate-400">{v.live && v.noon ? `${v.noon}.` : v.live ? "Uyarı bekleniyor. Uyarı gelince kontratı seçip izlemeye başlar." : "Seans kapalı. Seans açılınca kendiliğinden çalışır."}</div>}
 
       {read && side && <Reading r={read} side={side} vix={v.vix} />}
 

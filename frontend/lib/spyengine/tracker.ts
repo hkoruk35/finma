@@ -234,7 +234,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.94";
+export const TRACK_VERSION = "3.95";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -567,6 +567,9 @@ export const TRACK_CFG = {
    *  dteAfterCutoff vadesiyle önerilir. Yalnız optLabel "0DTE" (günlük vadeli) motorlarda · 0 = kapalı */
   zeroDteCutoff: 12 * 60,
   dteAfterCutoff: 3,
+  /** v3.95 (2026-12-29, KULLANICI KURALI: "12'ye kadar işlem açmadıysa ne şef açsın ne engine önersin; 0DTE için geçerli"): bu tarihten (dahil) itibaren
+   *  kesime kadar 0DTE işlemi yoksa o gün HİÇ yeni giriş yok (dteAfterCutoff vadesiyle de önerilmez) · "" = kapalı. 3DTE Adayları kaydı ayrıdır (overnightStore) */
+  noonStopFrom: "2026-12-29",
   /** sayfadaki kontrat tablosunun vade merdiveni (takvim günü) */
   dteLadder: [0, 3, 7, 14, 21, 30] as number[],
   /** hacimsiz sahte tetik: giriş mumunun RVOL'u bunun altındaysa (trend günü / sert kırılım hariç) tetik alınmaz · 0 = kapalı.
@@ -891,6 +894,8 @@ export interface TrackRead {
   armed: { tag: SetupTag; side: Side; trigger: number; stop: number | null } | null;
   /** v3.17: 0DTE yeni giriş hâlâ açık mı (12:00 kesimi) */
   zeroDteOpen?: boolean;
+  /** v3.95: 12:00'ye kadar işlem açılmadı → bugün yeni giriş yok */
+  noonStop?: boolean;
   /** v3.67: günün tarzı ve kalan yol (son kapanmış mumda, fiyatın açılışa göre gittiği yönde) — kural kapalıysa / veri yoksa null */
   dayRoom?: (DayRoom & { side: Side; style: "HAREKETLİ" | "SAKİN" | "TREND" }) | null;
 }
@@ -1269,6 +1274,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   /** v3.17: 0DTE öğlen kesimi notu bir kez yazılır · son mumdaki 0DTE durumu */
   let zeroCutNoted = false;
   let zeroOpenLast = true;
+  let noonStopLast = false;
 
   for (let i = 0; i < today.length; i++) {
     const b = today[i];
@@ -1301,6 +1307,17 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const zeroOpen = !daily0 || m <= C.zeroDteCutoff || trades.some((t) => t.dte === 0);
     const dteNow: number | null = C.optLabel === "0DTE" ? (zeroOpen ? 0 : C.dteAfterCutoff) : null;
     zeroOpenLast = zeroOpen;
+    // v3.95: kesime kadar işlem yoksa günün son girişi 12:00 kapanışıdır; işlem açıldıysa son giriş saati değişmez
+    const noonRule = daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !trades.some((t) => t.dte === 0);
+    const lastEntry = noonRule ? Math.min(C.lastEntry, C.zeroDteCutoff) : C.lastEntry;
+    const noonStop = noonRule && !zeroOpen;
+    const noonWhy = `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;
+    noonStopLast = noonStop;
+    if (noonStop && !zeroCutNoted) {
+      zeroCutNoted = true;
+      ev.push(noonWhy);
+      pushAlert(b.time, "KADEME", null, null, noonWhy);
+    }
     if (daily0 && !zeroOpen && !zeroCutNoted) {
       zeroCutNoted = true;
       ev.push(`${hm(C.zeroDteCutoff)}'ye kadar 0DTE işlemi olmadı — bugün yeni 0DTE girişi aranmıyor; tetikler kapanışa kadar ${C.dteAfterCutoff}DTE ve üstü vadeyle önerilir`);
@@ -1647,7 +1664,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         spike = null;
         const sd = sp.side;
         const okC0 = !pos && sd * (c - b.open) > 0 && sd * (c - sp.close) > 0 && vwap != null && eX != null && sd * (c - vwap) > 0 && sd * (c - eX) > 0
-          && trades.length < C.maxTrades && m <= C.lastEntry;
+          && trades.length < C.maxTrades && m <= lastEntry;
         // v3.24 öğrenme: etkin dersle eşleşen sıçrama kırılımı alınmaz
         const featBrk = featOf({ side: sd > 0 ? "CALL" : "PUT", tag: "T5_BRK", entryMin: m + 5, bias: k0.bias, gapType, rvol: rvol5, crosses, prevR: prevROf(), h1: h1.d });
         const lessonBrkHit = okC0 ? lessonHit(inp.lessons, featBrk, b.time) : null;
@@ -1712,7 +1729,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       // sinyal: sert + hacimli mum VWAP ve EMA20'yi (uzatılmış) kesti
       const rngS = b.high - b.low;
       const dS: D = c > b.open ? 1 : c < b.open ? -1 : 0;
-      if ((!pos || dOfSide((pos as TrackTrade).side) !== dS) && !entered && dS && vwap != null && eX != null && atr5 && rngS > 0 && m >= OPEN_MIN + 10 && m + 5 <= C.lastEntry) {
+      if ((!pos || dOfSide((pos as TrackTrade).side) !== dS) && !entered && dS && vwap != null && eX != null && atr5 && rngS > 0 && m >= OPEN_MIN + 10 && m + 5 <= lastEntry) {
         const prev = i > 0 ? today[i - 1] : null;
         const prevVw = i > 0 ? vwaps[i - 1] : null;
         const prevE = prev ? emaExtMap.get(prev.time) ?? null : null;
@@ -1737,7 +1754,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
     }
 
     // ── v3.91 DİPTEN / TEPEDEN DÖNÜŞ (T5_REV): 15m, gap ve "yeni 15m" şartı aranmaz ──
-    if (revOn && !entered && i >= 2 && atr5 && m >= C.firstEntry && m <= C.revUntil && m + 5 <= C.lastEntry && trades.length < C.maxTrades) {
+    if (revOn && !entered && i >= 2 && atr5 && m >= C.firstEntry && m <= C.revUntil && m + 5 <= lastEntry && trades.length < C.maxTrades) {
       const p1 = today[i - 1], pre = today.slice(0, i - 1), rvPrev = rvolPrev;
       for (const sd of [1, -1] as const) {
         const nm = sd > 0 ? "CALL" : "PUT", ex2 = sd > 0 ? Math.min(p1.low, b.low) : Math.max(p1.high, b.high);
@@ -1823,7 +1840,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         pushAlert(b.time, "İPTAL", "T5_TREND", k.side > 0 ? "CALL" : "PUT", `İPTAL · ${k.clock} kırılımı: ${why}`);
       }
     }
-    if (C.brkRvol > 0 && !pos && !brkOk && !side15 && lead15 && phaseBase === "TAKİP" && m >= C.firstEntry && m + 5 <= C.lastEntry && trades.length < C.maxTrades
+    if (C.brkRvol > 0 && !pos && !brkOk && !side15 && lead15 && phaseBase === "TAKİP" && m >= C.firstEntry && m + 5 <= lastEntry && trades.length < C.maxTrades
       && vSide === lead15 && eSide === lead15 && volD === lead15 && (rvol5 ?? 0) >= C.brkRvol && lead15 * (c - b.open) > 0) {
       brk = { side: lead15, clock: nyClock(T), close: r2(c), mid: r2((b.open + c) / 2), left: C.brkBars };
       const sk: Side = lead15 > 0 ? "CALL" : "PUT";
@@ -1998,7 +2015,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const needConfirm = weak15 || C.confirmAll || farDoubt;
       const needN = weak15 || C.confirmAll ? C.confirmBars : C.farBars;
       const gapWhy = gapGateWhy(d);
-      if (!pos && !confirmed && !pendingWeak && trigOk && needConfirm && !gapWhy && !fakeWhy.length && trades.length < C.maxTrades && (!exited || entryLockFree) && m + 5 <= C.lastEntry) {
+      if (!pos && !confirmed && !pendingWeak && trigOk && needConfirm && !gapWhy && !fakeWhy.length && trades.length < C.maxTrades && (!exited || entryLockFree) && m + 5 <= lastEntry) {
         pendingWeak = { side: d, close: r2(c), clock: nyClock(T), tag, what: weak15 ? weakWhat : farDoubt ? farWhat : "teyit kuralı", left: needN, n: needN, ...(farDoubt && !weak15 ? { far: true } : {}) };
         ev.push(`${s} tetiği oluştu${weak15 ? ` ama 15m teyit zayıf (${weakWhat})` : farDoubt ? ` ama ${farWhat}` : ""} — ${needN} adet aynı yönde 5m kapanış bekleniyor (her biri öncekinin ${d > 0 ? "üstünde" : "altında"} ve VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}); ilki ${hm(m + 5)} kapanışı ${f2(c)} ${d > 0 ? "üstünde" : "altında"}`);
         pushAlert(b.time, "KADEME", tag, s, `${s} tetiği${weak15 ? " · 15m teyit zayıf" : farDoubt ? ` · ${farWhat}` : ""} — ${needN} aynı yönde 5m kapanış (ilk 3 dk yönde) gelirse giriş (ilki ${hm(m + 5)}: ${f2(c)} ${d > 0 ? "üstünde" : "altında"})${fridayNote}`);
@@ -2025,6 +2042,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       };
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
+        noonStop && noonWhy,
         gapWhy,
         reWhy(d),
         roomWhy(d, Math.abs(c - stop)),
@@ -2142,8 +2160,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const pw: PendingWeak = pendingWeak;
         checklist = [...checklist, { key: "confirm5", ok: false, price: true, text: `${pw.what === "teyit kuralı" ? "5m kapanış teyidi bekleniyor" : pw.far ? pw.what : `15m teyit zayıf (${pw.what})`} — aynı yönde 5m kapanış ${pw.n - pw.left + 1}/${pw.n}: sonraki kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} olmalı` }];
         // v3.33: giriş bir kurala takılıysa (blockNote) HAZIR gösterilmez — emir paneli/ön uyarı "emri hazırla" demesin
-        setup = { tag: pw.tag, side: s, status: blockNote ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — ${pw.far ? "uzak tetik" : "zayıf 15m"} teyidinin ${pw.n - pw.left + 1}/${pw.n}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${pw.n - pw.left + 1}/${pw.n} (${pw.what})`] };
-        if (!blockNote) armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
+        setup = { tag: pw.tag, side: s, status: blockNote || (noonRule && m + 5 > lastEntry) ? "WATCH" : "ARMED", trigger: pw.close, triggerText: `5m kapanış ${f2(pw.close)} ${d > 0 ? "üstünde" : "altında"} (VWAP+EMA20 ${d > 0 ? "üstünde" : "altında"}) — ${pw.far ? "uzak tetik" : "zayıf 15m"} teyidinin ${pw.n - pw.left + 1}/${pw.n}. 5m onayı`, stop, missing: [`aynı yönde 5m kapanış ${pw.n - pw.left + 1}/${pw.n} (${pw.what})`] };
+        if (!blockNote && (!noonRule || m + 5 <= lastEntry)) armedNext = { tag: pw.tag, side: s, trigger: pw.close, stop };
       } else {
         const missing = checklist.filter((x) => !x.ok && x.key !== "fresh" && x.key !== "tiebreak" && x.key !== "fakevol" && x.key !== "wick" && x.key !== "x8" && x.key !== "pmvol" && !(confirmVC && (x.key === "volume" || x.key === "candle")) && !(x.key === "volume" && candleD === d) && !(x.key === "candle" && volD === d));
         const missingText = missing.filter((x) => mixed || x.key !== "candle").map((x) => (!mixed && x.key === "volume" ? "hacim ya da mum formasyonu" : x.text));
@@ -2151,7 +2169,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const line = d > 0 ? Math.max(vwap ?? -Infinity, ema5 ?? -Infinity) : Math.min(vwap ?? Infinity, ema5 ?? Infinity);
         // gap kapısı bütün gün geçerli: o yönde HAZIR/ön uyarı gösterilmez
         // v3.33: giriş kapalıyken (30m ters, 12:00 sonrası zayıf giriş vb.) HAZIR yok — 11 Ara 12:36 "GİRİŞ KAPALI" iken "HAZIR CALL — emri hazırla" çıkıyordu
-        const armed = !gapWhy && !blockNote && m + 5 <= C.lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
+        const armed = !gapWhy && !blockNote && m + 5 <= lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
         setup = {
           tag: "T5_TREND", side: s, status: armed ? "ARMED" : "WATCH", trigger: Number.isFinite(line) ? r2(line) : null,
           triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + ${pmVolNeed ? `hacim (12:00 sonrası RVOL ≥ ${C.pmRvolMin})` : "hacim çubuğu ya da formasyon"}`,
@@ -2161,7 +2179,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       }
       if (blockNote) checklist = [...checklist, { key: "block", ok: false, text: `giriş kapalı: ${blockWhy.join(" · ")}` }];
     }
-    if (brk && !pos && !setup) {
+    if (brk && !pos && !setup && (!noonRule || m + 5 <= lastEntry)) {
       const k: Brk = brk;
       const sk: Side = k.side > 0 ? "CALL" : "PUT";
       checklist = [{ key: "brk", ok: false, price: true, text: `${k.clock} sert hacimli kırılım — sonraki 5m kapanış ${f2(k.mid)} ${k.side > 0 ? "üstünde" : "altında"} + hacimli (RVOL ≥ ${C.brkSupRvol}) + 15m ${arrow(k.side)} teyidi` }];
@@ -2179,7 +2197,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const last6 = today.slice(Math.max(0, i - 5), i + 1);
     const tight6 = atr5 && last6.length === 6 ? (Math.max(...last6.map((x) => x.high)) - Math.min(...last6.map((x) => x.low))) / atr5 : Infinity;
     const tightNow = C.tightRangeAtr5 > 0 && tight6 <= C.tightRangeAtr5;
-    if (vwap != null && atr5 && i > 0 && phaseBase === "TAKİP" && m >= C.firstEntry && m + 5 <= C.lastEntry) {
+    if (vwap != null && atr5 && i > 0 && phaseBase === "TAKİP" && m >= C.firstEntry && m + 5 <= lastEntry) {
       const tgt: D = side15 || lead15;
       const vPrev = vwaps[i - 1];
       const P0 = pos as TrackTrade | null;
@@ -2271,6 +2289,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
         ? `Yarısı alındı, stop girişte (${f2(P.entry)}). Kalanı TUT — 5m EMA20 ${ema5 != null ? f2(ema5) : "—"} ${pd > 0 ? "altına" : "üstüne"} kapanış, 15m yön dönüşü ya da H2 ${f2(P.h2)}'de kapat.`
         : `TUT — stop ${f2(P.stop)} · hedef ${f2(P.h1)} (${fmtR(P.h1RMult ?? C.h1R)})${C.exitMode === "full" || (P.chop && C.chopExit === "full") || P.contracts === 1 ? `'de tamamını kapat${P.chop ? " (VWAP testeresi — küçük pozisyon, taşıma yok)" : ""}` : C.exitMode === "half15" ? `'de ${halfExitText(P.contracts)}, stopu girişe çek; kalanı her 15m kapanışında 15m dip/tepe ∓ tampona taşı` : "'de yarısını al"}. 15m yön dönerse çık.${side5 === -pd ? " ⚠ 5m VWAP/EMA20'nin ters tarafına geçti — stopu sıkılaştır." : ""}`;
       tone = side5 === -pd ? "warn" : P.side === "CALL" ? "bull" : "bear";
+    } else if (noonStop) {
+      action = `${noonWhy}.`;
     } else if (blockNote) {
       const bn = blockNote as { side: Side; why: string; triggered: boolean };
       action = `${bn.side} ${bn.triggered ? "tetiği oluştu ama alınmadı" : "girişi şu an kapalı"} — ${bn.why}.${warnTxt}`;
@@ -2353,7 +2373,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   return {
     date, prevClose, atrDaily: atrDaily != null ? r2(atrDaily) : null, k0, gap: { pts: gapPts, type: gapType }, eventDay,
     or5, or15, dayClass, dirEstablished: lastSide, confirm10: null, steps, current, trades: inp.hidden?.size ? trades.filter((t) => !hid(t)) : trades, alerts,
-    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast, dayRoom: roomLast,
+    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast, noonStop: noonStopLast, dayRoom: roomLast,
   };
 }
 

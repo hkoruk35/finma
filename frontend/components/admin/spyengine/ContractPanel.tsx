@@ -47,6 +47,7 @@ function contextOf(r: TrackRead | null, C: TrackCfg): Ctx | null {
   if (!cur || cur.pre) return null;
   if (cur.pos) return { side: cur.pos.side, entry: cur.pos.entry, stop: cur.pos.stop === cur.pos.entry ? cur.pos.entry - (cur.pos.side === "CALL" ? 1 : -1) * Math.abs(cur.pos.h1 - cur.pos.entry) / C.h1R : cur.pos.stop, kind: `AÇIK ${cur.pos.side}` };
   if (r?.armed && r.armed.stop != null) return { side: r.armed.side, entry: r.armed.trigger, stop: r.armed.stop, kind: `HAZIR ${r.armed.side} (tetik ${f2(r.armed.trigger)})` };
+  if (r?.noonStop) return null; // 12:00'ye kadar işlem açılmadı → öneri yok
   const d = cur.side15 || cur.dir;
   if (!d || !cur.atr5) return null;
   const side: OptSide = d > 0 ? "CALL" : "PUT";
@@ -712,7 +713,9 @@ export default function ContractPanel({
           {/* ── 1. EMİR HAZIRLIĞI ── */}
           <section className="flex flex-col gap-2">
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : symbol === "SPY" ? "Tetik gelince alınacak kontrat — alış ve satış zamanını BOGA Şef söyler" : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
-            {lateNoEntry ? (
+            {track?.noonStop && !focus ? (
+              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">12:00&apos;ye kadar işlem açılmadı, bugün yeni işlem yok.</div>
+            ) : lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
             ) : !ctx ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Takip Sistemi şu an yön vermiyor (15m belirsiz) — kontrat önerisi yok. Erken uyarı gelince bu bölüm emri hazırlar.</div>

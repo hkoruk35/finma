@@ -3,7 +3,7 @@
  * Hunter'ın kararlarını (engine.ts: yön, tetik, hedef, çıkış) tek cümlede söyler ve 1m · 5m · 15m + VIX okumasını gösterir. Saf.
  * Okuma BİLGİDİR: 15m/VIX kapısı ölçümde kârı düşürdü (18 seans, 2 zarar freniyle $334 → $306), bu yüzden girişi engellemez.
  */
-import { readFollow, type FollowRead } from "../spyengine/follow";
+import { NOON_STOP, readFollow, type FollowRead } from "../spyengine/follow";
 import type { Bar } from "../spyengine/core";
 import { pctOf, sideOf, slPx, tpOf, tpPx, type DirRead, type HTrade, type Trigger } from "./engine";
 
@@ -24,6 +24,7 @@ export function chiefOf(x: { on: boolean; gate: string | null; dir: DirRead | nu
   }
   if (x.last?.out && x.now - x.last.out.at < 30) return say("SAT", `${x.last.side} ${x.last.strike} satıldı: ${usd(x.last.out.px)} (${pct(pctOf(x.last, x.last.out.px))}) · ${x.last.out.text}`);
   if (x.gate === "seans kapalı") return say("KAPALI", "Seans kapalı. Seans açılınca kendiliğinden okur.");
+  if (x.gate === NOON_STOP.why) return say("BEKLE", `${NOON_STOP.why}.`);
   const why = x.gate ?? (x.trig && !x.trig.ok ? x.trig.text : null);
   if (!x.dir || !x.trig) return say("BEKLE", "İlk 1m kapanışı bekleniyor.");
   // 12:00 sonrası momentum yoksa tek mumla alış gelmez: HAZIR denmez

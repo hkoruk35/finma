@@ -25,7 +25,7 @@
  *   Alıştan sonra +%20 öncesi erken çıkışların hepsi zarar yazdı → ters okumada yalnız DİKKAT yazar, satmaz.
  * Motorun tetiğini, sistem kaydını, arşivi ve emirleri DEĞİŞTİRMEZ; kendi kaydını tutar.
  */
-import { bucketAggregate, ema, lastNum, rsi, sessionVwap, isRthBar, type Bar } from "./core";
+import { bucketAggregate, ema, lastNum, nyDateTimeToEpoch, rsi, sessionVwap, isRthBar, type Bar } from "./core";
 import type { OptSide } from "./optionPick";
 import { zoneAhead, type Level, type Zone } from "./zones";
 
@@ -204,6 +204,17 @@ export function passOpen(f: Follow, by: Follow, t: number): Follow {
   const why = `Açık ${by.side} ${by.strike} var, yeni ${f.side} alınmaz`;
   f.pass = { t, why, open: true }; f.phase = "BİTTİ"; f.say = why;
   f.events.push({ t, step: "PAS", prem: null, under: null, text: why });
+  return f;
+}
+/** v3.95 KULLANICI KURALI (2026-12-29'dan, 0DTE): 12:00'ye kadar (12:00 dakikası dahil) alış yapmadıysa o gün yeni alış yok */
+export const NOON_STOP = { from: "2026-12-29", min: 720, why: "12:00'ye kadar işlem açılmadı, bugün yeni işlem yok" } as const;
+export const noonShut = (date: string, boughtAt: readonly number[], now: number): boolean => {
+  const end = nyDateTimeToEpoch(date, NOON_STOP.min + 1);
+  return date >= NOON_STOP.from && now >= end && !boughtAt.some((t) => t < end);
+};
+export function passNoon(f: Follow, t: number): Follow {
+  f.pass = { t, why: NOON_STOP.why }; f.phase = "BİTTİ"; f.say = NOON_STOP.why;
+  f.events.push({ t, step: "PAS", prem: null, under: null, text: NOON_STOP.why });
   return f;
 }
 /** n kontratı kademelere dağıtır; artan yakın kademeye */
