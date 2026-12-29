@@ -36,4 +36,6 @@ export async function register() {
   startPulse();
   const { startSpyOptArchive } = await import("./lib/spyopt/archive");
   startSpyOptArchive();
+  const { startOptChef } = await import("./lib/optchef/store");
+  startOptChef();
 }
