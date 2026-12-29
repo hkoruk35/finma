@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T17:01:59.520781-05:00",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T09:02:45.568503-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 26,
+  "active_scores_count": 29,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
@@ -23,7 +23,7 @@
     "breakout": {
       "count": 1,
       "tickers": [
-        "TPR"
+        "GNRC"
       ]
     },
     "value": {
@@ -62,25 +62,20 @@
   ],
   "market_indices": {
     "SP500": {
-      "value": 737.56,
-      "change_pct": -0.14
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 678.67,
-      "change_pct": 0.0
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 503.6825,
-      "change_pct": -0.08
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 15.69,
-      "change_pct": 1.69
-    },
-    "RUSSELL2000": {
-      "value": 266.81,
-      "change_pct": -0.15
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-29T09:30:10.888253-05:00"
+  }
 }

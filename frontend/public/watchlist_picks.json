@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T17:01:59.816423-05:00",
+  "generated_at": "2026-12-29T09:02:45.925579-05:00",
   "picks": [
     {
       "ticker": "CLF",
@@ -8,40 +8,58 @@
       "score": 52.0
     },
     {
-      "ticker": "ICLR",
-      "sector": "Healthcare",
-      "date_added": "2026-12-28",
-      "score": 50.5
-    },
-    {
-      "ticker": "CPAY",
+      "ticker": "GEN",
       "sector": "Technology",
-      "date_added": "2026-12-28",
-      "score": 50.0
+      "date_added": "2026-12-29",
+      "score": 48.5
     },
     {
-      "ticker": "CMG",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-28",
+      "ticker": "SPOT",
+      "sector": "Communication Services",
+      "date_added": "2026-12-29",
+      "score": 47.5
+    },
+    {
+      "ticker": "MEDP",
+      "sector": "Healthcare",
+      "date_added": "2026-12-29",
+      "score": 47.5
+    },
+    {
+      "ticker": "TXG",
+      "sector": "Healthcare",
+      "date_added": "2026-12-29",
+      "score": 47.0
+    },
+    {
+      "ticker": "FBIN",
+      "sector": "Industrials",
+      "date_added": "2026-12-29",
       "score": 44.5
     },
     {
-      "ticker": "VMC",
-      "sector": "Basic Materials",
-      "date_added": "2026-12-28",
-      "score": 41.5
-    },
-    {
-      "ticker": "RHP",
-      "sector": "Real Estate",
-      "date_added": "2026-12-28",
-      "score": 41.5
-    },
-    {
-      "ticker": "QLYS",
+      "ticker": "GTLB",
       "sector": "Technology",
-      "date_added": "2026-12-28",
+      "date_added": "2026-12-29",
+      "score": 43.0
+    },
+    {
+      "ticker": "DLTR",
+      "sector": "Consumer Defensive",
+      "date_added": "2026-12-29",
       "score": 39.5
+    },
+    {
+      "ticker": "SHOP",
+      "sector": "Technology",
+      "date_added": "2026-12-29",
+      "score": 38.0
+    },
+    {
+      "ticker": "ASO",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-29",
+      "score": 36.0
     }
   ]
 }
