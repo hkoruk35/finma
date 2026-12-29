@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { nyClock } from "@/lib/spyengine/core";
 import { fmtPct, FOLLOW_CFG, gainOf, heldOf, openOn, splitTargets, zoneText, type Follow, type FollowRead, type FollowStep } from "@/lib/spyengine/follow";
+import type { ChiefDesk } from "@/lib/spyengine/marketState";
 import type { FollowView } from "@/lib/spyengine/followStore";
 import ExperienceBox, { EXP_CLS, PULSE_CLS } from "./ExperienceBox";
 
@@ -27,6 +28,14 @@ const money = (v: number) => `${v >= 0 ? "+" : "−"}$${Math.abs(Math.round(v))}
 
 /** Şefin şu anki tek sözü; sayfanın diğer bölümleri (üst bant, uyarı şeridi, kontrat bölümü) bunu gösterir. Söz yoksa null. */
 export interface ChefNow { step: FollowStep; label: string; side: "CALL" | "PUT"; name: string; text: string; /** direnç ya da pas: alış yok */ hold: boolean; /** açık işlem olan yönler: bu yönde yeni öneri yok */ busy?: ("CALL" | "PUT")[] }
+/** v3.97: Şef'in elindeki açık yönler ve yön başına son sonuç; canlı değilse null */
+export type ChefHold = Omit<ChiefDesk, "word">;
+function holdOf(v: FollowView): ChefHold | null {
+  if (!v.live) return null;
+  const last: ChefHold["last"] = {};
+  for (const f of v.items) if (!f.pass?.open) last[f.side] = f.out ? `Şef ${name(f)} işlemini kapattı (${fmtPct(f.out.pct)})` : f.pass ? `Şef ${name(f)} almadı: ${f.pass.why.replace(/\.$/, "")}` : `Şef ${name(f)} için henüz alış yapmadı`;
+  return { open: (["CALL", "PUT"] as const).filter((s) => v.items.some((f) => f.side === s && !!f.buy && !f.out)), last };
+}
 export function chefNow(v: FollowView | null): ChefNow | null {
   const c = v ? wordOf(v) : null;
   return c && v ? { ...c, busy: (["CALL", "PUT"] as const).filter((s) => openOn(v.items, s)) } : c;
@@ -78,7 +87,7 @@ function Reading({ r, side, vix }: { r: FollowRead; side: "CALL" | "PUT"; vix: n
   );
 }
 
-export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü değişince sayfaya bildirir */ onChef?: (c: ChefNow | null) => void; onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void }) {
+export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü değişince sayfaya bildirir */ onChef?: (c: ChefNow | null, hold: ChefHold | null) => void; onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void }) {
   const [v, setV] = useState<FollowView | null>(null);
   const [err, setErr] = useState(false);
   const told = useRef<Set<string> | null>(null), alarm = useRef(onAlarm), chef = useRef(onChef);
@@ -93,7 +102,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
         const j = await (await fetch("/api/admin/spyengine/v2/follow", { credentials: "include", cache: "no-store" })).json();
         if (!alive) return;
         setErr(!j.ok);
-        chef.current?.(j.ok ? chefNow(j as FollowView) : null);
+        chef.current?.(j.ok ? chefNow(j as FollowView) : null, j.ok ? holdOf(j as FollowView) : null);
         if (j.ok) {
           setV(j as FollowView);
           const evs = (j as FollowView).items.flatMap((f) => f.events.map((e) => ({ k: `${f.id}|${e.t}|${e.step}`, f, e })));
@@ -105,7 +114,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
             alarm.current?.(x.e.step === "SAT" && (x.f.out?.pct ?? 0) > 0 || x.e.step === "KISMİ" ? "cash" : "fired", `BOGA ŞEF · ${name(x.f)} · ${LABEL[x.e.step] ?? x.e.step} · ${x.e.text}`);
           }
         }
-      } catch { if (alive) { setErr(true); chef.current?.(null); } } finally { busy = false; }
+      } catch { if (alive) { setErr(true); chef.current?.(null, null); } } finally { busy = false; }
     };
     void load();
     const id = setInterval(() => void load(), 2000);

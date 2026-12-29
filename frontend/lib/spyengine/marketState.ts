@@ -65,7 +65,26 @@ const REGIME_TEXT: Record<MarketRegime, { value: string; title: string; action: 
 
 const toneOfDir = (d: number): MarketTone => (d > 0 ? "bull" : d < 0 ? "bear" : "neutral");
 
+/** v3.97: Şef'in elindeki açık yönler ve yön başına son sonucu (yalnız SPY canlı). word: ekrandaki tek sözü */
+export interface ChiefDesk { open: ("CALL" | "PUT")[]; last: Partial<Record<"CALL" | "PUT", string>>; word: { title: string; text: string; tone: MarketTone } | null }
+
+/**
+ * v3.97 (2026-12-29, kullanıcı: "yukarıda alma diyor, aşağıda tut diyor; açık işlem yok"): motor kendi kaydında pozisyonu açık sayarken Şef almadıysa
+ * ya da çoktan sattıysa ekranda "AÇIK / TUT" yazılmaz. Yalnız gösterim: motorun kararı, kaydı ve arşiv değişmez.
+ */
+export function asChief(s: TrackStep, desk: ChiefDesk | null): TrackStep {
+  if (!desk || s.pre || /GİR ·/.test(s.headline)) return s;
+  const side = s.pos?.side ?? s.runners[0]?.side ?? (/KAPAT/.test(s.headline) ? (/CALL/.test(s.headline) ? "CALL" : "PUT") : null);
+  if (!side || desk.open.includes(side)) return s;
+  return {
+    ...s, pos: null, runners: [], setup: s.setup?.status === "OPEN" ? null : s.setup, stageLabel: "Açık işlem yok",
+    headline: `AÇIK İŞLEM YOK · 15m ${s.side15 > 0 ? "▲ yukarı" : s.side15 < 0 ? "▼ aşağı" : "belirsiz"}`,
+    action: `${desk.last[side] ?? `${side} tetiğini Şef henüz almadı`}. Tutulacak ya da satılacak işlem yok; Şef'in yeni kararını bekle.`, tone: "neutral",
+  };
+}
+
 export function marketBrief(input: {
+  /** v3.97 */ desk?: ChiefDesk | null;
   steps: TrackStep[];
   prewarn: { side: string | null; text: string } | null;
   compressed: boolean;
@@ -74,8 +93,9 @@ export function marketBrief(input: {
   h1R: number;
 }): MarketBrief | null {
   const steps = input.steps.filter((s) => !s.pre);
-  const cur = steps[steps.length - 1] ?? null;
-  if (!cur) return null;
+  const raw = steps[steps.length - 1] ?? null;
+  if (!raw) return null;
+  const desk = input.desk ?? null, cur = asChief(raw, desk), idle = cur !== raw;
   const regime = marketRegime(steps, input.compressed);
   const base = REGIME_TEXT[regime.regime];
   const block = cur.checklist.find((c) => c.key === "block");
@@ -87,6 +107,11 @@ export function marketBrief(input: {
     title = "VERİ BAYAT · İŞLEM AÇMA";
     action = `Son mum ${input.stale.lastClock} ET. Veri kaynağı yeni mum vermiyor; ekrandaki karar güncel değil.`;
     tone = "danger";
+  } else if (desk?.word) {
+    // Şef konuşuyorsa tek söz onundur: iki kutu aynı şeyi söyler
+    title = desk.word.title;
+    action = desk.word.text;
+    tone = desk.word.tone;
   } else if (tradeLive) {
     title = cur.headline;
     action = cur.action;
@@ -112,6 +137,10 @@ export function marketBrief(input: {
     title = cur.headline;
     action = cur.action;
     tone = cur.tone === "bull" ? "bull" : cur.tone === "bear" ? "bear" : "warn";
+  } else if (idle) {
+    title = cur.headline;
+    action = cur.action;
+    tone = "neutral";
   } else if (block) {
     title = "GİRİŞ KAPALI";
     action = block.text.replace(/^giriş kapalı: /, "");
@@ -137,7 +166,7 @@ export function marketBrief(input: {
       { label: "Durum", value: base.value, note: regime.note, tone: base.tone },
       { label: "15m Yön", value: cur.side15 > 0 ? "YUKARI" : cur.side15 < 0 ? "AŞAĞI" : "BELİRSİZ", note: cur.trend, tone: toneOfDir(cur.side15) },
       { label: "Erken Uyarı", value: early, note: earlyNote, tone: early === "YOK" ? "neutral" : "warn" },
-      { label: "Pozisyon", value: pos ? `${pos.side} AÇIK` : cur.runners.length ? "TAŞINIYOR" : block ? "GİRİŞ KAPALI" : "YOK", note: pos ? `stop ${pos.stop.toFixed(2)} · ${fmtR(pos.h1RMult ?? input.h1R)} hedef ${pos.h1.toFixed(2)}` : block?.text.replace(/^giriş kapalı: /, "") ?? "Takip tetiği bekleniyor", tone: pos ? (pos.side === "CALL" ? "bull" : "bear") : block ? "warn" : "neutral" },
+      { label: "Pozisyon", value: pos ? `${pos.side} AÇIK` : cur.runners.length ? "TAŞINIYOR" : block ? "GİRİŞ KAPALI" : "YOK", note: pos ? `stop ${pos.stop.toFixed(2)} · ${fmtR(pos.h1RMult ?? input.h1R)} hedef ${pos.h1.toFixed(2)}` : block?.text.replace(/^giriş kapalı: /, "") ?? (idle ? "Şef'in elinde işlem yok" : "Takip tetiği bekleniyor"), tone: pos ? (pos.side === "CALL" ? "bull" : "bear") : block ? "warn" : "neutral" },
       { label: "Önce Hangi Seviye", value: input.odds ? `▲ %${input.odds.upPct} · ▼ %${input.odds.downPct}` : "—", note: input.odds ? `${input.odds.up.price.toFixed(2)} ${input.odds.up.keys[0]} · ${input.odds.down.price.toFixed(2)} ${input.odds.down.keys[0]} · yön tahmini değil` : "seviye bekleniyor", tone: "neutral" },
       { label: "Olası Hareket", value: band != null ? `±${band.toFixed(2)} puan` : "—", note: "sonraki 6 mum, hedef %80 · ölçüm %72–88", tone: "neutral" },
     ],

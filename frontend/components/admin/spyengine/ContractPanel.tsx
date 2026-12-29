@@ -164,10 +164,11 @@ function TpBoxes({ r }: { r: OptRec }) {
 interface PremFeed { contracts: Record<string, { bars: PremBar[]; quote: { bid: number | null; ask: number | null; last: number | null } | null }> }
 
 export default function ContractPanel({
-  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, chef, onAlarm, onRecs, onPopLive,
+  symbol, track, cfg, price, nowSec, m5, m1, replay, prewarn, chef, idle, onAlarm, onRecs, onPopLive,
 }: {
   /** v3.69 BOGA Şef'in şu anki sözü (yalnız SPY canlı): varsa durum satırı onu gösterir */
   chef?: ChefNow | null;
+  /** v3.97: motor açık sayıyor ama Şef'in elinde işlem yok */ idle?: boolean;
   symbol: string;
   track: TrackRead | null;
   cfg: TrackCfg;
@@ -438,6 +439,7 @@ export default function ContractPanel({
     : chef ? { cls: chef.hold ? "border-orange-400 bg-orange-500/15 text-orange-200" : chef.step === "AL" ? "animate-pulse border-green-400 bg-green-500/20 text-green-200" : "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `ŞEF · ${chef.label} · ${chef.name} · ${chef.text}` }
     : prewarn ? { cls: "animate-pulse border-green-400 bg-green-500/20 text-green-200", text: `⚡ ERKEN UYARI · ${prewarn.side} · 5m böyle kapanırsa ${prewarn.clock}'de TETİK — emri şimdi hazırla · kapanışa ${pwLeft} sn` }
     : pwGone && !cur?.pos ? { cls: "border-slate-500/60 bg-slate-500/10 text-slate-300", text: `Erken uyarı geri çekildi (${pwGone.side} · ${pwGone.clock}) — mum koşulu bozdu, emri gönderme; kapanışı bekle` }
+    : cur?.pos && idle ? { cls: "border-slate-500/60 bg-slate-500/10 text-slate-300", text: `Şef'in açık işlemi yok · aşağıdaki ${cur.pos.side} yalnız motorun kaydıdır` }
     : cur?.pos ? { cls: "border-sky-500/60 bg-sky-500/10 text-sky-200", text: `AÇIK ${cur.pos.side} — opsiyon takibi aşağıda` }
     : track?.armed ? { cls: "animate-pulse border-amber-400 bg-amber-400/15 text-amber-200", text: `HAZIR ${track.armed.side} · 5m ${f2(track.armed.trigger)} ${track.armed.side === "CALL" ? "üstünde" : "altında"} kapanırsa TETİK — emri hazırla` }
     : earlyX ? { cls: "border-amber-500/60 bg-amber-500/10 text-amber-200", text: `ERKEN UYARI · ${earlyX}` }

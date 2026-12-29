@@ -44,7 +44,7 @@ import { ENGINES, type EngineSymbol } from "@/lib/spyengine/engines";
 import type { TrackerSummary } from "@/lib/spyengine/trackerStore";
 import { mergeHourly } from "@/lib/spyengine/setup15";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
-import { marketBrief } from "@/lib/spyengine/marketState";
+import { asChief, marketBrief, type ChiefDesk } from "@/lib/spyengine/marketState";
 import {
   PhaseBadge, SURFACE, num, signed, tone,
   type SpotStats,
@@ -64,7 +64,7 @@ import type { OpenForecastRead } from "@/lib/spyengine/openForecastFetch";
 import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
 import { AccountsPane, type AccTab } from "@/components/admin/spyengine/AccountsHub";
-import FollowPanel, { type ChefNow } from "@/components/admin/spyengine/FollowPanel";
+import FollowPanel, { type ChefHold, type ChefNow } from "@/components/admin/spyengine/FollowPanel";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
@@ -1560,7 +1560,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   /** Erken uyarı: kapanışa ≤ cfg.alertPrewarnSec (180 sn) kala oluşan 5m mum şu anki haliyle kapanırsa motor giriş veriyor mu (2 sn'de bir ön okuma) */
   const prewarnSlot = Math.floor(nowSec / 2);
   /** v3.69 BOGA Şef'in şu anki sözü (yalnız SPY canlı) */
-  const [chefSay, setChef] = useState<ChefNow | null>(null);
+  const [chefSay, setChefSay] = useState<ChefNow | null>(null);
+  /** v3.97 Şef'in elindeki işlemler: motor "açık" sayarken Şef'te yoksa ekranda "tut" yazılmaz */
+  const [chefHold, setChefHold] = useState<ChefHold | null>(null);
+  const setChef = useCallback((c: ChefNow | null, h: ChefHold | null) => { setChefSay(c); setChefHold(h); }, []);
   const chef = symbol === "SPY" && !replayDate ? chefSay : null;
   const prewarnRaw = useMemo<TrackAlert | null>(() => {
     if (replayDate || !nowSec || !track || !date) return null;
@@ -1670,14 +1673,20 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key]);
 
+  const desk = useMemo<ChiefDesk | null>(() => (symbol !== "SPY" || replayDate || !chefHold ? null : {
+    ...chefHold,
+    word: chefSay ? { title: `ŞEF: ${chefSay.label} · ${chefSay.side} ${chefSay.name}`, text: `${chefSay.text}${chefHold.open.length ? "" : chefSay.step === "SAT" ? "" : " · Açık işlem yok."}`, tone: chefSay.hold || chefSay.step === "HAZIRLAN" || chefSay.step === "BEKLE" || chefSay.step === "SAT" ? "warn" : chefSay.side === "CALL" ? "bull" : "bear" } : null,
+  }), [symbol, replayDate, chefHold, chefSay]);
+  const trackShown = trackCur ? asChief(trackCur, desk) : null, trackView = track && trackShown !== trackCur ? { ...track, current: trackShown } : track;
   const brief = useMemo(() => marketBrief({
+    desk,
     steps: track?.steps ?? [],
     prewarn,
     compressed: !!flow?.compression.active,
     odds: pivotOdds,
     stale: feedStaleSec != null && lastM1Time != null ? { ageSec: feedStaleSec, lastClock: nyClock(lastM1Time) } : null,
     h1R: E.cfg.h1R,
-  }), [track, prewarn, flow?.compression.active, pivotOdds, feedStaleSec, lastM1Time, E.cfg.h1R]);
+  }), [desk, track, prewarn, flow?.compression.active, pivotOdds, feedStaleSec, lastM1Time, E.cfg.h1R]);
 
   // ── v3.18 çoklu ekran: tek bölüm çizimi ──
   const mapProps = {
@@ -1697,7 +1706,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <MarketBriefPanel brief={brief} />
           {trackCfg.roomRule && <DayStyleStrip t={track} />}
           <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
-          <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
+          <TopBar t={trackShown} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
           {prewarn && !chef && <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>}
         </Fragment>
       );
@@ -1707,7 +1716,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "livedesk": // v3.58 penceresi: artık kontrat bölümünün sekmesi
       case "contracts": return (
         <Fragment key={k}>
-          <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
+          <ContractPanel symbol={symbol} track={track} idle={trackShown !== trackCur} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
           <OvernightPanel symbol={symbol} />
         </Fragment>
       );
@@ -1720,7 +1729,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "htf": return <MapTerminal key={k} {...mapProps} forceTab="htf" />;
       case "htf4h": return <MapTerminal key={k} {...mapProps} forceTab="htf" htfOnly="4h" />;
       case "htf1w": return <MapTerminal key={k} {...mapProps} forceTab="htf" htfOnly="1w" />;
-      case "tracker": return <TrackerPanel key={k} r={track} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />;
+      case "tracker": return <TrackerPanel key={k} r={trackView} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />;
       case "pivot": return <PivotCard key={k} p={pivR} price={price} odds={pivotOdds} />;
       case "flow": return <FlowPanel key={k} f={flow} price={price} opt={optLevels} />;
       case "comments": return (
@@ -1863,13 +1872,13 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}
         <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
         {/* ── KARAR SATIRI — ekrandaki tek durum ── */}
-        <TopBar t={trackCur} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
+        <TopBar t={trackShown} waiting={!analysis || !analysis.s5.bars.length} h1R={E.cfg.h1R} chef={chef} />
         {prewarn && !chef && (
           <div className="animate-pulse rounded-lg border-2 border-[#eab308] bg-[#eab308]/10 px-4 py-1.5 text-[14px] font-bold text-[#facc15]">⚡ {prewarn.text}</div>
         )}
 
         {/* ── v3.17 Kontrat · vade merdiveni (0/3/7/14/21/30 DTE, OTM5→ITM2, Greeks, pahalı uyarısı, strike takibi) ── */}
-        <ContractPanel symbol={symbol} track={track} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
+        <ContractPanel symbol={symbol} track={track} idle={trackShown !== trackCur} cfg={trackCfg} price={price} nowSec={evalNow} m5={m5D} m1={replayDate ? undefined : m1} replay={!!replayDate} prewarn={prewarn} chef={chef} onAlarm={chime} onRecs={setTodayOpt} onPopLive={popLive} />
 
         {/* ── v3.27 Gece gözlemi: 14:00–15:50 CALL + PUT 3DTE kaydı (yön önerisi yok) ── */}
         <OvernightPanel symbol={symbol} />
@@ -1895,7 +1904,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
 
         <>
         {/* ── 1) TAKİP SİSTEMİ — açılış aşamaları + açılış trendi + 5 dk'lık yön/trend kartları (09:00 → 15:00) ── */}
-        <TrackerPanel r={track} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />
+        <TrackerPanel r={trackView} nowSec={nowSec} live={!replayDate && !!data?.session.isLive} hist={trackHist} />
 
         {/* ── 1b) Pivot noktaları ── */}
         <PivotCard p={pivR} price={price} odds={pivotOdds} />
