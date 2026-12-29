@@ -7,7 +7,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DT",
@@ -154,7 +154,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DPZ",
@@ -299,7 +299,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "WST",
@@ -445,7 +445,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TKO",
@@ -591,7 +591,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TRGP",
@@ -736,7 +736,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MOH",
@@ -882,7 +882,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CLF",
@@ -1028,7 +1028,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "HPQ",
@@ -1173,7 +1173,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RGEN",
@@ -1319,7 +1319,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GEN",
@@ -1465,7 +1465,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GE",
@@ -1611,7 +1611,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "META",
@@ -1757,7 +1757,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MSM",
@@ -1904,7 +1904,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "RMD",
@@ -2050,7 +2050,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "MEDP",
@@ -2195,7 +2195,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "GNRC",
@@ -2339,7 +2339,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "TPR",
@@ -2484,7 +2484,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DLTR",
@@ -2630,7 +2630,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ASO",
@@ -2775,7 +2775,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28 16:00",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "U",
@@ -2919,7 +2919,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "CMCSA",
@@ -3064,7 +3064,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "VEEV",
@@ -3210,7 +3210,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "OKE",
@@ -3355,7 +3355,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "NOC",
@@ -3501,7 +3501,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "FDX",
@@ -3646,7 +3646,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-28",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DLR",
@@ -3791,7 +3791,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "DTM",
@@ -3936,7 +3936,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "ELV",
@@ -4081,7 +4081,7 @@
       "entry_status": "PENDING",
       "entry_zone": null,
       "entered_at": null,
-      "last_checked": "2026-12-29",
+      "last_checked": "2026-12-29 10:00",
       "last_pick": {
         "rank": 1,
         "ticker": "STLD",
