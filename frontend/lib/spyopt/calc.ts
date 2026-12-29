@@ -1,0 +1,74 @@
+/** SPY OPSİYON sayfası: ATM / OTM1 / OTM2 CALL ve PUT primlerinin hesapları (saf; istemci + sunucu). Karar üretmez, emir vermez. */
+import { ema, isRthBar, nextTradingDay, nyDateTimeToEpoch, nyParts, isTradingDay, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
+import { bs, impliedVol, yearsToExpiry, type OptSide } from "../spyengine/optionPick";
+
+/** [zaman, açılış, tepe, dip, kapanış, hacim] */
+export type OptBar = [number, number, number, number, number, number];
+/** lt: son işlemin anı (sn) */
+export interface OptQuote { bid: number | null; ask: number | null; last: number | null; lt: number; t: number }
+export interface OptLeg { occ: string; side: OptSide; otm: 0 | 1 | 2; strike: number; q: OptQuote | null; bars: OptBar[]; /** bars yalnız son dakikalar (eldekine eklenir) */ delta: boolean }
+export interface OptBoard { now: number; expiry: string; dte0: boolean; atm: number; spot: number; legs: OptLeg[]; quoteAt: number; note: string | null }
+
+export const OTM_NAMES = ["ATM", "OTM1", "OTM2"] as const;
+export const SIDES: OptSide[] = ["CALL", "PUT"];
+export const strikeOf = (side: OptSide, atm: number, otm: number) => atm + (side === "CALL" ? otm : -otm);
+
+/** ATM en yakın tam dolar; fiyat iki strike'ın tam ortasında gidip gelirken grafikler sürekli değişmesin diye 0,65$ uzaklaşmadan geçilmez */
+export const nextAtm = (prev: number | null, spot: number) => (prev != null && Math.abs(spot - prev) <= 0.65 ? prev : Math.round(spot));
+
+/** Seans günü kapanışa kadar aynı günün vadesi; kapanıştan sonra ve tatilde sıradaki işlem günü */
+export function expiryAt(now: number): string {
+  const ymd = nyParts(now).ymd;
+  return isTradingDay(ymd) && now < nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd)) ? ymd : nextTradingDay(ymd);
+}
+
+export const toBars = (b: OptBar[]): Bar[] => b.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }));
+
+/** Eldeki mumlara yenileri eklenir; canlı işlem fiyatı oluşan muma yazılır */
+export function mergeLeg(old: OptBar[] | undefined, leg: OptLeg): OptBar[] {
+  const m = new Map((leg.delta ? old ?? [] : []).map((b) => [b[0], b]));
+  for (const b of leg.bars) m.set(b[0], b);
+  const out = [...m.values()].sort((a, b) => a[0] - b[0]), l = out.at(-1), px = leg.q?.last, t = Math.floor((leg.q?.lt ?? 0) / 60) * 60;
+  if (!l || px == null || px <= 0 || !isRthBar({ time: t } as Bar)) return out;
+  if (l[0] === t) out[out.length - 1] = [t, l[1], Math.max(l[2], px), Math.min(l[3], px), px, l[5]];
+  else if (t > l[0]) out.push([t, px, px, px, px, 0]);
+  return out;
+}
+
+export interface LegRead {
+  mid: number | null; spread: number | null; delta: number | null; iv: number | null; breakeven: number | null;
+  /** son 20 dk tepesinden ucuzlama ve dibinden yükselme (oran) */
+  back: number | null; up: number | null;
+  /** 1 / 5 / 15 dk değişim oranı */
+  ch: (number | null)[];
+  dayHi: number | null; dayLo: number | null;
+}
+export const SPANS = [1, 5, 15] as const;
+
+/** `now` anından n dakika önceki kapanış; o dakika işlem yoksa en son bilinen (en çok 5 dk eskisi) */
+export function closeBefore(b: { time: number; close: number }[], now: number, n: number): number | null {
+  const t = Math.floor(now / 60) * 60 - n * 60;
+  for (let i = b.length - 1; i >= 0; i--) if (b[i].time <= t) return t - b[i].time <= 300 ? b[i].close : null;
+  return null;
+}
+
+/** now: mumların bittiği an (seans kapalıyken son mum) */
+export function readLeg(leg: OptLeg, bars: Bar[], spot: number, expiry: string, now: number): LegRead {
+  const q = leg.q, ok = q?.bid != null && q.ask != null && q.bid > 0 && q.ask >= q.bid, mid = ok ? ((q.bid as number) + (q.ask as number)) / 2 : null;
+  const T = yearsToExpiry(expiry, Math.floor(Date.now() / 1000)), iv = mid != null ? impliedVol(leg.side, mid, spot, leg.strike, T) : null;
+  const at = bars.at(-1)?.time, day = at != null ? nyParts(at).ymd : "", today = bars.filter((b) => nyParts(b.time).ymd === day), cur = bars.at(-1)?.close ?? null;
+  const w = today.filter((b) => b.time > now - 20 * 60), hi = w.length ? Math.max(...w.map((b) => b.high)) : null, lo = w.length ? Math.min(...w.map((b) => b.low)) : null;
+  return {
+    mid, spread: ok && mid ? ((q.ask as number) - (q.bid as number)) / mid : null, iv, delta: iv != null ? bs(leg.side, spot, leg.strike, T, iv).delta : null,
+    breakeven: ok ? leg.strike + (leg.side === "CALL" ? 1 : -1) * (q.ask as number) : null,
+    back: cur != null && hi ? 1 - cur / hi : null, up: cur != null && lo ? cur / lo - 1 : null,
+    ch: SPANS.map((n) => { const p = closeBefore(today, now, n); return cur != null && p ? cur / p - 1 : null; }),
+    dayHi: today.length ? Math.max(...today.map((b) => b.high)) : null, dayLo: today.length ? Math.min(...today.map((b) => b.low)) : null,
+  };
+}
+
+/** Prim grafiğinin çizgileri: günlük sıfırlanan VWAP, EMA8, EMA20 (1m) */
+export function premLines(bars: Bar[]) {
+  const c = bars.map((b) => b.close);
+  return { vwap: sessionVwap(bars) as (number | null)[], e8: ema(c, 8), e20: ema(c, 20) };
+}

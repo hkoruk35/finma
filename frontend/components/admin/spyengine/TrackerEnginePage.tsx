@@ -703,7 +703,7 @@ function DistRow({ k, v, price }: { k: string; v: number | null; price: number |
   );
 }
 
-function PriceStrip({ symbol, price, change, changePct, badge, hour, day, vwap, ema, piv }: {
+export function PriceStrip({ symbol, price, change, changePct, badge, hour, day, vwap, ema, piv }: {
   symbol: string;
   price: number | null;
   change: number | null;
@@ -859,6 +859,7 @@ function EngineSwitcher({ current }: { current: EngineSymbol }) {
           : <Link key={s} href={ENGINES[s].page} title={`${s} Engine · ${ENGINES[s].name}`} className="rounded-md border border-slate-600/60 bg-slate-500/10 px-2 py-0.5 text-[11px] font-bold text-slate-300 hover:border-slate-400 hover:bg-slate-500/25 hover:text-white">{s}</Link>
       ))}
       {(current === "SPY" || current === "QQQ" || current === "IWM") && <Link href="/admin/hunter" title="Hunter · SPY, QQQ ve IWM'de hızlı scalp simülasyonu" className="rounded-md border border-emerald-500/60 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-extrabold text-emerald-300 hover:bg-emerald-500/30 hover:text-white">🎯 Hunter</Link>}
+      <Link href="/admin/spyopsiyon" title="SPY Opsiyon · ATM, OTM1 ve OTM2 CALL/PUT primleri canlı" className="rounded-md border border-sky-500/60 bg-sky-500/15 px-2 py-0.5 text-[11px] font-extrabold text-sky-300 hover:bg-sky-500/30 hover:text-white">SPY Opsiyon</Link>
     </nav>
   );
 }

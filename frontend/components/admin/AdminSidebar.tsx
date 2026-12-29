@@ -12,6 +12,7 @@ const NAV = [
   { href: "/admin/merkez/hisse-swing", label: "📈 Hisse Swing" },
   { href: "/admin/merkez/hisse-opsiyon", label: "🎯 Hisse Opsiyon" },
   { href: "/admin/spyengine/v1", label: "⚡ SPYEngine" },
+  { href: "/admin/spyopsiyon", label: "🎟️ SPY Opsiyon" },
   { href: "/admin/qqqengine/v1", label: "🔷 QQQEngine" },
   { href: "/admin/iwmengine/v1", label: "🟣 IWMEngine" },
   { href: "/admin/ibitengine/v1", label: "🟠 IBITEngine" },

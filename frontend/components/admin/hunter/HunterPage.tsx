@@ -90,7 +90,7 @@ export default function HunterPage() {
           <h1 className="text-[17px] font-semibold text-emerald-300">Hunter</h1>
           {v && <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[12.5px] text-emerald-200">v{v.version} · {v.versionDate.split("-").reverse().join(".")}</span>}
           {v && <span className={`rounded border px-1.5 py-0.5 text-[12.5px] font-semibold ${v.state.env === "live" ? "border-rose-500/60 bg-rose-500/20 text-rose-200" : "border-sky-500/40 bg-sky-500/10 text-sky-200"}`}>{v.state.env === "live" ? "GERÇEK PARA" : "Simülasyon · canlı Tradier fiyatı"}</span>}
-          <nav className="flex gap-1" aria-label="Motorlar">{HSYMS.map((x) => <Link key={x} href={`/admin/${x.toLowerCase()}engine/v1`} className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">{x} Engine</Link>)}</nav>
+          <nav className="flex gap-1" aria-label="Motorlar">{HSYMS.map((x) => <Link key={x} href={`/admin/${x.toLowerCase()}engine/v1`} className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">{x} Engine</Link>)}<Link href="/admin/spyopsiyon" className="rounded-md border border-sky-500/60 px-2 py-0.5 text-[12.5px] text-sky-300 hover:bg-sky-500/15">SPY Opsiyon</Link></nav>
         </div>
         {v?.canWrite && <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1.5 text-[12.5px] text-slate-300">Kontrat
