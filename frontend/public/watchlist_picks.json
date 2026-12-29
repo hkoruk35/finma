@@ -1,18 +1,6 @@
 {
-  "generated_at": "2026-12-29T14:04:38.535847-05:00",
+  "generated_at": "2026-12-29T17:02:03.396344-05:00",
   "picks": [
-    {
-      "ticker": "CLF",
-      "sector": "Basic Materials",
-      "date_added": "2026-12-28",
-      "score": 52.0
-    },
-    {
-      "ticker": "MEDP",
-      "sector": "Healthcare",
-      "date_added": "2026-12-29",
-      "score": 47.5
-    },
     {
       "ticker": "ASO",
       "sector": "Consumer Cyclical",
@@ -26,10 +14,52 @@
       "score": 34.5
     },
     {
-      "ticker": "RGEN",
+      "ticker": "CRL",
       "sector": "Healthcare",
       "date_added": "2026-12-29",
-      "score": 31.0
+      "score": 51.5
+    },
+    {
+      "ticker": "PARR",
+      "sector": "Energy",
+      "date_added": "2026-12-29",
+      "score": 51.0
+    },
+    {
+      "ticker": "PGNY",
+      "sector": "Healthcare",
+      "date_added": "2026-12-29",
+      "score": 51.0
+    },
+    {
+      "ticker": "TPR",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-29",
+      "score": 50.0
+    },
+    {
+      "ticker": "GM",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-29",
+      "score": 47.5
+    },
+    {
+      "ticker": "STLD",
+      "sector": "Basic Materials",
+      "date_added": "2026-12-29",
+      "score": 47.5
+    },
+    {
+      "ticker": "ALRM",
+      "sector": "Technology",
+      "date_added": "2026-12-29",
+      "score": 44.0
+    },
+    {
+      "ticker": "FIGS",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-29",
+      "score": 39.5
     }
   ]
 }
