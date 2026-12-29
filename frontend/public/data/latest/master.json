@@ -1,8 +1,8 @@
 {
   "date": "2026-12-29",
-  "generated_at": "2026-12-29T09:02:45.568503-05:00",
+  "generated_at": "2026-12-29T14:04:37.986069-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 29,
+  "active_scores_count": 39,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
@@ -21,9 +21,10 @@
       ]
     },
     "breakout": {
-      "count": 1,
+      "count": 2,
       "tickers": [
-        "GNRC"
+        "GNRC",
+        "AVAH"
       ]
     },
     "value": {
