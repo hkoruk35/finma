@@ -1,8 +1,8 @@
 {
   "ticker": "SOUN",
   "company": "SoundHound AI, Inc.",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T21:01:34.451Z",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T03:31:57.376Z",
   "sector": "Technology",
   "industry": "Software - Application",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": -6.250002739184015,
     "change_pct_1m": 3.6585330395809725,
     "change_pct_1y": -76.16822431988982,
-    "volume": 18990388,
-    "avg_volume_30d": 526389088
+    "volume": 19122500,
+    "avg_volume_30d": 526521200.00000006
   },
   "scores": {
     "master_score": 49,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 0.19,
     "atr_pct": 7.38,
-    "rvol": 1.052110958652699,
+    "rvol": 1.0533524576028468,
     "52w_high": 12.3100004196167,
     "52w_low": 2.240000009536743
   },

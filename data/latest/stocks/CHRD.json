@@ -1,22 +1,22 @@
 {
   "ticker": "CHRD",
   "company": "Chord Energy Corporation",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T21:05:09.504Z",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T04:11:38.044Z",
   "sector": "Energy",
   "industry": "Oil & Gas E&P",
   "price": {
     "current": 126.81999969482422,
-    "open": 127.01000213623047,
-    "high": 127.76499938964844,
+    "open": 126.94000244140625,
+    "high": 127.7699966430664,
     "low": 126.51000213623047,
     "prev_close": 126.41999816894531,
     "change_pct": 0.31640684359475446,
     "change_pct_1w": 5.930503175515583,
     "change_pct_1m": 8.662497377824604,
     "change_pct_1y": 40.848510001463346,
-    "volume": 497624,
-    "avg_volume_30d": 26703624
+    "volume": 499700,
+    "avg_volume_30d": 26705700
   },
   "scores": {
     "master_score": 69,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 3.73,
     "atr_pct": 2.94,
-    "rvol": 0.5965536363154305,
+    "rvol": 0.5969736797762275,
     "52w_high": 159.9600067138672,
     "52w_low": 87.3499984741211
   },
@@ -62,7 +62,7 @@
     "fcf_yield": 0.12901962062902278,
     "institutional_ownership_pct": 1.06912,
     "dividend_rate": 5.2,
-    "dividend_yield": 0.041100003
+    "dividend_yield": 0.040999997
   },
   "scores_detail": {
     "entry_range_low": 125.12,

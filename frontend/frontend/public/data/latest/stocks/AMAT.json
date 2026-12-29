@@ -1,22 +1,22 @@
 {
   "ticker": "AMAT",
   "company": "Applied Materials, Inc.",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T21:04:14.987Z",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T05:46:17.924Z",
   "sector": "Technology",
   "industry": "Semiconductor Equipment & Materials",
   "price": {
     "current": 303.989990234375,
-    "open": 294.54998779296875,
+    "open": 294.1700134277344,
     "high": 306.29998779296875,
-    "low": 293.9150085449219,
+    "low": 293.9200134277344,
     "prev_close": 297.5199890136719,
     "change_pct": 2.174644212024964,
     "change_pct_1w": -7.393535249261278,
     "change_pct_1m": 2.2605716920836105,
     "change_pct_1y": 16.071018449327127,
-    "volume": 5528102,
-    "avg_volume_30d": 234605902
+    "volume": 6236000,
+    "avg_volume_30d": 235313800
   },
   "scores": {
     "master_score": 57,
@@ -47,12 +47,12 @@
     "bb_width": 10,
     "atr": 17.12,
     "atr_pct": 5.63,
-    "rvol": 0.6959850993006987,
+    "rvol": 0.7119412461147625,
     "52w_high": 739.6699829101562,
     "52w_low": 255.9600067138672
   },
   "fundamental": {
-    "pe_ratio": 24.087955,
+    "pe_ratio": 24.614573,
     "pb_ratio": 9.198995,
     "gross_margin": 0.49988,
     "operating_margin": 0.32944,
@@ -62,7 +62,7 @@
     "fcf_yield": 0.010006105812108316,
     "institutional_ownership_pct": 0.85828,
     "dividend_rate": 2.12,
-    "dividend_yield": 0.0070999996
+    "dividend_yield": 0.0069999998
   },
   "scores_detail": {
     "entry_range_low": 293.72,

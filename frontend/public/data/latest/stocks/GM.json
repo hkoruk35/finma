@@ -1,8 +1,8 @@
 {
   "ticker": "GM",
   "company": "General Motors Company",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T21:00:57.469Z",
+  "date": "2026-12-29",
+  "generated_at": "2026-12-29T06:36:57.656Z",
   "sector": "Consumer Cyclical",
   "industry": "Auto Manufacturers",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": 6.73325905954756,
     "change_pct_1m": 9.170679282066613,
     "change_pct_1y": 9.35468878021538,
-    "volume": 3204565,
-    "avg_volume_30d": 272798965
+    "volume": 3915000,
+    "avg_volume_30d": 273509400
   },
   "scores": {
     "master_score": 83,
@@ -47,12 +47,12 @@
     "bb_width": 10,
     "atr": 2.96,
     "atr_pct": 3.26,
-    "rvol": 0.8846132902300416,
+    "rvol": 0.8979004012293544,
     "52w_high": 93.69999694824219,
     "52w_low": 70.43000030517578
   },
   "fundamental": {
-    "pe_ratio": 19.875273,
+    "pe_ratio": 19.70282,
     "pb_ratio": 1.2278306,
     "gross_margin": 0.11444,
     "operating_margin": 0.0683,
