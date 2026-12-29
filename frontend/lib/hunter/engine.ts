@@ -40,13 +40,21 @@
  *  GİRİŞ: tetik 5m mumun başında gelir ve son 5 dk'da işlem yönünde ≥ 0,8 ATR gidilmişse (chased) hemen alınmaz: prim %8 ucuzlarsa alınır; 3. dakikaya kadar
  *  ucuzlamazsa fiyat hâlâ tetik yönündeyse o an alınır, değilse vazgeçilir.
  *  Ölçüm (20 seans, model prim, 28–29 Ara gerçek prim): $424 → çıkışla $482 → girişle birlikte $509. Her tetikte geri çekilme beklemek $152–291: reddedildi.
+ *
+ * v3.0 (2026-12-29, KULLANICI: "Hunter fırsat avcısı olmalı; 09:30–15:30 mum formasyonu ve kurulumlarla işlem açsın, 12 kuralı Hunter'da geçerli değil, gereksiz bariyer var"):
+ *  KALKANLAR: 12:00'de günü kapatma (v2.8), 12:00 sonrası hacim + momentum şartı (v2.5), VWAP dönüşünün 12:00 sınırı. Art arda 2 zararda gün bitmez:
+ *  simülasyonda 15 dk mola verilir, gerçek hesapta otomasyon eskisi gibi durur.
+ *  EKLENEN: FORMASYON (readForm) — 5m mum kapanışında EMA8/EMA20 geri çekilme, VWAP geri alma/reddi, açılış aralığı kırılımı, başarısız kırılım, ikili dip/tepe,
+ *  momentum patlaması; hacim aynı saatin normalinin ≥ 0,8 katı, 5m yön ters değil, hedef +%20. Bakış sırası: 1m trend/normal tetik → dönüş → VWAP dönüşü → formasyon.
+ *  Ölçüm (20 seans, model prim, 28–29 Ara gerçek prim): v2.9 114 işlem $509 → engeller kalkınca 235 işlem $429 → 8 formasyonla 369 işlem $263 (kazanan %63). İşlem sayısı
+ *  üçe katlanır, işlem başına kazanç düşer. 12 formasyonun hepsi −$409; trend devamı, retest, yutan mum ve süpürme zarar yazdığı için girişte kullanılmaz.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
-import { noonShut, NOON_STOP } from "../spyengine/follow";
+import { FORMS, readSetups, type FormId } from "../spyengine/playbook";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.9";
+export const HUNTER_VERSION = "3.0";
 export const HUNTER_VERSION_DATE = "2026-12-29";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -56,29 +64,29 @@ export const RULES = {
   tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 10, maxLosses: 2, minPrem: 0.5,
   /** 1m tetik: gövde/aralık, aralık (ATR katı), hacim (son 20 muma göre) */
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
-  /** öğleden sonra: hem son 20 muma hem aynı dakikanın önceki günlerine göre hacim */
-  pmFrom: 720, volPm: 1.5,
-  /** 12:00 sonrası momentum: son 5 dk hacmi (bu saatin normaline göre) ve yönde gidiş (5 dk ATR katı) */
-  push: { vol: 1.2, move: 1 },
   /** DÖNÜŞ: hedef, süre, bayatlama · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
   turn: { tp: 0.2, holdMin: 10, staleSec: 180, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
   /** v2.6 KÂR KORUMA: arm gören işlem, kapanan 1m mum ters renkteyse kâr ≥ keep iken satılır */
   protect: { arm: 0.05, keep: 0.01 },
   /** v2.6 VWAP DÖNÜŞÜ (yatay sabah): saat aralığı (ET dk), son `look` dk'da en az `cross` VWAP kesişimi, tetik mumunun gövdesi, kapanış yeri, hacmi (bu saatin normaline göre) */
-  vwap: { tp: 0.1, from: 580, to: 720, look: 30, cross: 3, body: 0.5, loc: 0.6, vol: 1.2 },
+  vwap: { tp: 0.1, from: 580, to: 930, look: 30, cross: 3, body: 0.5, loc: 0.6, vol: 1.2 },
+  /** v3.0 FORMASYON (5m mum kapanışı): hedef ve en az hacim (aynı saatin önceki günlerine göre) */
+  form: { tp: 0.2, vol: 0.8, set: ["PB8", "PB20", "RECLAIM", "REJECT", "ORB", "FAILED", "DOUBLE", "EXPAND"] as readonly FormId[] },
+  /** v3.0: simülasyonda art arda maxLosses zarardan sonra mola (dk); gerçek hesapta otomasyon durur */
+  restMin: 15,
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
   checkSec: 30, staleSec: 90,
   /** v2.9: 5m mumun ilk `calm` saniyesi ters tepkiye bırakılır · uzamış tetikte beklenen ucuzlama ve uzama ölçüsü (son 5 dk, 5 dk ATR katı) */
   calm: 180, pull: { dip: 0.08, run: 0.8 },
-  /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
-  openAfter: 5, lastEntry: 30, eod: 10,
+  /** ilk giriş 09:32; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
+  openAfter: 2, lastEntry: 30, eod: 10,
 } as const;
 
 export type Dir = 1 | -1 | 0;
 export const sideOf = (d: Dir): OptSide | null => (d === 1 ? "CALL" : d === -1 ? "PUT" : null);
 
 /** DÖNÜŞ: 5m okumasından bağımsız, mum ve hacimle yön değişimi (readTurn) */
-export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ";
+export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ" | "FORMASYON";
 export interface DirRead {
   /** işlem aranan yön (yatayda ya da EMA ile VWAP çelişince 0) */
   d: Dir; regime: Regime; tp: number;
@@ -138,47 +146,21 @@ export function readDir(m1c: Bar[], now: number): DirRead {
   return { d: regime === "YATAY" ? 0 : dir, regime, tp: regime === "TREND" ? RULES.tpTrend : RULES.tpNormal, vwap, px, atr1, atr5, cross, checks };
 }
 
-/** 12:00 sonrası momentum şartı: son 5 kapanmış 1m mum. Eksikse sebebi, tamamsa null. rth: seans içi 1m mumlar */
-export function pmPush(rth: Bar[], d: 1 | -1): string | null {
-  const z = rth.at(-1), w = rth.slice(-75);
-  if (!z || w.length < 75) return "12:00 sonrası momentum ölçülemedi";
-  const at = new Map(rth.slice(-3600).map((b) => [b.time, b.volume || 0] as const));
-  const v5 = (t: number) => { let v = 0; for (let k = 0; k < 5; k++) { const x = at.get(t - 60 * k); if (x == null) return null; v += x; } return v; };
-  const mins = nyParts(z.time).minutes, prev: number[] = [];
-  for (let k = 1; k <= 12 && prev.length < 5; k++) { const v = v5(nyDateTimeToEpoch(nyParts(z.time - k * 86400).ymd, mins)); if (v) prev.push(v); }
-  const base = mean(prev), rv = base > 0 ? (v5(z.time) ?? 0) / base : 0;
-  const rng: number[] = [];
-  for (let k = w.length; k >= 5 && rng.length < 14; k -= 5) { const g = w.slice(k - 5, k); rng.push(Math.max(...g.map((b) => b.high)) - Math.min(...g.map((b) => b.low))); }
-  const a = mean(rng), mv = a > 0 ? ((z.close - w[w.length - 6].close) * d) / a : 0, P = RULES.push;
-  if (rv < P.vol) return `12:00 sonrası momentum yok: son 5 dk hacmi bu saatin normalinin ${f2(rv)} katı, en az ${f2(P.vol)} gerekli`;
-  if (mv < P.move) return `12:00 sonrası momentum yok: son 5 dk hareketi yönde ${f2(mv)} ATR, en az ${f2(P.move)} gerekli`;
-  return null;
-}
-
-export interface Trigger { ok: boolean; text: string; rvol: number | null; /** tetik mumunun ters ucu: burası aşılırsa giriş yanlıştı */ stopPx: number | null; /** 12:00 sonrası momentum eksikse sebebi (yalnız ekran yazısı) */ push?: string | null }
+export interface Trigger { ok: boolean; text: string; rvol: number | null; /** tetik mumunun ters ucu: burası aşılırsa giriş yanlıştı */ stopPx: number | null }
 /** Son kapanan 1m mum tetik mi. Eksik olan ilk koşul yazıyla döner. */
 export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   const d = r.d, rth = m1c.filter(isRthBar).slice(-600), day = todayOf(m1c.slice(-900), now), b = day.at(-1), p = rth.at(-2);
-  const push = d && b && nyParts(b.time).minutes + 1 >= RULES.pmFrom ? pmPush(m1c.filter(isRthBar), d) : null;
-  const no = (text: string, rvol: number | null = null): Trigger => ({ ok: false, text, rvol, stopPx: null, push });
+  const no = (text: string, rvol: number | null = null): Trigger => ({ ok: false, text, rvol, stopPx: null });
   if (!d) return no(r.regime === "YATAY" ? "yatay piyasa: işlem aranmıyor" : "EMA ve VWAP aynı yönü göstermiyor");
-  if (!b || !p || day.length < 5 || r.vwap == null || !r.atr1 || !r.atr5) return no("1m mum bekleniyor");
+  if (!b || !p || day.length < 2 || r.vwap == null || !r.atr1 || !r.atr5) return no("1m mum bekleniyor");
   const c1 = m1c.slice(-150).map((x) => x.close), e8 = ema(c1, 8).at(-1) ?? null, e20 = ema(c1, 20).at(-1) ?? null, above = d === 1;
   const av = mean(rth.slice(-21, -1).map((x) => x.volume || 0)), rv = av > 0 ? (b.volume || 0) / av : 0, rvol = Math.round(rv * 10) / 10;
   if (e8 == null || e20 == null || sgn(e8 - e20) !== d) return no(`1m EMA8, EMA20'nin ${above ? "üstüne" : "altına"} geçmeli`, rvol);
   if (d === 1 ? b.close <= p.high : b.close >= p.low) return no(`${f2(d === 1 ? p.high : p.low)} ${above ? "üstünde" : "altında"} 1m kapanış bekleniyor`, rvol);
   const rng = b.high - b.low;
   if (!(rng > 0) || ((b.close - b.open) * d) / rng < RULES.body || rng / r.atr1 < RULES.rng) return no("güçlü gövdeli 1m mum bekleniyor", rvol);
-  const mins = nyParts(b.time).minutes, pm = mins + 1 >= RULES.pmFrom, need = Math.max(r.regime === "TREND" ? RULES.volTrend : RULES.volNormal, pm ? RULES.volPm : 0);
+  const need = r.regime === "TREND" ? RULES.volTrend : RULES.volNormal;
   if (rv < need) return no(`hacim ${f2(rv)}×, en az ${f2(need)}× gerekli`, rvol);
-  if (pm) {
-    // aynı dakikanın önceki 5 seanstaki hacmi: öğle saatinin sakinliği hesaba katılır
-    const at = new Map(rth.length ? m1c.map((x) => [x.time, x.volume || 0] as const) : []), prev: number[] = [];
-    for (let k = 1; k <= 12 && prev.length < 5; k++) { const v = at.get(nyDateTimeToEpoch(nyParts(b.time - k * 86400).ymd, mins)); if (v) prev.push(v); }
-    const base = mean(prev), rt = base > 0 ? (b.volume || 0) / base : 0;
-    if (rt < RULES.volPm) return no(base > 0 ? `12:00 sonrası hacim bu saatin normaline göre ${f2(rt)}×, en az ${f2(RULES.volPm)}× gerekli` : "bu saatin geçmiş hacmi yok", rvol);
-    if (push) return no(push, rvol);
-  }
   const how = "önceki mum kırıldı";
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
@@ -219,8 +201,8 @@ export function readTurn(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
     const pk = hi(day[q]), pull = Math.min(...day.slice(q + 1, i).map(lo));
     if (pk - L <= T.react * a || pull <= L + T.keep * (pk - L) || cl <= pk || d * day[i - 1].close > pk) continue;
     // hacim: önceki 5 seansın aynı saatine göre (±2 dk)
-    const mins = nyParts(z.time).minutes, base = volNorm(rth, z.time), rv = base > 0 ? (z.volume || 0) / base : 0;
-    if (rv < T.vol || (mins + 1 >= RULES.pmFrom && pmPush(rth, d))) continue;
+    const base = volNorm(rth, z.time), rv = base > 0 ? (z.volume || 0) / base : 0;
+    if (rv < T.vol) continue;
     const ext = Math.abs(L);
     return {
       dir: { ...r, d, regime: "DÖNÜŞ", tp: T.tp },
@@ -247,6 +229,20 @@ export function readVwap(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
   return {
     dir: { ...r, d, regime: "YATAY", tp: W.tp },
     trig: { ok: true, rvol: Math.round(rv * 10) / 10, stopPx: d === 1 ? z.low : z.high, text: `VWAP dönüşü · ${f2(vw[i])} ${d === 1 ? "üstüne" : "altına"} hacimle geçti (${f2(rv)}×)` },
+  };
+}
+
+/** FORMASYON: kapanan 5m mumda RULES.form.set kurulumlarından biri (playbook.ts) oluştuysa o yönde. Ters yönde de kurulum varsa ya da 5m yön tersiyse alınmaz. */
+export function readForm(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; trig: Trigger } | null {
+  const at = Math.floor(now / 60) * 60; // sunucu, mumun kapanışından birkaç saniye sonra bakar
+  if (at % 300) return null;
+  const F = RULES.form, rth = m1c.filter(isRthBar), s = readSetups(closedOf(to5m(rth), 300, now)), z = rth.slice(-5);
+  if (!s || s.ctx.t !== at) return null;
+  const hits = s.hits.filter((h) => F.set.includes(h.form)), d = hits[0]?.d, c = s.ctx;
+  if (!d || r.d === -d || hits.some((h) => h.d !== d) || (c.rvol ?? 0) < F.vol) return null;
+  return {
+    dir: { ...r, d, regime: "FORMASYON", tp: F.tp },
+    trig: { ok: true, rvol: c.rvol == null ? null : Math.round(c.rvol * 10) / 10, stopPx: d === 1 ? Math.min(...z.map((b) => b.low)) : Math.max(...z.map((b) => b.high)), text: `5m formasyon: ${hits.map((h) => FORMS[h.form]).join(" + ")} · hacim ${f2(c.rvol)}×` },
   };
 }
 
@@ -329,14 +325,21 @@ export function lossStreak(ts: HTrade[], fee: number): number {
   return k;
 }
 
+/** v3.0 mola: art arda her maxLosses zarardan sonra bu ana kadar otomatik giriş yok (simülasyon); mola yoksa null */
+export function restUntil(ts: HTrade[], fee: number, since: number, now: number): number | null {
+  const own = ts.filter((t) => t.out && !t.part && t.out.at >= since), k = lossStreak(own, fee);
+  if (!k || k % RULES.maxLosses) return null;
+  const end = Math.max(...own.map((t) => t.out!.at)) + RULES.restMin * 60;
+  return now < end ? end : null;
+}
+
 /** Şimdi otomatik giriş açık mı (yön/tetik dışındaki frenler) */
 export function gateOf(day: HTrade[], now: number): string | null {
   const p = nyParts(now), close = rthCloseMinOf(p.ymd);
   if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return "seans kapalı";
-  if (p.minutes < 570 + RULES.openAfter) return "ilk 5m mum bekleniyor";
+  if (p.minutes < 570 + RULES.openAfter) return "ilk 1m mumlar bekleniyor";
   if (p.minutes >= close - RULES.lastEntry) return "son giriş saati geçti";
   if (day.some((t) => !t.out)) return "açık işlem var";
-  if (noonShut(p.ymd, day.map((t) => t.at), now)) return NOON_STOP.why;
   const last = Math.max(0, ...day.filter((t) => t.out).map((t) => t.out!.at)), free = Math.ceil(last / 60) * 60;
   return now < free ? `${nyClock(free)} 1m kapanışı bekleniyor` : null;
 }

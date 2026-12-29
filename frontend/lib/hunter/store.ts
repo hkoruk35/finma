@@ -14,7 +14,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  chased, closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readTrigger, readTurn, readVwap, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
+  chased, closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readForm, readTrigger, restUntil, readTurn, readVwap, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { chiefOf } from "./chief";
@@ -79,11 +79,18 @@ function close(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: nu
   const u = M.q[t.sym]?.last ?? t.under;
   t.out = { at: now, px: x.px, why: x.why, under: u, text: x.text };
   say(t.sym, `${t.side} ${t.strike} kapandı: ${x.why} · ${usd(t.entry)} → ${usd(x.px)} (${pctOf(t, x.px) >= 0 ? "+" : "−"}%${Math.abs(pctOf(t, x.px) * 100).toFixed(1)}) · ${x.text}`);
-  // kullanıcı kuralı: art arda 2 zararda otomasyon durur (açıldığı andan sonra kapanan işlemler sayılır)
-  if (st.on && lossStreak((M.day as Day).trades.filter((y) => y.out && y.out.at >= st.since), HUNTER_FEE) >= RULES.maxLosses) {
+  // art arda 2 zarar (otomasyon açıldıktan sonra kapananlar sayılır): simülasyonda mola, gerçek hesapta otomasyon durur
+  const rest = st.on && t.mode === "sim" ? restUntil((M.day as Day).trades, HUNTER_FEE, st.since, now) : null;
+  if (rest) say(null, `Hızlı Şef: art arda ${RULES.maxLosses} zarar, ${nyClock(rest)} saatine kadar mola`);
+  else if (st.on && t.mode === "live" && lossStreak((M.day as Day).trades.filter((y) => y.out && y.out.at >= st.since), HUNTER_FEE) >= RULES.maxLosses) {
     st.on = false; M.stDirty = true; say(null, `Hızlı Şef: art arda ${RULES.maxLosses} zarar, otomasyon durduruldu`);
   }
 }
+/** otomatik girişin freni: saat, açık işlem, 1m kapanış ve mola */
+const gateNow = (st: HState, day: Day, now: number): string | null => {
+  const g = gateOf(day.trades, now), r = g || st.env !== "sim" ? null : restUntil(day.trades, HUNTER_FEE, st.since, now);
+  return g ?? (r ? `art arda ${RULES.maxLosses} zarar, ${nyClock(r)} saatine kadar mola` : null);
+};
 /** elde kalan (satışı istenmemiş) kontrat: gerçek hesapta fişten, simülasyonda işlemin adedi */
 function heldQty(t: HTrade): number {
   const k = t.mode === "live" ? M.day?.tickets.find((y) => y.id === t.id) : null;
@@ -103,7 +110,7 @@ const waitPx = (w: Wait) => Math.floor(w.ask0 * (1 - RULES.pull.dip) * 100 + 1e-
 async function stepWait(day: Day, st: HState, now: number): Promise<void> {
   const w = M.wait;
   if (!w) return;
-  const drop = (why: string) => { M.wait = null; say(w.sym, `${w.side} ${w.strike}: bekleyen alış iptal, ${why}`); }, gate = !st.on ? "otomasyon kapalı" : gateOf(day.trades, now);
+  const drop = (why: string) => { M.wait = null; say(w.sym, `${w.side} ${w.strike}: bekleyen alış iptal, ${why}`); }, gate = !st.on ? "otomasyon kapalı" : gateNow(st, day, now);
   if (gate) return drop(gate);
   const ask = M.q[w.occ]?.ask, px = M.q[w.sym]?.last, late = now >= w.until;
   if (M.qAt !== now || !ask || px == null) { if (now > w.until + LATE_SEC) drop("fiyat gelmedi"); return; }
@@ -205,11 +212,11 @@ async function tick(): Promise<void> {
     if (!l) return;
     if (l.time + 60 !== slot || top < l.time) { if (now - slot > 20) M.min[sym] = slot; return; } // mum henüz gelmedi, sonraki turda yeniden
     M.min[sym] = slot;
-    const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now) ?? readVwap(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
+    const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now) ?? readVwap(m1, dir0, now) ?? readForm(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
     M.read[sym] = { dir, trig, at: slot };
     if (!rth) return;
     if (!trig.ok) return;
-    const gate = !st.on ? "otomasyon kapalı" : gateOf(day.trades, now);
+    const gate = !st.on ? "otomasyon kapalı" : gateNow(st, day, now);
     // aynı yönde alış zaten bekliyorsa yeni tetik onu değiştirmez; ters tetik bekleyeni düşürür
     if (M.wait?.sym === sym) { if (M.wait.dir.d === dir.d) return; say(sym, `${M.wait.side} ${M.wait.strike}: bekleyen alış iptal, ters tetik geldi`); M.wait = null; }
     if (!gate) { await enter(sym, dir, trig, slot); return; }
@@ -235,7 +242,7 @@ export function startHunter(): void {
 
 export async function hunterView() {
   const now = sec(), { st, day } = await lock(() => ensure(now));
-  const syms = Object.fromEntries(HSYMS.map((s) => [s, { px: M.q[s]?.last ?? barsOf(s).at(-1)?.close ?? null, read: M.read[s] ?? null, gate: gateOf(day.trades, now), bar: barsOf(s).at(-1)?.time ?? null }]));
+  const syms = Object.fromEntries(HSYMS.map((s) => [s, { px: M.q[s]?.last ?? barsOf(s).at(-1)?.close ?? null, read: M.read[s] ?? null, gate: gateNow(st, day, now), bar: barsOf(s).at(-1)?.time ?? null }]));
   const open = day.trades.find((t) => !t.out) ?? null, old = (M.vix ?? []).filter((x) => x[0] <= now - 840).at(-1), v = M.q.VIX?.last;
   const chief = chiefOf({
     on: st.on, gate: syms.SPY.gate, dir: M.read.SPY?.dir ?? null, trig: M.read.SPY?.trig ?? null, open, bid: open ? M.q[open.occ]?.bid ?? null : null,
