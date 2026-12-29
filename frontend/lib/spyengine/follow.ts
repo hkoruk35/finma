@@ -30,6 +30,9 @@ import type { OptSide } from "./optionPick";
 import { zoneAhead, type Level, type Zone } from "./zones";
 
 export const FOLLOW_CFG = {
+  /** v3.98 KULLANICI KURALI (2026-12-29: "Şef engine sistemine uysun, gereksiz onay mekanizması eklemesin"): motor tetik verince ilk canlı fiyattan hepsi alınır,
+   *  prim bu kazanca gelince hepsi satılır; gelmezse motorun işlemi bitirdiği an (15m yön dönüşü ya da gün sonu). 1m/15m/VIX/direnç/20 dk kuralları uygulanmaz (stepSys). */
+  sysTp: 0.2,
   /** karar aralığı (sn) — kullanıcı kuralı */
   checkSec: 30,
   /** tetikten sonra dönüşü en çok bu kadar bekler, sonra alır (kaçırılan işlem ölçümde en pahalı seçenek) */
@@ -154,6 +157,7 @@ export interface FollowTarget { pct: number; n: number; at: number | null; px: n
 export interface FollowEvent { t: number; step: FollowStep; prem: number | null; under: number | null; text: string }
 export interface Follow {
   id: string; date: string; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
+  /** v3.98 motorun kuralıyla yürür: tetikte al, +%20'de sat */ sys?: boolean;
   /** motor işlem kimliği ve tetik mumunun kapanışı (otomasyon için) */ src?: string; close?: number;
   /** tetik anı (5m mum kapanışı) */ trigAt: number; /** tetik anındaki satıcı fiyatı */ trig: number | null;
   phase: FollowPhase; low: number | null; lowAt: number | null; dip: boolean; prev: number | null;
@@ -188,6 +192,10 @@ export const newFollow = (x: Pick<Follow, "id" | "date" | "side" | "strike" | "e
 
 export interface FollowTick { /** alış anı okuması */ entry?: EntryRead | null; t: number; bid: number; ask: number; under: number | null; read: FollowRead | null; /** gün sonu ya da motorun işlemi bitirdiği an */ endAt: number; /** son KAPANAN 1m mumun kapanışı */ c1?: number | null; /** şu an yönün önündeki güçlü bölge */ ahead?: StrongZone | null }
 
+/** v3.98 KULLANICI KURALI (2026-12-29): trend devamı tetiğinde (T5_TREND) önündeki eski seviyelerin kırılması beklenmez, 1m teyidiyle alınır.
+ *  29 Ara 10:55 PUT 736, 24 Ara dibi ve 4 Ara zirvesi yüzünden 30 dk bekletilip kaçırılmıştı. Bölge, alıştan sonraki takılma kuralında (+%5) geçerli kalır. */
+export const freeOf = (src: string | null | undefined): boolean => /T5_TREND$/.test(src ?? "");
+
 /** elde kalan kontrat */
 export const heldOf = (f: Follow) => (f.buy?.n ?? 0) - (f.sells ?? []).reduce((a, s) => a + s.n, 0);
 /** işlemin toplam sonucu ($): satılanlar + eldekinin o anki satış değeri; fiyat yoksa null */
@@ -212,6 +220,8 @@ export const noonShut = (date: string, boughtAt: readonly number[], now: number)
   const end = nyDateTimeToEpoch(date, NOON_STOP.min + 1);
   return date >= NOON_STOP.from && now >= end && !boughtAt.some((t) => t < end);
 };
+/** Şef bu gün 12:00'ye kadar alış yaptı mı (motorun 12:00 kuralı da buna bakar, chiefNoon.ts) */
+export const boughtByNoon = (date: string, items: readonly Follow[]): boolean => items.some((f) => !!f.buy && f.buy.t < nyDateTimeToEpoch(date, NOON_STOP.min + 1));
 export function passNoon(f: Follow, t: number): Follow {
   f.pass = { t, why: NOON_STOP.why }; f.phase = "BİTTİ"; f.say = NOON_STOP.why;
   f.events.push({ t, step: "PAS", prem: null, under: null, text: NOON_STOP.why });
@@ -270,14 +280,42 @@ function stepSolo(f: Follow, k: FollowTick): void {
   if (w) { o.why = w.why; o.t = k.t; }
 }
 
+/** v3.98 motorun kuralı: tetikte hepsi alınır, hedefte (f.tp) hepsi satılır. Kâr koruma yalnız simülasyonda elle seçildiyse çalışır. */
+function stepSys(f: Follow, k: FollowTick): FollowEvent | null {
+  const tp = f.tp ?? FOLLOW_CFG.sysTp;
+  if (!f.buy) {
+    if (k.t >= k.endAt) { f.pass = { t: k.t, why: "Alış olmadan motor işlemi bitirdi" }; f.phase = "BİTTİ"; f.say = f.pass.why; const e: FollowEvent = { t: k.t, step: "PAS", prem: k.ask, under: k.under, text: f.say }; f.events.push(e); return e; }
+    const g0 = k.bid / k.ask - 1;
+    f.trig = f.low = f.prev = k.ask; f.lowAt = f.checkAt = k.t; f.phase = "TUT"; f.hi = f.lo = g0;
+    f.buy = { t: k.t, prem: k.ask, under: k.under, why: "motor tetiği", n: f.qty };
+    f.say = `${f.qty} kontrat ${usd(k.ask)} · motor tetiği · hedef ${usd(k.ask * (1 + tp))} (+%${Math.round(tp * 100)})`;
+    const e: FollowEvent = { t: k.t, step: "AL", prem: k.ask, under: k.under, text: f.say };
+    f.events.push(e);
+    return e;
+  }
+  const g = k.bid / f.buy.prem - 1;
+  f.hi = Math.max(f.hi, g); f.lo = Math.min(f.lo, g);
+  if (g >= tp - 1e-9) return closeFollow(f, k, k.bid, `+%${Math.round(tp * 100)} kâr hedefi`);
+  if (f.pk == null || g > f.pk + 0.01) { f.pk = g; f.pkAt = k.t; }
+  const floor = f.lock?.length ? lockOf(f) : null;
+  if (givesBack(g, floor, k.t - (f.pkAt ?? k.t))) return closeFollow(f, k, k.bid, `kâr koruma (en iyi ${fmtPct(f.pk)})`);
+  if (k.t >= k.endAt) return closeFollow(f, k, k.bid, "motor işlemi bitirdi (15m yön döndü ya da gün sonu)");
+  if (k.t - f.checkAt >= FOLLOW_CFG.checkSec) {
+    f.checkAt = k.t;
+    f.say = `Tut ${fmtPct(g)} · hedef ${usd(f.buy.prem * (1 + tp))} (+%${Math.round(tp * 100)})${floor != null ? ` · korunan kâr +%${Math.round(floor * 100)}` : ""}`;
+  }
+  return null;
+}
+
 /** Her fiyatta çağrılır. Alış kademeleri, satış hedefleri anında, diğer kararlar 30 sn'de bir verilir. f'yi günceller, yeni adım varsa döndürür. */
 export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
   const C = FOLLOW_CFG;
   const ev = (step: FollowStep, prem: number, text: string) => { const e = { t: k.t, step, prem, under: k.under, text }; f.events.push(e); f.say = text; return e; };
   if (f.phase === "BİTTİ" || f.phase === "HAZIRLAN") return null;
+  if (f.sys) return stepSys(f, k);
   const due = k.t - f.checkAt >= C.checkSec;
 
-  if (f.phase === "KIRILIM" || (f.phase === "BEKLE" && f.trig == null && k.ahead)) {
+  if (f.phase === "KIRILIM" || (f.phase === "BEKLE" && f.trig == null && k.ahead && !freeOf(f.src))) {
     const d = f.side === "CALL" ? 1 : -1, word = d > 0 ? "üstünde" : "altında";
     if (f.trig == null) {
       f.trig = k.ask; f.low = k.ask; f.lowAt = k.t; f.prev = k.ask; f.checkAt = f.trigAt; f.zone = k.ahead as StrongZone; f.phase = "KIRILIM";
@@ -435,7 +473,7 @@ function replan(f: Follow, g: number): void {
 }
 export function manualFollow(x: Pick<Follow, "id" | "date" | "side" | "strike" | "expiry" | "occ" | "qty">, k: { t: number; bid: number; ask: number; under: number | null }): Follow {
   const f = newFollow({ ...x, trigAt: k.t }), g = k.bid / k.ask - 1, text = `${x.qty} kontrat ${usd(k.ask)} · elle alındı`;
-  return { ...f, manual: true, trig: k.ask, low: k.ask, lowAt: k.t, prev: k.ask, phase: "TUT", buy: { t: k.t, prem: k.ask, under: k.under, why: "elle", n: x.qty }, hi: g, lo: g, checkAt: k.t, stuck: 0, say: text, events: [{ t: k.t, step: "AL", prem: k.ask, under: k.under, text }] };
+  return { ...f, manual: true, sys: true, tp: FOLLOW_CFG.sysTp, trig: k.ask, low: k.ask, lowAt: k.t, prev: k.ask, phase: "TUT", buy: { t: k.t, prem: k.ask, under: k.under, why: "elle", n: x.qty }, hi: g, lo: g, checkAt: k.t, stuck: 0, say: text, events: [{ t: k.t, step: "AL", prem: k.ask, under: k.under, text }] };
 }
 export function addFollow(f: Follow, n: number, k: { t: number; bid: number; ask: number; under: number | null }): void {
   const b = f.buy as NonNullable<Follow["buy"]>;

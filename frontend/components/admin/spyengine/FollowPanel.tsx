@@ -64,7 +64,7 @@ function stepOf(f: Follow, now: number): FollowStep {
 function warnText(w: NonNullable<FollowView["warn"]>): string {
   const at = nyClock(w.bar + 300);
   return w.zone ? `Uyarı var ama fiyat ${zoneText(w.zone, w.side)} önünde. Tetik gelse de alma; 1m kapanış ${w.zone.brk.toFixed(2).replace(".", ",")} ${w.side === "CALL" ? "üstünde" : "altında"} olursa alınır`
-    : `Önünde güçlü ${w.side === "CALL" ? "direnç" : "destek"} yok. Kontrat seçildi, prim izleniyor${w.first != null ? ` (uyarıda ${usd(w.first)})` : ""}. 5m mum ${at}'de kapanınca tetik kesinleşir`;
+    : `Kontrat seçildi, prim izleniyor${w.first != null ? ` (uyarıda ${usd(w.first)})` : ""}. 5m mum ${at}'de kapanınca tetik kesinleşir ve hemen alınır`;
 }
 
 function Reading({ r, side, vix }: { r: FollowRead; side: "CALL" | "PUT"; vix: number | null }) {
@@ -149,7 +149,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
         const q = v.prem[f.occ], step = stepOf(f, v.now);
         const pct = f.buy && q?.bid ? q.bid / f.buy.prem - 1 : null;
         const gain = gainOf(f, q?.bid), held = heldOf(f), wait = f.phase === "TUT" ? (f.rungs ?? []).filter((r) => r.at == null) : [];
-        const plan = f.out || !f.buy ? [] : (f.targets ?? splitTargets(f.qty)).filter((x) => x.at == null);
+        const plan = f.out || !f.buy ? [] : f.sys ? [{ n: heldOf(f), pct: f.tp ?? FOLLOW_CFG.sysTp }] : (f.targets ?? splitTargets(f.qty)).filter((x) => x.at == null);
         const left = Math.max(0, f.trigAt + FOLLOW_CFG.waitSec - v.now);
         return (
           <div key={f.id} role="status" className={`rounded-lg border-2 px-3 py-2 ${TONE[step]}`}>
@@ -158,7 +158,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
               <span className="text-[15px] font-bold">{f.side} {name(f)}</span>
               <span className="font-mono text-[15px] font-bold">{f.out ? `${usd(f.out.prem)} (${fmtPct(f.out.pct)})` : f.buy ? `${usd(q?.bid)}${pct != null ? ` (${fmtPct(pct)})` : ""}` : usd(q?.ask)}</span>
               {f.buy && gain != null && <span className={`text-[15px] font-bold ${gain >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{money(gain)}</span>}
-              {f.phase === "BEKLE" && left > 0 && <span className="text-[12.5px]">teyit için en çok {left} sn</span>}
+              {f.phase === "BEKLE" && !f.sys && left > 0 && <span className="text-[12.5px]">teyit için en çok {left} sn</span>}
             </div>
             <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
             {f.exp && <div className="mt-0.5 text-[12.5px] text-slate-300">Deneyim <b className={EXP_CLS[f.exp.v]}>{f.exp.v === "YOK" ? "" : f.exp.v}</b> · {f.exp.text}</div>}
@@ -166,7 +166,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
             <div className="mt-1 flex flex-wrap gap-x-4 text-[12.5px] text-slate-300">
               <span>Tetik <b>{usd(f.trig)}</b></span><span>Dip <b>{usd(f.low)}</b></span>
               {f.buy && <><span>Elde <b>{held}/{f.buy.n}</b> kontrat</span><span>Ortalama alış <b>{usd(f.buy.prem)}</b></span></>}
-              {plan.length > 0 && f.buy && <span>Satış hedefi <b>{plan.map((x) => `${x.n} × ${usd((f.buy?.prem ?? 0) * (1 + x.pct))}`).join(", ")}</b>{held > 0 ? " · 1 taşınır" : ""}</span>}
+              {plan.length > 0 && f.buy && <span>Satış hedefi <b>{plan.map((x) => `${x.n} × ${usd((f.buy?.prem ?? 0) * (1 + x.pct))}`).join(", ")}</b>{held > 0 && !f.sys ? " · 1 taşınır" : ""}</span>}
               {wait.length > 0 && <span>Bekleyen alış <b>{wait.map((r) => `${r.n} × ${usd(r.limit)}`).join(", ")}</b></span>}
               {(f.sells ?? []).map((s, i) => <span key={i}>Satıldı <b>{s.n} × {usd(s.prem)}</b></span>)}
             </div>

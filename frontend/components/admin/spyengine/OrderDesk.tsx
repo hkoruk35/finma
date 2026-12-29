@@ -429,7 +429,7 @@ export function ManualBar({ desk, qty0 }: { desk: Desk; qty0?: number }) {
           : <button type="button" disabled={desk.busy || !act.length} onClick={() => void desk.act({ a: "closeAll" })} title="Bekleyen alışları iptal eder, eldeki bütün kontratları piyasadan satar. Otomasyon açık kalır." className="rounded border border-rose-400 bg-rose-600/40 px-2.5 py-1 text-[12.5px] font-semibold text-white hover:bg-rose-600/60 disabled:opacity-40">Tüm pozisyonları kapat{act.length ? ` (${act.length})` : ""}</button>}
         {desk.busy && <span className="text-[12.5px] text-slate-400">işleniyor…</span>}
       </div>
-      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; {s.auto.cfg.goal ? `seçtiğin +%${Math.round(s.auto.cfg.goal * 100)} hedefinde satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır.` : "Şef'in kâr hedefleriyle satılır, son kontratı sen satarsın ya da gün sonunda kapanır."} Kontrat ekleme açık pozisyonun kartındadır.</div>
+      <div className="text-[11.5px] leading-snug text-slate-500">{s.quick ? "" : "Alış düğmeleri seans içinde açılır. "}Elle alınan kontrat ATM&apos;dir, piyasadan alınır; {s.auto.cfg.goal ? `seçtiğin +%${Math.round(s.auto.cfg.goal * 100)} hedefinde satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır.` : "+%20'de satılır, ulaşmazsa sen satarsın ya da gün sonunda kapanır."} Kontrat ekleme açık pozisyonun kartındadır.</div>
     </section>
   );
 }
@@ -716,7 +716,7 @@ export function AutoPanel({ desk }: { desk: Desk }) {
       {a.on && (
         <div className="text-[12.5px] leading-snug">
           {s.env === "live" && <b className="text-rose-300">Gerçek parayla alıyor. </b>}{autoText(a.cfg)}
-          <div className="mt-0.5 text-slate-400">BOGA Şef AL deyince sunucu kendisi alır (1m teyidi, 15m yön, VIX, direnç); Şef pas geçerse almaz. Satış da Şef&apos;e göredir. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
+          <div className="mt-0.5 text-slate-400">Motor tetik verince BOGA Şef hemen AL der, sunucu kendisi alır. Satış da Şef&apos;e göredir. Sayfa kapalı olsa da çalışır. Ayar değişikliği sonraki alıştan geçerlidir; gönderilmiş alışı değiştirmez.</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-slate-400">Hızlı ayar</span>
             {BUY_PRE.map(([k, t]) => <button key={k} type="button" disabled={desk.busy || isPre(k)} onClick={() => quick({ type: "ladder", buys: buyPreset(k, aN) })} className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${isPre(k) ? "border-sky-400 bg-sky-500/25 text-sky-50" : `${PLAIN} disabled:opacity-40`}`}>{t.replace("tetikten", "onayda")}</button>)}
@@ -745,12 +745,12 @@ export function AutoPanel({ desk }: { desk: Desk }) {
           {c.type === "ladder" && (
             <div className="flex flex-col gap-1.5">
               <BuyRows rows={buys} qty={n} share={c.qty == null} base={null} mkt="Şef onayında (piyasa)" onChange={(x) => set({ buys: x })} />
-              <div className="text-[11.5px] leading-snug text-slate-500">İlk kademe Şef AL deyince piyasadan hemen alınır; yüzdeli kademeler tetik priminin altına limit emridir. Dolan kontratlar Şef&apos;in satış planına dağıtılır, hedefler ortalama alışa göre güncellenir. İlk satışta bekleyen kademeler iptal edilir.{c.qty == null && " Motor 4'ten az kontrat önerirse kontratlar üstteki kademelere verilir."}</div>
+              <div className="text-[11.5px] leading-snug text-slate-500">İlk kademe Şef AL deyince piyasadan hemen alınır; yüzdeli kademeler tetik priminin altına limit emridir. Hedef ortalama alışa göre güncellenir. İlk satışta bekleyen kademeler iptal edilir.{c.qty == null && " Motor 4'ten az kontrat önerirse kontratlar üstteki kademelere verilir."}</div>
             </div>
           )}
           {c.qty == null && !c.one && <label className="inline-flex items-center gap-1.5 text-[12.5px] text-slate-300"><input type="checkbox" checked={c.budget !== false} onChange={(e) => set({ budget: e.target.checked })} /> Adet bütçeye göre</label>}
           {usesBudget(c) && <div className="text-[12.5px] leading-snug text-slate-400">Her gün 09:30&apos;da gerçek hesabın opsiyon alım gücü bütçe olur. Motorun önerdiği adet, bütçenin yettiği kadar alınır.</div>}
-          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%10, +%20, +%30, +%40 ve +%50&apos;de kademeli kâr al. Son kontrat taşınır; Şef SAT deyince (15m yön dönünce, dirençte takılınca ya da gün sonunda) kalan piyasadan satılır. +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır (15m trend sürüyorsa 1 kontrat taşınır). 20 dk dolunca 15m trend yoksa kapatılır.</div>
+          <div className="text-[12.5px] leading-snug text-slate-300"><b>Satış BOGA Şef&apos;e göre:</b> +%20&apos;de kontratların hepsi satılır (kâr al emri alıştan sonra hemen konur). Hedef gelmezse 15m yön dönünce ya da gün sonunda piyasadan satılır.</div>
           <div className="flex flex-wrap items-end gap-x-5 gap-y-2">
             <Field label="Stop (alışın altında)">
               {SLS.map(([t, v]) => <button key={t} type="button" onClick={() => { setOwnSl(false); set({ sl: v }); }} className={pick(!customSl && c.sl === v)}>{t}</button>)}
@@ -758,14 +758,14 @@ export function AutoPanel({ desk }: { desk: Desk }) {
               {customSl && c.sl != null && <><Num label="Stop yüzdesi" value={Math.round(c.sl * 100)} onChange={(v) => set({ sl: v / 100 })} step={1} min={1} max={95} w="w-[48px]" /><span className="text-[12.5px] text-slate-400">%</span></>}
             </Field>
             <div className="flex flex-col gap-1 text-[12.5px] text-slate-300">
-              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={!!c.one} onChange={(e) => set({ one: e.target.checked })} /> Alımı tek kontratla sınırla (yalnız ilk kademe; tek kontrat hedefte satılmaz, Şef SAT deyince satılır)</label>
+              <label className="inline-flex items-center gap-1.5"><input type="checkbox" checked={!!c.one} onChange={(e) => set({ one: e.target.checked })} /> Alımı tek kontratla sınırla (yalnız ilk kademe)</label>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-[#1c2635] pt-2">
             <Sure key={`${a.on}${JSON.stringify(c)}`} disabled={desk.busy} ask={a.on ? "ONAYLA: yeni ayarı uygula" : s.env === "live" ? "ONAYLA: GERÇEK PARAYLA otomasyonu aç" : "ONAYLA: otomasyonu aç"} onGo={() => void desk.act({ a: "auto", on: true, cfg: { ...c, legs: fitRows(c.legs, n) } }).then((ok) => { if (ok) { setDraft(null); setOpen(false); } })} cls="border-emerald-300 bg-emerald-500/30 text-white hover:bg-emerald-500/45">{a.on ? "Yeni ayarı uygula" : "Otomasyonu aç"}</Sure>
             <span className="text-[12.5px] text-slate-400">{autoText(c)}</span>
           </div>
-          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && "Adet, tetikte panelde yazan öneridir. "}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz, yalnız taşınan son kontrat kaldıysa alınır. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
+          <div className="text-[11.5px] leading-snug text-slate-500">Kontratı motor seçer. {c.qty == null && "Adet, tetikte panelde yazan öneridir. "}{c.sl == null && "Stop yok: istersen açık pozisyonda düğmeyle eklersin. "}Açıldıktan sonra Şefin onayladığı her yeni işlem alınır; aynı yönde açık pozisyon varken yenisi alınmaz. Pasif yapınca yeni alış olmaz ve Şef&apos;in son satışı uygulanmaz; konmuş kâr al ve stop emirleri yerinde kalır, gerisini sen yönetirsin.</div>
         </>
       )}
       {a.feed && <div className="text-[12.5px] font-semibold text-amber-200">{a.feed}</div>}

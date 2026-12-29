@@ -6,6 +6,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { dropBadPrints, isTradingDay, normalizeBars, nyParts, snapToInterval, type Bar } from "./core";
 import { buildDayCtx, dayCtxOf, DAYCTX_ALT_MIN, DAYCTX_END_MIN, DAYCTX_FINAL_MIN, putDayCtx, TRACK_ROOM_FROM, type DayCtx } from "./dayStyle";
+import { loadChiefNoon } from "./chiefNoonStore";
 import { chart } from "./openForecastFetch";
 
 const KEY = "spyengine_dayctx";
@@ -46,6 +47,7 @@ async function refresh(now: number): Promise<void> {
 
 /** Motor çağrısından önce: bugünün (ve son günlerin) kaydını hazırlar. Hata vermez, en çok 4 sn bekletir; kayıt hazırsa ağa çıkmaz. */
 export async function loadDayCtx(now = Math.floor(Date.now() / 1000)): Promise<void> {
+  await Promise.race([loadChiefNoon(now), new Promise((r) => setTimeout(r, 4000))]);
   const np = nyParts(now);
   const due = inWindow(np) && !dayCtxOf(np.ymd);
   if (!due && st.read && st.checked === np.ymd) return;

@@ -1063,6 +1063,24 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const id = setInterval(load, 10000);
     return () => { cancelled = true; clearInterval(id); };
   }, [needDayCtx, symbol, refDate]);
+  // v3.98 12:00 kuralının ölçüsü: Şef 12:00'ye kadar alış yaptı mı (canlıda dakikada bir)
+  const [chiefDay, setChiefDay] = useState<{ date: string; v: boolean | null } | null>(null);
+  const chiefNoon = chiefDay?.date === refDate ? chiefDay.v : null;
+  useEffect(() => {
+    if (!trackCfg.noonByChief || !refDate || refDate < trackCfg.noonStopFrom) return;
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/admin/spyengine/v2/tracker?symbol=${symbol}&dayctx=1&date=${refDate}`, { credentials: "include", cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled && json.ok) setChiefDay((p) => (p?.date === refDate && p.v === (json.chief ?? null) ? p : { date: refDate, v: json.chief ?? null }));
+      } catch { /* sonraki denemede */ }
+    };
+    load();
+    if (replayDate) return () => { cancelled = true; };
+    const id = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [trackCfg, symbol, refDate, replayDate]);
   const refSide15 = useMemo(() => (refSym ? new Map(refRaw ?? []) : null), [refSym, refRaw]);
   const refSig = refRaw ? `${refRaw.length}:${refRaw.length ? refRaw[refRaw.length - 1].join(",") : ""}` : "";
 
@@ -1371,10 +1389,10 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const hidden = hiddenSig ? new Set(hiddenSig.split(",").map((k) => k.slice(date.length + 1))) : null;
     return trackerRead({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", hidden, dayCtx: dayCtxNow,
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", hidden, dayCtx: dayCtxNow, chiefNoon,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig, hiddenSig, dayCtxNow]);
+  }, [trackSig, h1Track, date, data?.levels?.prevClose, data?.rvolBase, replayDate, riskUsd, trackCfg, refSig, lessonSig, hiddenSig, dayCtxNow, chiefNoon]);
   const trackCur = track?.current ?? null;
 
   /** Pivot noktaları: son kapanmış 4h mum + dünkü/bugünkü seans seviyeleri */
@@ -1571,7 +1589,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     if (!cur || cur.time + 300 <= nowSec || nyParts(cur.time).ymd !== date) return null;
     return trackPrewarnLive({
       date, m5: m5D, nowSec: trackNow, h1: h1Track, fine: m1,
-      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", dayCtx: dayCtxNow,
+      prevClose: data?.levels?.prevClose ?? null, rvol: data?.rvolBase ?? null, riskUsd, cfg: trackCfg, refSide15, lessons, learnMode: "warn", dayCtx: dayCtxNow, chiefNoon,
     }, cur, nowSec);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track, prewarnSlot, replayDate, refSig]);

@@ -14,7 +14,7 @@
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
-import { FOLLOW_CFG, fmtPct, givesBack, lockAt, splitTargets } from "./follow";
+import { FOLLOW_CFG, fmtPct, givesBack, lockAt } from "./follow";
 import type { OptSide } from "./optionPick";
 import { rthCloseMinOf } from "./core";
 
@@ -150,13 +150,8 @@ function fitLegs(t: Ticket, n: number) {
   t.legs = t.legs.filter((l) => l.qty > 0);
 }
 
-/** v3.74 Şefin satış planı (follow.splitTargets): +%10…+%50 hedefleri, 1 kontrat hedefsiz taşınır. id hedefe sabittir, taşınan en sonda. */
-export const chiefLegs = (n: number): { id: number; qty: number; tp: Target }[] => (n < 1 ? [] : [
-  ...splitTargets(n).map((x) => ({ id: FOLLOW_CFG.targets.indexOf(x.pct as (typeof FOLLOW_CFG.targets)[number]) + 1, qty: x.n, tp: { k: "pct" as const, v: x.pct } })),
-  { id: FOLLOW_CFG.targets.length + 1, qty: 1, tp: { k: "none" as const } },
-]);
-/** v3.87 satış planı: seçilen hedef varsa hepsi orada satılır, yoksa Şefin planı */
-export const salePlan = (n: number, goal?: number | null): { id: number; qty: number; tp: Target }[] => (goal && n > 0 ? [{ id: 1, qty: n, tp: { k: "pct", v: goal } }] : chiefLegs(n));
+/** satış planı: hepsi tek hedefte satılır; seçilmediyse Şef'in kuralı +%20 (v3.98, kullanıcı kararı: kademe ve taşıma yok) */
+export const salePlan = (n: number, goal?: number | null): { id: number; qty: number; tp: Target }[] => (n > 0 ? [{ id: 1, qty: n, tp: { k: "pct", v: goal || FOLLOW_CFG.sysTp } }] : []);
 /** Gerçek hesapta ELLE alınan pozisyonun kâr koruması (Şef onu izlemez): Şef'in basamaklarıyla aynı. Tepeyi günceller; satılacaksa nedeni döner.
  *  Şef'in işlemlerine bakmaz: onları Şef'in kendi koruması satar (v3.92, iki kural çakışmasın). Çok kontratlı işlemde son kontrat hariç. */
 export function guardProfit(t: Ticket, bid: number | null, now: number): string | null {
@@ -538,7 +533,7 @@ export const liveCfg = (qty: number): AutoCfg => ({ qty, type: "ladder", buys: s
 export const liveBuys = (n: number, prem: number, whole: boolean): { qty: number; limit: number | null }[] | undefined =>
   whole || n < 2 ? undefined : (liveCfg(n).buys as BuyRow[]).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, prem) }));
 /** otomasyonun satış kuralı (ayarı yok) */
-export const CHIEF_SELL = `satış Şef'e göre: ${FOLLOW_CFG.targets.map((v) => `+%${Math.round(v * 100)}`).join(" / ")}, son kontrat Şef SAT deyince`;
+export const CHIEF_SELL = `satış Şef'e göre: +%${Math.round(FOLLOW_CFG.sysTp * 100)}'de hepsi, gelmezse Şef SAT deyince`;
 export const autoText = (c: AutoCfg) => [
   c.one ? "her işlemde 1 kontrat" : usesBudget(c) ? "motorun önerdiği adet, bütçenin yettiği kadar" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
   c.type === "market" ? "piyasadan alış" : c.type === "ladder" ? ((c.buys ?? []).every((r) => r.off == null) ? "tamamı Şef onayında piyasadan" : `alış ${(c.buys ?? []).map((r) => `${c.qty == null ? `%${(r.qty / AUTO_SHARES) * 100} → ` : `${r.qty}× `}${r.off == null ? "Şef onayında piyasa" : offLabel(r.off)}`).join(", ")}, ${c.wait} dk dolmayanlar ${c.after === "market" ? "piyasadan" : "iptal"}`) : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,

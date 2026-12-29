@@ -223,10 +223,13 @@
  *     hemen girilmez, sonraki 5m kapanış yönü sürdürmeli (28 Ara 09:45 PUT) — ölçüm: engines.ts REV.
  * v3.92 (2026-12-28, kullanıcı kuralı) — BOGA Şef: tek kademeli kâr koruma, +%5'ten başlar (eski basamaklarla birleşti), trend yoksa 20 dk sınırı (follow.ts lock + protect); Sandbox ve Gerçek Hesap
  *     aynı satışı yapar (autoTrim / autoExit). Motorun giriş kuralları ve sistem kaydı değişmedi.
+ * v3.98 (2026-12-29, kullanıcı kuralı) — YALNIZ SPY: 12:00 kuralında ölçü Şef'in alışıdır; Şef 12:00'ye kadar almadıysa motor da yeni işlem açmaz (29 Ara 14:30 PUT
+ *     böyle açılmıştı). BOGA Şef motorun kuralıyla çalışır: tetikte alır, +%20'de satar (follow.ts stepSys); simülasyon, Sandbox ve Gerçek Hesap aynı. 12:00 sonrası hacim şartı (RVOL ≥ 1,5) aynen.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
 import { atr as atrCalc, closeShiftOf, ema as emaCalc, nyClock, nyParts, r2, rsi as rsiCalc, rthCloseMinOf, type Bar } from "./core";
+import { chiefNoonOf } from "./chiefNoon";
 import { dayCtxOf, dayRoom, type DayCtx, type DayRoom } from "./dayStyle";
 import type { RvolBase } from "./ladder";
 import { barEnd, sessionAggregate } from "./setup15";
@@ -234,7 +237,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "3.97";
+export const TRACK_VERSION = "3.98";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -570,6 +573,8 @@ export const TRACK_CFG = {
   /** v3.95 (2026-12-29, KULLANICI KURALI: "12'ye kadar işlem açmadıysa ne şef açsın ne engine önersin; 0DTE için geçerli"): bu tarihten (dahil) itibaren
    *  kesime kadar 0DTE işlemi yoksa o gün HİÇ yeni giriş yok (dteAfterCutoff vadesiyle de önerilmez) · "" = kapalı. 3DTE Adayları kaydı ayrıdır (overnightStore) */
   noonStopFrom: "2026-12-29",
+  /** v3.98 (KULLANICI KURALI 2026-12-29): 12:00 kuralında motorun kendi işlemine değil BOGA Şef'in alışına bakılır (chiefNoon.ts; yalnız SPY) */
+  noonByChief: false,
   /** sayfadaki kontrat tablosunun vade merdiveni (takvim günü) */
   dteLadder: [0, 3, 7, 14, 21, 30] as number[],
   /** hacimsiz sahte tetik: giriş mumunun RVOL'u bunun altındaysa (trend günü / sert kırılım hariç) tetik alınmaz · 0 = kapalı.
@@ -903,6 +908,8 @@ export interface TrackRead {
 export interface TrackInput {
   /** v3.67: günün donmuş verisi; verilmezse süreç içi kayıt (dayStyleStore) okunur */
   dayCtx?: DayCtx | null;
+  /** v3.98: Şef 12:00'ye kadar alış yaptı mı; verilmezse süreç içi kayıt (chiefNoon.ts) okunur */
+  chiefNoon?: boolean | null;
   date: string;
   m5: Bar[];
   nowSec: number;
@@ -1275,6 +1282,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   let zeroCutNoted = false;
   let zeroOpenLast = true;
   let noonStopLast = false;
+  const chiefBuy = C.noonByChief && !!C.noonStopFrom && date >= C.noonStopFrom ? inp.chiefNoon ?? chiefNoonOf(date) : null;
 
   for (let i = 0; i < today.length; i++) {
     const b = today[i];
@@ -1304,11 +1312,12 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const atr5 = atr5Map.get(b.time) ?? null;
     // ── v3.17 VADE: 12:00'ye kadar 0DTE işlemi açılmadıysa yeni 0DTE girişi yok; tetikler dteAfterCutoff vadesiyle sürer ──
     const daily0 = C.optLabel === "0DTE" && C.zeroDteCutoff > 0;
-    const zeroOpen = !daily0 || m <= C.zeroDteCutoff || trades.some((t) => t.dte === 0);
+    const had0 = chiefBuy ?? trades.some((t) => t.dte === 0);
+    const zeroOpen = !daily0 || m <= C.zeroDteCutoff || had0;
     const dteNow: number | null = C.optLabel === "0DTE" ? (zeroOpen ? 0 : C.dteAfterCutoff) : null;
     zeroOpenLast = zeroOpen;
     // v3.95: kesime kadar işlem yoksa günün son girişi 12:00 kapanışıdır; işlem açıldıysa son giriş saati değişmez
-    const noonRule = daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !trades.some((t) => t.dte === 0);
+    const noonRule = daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !had0;
     const lastEntry = noonRule ? Math.min(C.lastEntry, C.zeroDteCutoff) : C.lastEntry;
     const noonStop = noonRule && !zeroOpen;
     const noonWhy = `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;

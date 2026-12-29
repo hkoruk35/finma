@@ -10,10 +10,11 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { barsOf, quotes, type Quote } from "../hunter/feed";
 import { atr, bucketAggregate, isRthBar, isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "./core";
+import { putChiefNoon } from "./chiefNoon";
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { addFollow, closeFollow, gateOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, FOLLOW_CFG, gateOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -86,10 +87,10 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
     if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
-    const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) });
+    const by = openOn(M.items, c.side), n: Follow = { sys: true, tp: FOLLOW_CFG.sysTp, lock: [], ...newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) }) };
     M.items.push(by ? passOpen(n, by, now) : n);
     if (cfg) {
-      const s = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
+      const s: Follow = { sys: true, ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
       M.sim.push(sb ? passOpen(s, sb, now) : s);
     }
     void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
@@ -101,8 +102,8 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
   if (!w || noonNow(now) || openOn(M.items, w.trade.side as OptSide)) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
   const c = await pickOf(w.trade, date);
   if (!c) return;
-  if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = ahead(c.side, now); }
-  else M.warn = { bar: w.trade.entryTime, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, first: null, text: w.alert.text, zone: ahead(c.side, now) };
+  if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = null; }
+  else M.warn = { bar: w.trade.entryTime, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, first: null, text: w.alert.text, zone: null };
 }
 
 const ends = new Map<string, number>();
@@ -110,6 +111,7 @@ async function tick(): Promise<void> {
   const now = sec(), p = nyParts(now), close = rthCloseMinOf(p.ymd);
   if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return;
   await ensure(p.ymd);
+  putChiefNoon(p.ymd, boughtByNoon(p.ymd, M.items));
   let bad: string | null = null;
   const cfg = await simCfg().catch((e) => { bad = e instanceof Error ? e.message : String(e); return null; });
   if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends, cfg); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
@@ -131,7 +133,7 @@ async function tick(): Promise<void> {
     for (const f of live) {
       const own = M.sim.includes(f) ? M.sim : M.items, sim = own === M.sim;
       if (f.phase === "BİTTİ") continue; // fiyat okunurken elle kapatıldı
-      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
+      if (sim && cfg) { f.tp = cfg.tp ?? (f.sys ? FOLLOW_CFG.sysTp : null); f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
       if (!f.buy && f.expiry === f.date && noonNow(t)) { passNoon(f, t); M.dirty = true; continue; }
@@ -210,7 +212,7 @@ export function chiefNow(date: string, now = sec()): { items: readonly Follow[];
 /** v3.82 gerçek hesap: Şef bu işlemde kalan alışı durdurdu mu (15m/VIX bozuk → "wait") ya da bitirdi mi ("stop") */
 export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
   const f = M.items.find((x) => x.trigAt === t0 && x.side === side);
-  return !f ? null : f.phase !== "TUT" ? "stop" : gateOf(M.entry[side], side, f.rev) ? "wait" : null;
+  return !f ? null : f.phase !== "TUT" ? "stop" : !f.sys && gateOf(M.entry[side], side, f.rev) ? "wait" : null;
 }
 
 const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };

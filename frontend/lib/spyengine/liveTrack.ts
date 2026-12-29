@@ -5,6 +5,7 @@
  */
 
 import { bucketAggregate, clipIsolatedSpikes, detectSession, fromCompact, isRthBar, nyDateTimeToEpoch, POST_CLOSE_MIN, toCompact, type Bar } from "./core";
+import { chiefNoonOf } from "./chiefNoon";
 import { dayCtxOf } from "./dayStyle";
 import { loadDayCtx } from "./dayStyleStore";
 import { ENGINES } from "./engines";
@@ -30,7 +31,7 @@ export function trackFrom(f: TrackFeed, nowSec: number): LiveTrack {
   const trackNow = Math.min(nowSec, lastM1);
   const m5 = bucketAggregate(m1, 5);
   const c = m5.filter((b) => b.time + 300 <= trackNow).at(-1);
-  const sig = `${date}|${Math.floor(trackNow / 300)}|${c?.close}|${c?.volume}|${dayCtxOf(date)?.exp ?? "-"}`;
+  const sig = `${date}|${Math.floor(trackNow / 300)}|${c?.close}|${c?.volume}|${dayCtxOf(date)?.exp ?? "-"}|${chiefNoonOf(date)}`;
   const key = `${date}:${f.hist5.length}:${f.hist5.at(-1)?.time ?? 0}`;
   if (rvolCache?.key !== key) {
     const b = rvolBaseline(f.hist5, date);
