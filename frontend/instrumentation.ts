@@ -1,4 +1,4 @@
-/** Üretim sunucusu açılışı: SPY gamma gözlem kaydını, Günlük Plan sürüm zamanlayıcısını, opsiyon arşivi kilitleyicisini, gerçek prim arşivini, emir masasını (Tradier sandbox), öğrenme (saat sonu analizi), 3DTE adayları (14:00–16:00 motor tetikleri) ve Hunter (scalp simülasyonu) zamanlayıcılarını başlatır. Yerel geliştirme ve build bu kayda yazmaz. */
+/** Üretim sunucusu açılışı: SPY gamma gözlem kaydını, Günlük Plan sürüm zamanlayıcısını, opsiyon arşivi kilitleyicisini, gerçek prim arşivini, emir masasını (Tradier sandbox), öğrenme (saat sonu analizi), 3DTE adayları (14:00–16:00 motor tetikleri), SPY Opsiyon günlük arşivi ve Hunter (scalp simülasyonu) zamanlayıcılarını başlatır. Yerel geliştirme ve build bu kayda yazmaz. */
 export async function register() {
   if (
     process.env.NEXT_RUNTIME !== "nodejs"
@@ -34,4 +34,6 @@ export async function register() {
   startExperience();
   const { startPulse } = await import("./lib/spyengine/pulseStore");
   startPulse();
+  const { startSpyOptArchive } = await import("./lib/spyopt/archive");
+  startSpyOptArchive();
 }

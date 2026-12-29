@@ -68,6 +68,9 @@ async function quotes(syms: string[], open: boolean): Promise<{ at: number; v: R
 
 const stamp = (t: number) => { const p = nyParts(t); return `${p.ymd} ${String(Math.floor(p.minutes / 60)).padStart(2, "0")}:${String(p.minutes % 60).padStart(2, "0")}`; };
 
+const parseBars = (j: Record<string, unknown>): OptBar[] => (list((j.series as { data?: unknown } | null | undefined)?.data) as Record<string, unknown>[])
+  .map((x) => [x.timestamp, x.open, x.high, x.low, x.close, x.volume ?? 0].map(Number) as OptBar).filter((b) => b.every(Number.isFinite) && b[4] > 0);
+
 /** ilk istekte önceki işlem gününden bugüne; sonra yalnız son dakikalar */
 async function bars(occ: string, now: number, open: boolean): Promise<OptBar[]> {
   const c: { at: number; v: OptBar[] } | undefined = M.b.get(occ), ttl = open ? (slow() ? 90_000 : 30_000) : 10 * 60_000;
@@ -80,14 +83,17 @@ async function bars(occ: string, now: number, open: boolean): Promise<OptBar[]> 
     const j = await get("/v1/markets/timesales", { symbol: occ, interval: "1min", start: stamp(from), end: stamp(now + 60), session_filter: "open" });
     if (!j) return c?.v ?? [];
     const m = new Map<number, OptBar>((c?.v ?? []).map((b) => [b[0], b]));
-    for (const x of list((j.series as { data?: unknown } | null | undefined)?.data) as Record<string, unknown>[]) {
-      const b = [x.timestamp, x.open, x.high, x.low, x.close, x.volume ?? 0].map(Number) as OptBar;
-      if (b.every(Number.isFinite) && b[4] > 0) m.set(b[0], b);
-    }
+    for (const b of parseBars(j)) m.set(b[0], b);
     const v = [...m.values()].sort((a, b) => a[0] - b[0]);
     M.b.delete(occ); M.b.set(occ, { at: Date.now(), v }); trim(M.b, 60);
     return v;
   });
+}
+
+/** Arşiv için: bir kontratın (ya da SPY'ın) bir seanstaki tüm 1m mumları; okunamadıysa null, işlem yoksa [] */
+export async function dayBars(symbol: string, date: string): Promise<OptBar[] | null> {
+  const j = await get("/v1/markets/timesales", { symbol, interval: "1min", start: `${date} 09:30`, end: `${date} 16:15`, session_filter: "open" });
+  return j ? parseBars(j) : null;
 }
 
 /** want: istenen ATM strike (yoksa fiyattan) · have: istemcide mumları olan kontratlar, since: oradan sonrası yeter */

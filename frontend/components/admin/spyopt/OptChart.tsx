@@ -22,7 +22,7 @@ export const createSync = (): Sync => { let lead: Peer | null = null; return { p
 const C = { bg: "#0a0e17", grid: "#151c28", border: "#1c2635", text: "#8b949e", up: "#22c55e", down: "#ef4444", vwap: "#facc15", e8: "#38bdf8", e20: "#f472b6" };
 const T = (s: number) => s as unknown as Time;
 
-export default function OptChart({ bars, sync, marks, viewKey, height = 230, title, label }: { bars: Bar[]; sync: Sync; marks: OptMark[]; viewKey: string; height?: number; title: ReactNode; label: string }) {
+export default function OptChart({ bars, sync, marks, viewKey, height = 230, span = 90, title, label }: { bars: Bar[]; sync: Sync; marks: OptMark[]; viewKey: string; height?: number; /** açılışta görünen dakika; 0 = tüm mumlar */ span?: number; title: ReactNode; label: string }) {
   const box = useRef<HTMLDivElement | null>(null), host = useRef<HTMLDivElement | null>(null);
   const g = useRef<(Peer & { vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> }) | null>(null);
   const fitted = useRef("");
@@ -87,10 +87,10 @@ export default function OptChart({ bars, sync, marks, viewKey, height = 230, tit
     a.mk.setMarkers(marks.map((m) => ({ ...m, t: Math.floor(m.t / 60) * 60 })).filter((m) => a.px.has(m.t)).sort((x, y) => x.t - y.t).map((m): SeriesMarker<Time> => ({ time: T(m.t), position: m.buy ? "belowBar" : "aboveBar", shape: m.buy ? "arrowUp" : "arrowDown", color: m.buy ? "#38bdf8" : "#f59e0b", text: m.text })));
     if (bars.length && fitted.current !== viewKey) {
       const last = bars[bars.length - 1].time;
-      a.chart.timeScale().setVisibleRange({ from: T(Math.max(bars[0].time, last - 90 * 60)), to: T(last) });
+      a.chart.timeScale().setVisibleRange({ from: T(span ? Math.max(bars[0].time, last - span * 60) : bars[0].time), to: T(last) });
       fitted.current = viewKey;
     }
-  }, [bars, marks, viewKey]);
+  }, [bars, marks, viewKey, span]);
 
   const zoom = (f: number) => {
     const a = g.current, ts = a?.chart.timeScale(), r = ts?.getVisibleLogicalRange();

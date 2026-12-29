@@ -22,6 +22,18 @@ export function expiryAt(now: number): string {
   return isTradingDay(ymd) && now < nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd)) ? ymd : nextTradingDay(ymd);
 }
 
+/** Günlük arşiv: seansın SPY 1m mumları ve o gün ATM/OTM1/OTM2 olabilmiş tüm kontratların 1m primleri */
+export interface DayLeg { occ: string; side: OptSide; strike: number; bars: OptBar[] }
+export interface DayDoc { v: 1; date: string; spy: OptBar[]; legs: DayLeg[]; savedAt: number }
+
+/** gün içinde ATM olan strike'lar ve kaçar dakika kaldıkları (sayfadaki geçiş kuralıyla) */
+export function atmMinutes(spy: OptBar[]): { atm: number; min: number }[] {
+  const m = new Map<number, number>();
+  let a: number | null = null;
+  for (const b of spy) { a = nextAtm(a, b[4]); m.set(a, (m.get(a) ?? 0) + 1); }
+  return [...m].map(([atm, min]) => ({ atm, min })).sort((x, y) => x.atm - y.atm);
+}
+
 export const toBars = (b: OptBar[]): Bar[] => b.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }));
 
 /** Eldeki mumlara yenileri eklenir; canlı işlem fiyatı oluşan muma yazılır */

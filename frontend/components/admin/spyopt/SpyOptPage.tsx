@@ -3,10 +3,11 @@
 /**
  * SPY OPSİYON (2026-12-28, kullanıcı talebi): SPY'ın canlı hâli ile en yakın kontratların primleri tek ekranda.
  * Üstte SPY Engine'in canlı fiyat satırı ve 1m/5m grafikleri; altında solda CALL, sağda PUT: ATM, OTM1, OTM2 (1m prim).
+ * Günlük arşiv (2026-12-28): üstteki tarih seçimi kayıtlı bir seansı aynı düzende açar (SpyOptArchive.tsx).
  * Yalnız takip: karar üretmez, emir göndermez, otomasyonlara bağlı değildir. Mevcut motorların verisini okur, hiçbirini değiştirmez.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCharts";
 import { PriceStrip } from "@/components/admin/spyengine/TrackerEnginePage";
 import { PhaseBadge } from "@/components/admin/spyengine/panels";
@@ -16,12 +17,13 @@ import type { Follow } from "@/lib/spyengine/follow";
 import type { OptSide } from "@/lib/spyengine/optionPick";
 import { closeBefore, mergeLeg, nextAtm, OTM_NAMES, readLeg, SIDES, SPANS, toBars, type LegRead, type OptBar, type OptBoard, type OptLeg } from "@/lib/spyopt/calc";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
+import SpyOptArchive from "./SpyOptArchive";
 import { useSpyLive } from "./useSpyLive";
 
-const usd = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
+export const usd = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}%${Math.abs(Math.round(v * 100))}`);
 const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-slate-300" : v > 0 ? "text-[#4ade80]" : "text-[#f87171]");
-const COL: Record<OptSide, { title: string; head: string; border: string; hint: string }> = {
+export const COL: Record<OptSide, { title: string; head: string; border: string; hint: string }> = {
   CALL: { title: "CALL", head: "text-emerald-300", border: "border-emerald-500/40", hint: "SPY yükselince değerlenir" },
   PUT: { title: "PUT", head: "text-rose-300", border: "border-rose-500/40", hint: "SPY düşünce değerlenir" },
 };
@@ -50,7 +52,7 @@ function useBoard(price: number | null, pin: number | null) {
 }
 
 /** SPY Engine'in bugünkü işlemleri (Boga Şef kaydı): grafiklerdeki giriş / çıkış işaretleri */
-function useFollow(date: string) {
+export function useFollow(date: string) {
   const [items, setItems] = useState<Follow[]>([]);
   useEffect(() => {
     if (!date) return;
@@ -63,7 +65,7 @@ function useFollow(date: string) {
   return items;
 }
 
-const Cell = ({ k, v, sub, cls = "text-slate-100" }: { k: string; v: string; sub?: string; cls?: string }) => (
+export const Cell = ({ k, v, sub, cls = "text-slate-100" }: { k: string; v: string; sub?: string; cls?: string }) => (
   <div className="min-w-0"><div className="text-[11.5px] text-slate-500">{k}</div><div className={`font-mono text-[13px] font-semibold ${cls}`}>{v}{sub && <span className="ml-1 font-normal text-slate-500">{sub}</span>}</div></div>
 );
 
@@ -112,7 +114,54 @@ function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number })
   );
 }
 
+/** işlem kayıtlarından grafik işaretleri (canlı ve arşiv aynı) */
+export const chartMarks = (follow: Follow[]): ChartMark[] => follow.flatMap((f) => [{ t: f.trigAt - 1, kind: "entry" as const, side: f.side, text: `${f.side} ${f.strike}` }, ...(f.out ? [{ t: f.out.t, kind: "exit" as const, side: f.side, text: "ÇIKIŞ" }] : [])]);
+export const occMarks = (follow: Follow[]) => { const m: Record<string, OptMark[]> = {}; for (const f of follow) if (f.buy) (m[f.occ] ??= []).push({ t: f.buy.t, buy: true, text: "ALIŞ" }, ...(f.out ? [{ t: f.out.t, buy: false, text: "SATIŞ" }] : [])); return m; };
+export const ChartLegend = () => <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-500"><span>▲ CALL / ▼ PUT: SPY Engine girişi</span><span>■ çıkış</span><span>Küçük oklar: mum formasyonu</span></div>;
+export const PremNote = () => <p className="mt-2 px-1 text-[12.5px] text-slate-500"><span className="text-[#facc15]">VWAP</span> · <span className="text-[#38bdf8]">EMA8</span> · <span className="text-[#f472b6]">EMA20</span> primin kendi çizgileridir. Bir grafikte gezdiğin dakika ve yakınlaştırma altı grafikte birden görünür.</p>;
+const trDate = (d: string) => d.split("-").reverse().join(".");
+
 export default function SpyOptPage() {
+  const [day, setDay] = useState(""), [days, setDays] = useState<string[]>([]);
+  useEffect(() => {
+    let off = false;
+    const load = () => void fetch("/api/admin/spyopsiyon?days=1", { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (!off && j.ok) setDays(j.days); }).catch(() => { /* liste boş kalır */ });
+    load();
+    const id = setInterval(load, 600_000);
+    return () => { off = true; clearInterval(id); };
+  }, []);
+  const pick = (
+    <label className="flex items-center gap-1.5 text-[12.5px] text-slate-400">Gün
+      <select value={day} onChange={(e) => setDay(e.target.value)} className="rounded border border-[#2a3648] bg-[#0b1019] px-2 py-1 text-[12.5px] text-slate-100">
+        <option value="">Canlı</option>
+        {days.map((d) => <option key={d} value={d}>{trDate(d)}</option>)}
+      </select>
+    </label>
+  );
+  return day ? <SpyOptArchive key={day} date={day} pick={pick} /> : <SpyOptLive pick={pick} />;
+}
+
+export function Shell({ pick, right, children }: { pick: ReactNode; right: ReactNode; children: ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[#0a0e17] p-2 text-slate-300">
+      <SessionGuard />
+      <header className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#1c2635] pb-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-[17px] font-semibold text-sky-300">SPY Opsiyon</h1>
+          <nav className="flex flex-wrap gap-1" aria-label="Sayfalar">
+            <Link href="/admin/spyengine/v1" className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">SPY Engine</Link>
+            <Link href="/admin/hunter" className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">Hunter</Link>
+          </nav>
+          {pick}
+        </div>
+        <div className="flex items-center gap-2 font-mono text-[12.5px]">{right}</div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function SpyOptLive({ pick }: { pick: ReactNode }) {
   const s = useSpyLive();
   const [pin, setPin] = useState<number | null>(null);
   const { b, bars, err } = useBoard(s.price, pin);
@@ -126,34 +175,20 @@ export default function SpyOptPage() {
     return b.legs.map((leg) => { const x = toBars(bars[leg.occ] ?? []); return { leg, bars: x, r: readLeg(leg, x, b.spot, b.expiry, at) }; });
   }, [b, bars, live]);
   const best = views.filter((v) => (v.r.ch[1] ?? 0) >= 0.05).sort((x, y) => (y.r.ch[1] as number) - (x.r.ch[1] as number))[0]?.leg.occ;
-  const marks = useMemo<ChartMark[]>(() => follow.flatMap((f) => [{ t: f.trigAt - 1, kind: "entry" as const, side: f.side, text: `${f.side} ${f.strike}` }, ...(f.out ? [{ t: f.out.t, kind: "exit" as const, side: f.side, text: "ÇIKIŞ" }] : [])]), [follow]);
-  const legMarks = useMemo(() => { const m: Record<string, OptMark[]> = {}; for (const f of follow) if (f.buy) (m[f.occ] ??= []).push({ t: f.buy.t, buy: true, text: "ALIŞ" }, ...(f.out ? [{ t: f.out.t, buy: false, text: "SATIŞ" }] : [])); return m; }, [follow]);
+  const marks = useMemo(() => chartMarks(follow), [follow]), legMarks = useMemo(() => occMarks(follow), [follow]);
 
   const down = !!s.err && s.now - s.okAt > 5, late = b && live && s.now - b.quoteAt > 20;
   const status = s.stale != null ? ["Veri bayat", "border-red-500/40 text-red-300"] : down ? ["Bağlantı yok", "border-red-500/40 text-red-300"] : !s.data ? ["Bağlanıyor", "border-[#1c2635] text-slate-400"] : live ? ["Canlı", "border-green-500/40 text-green-300"] : ["Piyasa kapalı", "border-amber-500/40 text-amber-300"];
   return (
-    <div className="min-h-screen bg-[#0a0e17] p-2 text-slate-300">
-      <SessionGuard />
-      <header className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#1c2635] pb-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-[17px] font-semibold text-sky-300">SPY Opsiyon</h1>
-          <nav className="flex flex-wrap gap-1" aria-label="Sayfalar">
-            <Link href="/admin/spyengine/v1" className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">SPY Engine</Link>
-            <Link href="/admin/hunter" className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">Hunter</Link>
-          </nav>
-        </div>
-        <div className="flex items-center gap-2 font-mono text-[12.5px]">
-          <span className={`rounded border px-2 py-1 ${status[1]}`}>{status[0]}</span>
-          <span className="rounded border border-[#1c2635] px-2 py-1 text-slate-400">{s.now ? `${nyClock(s.now, true)} ET` : "—"}</span>
-        </div>
-      </header>
-
+    <Shell pick={pick} right={<>
+      <span className={`rounded border px-2 py-1 ${status[1]}`}>{status[0]}</span>
+      <span className="rounded border border-[#1c2635] px-2 py-1 text-slate-400">{s.now ? `${nyClock(s.now, true)} ET` : "—"}</span>
+    </>}>
       <PriceStrip symbol="SPY" price={s.price} change={s.data?.spot.change ?? null} changePct={s.data?.spot.changePct ?? null}
         badge={s.data ? <PhaseBadge phase={s.data.session.phase} early={rthCloseMinOf(s.date) < 960} /> : null} hour={s.hour} day={s.day} vwap={s.vwap} ema={s.ema} piv={s.piv} />
       {(down || err || b?.note || late) && <p role="alert" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[12.5px] text-amber-200">{down ? `SPY akışı: ${s.err}` : err ? `Primler: ${err}` : b?.note ?? "Primler 20 saniyedir yenilenmedi; ekrandaki son fiyatlardır."}</p>}
 
-      <LiveCharts symbol="SPY" m1={s.m1} m5={s.m5} date={s.date} marks={marks} nowSec={s.now || lastT} legend={
-        <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-500"><span>▲ CALL / ▼ PUT: SPY Engine girişi</span><span>■ çıkış</span><span>Küçük oklar: mum formasyonu</span></div>} />
+      <LiveCharts symbol="SPY" m1={s.m1} m5={s.m5} date={s.date} marks={marks} nowSec={s.now || lastT} legend={<ChartLegend />} />
 
       <div className="mb-2 mt-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-slate-100">Kontratlar{b && <span className="ml-2 text-[12.5px] font-normal text-slate-400">vade {b.expiry.split("-").reverse().join(".")}{b.dte0 ? " (bugün)" : " (sıradaki seans)"} · ATM {b.atm}</span>}</h2>
@@ -169,9 +204,9 @@ export default function SpyOptPage() {
             </section>
           ))}
         </div>
-        <p className="mt-2 px-1 text-[12.5px] text-slate-500"><span className="text-[#facc15]">VWAP</span> · <span className="text-[#38bdf8]">EMA8</span> · <span className="text-[#f472b6]">EMA20</span> primin kendi çizgileridir. Bir grafikte gezdiğin dakika ve yakınlaştırma altı grafikte birden görünür.</p>
+        <PremNote />
       </>}
-    </div>
+    </Shell>
   );
 }
-const NONE: OptMark[] = [];
+export const NONE: OptMark[] = [];
