@@ -163,9 +163,8 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     // arşiv geldikten sonra ilk görünüm bir kez daha kurulur (bugün ekranda)
     const key = `${date}|${tf}|${hist.length ? 1 : 0}`;
     if (bars.length && fitted.current !== key) {
-      const lastT = bars[bars.length - 1].time;
-      if (tf === "1m") g.chart.timeScale().setVisibleRange({ from: T(lastT - 90 * 60), to: T(lastT) });
-      else g.chart.timeScale().setVisibleRange({ from: T(bars.find((b) => nyParts(b.time).ymd === date)?.time ?? lastT - 6 * 3600), to: T(lastT) });
+      // yalnız seans mumları var: saatle değil mum sayısıyla kurulur, açılışta dünün sonu da görünür (1m ≈ 2 saat, 5m ≈ 1 seans)
+      g.chart.timeScale().setVisibleLogicalRange({ from: bars.length - (tf === "1m" ? 120 : 78), to: bars.length + 5 });
       fitted.current = key;
     }
   }, [c, marks, step, tf, date, hist.length]);
