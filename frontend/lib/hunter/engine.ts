@@ -34,13 +34,19 @@
  *  Ölçüm (18 seans, model prim, 2 zarar freniyle): 93 işlem %70 $564 → koruma + 10 dk 95 işlem %74 $495 → VWAP dönüşüyle 105 işlem %75 $576, artı gün 11 → 13/18. VWAP dönüşü 10 işlem
  *  (%90, $81): örnek küçük; komşu ayarlar toplamı $412–537. Reddedilen: VWAP'a geri çekilme, uçtan VWAP'a dönüş, 5 mum kırılımı (hepsi zararda), kârı tepenin
  *  %40–70'ine düşünce satmak ($55–296: 0DTE priminin sıradan oynaması satıyor).
+ *
+ * v2.9 (2026-12-29, kullanıcı: "geç aldı erken sattı; 5m mumun ilk 2-3 dakikası terse gider, orada stop patlattı"; 10:55 736P 0,61 → 0,51, bir dakika sonra 0,67):
+ *  ÇIKIŞ: 5m mumun ilk 3 dakikasında "yanlış giriş" ve "momentum yok" satışı yapılmaz; hedef, −%20 stop, kâr koruma ve süre aynen çalışır.
+ *  GİRİŞ: tetik 5m mumun başında gelir ve son 5 dk'da işlem yönünde ≥ 0,8 ATR gidilmişse (chased) hemen alınmaz: prim %8 ucuzlarsa alınır; 3. dakikaya kadar
+ *  ucuzlamazsa fiyat hâlâ tetik yönündeyse o an alınır, değilse vazgeçilir.
+ *  Ölçüm (20 seans, model prim, 28–29 Ara gerçek prim): $424 → çıkışla $482 → girişle birlikte $509. Her tetikte geri çekilme beklemek $152–291: reddedildi.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import { noonShut, NOON_STOP } from "../spyengine/follow";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "2.8";
+export const HUNTER_VERSION = "2.9";
 export const HUNTER_VERSION_DATE = "2026-12-29";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -62,6 +68,8 @@ export const RULES = {
   vwap: { tp: 0.1, from: 580, to: 720, look: 30, cross: 3, body: 0.5, loc: 0.6, vol: 1.2 },
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
   checkSec: 30, staleSec: 90,
+  /** v2.9: 5m mumun ilk `calm` saniyesi ters tepkiye bırakılır · uzamış tetikte beklenen ucuzlama ve uzama ölçüsü (son 5 dk, 5 dk ATR katı) */
+  calm: 180, pull: { dip: 0.08, run: 0.8 },
   /** ilk giriş 09:35; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
   openAfter: 5, lastEntry: 30, eod: 10,
 } as const;
@@ -175,6 +183,13 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
 
+/** v2.9: tetik 5m mumun başında ve hareket zaten uzamışsa true: hemen alınmaz, geri çekilme beklenir. sig: tetik mumunun kapanış anı */
+export function chased(m1c: Bar[], r: DirRead, sig: number): boolean {
+  if (sig % 300 || !r.d || !r.atr5) return false;
+  const w = m1c.filter(isRthBar).slice(-6);
+  return w.length === 6 && ((w[5].close - w[0].close) * r.d) / r.atr5 >= RULES.pull.run;
+}
+
 /** bu dakikanın önceki 5 seanstaki ortalama hacmi (±2 dk) */
 function volNorm(rth: Bar[], time: number): number {
   const w = rth.slice(-2800), ymd = nyParts(time).ymd, mins = nyParts(time).minutes, prev = [...new Set(w.map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
@@ -282,6 +297,7 @@ export function tickExit(t: HTrade, bid: number, under: number | null, now: numb
   if (now - t.at >= holdOf(t) * 60) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu` };
   if (now - Math.max(t.at, t.seen) < RULES.checkSec) return null;
   t.seen = now;
+  if (now % 300 < RULES.calm) { t.note = `5m mumun ilk ${RULES.calm / 60} dakikası, ters tepkide satılmaz (${pct(gain)}, tepe ${pct(pctOf(t, t.hi))})`; return null; }
   if (under != null && t.stopPx != null && (under - t.stopPx) * d < 0) return { why: "YANLIŞ GİRİŞ", px: bid, text: `fiyat tetik mumunun ${d === 1 ? "dibinin altına indi" : "tepesinin üstüne çıktı"} (${f2(t.stopPx)})` };
   const stale = now - (t.bestAt ?? t.at);
   if (gain <= 0 && stale >= (t.regime === "DÖNÜŞ" ? RULES.turn.staleSec : RULES.staleSec)) return { why: "MOMENTUM YOK", px: bid, text: `${Math.round(stale)} sn'dir yeni uç yok, işlem ekside` };
