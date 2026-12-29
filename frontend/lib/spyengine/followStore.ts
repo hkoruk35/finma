@@ -109,8 +109,8 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
 const ends = new Map<string, number>();
 async function tick(): Promise<void> {
   const now = sec(), p = nyParts(now), close = rthCloseMinOf(p.ymd);
+  await ensure(p.ymd); // seans dışında da: kapanıştan sonra yeniden başlayan sunucu bugünün kaydını göstersin
   if (!isTradingDay(p.ymd) || p.minutes < 570 || p.minutes >= close) return;
-  await ensure(p.ymd);
   putChiefNoon(p.ymd, boughtByNoon(p.ymd, M.items));
   let bad: string | null = null;
   const cfg = await simCfg().catch((e) => { bad = e instanceof Error ? e.message : String(e); return null; });

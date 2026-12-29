@@ -310,7 +310,7 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
       </div>
       {v.boga.error && <p role="alert" className="text-[12.5px] font-semibold text-amber-200">{v.boga.error}</p>}
       <Report ts={ts} today={v.today} capital={v.boga.capital} bids={v.boga.bids} fee={v.fee} />
-      {rows && <details className="rounded-md border border-[#1c2635] px-3 py-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-slate-300">Motorun ölçüm kaydı (tetikte al, +%20&apos;de hepsini sat)</summary><div className="mt-2"><LiveBoard rows={rows} onPopout={onPopout} /></div></details>}
+      {rows && <details className="rounded-md border border-[#1c2635] px-3 py-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-slate-300">Motor kaydı (Şef ile aynı alış ve satış)</summary><div className="mt-2"><LiveBoard rows={rows} onPopout={onPopout} /></div></details>}
     </div>
   );
 }
