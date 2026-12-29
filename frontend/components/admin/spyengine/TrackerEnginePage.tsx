@@ -1855,6 +1855,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
 
       <div className="flex flex-col gap-1.5">
         {panes ? panes.map(renderPane) : <>
+        {/* Piyasa Takibi — varsayılan gizli; düğmeye basınca hemen fiyat satırının altında açılır */}
+        {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}
         {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} onChef={setChef} />}
         <MarketBriefPanel brief={brief} />
         {trackCfg.roomRule && <DayStyleStrip t={track} />}
@@ -1871,9 +1873,6 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
 
         {/* ── v3.27 Gece gözlemi: 14:00–15:50 CALL + PUT 3DTE kaydı (yön önerisi yok) ── */}
         <OvernightPanel symbol={symbol} />
-
-        {/* SPY Piyasa Takibi — varsayılan gizli (bilgi; karar üst bantta) */}
-        {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}
 
         {/* ── Tahmin haritası (terminal paneli, tüm motorlar) — Açılış Tahmini'nin üstünde ── */}
         <MapTerminal
