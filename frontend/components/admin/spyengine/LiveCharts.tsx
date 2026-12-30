@@ -25,6 +25,8 @@ export interface ChartMark {
   kind: "warn" | "entry" | "exit" | "tp" | /** EMA8×EMA20 kesişimi (Hunter) */ "cross";
   side: "CALL" | "PUT" | null;
   text: string;
+  /** erken uyarının yanında yazan kısa açıklama */
+  label?: string;
 }
 
 const C = { bg: "#0a0e17", grid: "#151c28", border: "#1c2635", text: "#8b949e", up: "#22c55e", down: "#ef4444", vwap: "#facc15", e8: "#38bdf8", e20: "#f472b6", rsi: "#a78bfa" };
@@ -153,7 +155,7 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
       const bt = Math.floor(m.t / step) * step;
       if (!times.has(bt)) continue;
       const call = m.side === "CALL";
-      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: "⚡" }
+      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: m.label ? `⚡ ${m.label}` : "⚡" }
         : m.kind === "entry" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: call ? "arrowUp" : "arrowDown", color: call ? "#22c55e" : "#ef4444", size: 1.6, text: m.side ?? "GİRİŞ" }
         : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1.2, text: "ÇIKIŞ" }
         : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1.2, text: m.text });
@@ -241,7 +243,7 @@ export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, 
         {only ? chart(only) : <>{chart("1m")}{chart("5m")}</>}
       </div>
       {legend ?? <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
-        <span><b className="text-[#facc15]">⚡</b> erken uyarı</span>
+        <span><b className="text-[#facc15]">⚡</b> erken uyarı (alış değildir)</span>
         <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> giriş: motor tetiği (5m kapanışı)</span>
         <span><b className="text-amber-400">■ ÇIKIŞ</b> motorun çıkışı</span>
         <span><b className="text-green-400">● +%20</b> opsiyon kâr al</span>

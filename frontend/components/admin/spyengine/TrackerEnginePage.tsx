@@ -1660,6 +1660,8 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const side = prewarn.side === "CALL" || prewarn.side === "PUT" ? prewarn.side : null;
     setWarnSeen([...warnSeen, { key: prewarn.key, t: nowSec, kind: "warn" as const, side, text: prewarn.text }].slice(-80));
   }
+  /** kapanmış sayılan son 5m dilim (motorun okuması için 60 sn pay) */
+  const barClock = Math.floor((evalNow - 60) / 300);
   const chartMarks = useMemo<ChartMark[]>(() => {
     if (!date) return [];
     const sd = (s: string | null | undefined) => (s === "CALL" || s === "PUT" ? s : null);
@@ -1687,9 +1689,15 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       if (t.exitTime != null) out.push({ t: t.exitTime + 299, kind: "exit", side: t.side, text: `çıkış ${t.exit?.toFixed(2) ?? ""} ${t.exitReason ?? ""}` });
     }
     for (const r of todayOpt.some((x) => x.date === date) ? todayOpt : pastOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
-    return out;
+    // v3.99 (kullanıcı: "⚡ işaretinin yanında açıklama da yazsın"): uyarının sonucu işaretin yanında yazar
+    const fired = new Set((track?.trades ?? []).map((t) => t.entryTime));
+    return out.map((m) => {
+      if (m.kind !== "warn") return m;
+      const bar = Math.floor(m.t / 300) * 300, s = m.side ? `${m.side} ` : "";
+      return { ...m, label: fired.has(bar) ? `${s}uyarı, işlem açıldı` : barClock * 300 > bar ? `${s}uyarı, işlem açılmadı` : `${s}uyarı, mum kapanışı bekleniyor` };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key]);
+  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key, barClock]);
 
   const desk = useMemo<ChiefDesk | null>(() => (symbol !== "SPY" || replayDate || !chefHold ? null : {
     ...chefHold,
