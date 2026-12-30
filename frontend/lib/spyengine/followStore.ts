@@ -84,13 +84,17 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
     if (f ? both.every((x) => !x || x.phase === "BİTTİ") : now - t0 > LATE_SEC) continue;
     const c = await pickOf(t, date);
     if (!c) continue;
-    if (f) { const e = trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server" }).end; ends.set(id, Math.min(e?.t ?? lim, lim)); continue; }
+    if (f) {
+      const endOf = (only15: boolean) => Math.min(trackOption({ date, sym: "SPY", trade: t, pick: c.p, steps: lt.read?.steps ?? [], nowSec: now, by: "server", only15 }).end?.t ?? lim, lim), e = endOf(false);
+      ends.set(id, e); ends.set(`sim|${id}`, t.tag === "T5_REV" ? endOf(true) : e); // v4.05: simülasyonun tek stopu 15m yön
+      continue;
+    }
     // tek okumalık veri hatasıyla takip açılmasın: iki okumada görülmeli
     if (M.seen[id] == null) { M.seen[id] = now; M.engAt = 0; continue; }
     const by = openOn(M.items, c.side), n = newFollow({ id, date, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, qty: t.contracts ?? 1, trigAt: t0, src: t.id, close: t.entry, ...(t.tag === "T5_REV" ? { rev: true } : {}) });
     M.items.push(by ? passOpen(n, by, now) : n);
     if (cfg) {
-      const s: Follow = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty }, sb = openOn(M.sim, c.side);
+      const s: Follow = { ...newFollow({ ...n, pass: null, qty: cfg.qty ?? n.qty } as Follow), mq: n.qty, ladder: true }, sb = openOn(M.sim, c.side);
       M.sim.push(sb ? passOpen(s, sb, now) : s);
     }
     void expAt(c.side, now).then((e) => { n.exp = e; M.dirty = true; }); // kararı bekletmez
@@ -139,7 +143,7 @@ async function tick(): Promise<void> {
       if (!f.buy && f.expiry === f.date && noonNow(f.trigAt)) { passNoon(f, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
-      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(sim ? `sim|${f.id}` : f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
       if (e?.step === "AL" && !sim) { f.pulse ??= pulseNow(f.side, t); f.desk = deskOf(f); }
       if (e) { M.dirty = true; console.log(`[${sim ? "simülasyon" : own.includes(f) ? "takip" : "masa izi"}] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }

@@ -293,7 +293,7 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
   };
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] leading-snug text-slate-300">Motorun verdiği kontratları BOGA Şef&apos;in kurallarıyla alıp satar: 1 kontrat +%20&apos;de, daha çoğu +%20/30/40/50 kademelerinde; kâr koruma açık. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır. Kendiliğinden çalışır, emir göndermez. Buradaki ayarlar Sandbox ve Gerçek Hesap&apos;ı değiştirmez.</p>
+      <p className="text-[12.5px] leading-snug text-slate-300">Motorun verdiği kontratları motorun önerdiği adetle alır. Alış kademeli: ilki tetikte, sonrakiler prim %4, %8 ve %12 inince; 2 dk&apos;da dolmayan piyasadan. Satış kademeli: +%20/30/40/50; kâr koruma açık. Sabit stop yok, 15m yön dönünce kalanın hepsi satılır. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır. Kendiliğinden çalışır, emir göndermez. Buradaki ayarlar Sandbox ve Gerçek Hesap&apos;ı değiştirmez.</p>
       <SimControls b={v.boga} day={day} post={post} />
       <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-sky-500/40 bg-[#0b1019] px-3 py-2.5 sm:flex sm:flex-wrap">
         <Stat k="Gün başı sermaye" v={usd(start)} />

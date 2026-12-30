@@ -393,6 +393,7 @@ export function trackOption(p: {
   nowSec: number;
   by?: "page" | "server";
   lock?: CutLock | null;
+  /** v4.05 Boga simülasyonu: dönüş alımında da sabit fiyat stopu yok, yalnız 15m yön dönünce biter */ only15?: boolean;
 }): OptRec {
   const { trade, pick } = p;
   const side = trade.side as OptSide;
@@ -422,7 +423,7 @@ export function trackOption(p: {
     if (b.side15 === d) turned = true;
     const fs = fineSubs(b.t);
     subs.push(...(fs.length >= 3 ? fs : [mk(b.t, 300, b.high, b.low, b.price)]));
-    if (!turned && d * (b.price - trade.stop0) <= 0) { end = { t: tc, reason: `dönüş bozuldu, ${trade.stop0.toFixed(2)} kırıldı`, prem: pr(b.price, tc), under: b.price }; break; }
+    if (!turned && !p.only15 && d * (b.price - trade.stop0) <= 0) { end = { t: tc, reason: `dönüş bozuldu, ${trade.stop0.toFixed(2)} kırıldı`, prem: pr(b.price, tc), under: b.price }; break; }
     if (turned && b.side15 === -d) { end = { t: tc, reason: `15m yön ${d > 0 ? "aşağı" : "yukarı"} döndü`, prem: pr(b.price, tc), under: b.price }; break; }
     if (b.min + 5 >= trackEndMin(p.date) || (pick.dte === 0 && nyParts(tc).minutes >= rthCloseMinOf(p.date))) { end = { t: tc, reason: "seans sonu", prem: pr(b.price, tc), under: b.price }; break; }
   }
