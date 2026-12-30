@@ -132,9 +132,9 @@ async function sync(): Promise<void> {
   if (LIVE && s.rth) {
     const own = active.filter((t) => t.chief && !t.auto?.t0 && t.buy.settled), q = own.length ? await deskQuotes(ENV, own.map((t) => t.occ)) : {};
     for (const t of own) {
-      const was = t.pk, wasCut = t.cutAt, why = guardProfit(t, q[t.occ]?.bid ?? null, nowSec());
+      const was = t.pk, why = guardProfit(t, q[t.occ]?.bid ?? null, nowSec());
       if (why) { closeOne(t, nowSec(), `${why}, kalan piyasadan satılıyor`); autoNote(`${t.side} ${t.strike}: ${why}, kalan kontratlar piyasadan satılıyor`); }
-      if (why || t.pk !== was || t.cutAt !== wasCut) changed = true;
+      if (why || t.pk !== was) changed = true;
     }
   }
   const soft = s.rth ? active.filter((t) => t.legs.some((l) => l.soft != null && !l.mkt && leftOf(l) > 0)) : [];
