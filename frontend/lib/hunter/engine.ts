@@ -48,14 +48,22 @@
  *  momentum patlaması; hacim aynı saatin normalinin ≥ 0,8 katı, 5m yön ters değil, hedef +%20. Bakış sırası: 1m trend/normal tetik → dönüş → VWAP dönüşü → formasyon.
  *  Ölçüm (20 seans, model prim, 28–29 Ara gerçek prim): v2.9 114 işlem $509 → engeller kalkınca 235 işlem $429 → 8 formasyonla 369 işlem $263 (kazanan %63). İşlem sayısı
  *  üçe katlanır, işlem başına kazanç düşer. 12 formasyonun hepsi −$409; trend devamı, retest, yutan mum ve süpürme zarar yazdığı için girişte kullanılmaz.
+ *
+ * v3.1 (2026-12-30, KULLANICI: "yanlış yerden teyitsiz işlem alıyor; doğru yerden giriş yapıp en az +%5 kâr almak"; 09:53 PUT günün dibine 13 sent kala, 09:56 CALL 70
+ *  sentlik tepkinin tepesinde alınmıştı): TETİK ARTIK ALIŞ DEĞİL, KURULUM (Setup, stepSetup). Alış: 6 dk içinde İKİNCİ güçlü 1m mum aynı yönde önceki mumun ucunu
+ *  kırınca (TEYİT) ve fiyat uzamamışsa (1m EMA20'ye ≤ 1,2 ATR, son 5 dk ≤ 1,1 ATR; 5 dk ATR). Tetik mumunun ters ucu kapanışla kırılırsa kurulum düşer.
+ *  "Yanlış giriş" seviyesi: tetikten sonraki en ters uç. v2.9'daki prim %8 ucuzlasın beklemesi kalktı. Hedefler, stop, kâr koruma aynı.
+ *  Ölçüm (21 seans, model prim, 28–30 Ara gerçek prim): v3.0 371 işlem %63 $230 → 117 işlem %70 $386; iki yarı ve bütün komşu ayarlar artıda.
+ *  Reddedilen: +%5 görünce +%0–2 taban (primin sıradan oynaması satıyor), hepsini +%5'te satmak, tetikte yalnız uzama süzgeci (−$82), derin geri çekilme şartı
+ *  (66 işlem $134: iyi işlemleri kaçırıyor).
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import { FORMS, readSetups, type FormId } from "../spyengine/playbook";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "3.0";
-export const HUNTER_VERSION_DATE = "2026-12-29";
+export const HUNTER_VERSION = "3.1";
+export const HUNTER_VERSION_DATE = "2026-12-30";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
@@ -76,8 +84,10 @@ export const RULES = {
   restMin: 15,
   /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
   checkSec: 30, staleSec: 90,
-  /** v2.9: 5m mumun ilk `calm` saniyesi ters tepkiye bırakılır · uzamış tetikte beklenen ucuzlama ve uzama ölçüsü (son 5 dk, 5 dk ATR katı) */
-  calm: 180, pull: { dip: 0.08, run: 0.8 },
+  /** v2.9: 5m mumun ilk `calm` saniyesi ters tepkiye bırakılır */
+  calm: 180,
+  /** v3.1 TEYİT: kurulum ömrü (dk) · teyit mumunun gövdesi · 1m EMA20'ye en çok uzaklık ve son 5 dk'da en çok yol (5 dk ATR katı) */
+  confirm: { min: 6, body: 0.5, ext: 1.2, run: 1.1 },
   /** ilk giriş 09:32; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
   openAfter: 2, lastEntry: 30, eod: 10,
 } as const;
@@ -165,13 +175,6 @@ export function readTrigger(m1c: Bar[], r: DirRead, now: number): Trigger {
   return { ok: true, rvol, stopPx: d === 1 ? b.low : b.high, text: `${r.regime === "TREND" ? "trend" : "normal gün"} · ${how} · hacim ${f2(rv)}×` };
 }
 
-/** v2.9: tetik 5m mumun başında ve hareket zaten uzamışsa true: hemen alınmaz, geri çekilme beklenir. sig: tetik mumunun kapanış anı */
-export function chased(m1c: Bar[], r: DirRead, sig: number): boolean {
-  if (sig % 300 || !r.d || !r.atr5) return false;
-  const w = m1c.filter(isRthBar).slice(-6);
-  return w.length === 6 && ((w[5].close - w[0].close) * r.d) / r.atr5 >= RULES.pull.run;
-}
-
 /** bu dakikanın önceki 5 seanstaki ortalama hacmi (±2 dk) */
 function volNorm(rth: Bar[], time: number): number {
   const w = rth.slice(-2800), ymd = nyParts(time).ymd, mins = nyParts(time).minutes, prev = [...new Set(w.map((b) => nyParts(b.time).ymd))].filter((x) => x < ymd).slice(-5);
@@ -244,6 +247,27 @@ export function readForm(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
     dir: { ...r, d, regime: "FORMASYON", tp: F.tp },
     trig: { ok: true, rvol: c.rvol == null ? null : Math.round(c.rvol * 10) / 10, stopPx: d === 1 ? Math.min(...z.map((b) => b.low)) : Math.max(...z.map((b) => b.high)), text: `5m formasyon: ${hits.map((h) => FORMS[h.form]).join(" + ")} · hacim ${f2(c.rvol)}×` },
   };
+}
+
+/** v3.1 KURULUM: tetik geldi, teyit mumu bekleniyor. sig: tetik mumunun kapanış anı · inv: burası kapanışla geçilirse kurulum düşer */
+export interface Setup { dir: DirRead; trig: Trigger; sig: number; atr5: number; inv: number; note: string }
+const askFor = (d: Dir, z: Bar) => `${f2(d === 1 ? z.high : z.low)} ${d === 1 ? "üstünde" : "altında"} güçlü 1m kapanışla teyit bekleniyor`;
+export function newSetup(dir: DirRead, trig: Trigger, z: Bar, sig: number): Setup | null {
+  if (!dir.d || !dir.atr5) return null;
+  return { dir, trig, sig, atr5: dir.atr5, inv: dir.d === 1 ? z.low : z.high, note: askFor(dir.d, z) };
+}
+/** Kurulumu tetikten sonraki kapanmış 1m mumlarla yürütür. buy: şu kapanışta alınır · drop: kurulum düştü · ikisi de yoksa beklenir */
+export function stepSetup(s: Setup, m1c: Bar[], now: number): { buy?: { dir: DirRead; trig: Trigger }; drop?: string } {
+  const C = RULES.confirm, d = s.dir.d, up = d === 1, w = m1c.slice(-300), n = w.length - 1, z = w[n], p = w[n - 1], after = w.filter((b) => b.time >= s.sig);
+  if (after.some((b) => (b.close - s.inv) * d < 0)) return { drop: `fiyat ${f2(s.inv)} ${up ? "altında" : "üstünde"} kapandı, tetik bozuldu` };
+  if (Math.floor(now / 60) * 60 - s.sig > C.min * 60) return { drop: `${C.min} dk içinde teyit gelmedi` };
+  if (!after.length || !p) return {};
+  const rng = z.high - z.low;
+  if (!(rng > 0) || ((z.close - z.open) * d) / rng < C.body || (z.close - (up ? p.high : p.low)) * d <= 0) { s.note = askFor(d, z); return {}; }
+  const e20 = ema(w.map((b) => b.close), 20).at(-1) ?? z.close, far = w.length > 5 ? w[n - 5].close : z.close;
+  if (((z.close - e20) * d) / s.atr5 > C.ext || ((z.close - far) * d) / s.atr5 > C.run) return { drop: "teyit geldi ama hareket uzamış, geç giriş alınmaz" };
+  const ends = after.map((b) => (up ? b.low : b.high)), stopPx = up ? Math.min(...ends) : Math.max(...ends);
+  return { buy: { dir: s.dir, trig: { ...s.trig, stopPx, text: `${s.trig.text} · teyit ${f2(z.close)}` } } };
 }
 
 export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE";
