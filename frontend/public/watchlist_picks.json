@@ -1,47 +1,11 @@
 {
-  "generated_at": "2026-12-30T09:03:39.096223-05:00",
+  "generated_at": "2026-12-30T14:03:37.616432-05:00",
   "picks": [
-    {
-      "ticker": "ASO",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-29",
-      "score": 36.0
-    },
     {
       "ticker": "CRCT",
       "sector": "Technology",
       "date_added": "2026-12-29",
       "score": 34.5
-    },
-    {
-      "ticker": "PARR",
-      "sector": "Energy",
-      "date_added": "2026-12-29",
-      "score": 51.0
-    },
-    {
-      "ticker": "TPR",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-29",
-      "score": 50.0
-    },
-    {
-      "ticker": "STLD",
-      "sector": "Basic Materials",
-      "date_added": "2026-12-29",
-      "score": 47.5
-    },
-    {
-      "ticker": "FIGS",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-29",
-      "score": 39.5
-    },
-    {
-      "ticker": "ESTC",
-      "sector": "Technology",
-      "date_added": "2026-12-30",
-      "score": 42.0
     },
     {
       "ticker": "AKAM",
@@ -54,12 +18,6 @@
       "sector": "Technology",
       "date_added": "2026-12-30",
       "score": 36.5
-    },
-    {
-      "ticker": "VST",
-      "sector": "Utilities",
-      "date_added": "2026-12-30",
-      "score": 27.5
     }
   ]
 }
