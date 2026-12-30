@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * SPY OPSİYON: elle takip sayfası (2026-12-30 kullanıcı kararı). Tek ekranda: BOGA Şef'in sözü, tüm al/sat adımları ve önerdiği kontrat sayısı,
- * SPY 1m/5m grafikleri (işaretler SPY Engine ile TEK kaynaktan: engineMarks.ts) ve yalnız OTM2 CALL / PUT primleri: zirve noktası + limit alış fiyatları (limit.ts).
- * Günlük arşiv (2026-12-28): üstteki tarih seçimi kayıtlı bir seansı aynı düzende açar (SpyOptArchive.tsx).
+ * SPY OPSİYON: elle takip sayfası. Tek ekranda: BOGA Şef'in sözü, SPY 1m/5m grafikleri (işaretler SPY Engine ile TEK kaynaktan: engineMarks.ts) ve
+ * YALNIZ SPY Engine'in bugün önerdiği kontratlar (2026-12-30 kullanıcı kararı; önerilmeyen yön gösterilmez): alış/satış saati, adedi ve fiyatı, prim grafiği, limit alış.
+ * Kontrat, adet ve fiyatlar BOGA Şef'in kaydından gelir (FollowPanel ile aynı okuma). Günlük arşiv aynı düzeni açar (SpyOptArchive.tsx).
  * Yalnız takip: emir göndermez, otomasyonlara bağlı değildir; motorun ve Şef'in verisini okur, hiçbirini değiştirmez.
  */
 import Link from "next/link";
@@ -17,9 +17,9 @@ import { engineMarks, type EngineMarkInput } from "@/lib/spyengine/engineMarks";
 import type { FollowView } from "@/lib/spyengine/followStore";
 import { liveTurnWarns, type TurnWarn } from "@/lib/spyengine/turnWarn";
 import { isRthBar, nyClock, nyParts, rthCloseMinOf, type Bar } from "@/lib/spyengine/core";
-import { openOn, type Follow } from "@/lib/spyengine/follow";
+import { fmtPct, gainOf, heldOf, openOn, type Follow } from "@/lib/spyengine/follow";
 import type { OptSide } from "@/lib/spyengine/optionPick";
-import { closeBefore, mergeLeg, nextAtm, OTM_NAMES, peakBar, readLeg, SIDES, SPANS, toBars, type TrackRow, type LegRead, type OptBar, type OptBoard, type OptLeg } from "@/lib/spyopt/calc";
+import { closeBefore, fillsOf, mergeLeg, peakBar, picksOf, readLeg, SPANS, toBars, type EngineDay, type LegRead, type OptBar, type OptBoard, type OptLeg, type Pick1 } from "@/lib/spyopt/calc";
 import { readLimit, readPull, type LimitRead } from "@/lib/spyopt/limit";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
 import SpyOptArchive from "./SpyOptArchive";
@@ -28,31 +28,31 @@ import { useSpyLive } from "./useSpyLive";
 export const usd = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
 const pct = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}%${Math.abs(Math.round(v * 100))}`);
 const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-slate-300" : v > 0 ? "text-[#4ade80]" : "text-[#f87171]");
-export const COL: Record<OptSide, { title: string; head: string; border: string; hint: string }> = {
-  CALL: { title: "CALL", head: "text-emerald-300", border: "border-emerald-500/40", hint: "SPY yükselince değerlenir" },
-  PUT: { title: "PUT", head: "text-rose-300", border: "border-rose-500/40", hint: "SPY düşünce değerlenir" },
-};
-interface View { leg: OptLeg; bars: Bar[]; r: LegRead }
+export const COL: Record<OptSide, { head: string; border: string }> = { CALL: { head: "text-emerald-300", border: "border-emerald-500/40" }, PUT: { head: "text-rose-300", border: "border-rose-500/40" } };
+export const nameOf = (p: { strike: number; side: OptSide }) => `${p.strike}${p.side === "CALL" ? "C" : "P"}`;
+export interface View { p: Pick1; leg: OptLeg; bars: Bar[]; r: LegRead }
+/** kontratın o günkü mumları ve okuması (canlı ve arşiv aynı) */
+export function viewOf(p: Pick1, leg: OptLeg, all: OptBar[], spot: number, now: number, date: string): View {
+  const bars = toBars(all).filter((b) => nyParts(b.time).ymd === date);
+  return { p, leg, bars, r: readLeg(leg, bars, spot, p.expiry, now) };
+}
 
-function useBoard(price: number | null, pin: number | null) {
+function useBoard(occs: string) {
   const [b, setB] = useState<OptBoard | null>(null), [bars, setBars] = useState<Record<string, OptBar[]>>({}), [err, setErr] = useState<string | null>(null);
-  const keep = useRef<Record<string, OptBar[]>>({}), atm = useRef<number | null>(null), busy = useRef(false), px = useRef(price), pinned = useRef(pin);
-  useEffect(() => { px.current = price; pinned.current = pin; }, [price, pin]);
+  const keep = useRef<Record<string, OptBar[]>>({}), busy = useRef(false);
   const load = useCallback(async () => {
-    if (busy.current || document.visibilityState !== "visible") return;
+    if (!occs || busy.current || document.visibilityState !== "visible") return;
     busy.current = true;
     try {
-      atm.current = pinned.current ?? (px.current != null ? nextAtm(atm.current, px.current) : atm.current);
-      const have = Object.keys(keep.current), last = Math.min(...have.map((k) => keep.current[k].at(-1)?.[0] ?? 0)), q = new URLSearchParams();
-      if (atm.current != null) q.set("atm", String(atm.current));
+      const have = Object.keys(keep.current).filter((k) => keep.current[k].length), last = Math.min(...have.map((k) => keep.current[k].at(-1)?.[0] ?? 0)), q = new URLSearchParams({ occs });
       if (have.length && last > 0) { q.set("have", have.join(",")); q.set("since", String(last - 240)); }
       const j = (await (await fetch(`/api/admin/spyopsiyon?${q}`, { credentials: "include", cache: "no-store" })).json()) as OptBoard & { ok: boolean; error?: string };
       if (!j.ok) { setErr(j.error ?? "Primler okunamadı"); return; }
       keep.current = Object.fromEntries(j.legs.map((l) => [l.occ, mergeLeg(keep.current[l.occ], l)]));
       setBars(keep.current); setB(j); setErr(null);
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { busy.current = false; }
-  }, []);
-  useEffect(() => { const first = setTimeout(() => void load(), 0), id = setInterval(() => void load(), 3000); return () => { clearTimeout(first); clearInterval(id); }; }, [load, pin]);
+  }, [occs]);
+  useEffect(() => { const first = setTimeout(() => void load(), 0), id = setInterval(() => void load(), 3000); return () => { clearTimeout(first); clearInterval(id); }; }, [load]);
   return { b, bars, err };
 }
 
@@ -103,100 +103,119 @@ function LimitBox({ side, alarm, held, live }: { side: OptSide; alarm: Alarm | n
   );
 }
 
-function LegCard({ v, sync, marks, alarm, held, limit }: { v: View; sync: Sync; marks: OptMark[]; alarm: Alarm | null; held: HeldLimit | null; limit: LimitRead | null }) {
-  const { leg, r } = v, c = COL[leg.side], n = `${leg.strike}${leg.side === "CALL" ? "C" : "P"}`, cur = r.mid ?? leg.q?.last ?? null;
-  const all = useMemo(() => peakMarks(marks, v.bars), [marks, v.bars]);
+/** alış ve satışların dökümü: saat · adet × fiyat */
+function Fills({ p }: { p: Pick1 }) {
+  const rows = p.trades.flatMap((f) => fillsOf(f).map((x) => ({ f, x })));
+  if (!rows.length) return <div className="px-2.5 pb-2 text-[12.5px] text-slate-400">{p.trades.at(-1)?.pass ? `Alınmadı: ${p.trades.at(-1)?.pass?.why}` : "Henüz alış yok."}</div>;
   return (
-    <article className={`flex min-w-0 flex-col overflow-hidden rounded-md border bg-[#0b1019] ${alarm ? "border-amber-400" : c.border}`}>
+    <ul className="mx-2.5 mb-2 overflow-hidden rounded-md border border-[#1c2635] font-mono text-[13px]">
+      {rows.map(({ f, x }, i) => (
+        <li key={`${f.id}${i}`} className={`flex flex-wrap items-baseline gap-x-3 border-t border-[#151c28] px-2.5 py-1 first:border-t-0 ${x.buy ? "bg-sky-500/10" : ""}`}>
+          <span className="text-slate-400">{nyClock(x.t, true)}</span>
+          <b className={x.buy ? "text-sky-300" : "text-amber-300"}>{x.buy ? "ALIŞ" : "SATIŞ"}</b>
+          <b className="text-slate-50">{x.n} kontrat × {usd(x.px)}</b>
+          <span className={x.buy ? "text-slate-400" : tone(x.pct)}>{x.buy ? `$${Math.round(x.n * x.px * 100).toLocaleString("en-US")}` : fmtPct(x.pct ?? 0)}</span>
+          {!x.buy && <span className="font-sans text-[12.5px] text-slate-500">{x.why}</span>}
+        </li>))}
+    </ul>
+  );
+}
+
+export function PickCard({ v, sync, alarm = null, held = null, limit = null, closed = false }: { v: View; sync: Sync; alarm?: Alarm | null; held?: HeldLimit | null; limit?: LimitRead | null; /** arşiv */ closed?: boolean }) {
+  const { p, leg, r } = v, n = nameOf(p), cur = (closed ? null : r.mid ?? leg.q?.last) ?? v.bars.at(-1)?.close ?? null, f = p.trades.at(-1), buy = f?.buy ?? null;
+  const all = useMemo(() => peakMarks(fillMarks(p.trades), v.bars), [p, v.bars]);
+  const held0 = f ? heldOf(f) : 0, state = !f ? "uyarı, tetik bekleniyor" : f.out ? `kapandı ${fmtPct(f.out.pct)}` : f.buy ? `elde ${held0}/${f.buy.n} kontrat` : f.pass ? "alınmadı" : "alış bekleniyor";
+  return (
+    <article aria-label={`${p.side} ${n}`} className={`flex min-w-0 flex-col overflow-hidden rounded-md border bg-[#0b1019] ${alarm ? "border-amber-400" : COL[p.side].border}`}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-2.5 pt-2">
-        <h3 className={`text-[15px] font-semibold ${c.head}`}>{leg.side} · {OTM_NAMES[leg.otm]} · {n}</h3>
+        <h3 className={`text-[15px] font-semibold ${COL[p.side].head}`}>{p.side} {n}</h3>
         <span className="font-mono text-[20px] font-bold leading-none text-slate-50">{usd(cur)}</span>
-        <span className="font-mono text-[12.5px] text-slate-400">alış {usd(leg.q?.bid)} · satış {usd(leg.q?.ask)}{r.spread != null && r.spread > 0.1 && <b className="text-amber-300"> · makas geniş</b>}</span>
+        {!closed && <span className="font-mono text-[12.5px] text-slate-400">alış {usd(leg.q?.bid)} · satış {usd(leg.q?.ask)}{r.spread != null && r.spread > 0.1 && <b className="text-amber-300"> · makas geniş</b>}</span>}
+        <span className="text-[12.5px] text-slate-300">öneri {nyClock(p.at)} · {p.qty} kontrat · <b className={f?.out ? tone(f.out.pct) : "text-slate-100"}>{state}</b></span>
       </div>
       <div className="grid grid-cols-3 gap-x-3 gap-y-1.5 px-2.5 py-2 sm:grid-cols-6">
+        <Cell k="Ortalama alış" v={buy ? usd(buy.prem) : "—"} />
+        <Cell k="Alıştan bu yana" v={buy && cur != null ? pct(cur / buy.prem - 1) : "—"} cls={tone(buy && cur != null ? cur / buy.prem - 1 : null)} />
         <Cell k="Zirve" v={usd(r.dayHi)} sub={r.dayHiAt ? nyClock(r.dayHiAt) : undefined} cls="text-fuchsia-300" />
         <Cell k="Zirveden" v={cur == null || !r.dayHi ? "—" : `−%${Math.max(0, Math.round((1 - cur / r.dayHi) * 100))}`} />
-        <Cell k="Dipten" v={r.up == null ? "—" : `+%${Math.round(r.up * 100)}`} sub="20 dk" />
-        <Cell k="5 dk" v={pct(r.ch[1])} cls={tone(r.ch[1])} />
-        <Cell k="SPY 1$ → prim" v={r.delta == null ? "—" : `${Math.abs(r.delta).toFixed(2)}$`} />
-        <Cell k="Başabaş" v={usd(r.breakeven)} />
+        {closed ? <><Cell k="Gün dibi" v={usd(r.dayLo)} /><Cell k="Açılış" v={usd(v.bars[0]?.open)} /></> : <><Cell k="SPY 1$ → prim" v={r.delta == null ? "—" : `${Math.abs(r.delta).toFixed(2)}$`} /><Cell k="Başabaş" v={usd(r.breakeven)} /></>}
       </div>
-      <LimitBox side={leg.side} alarm={alarm} held={held} live={limit} />
-      <OptChart bars={v.bars} sync={sync} marks={all} viewKey={leg.occ} lines={alarm && held ? held.lim.rungs.map((x) => ({ px: x.px, text: `limit ${x.tf}` })) : undefined} title={<b className="font-sans text-[12.5px] text-slate-100">{n} primi · 1m</b>} label={`SPY ${n} opsiyon primi, 1 dakikalık mumlar`} />
+      {alarm && <LimitBox side={p.side} alarm={alarm} held={held} live={limit} />}
+      <Fills p={p} />
+      <OptChart bars={v.bars} sync={sync} marks={all} viewKey={p.occ} span={0} height={closed ? 270 : 230} lines={alarm && held ? held.lim.rungs.map((x) => ({ px: x.px, text: `limit ${x.tf}` })) : undefined} title={<b className="font-sans text-[12.5px] text-slate-100">{n} primi · 1m</b>} label={`SPY ${n} opsiyon primi, 1 dakikalık mumlar`} />
     </article>
   );
 }
 
 /** SPY ne yaptı, primler ne yaptı: son dakikalar ve seans başından bu yana */
-function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number }) {
+export function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number }) {
   const at = m1.at(-1)?.time, ymd = at != null ? nyParts(at).ymd : "", day = m1.filter((b) => isRthBar(b) && nyParts(b.time).ymd === ymd);
   const cur = day.at(-1)?.close ?? null, diff = (p: number | null | undefined) => (cur != null && p != null ? cur - p : null);
   const spans = [...SPANS.map((n, i) => ({ name: `Son ${n} dk`, spy: diff(closeBefore(day, now, n)), leg: (r: LegRead) => r.ch[i] })), { name: "Seans başı", spy: diff(day[0]?.open), leg: (r: LegRead) => r.chOpen }];
-  const of = (s: OptSide) => views.find((v) => v.leg.side === s);
   return (
     <section aria-label="SPY ile primlerin ilişkisi" className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019]">
       <table className="w-full min-w-[420px] text-right font-mono text-[12.5px]">
         <thead className="font-sans text-slate-400">
-          <tr><th className="px-3 pt-2 text-left font-semibold text-slate-200">SPY ile birlikte</th><th className="px-3 pt-2">SPY</th>{SIDES.map((s) => <th key={s} className={`px-3 pt-2 ${COL[s].head}`}>{s} {OTM_NAMES[2]} {of(s)?.leg.strike ?? ""}</th>)}</tr>
+          <tr><th className="px-3 pt-2 text-left font-semibold text-slate-200">SPY ile birlikte</th><th className="px-3 pt-2">SPY</th>{views.map((v) => <th key={v.p.occ} className={`px-3 pt-2 ${COL[v.p.side].head}`}>{v.p.side} {nameOf(v.p)}</th>)}</tr>
         </thead>
         <tbody>{spans.map((x) => (
           <tr key={x.name} className="border-t border-[#151c28]">
             <th className="px-3 py-1 text-left font-sans font-normal text-slate-400">{x.name}</th>
             <td className={`px-3 ${x.spy == null || Math.abs(x.spy) < 0.01 ? "text-slate-300" : x.spy > 0 ? "text-[#4ade80]" : "text-[#f87171]"}`}>{x.spy == null ? "—" : `${x.spy >= 0 ? "+" : "−"}${Math.abs(x.spy).toFixed(2)}$`}</td>
-            {SIDES.map((s) => { const r = of(s)?.r, v = r ? x.leg(r) : null; return <td key={s} className={`px-3 ${tone(v)} ${v != null && v >= 0.2 ? "font-bold" : ""}`}>{pct(v)}</td>; })}
+            {views.map((w) => { const v = x.leg(w.r); return <td key={w.p.occ} className={`px-3 ${tone(v)} ${v != null && v >= 0.2 ? "font-bold" : ""}`}>{pct(v)}</td>; })}
           </tr>))}</tbody>
       </table>
     </section>
   );
 }
 
-/** Bugün OTM2 olmuş bütün kontratlar: ilk OTM2 olduğu andan bu yana (canlı ve arşiv aynı) */
-export function TrackTable({ rows, now, closed = false }: { rows: TrackRow[]; /** şu an OTM2 olanlar */ now?: string[]; closed?: boolean }) {
-  if (!rows.length) return null;
-  const P = ({ v, b }: { v: number | null; b?: boolean }) => <td className={`px-2.5 ${tone(v)} ${b ? "font-bold" : ""}`}>{pct(v)}</td>;
+/** Günün önerilen kontratları: önerildiği andan bu yana (canlı ve arşiv aynı) */
+export function PickTable({ views, closed = false }: { views: View[]; closed?: boolean }) {
+  const td = "whitespace-nowrap px-2.5";
   return (
-    <section aria-label="Bugünkü OTM2 kontratları" className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019]">
-      <h2 className="px-3 pt-2 text-[14px] font-semibold text-slate-100">Günün OTM2 kontratları <span className="text-[12.5px] font-normal text-slate-400">sabahtan beri OTM2 olan her kontrat, OTM2 olduğu andan {closed ? "kapanışa" : "şu ana"}</span></h2>
-      <table className="w-full min-w-[860px] text-right font-mono text-[12.5px]">
-        <thead className="font-sans text-slate-400"><tr>{["Kontrat", "OTM2 olduğu saat", "O anki prim", closed ? "Kapanış" : "Şimdi", "Değişim", "Zirve", "Zirvede", ...(closed ? [] : SPANS.map((n) => `${n} dk`)), "Seans başı"].map((h) => <th key={h} className={`px-2.5 py-1 font-normal ${h === "Kontrat" ? "text-left" : ""}`}>{h}</th>)}</tr></thead>
-        <tbody>{SIDES.flatMap((side) => rows.filter((r) => r.side === side)).map((r) => {
-          const n = `${r.strike}${r.side === "CALL" ? "C" : "P"}`, on = now?.includes(n);
+    <section aria-label="Günün önerilen kontratları" className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019]">
+      <h2 className="px-3 pt-2 text-[14px] font-semibold text-slate-100">Günün önerilen kontratları</h2>
+      <table className="w-full min-w-[820px] text-right font-mono text-[12.5px]">
+        <thead className="font-sans text-slate-400"><tr>{["Kontrat", "Öneri", "Alış", "Adet × fiyat", "Satılan", "Şef sonucu", closed ? "Kapanış" : "Şimdi", "Alıştan bu yana", "Alış sonrası zirve", "Zirvede"].map((h) => <th key={h} className={`px-2.5 py-1 font-normal ${h === "Kontrat" ? "text-left" : ""}`}>{h}</th>)}</tr></thead>
+        <tbody>{views.flatMap((v) => (v.p.trades.length ? v.p.trades : [null]).map((f) => ({ v, f }))).sort((a, b) => (a.f?.trigAt ?? a.v.p.at) - (b.f?.trigAt ?? b.v.p.at)).map(({ v, f }) => {
+          const buy = f?.buy ?? null, cur = (closed ? null : v.r.mid) ?? v.bars.at(-1)?.close ?? null, top = buy ? peakBar(v.bars.filter((b) => b.time >= buy.t)) : null, ch = buy && cur != null ? cur / buy.prem - 1 : null, up = buy && top ? top.high / buy.prem - 1 : null;
           return (
-            <tr key={n} className={`border-t border-[#151c28] ${on ? "bg-sky-500/10" : ""}`}>
-              <th className={`whitespace-nowrap px-2.5 py-1 text-left ${COL[r.side].head}`}>{r.side} {n}{on && <span className="ml-1.5 font-sans font-normal text-sky-300">şu an OTM2</span>}</th>
-              <td className="px-2.5 text-slate-300">{nyClock(r.at)}</td><td className="px-2.5 text-slate-300">{usd(r.first)}</td><td className="px-2.5 font-bold text-slate-100">{usd(r.now)}</td><P v={r.ch} b />
-              <td className="whitespace-nowrap px-2.5 text-fuchsia-300">{usd(r.hi)}{r.hiAt != null && <span className="ml-1 text-slate-500">{nyClock(r.hiAt)}</span>}</td><P v={r.hi != null && r.first ? r.hi / r.first - 1 : null} />
-              {!closed && r.spans.map((v, i) => <P key={i} v={v} />)}<P v={r.open} />
+            <tr key={f?.id ?? v.p.occ} className="border-t border-[#151c28]">
+              <th className={`whitespace-nowrap px-2.5 py-1 text-left ${COL[v.p.side].head}`}>{v.p.side} {nameOf(v.p)}</th>
+              <td className={`${td} text-slate-300`}>{nyClock(f?.trigAt ?? v.p.at)}</td>
+              <td className={`${td} text-slate-300`}>{buy ? nyClock(buy.t, true) : "—"}</td>
+              <td className={`${td} font-bold text-sky-300`}>{buy ? `${buy.n} × ${usd(buy.prem)}` : f?.pass ? "alınmadı" : `öneri ${v.p.qty}`}</td>
+              <td className={`${td} text-slate-300`}>{f && buy ? `${buy.n - heldOf(f)}/${buy.n}` : "—"}</td>
+              <td className={`${td} font-bold ${tone(f?.out?.pct)}`}>{f?.out ? pct(f.out.pct) : buy ? "açık" : "—"}</td>
+              <td className={`${td} font-bold text-slate-100`}>{usd(cur)}</td><td className={`${td} ${tone(ch)}`}>{pct(ch)}</td>
+              <td className={`${td} text-fuchsia-300`}>{usd(top?.high)}{top && <span className="ml-1 text-slate-500">{nyClock(top.time)}</span>}</td><td className={`${td} ${tone(up)}`}>{pct(up)}</td>
             </tr>);
         })}</tbody>
       </table>
     </section>
   );
 }
-function useTrack(): TrackRow[] {
-  const [rows, setRows] = useState<TrackRow[]>([]);
-  useEffect(() => {
-    let off = false;
-    const load = () => { if (document.visibilityState === "visible") void fetch("/api/admin/spyopsiyon?track=1", { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (!off && j.ok) setRows(j.rows); }).catch(() => { /* sonraki okumada */ }); };
-    load();
-    const id = setInterval(load, 15_000);
-    return () => { off = true; clearInterval(id); };
-  }, []);
-  return rows;
+/** arşivde BOGA Şef bölümü: günün sonucu ve bütün adımlar */
+export function DaySteps({ items }: { items: Follow[] }) {
+  const g = items.map((f) => gainOf(f, null)), sum = g.reduce<number>((a, x) => a + (x ?? 0), 0);
+  return (
+    <section aria-label="BOGA Şef günün adımları" className="mb-2 rounded-lg border border-[#1c2635] bg-[#0a0e17] px-3 py-2 text-[12.5px] text-slate-300">
+      <h2 className="text-[15px] font-bold text-slate-100">BOGA Şef {items.some((f) => f.buy) && <span className="ml-1 text-[12.5px] font-normal">Gün sonucu: <b className={sum >= 0 ? "text-emerald-300" : "text-rose-300"}>{sum >= 0 ? "+" : "−"}${Math.abs(Math.round(sum))}</b></span>}</h2>
+      {!items.length ? <p>Bu gün öneri yok.</p> : (
+        <ul className="mt-1 max-h-64 overflow-y-auto">{items.flatMap((f) => f.events.map((e, i) => (
+          <li key={`${f.id}${i}`} className="flex gap-2 border-t border-[#151c28] py-1"><span className="font-mono text-slate-400">{nyClock(e.t, true)}</span><b className="whitespace-nowrap">{nameOf(f)} {e.step}</b><span>{e.text}</span></li>)))}</ul>)}
+    </section>
+  );
 }
 
 /** işlem kayıtlarından grafik işaretleri (canlı ve arşiv aynı) */
 export const chartMarks = (follow: Follow[]): ChartMark[] => follow.flatMap((f) => [{ t: f.trigAt - 1, kind: "entry" as const, side: f.side, text: `${f.side} ${f.strike}` }, ...(f.out ? [{ t: f.out.t, kind: "exit" as const, side: f.side, text: "ÇIKIŞ" }] : [])]);
-/** Şef'in alış ve satış anları OTM2 grafiğinde (Şef ATM kontratla çalışır; burada aynı dakikalar gösterilir) */
-export function sideMarks(follow: Follow[]): Record<OptSide, OptMark[]> {
-  const m: Record<OptSide, OptMark[]> = { CALL: [], PUT: [] };
-  for (const f of follow) if (f.buy) {
-    const sells = f.sells?.length ? f.sells : f.out ? [f.out] : [], min = (t: number) => Math.floor(t / 60);
-    m[f.side].push({ t: f.buy.t, buy: true, text: "Şef aldı" });
-    // aynı dakikadaki satışlar tek işaret
-    sells.forEach((x, i) => { if (i === sells.length - 1 || min(sells[i + 1].t) !== min(x.t)) m[f.side].push({ t: x.t, buy: false, text: i === sells.length - 1 && f.out ? "Şef çıktı" : "Şef bir kısmını sattı" }); });
-  }
-  return m;
+/** alış ve satışlar prim grafiğinde: alışın yanında adet × fiyat yazar, satışın bilgisi fareyle gezince çıkar */
+export function fillMarks(trades: Follow[]): OptMark[] {
+  const m = new Map<string, { t: number; buy: boolean; n: number; cost: number }>();
+  // aynı dakikadaki alışlar (ya da satışlar) tek işaret
+  for (const x of trades.flatMap(fillsOf)) { const k = `${Math.floor(x.t / 60)}${x.buy}`, o = m.get(k); if (o) { o.n += x.n; o.cost += x.n * x.px; } else m.set(k, { t: x.t, buy: x.buy, n: x.n, cost: x.n * x.px }); }
+  return [...m.values()].map((x) => { const q = `${x.n} × ${usd(x.cost / x.n)}`; return { t: x.t, buy: x.buy, text: `${x.buy ? "ALIŞ" : "SATIŞ"} ${q}`, ...(x.buy ? { label: q } : {}) }; });
 }
 /** son günün zirvesi işaretlere eklenir */
 export function peakMarks(marks: OptMark[], bars: Bar[]): OptMark[] {
@@ -205,12 +224,12 @@ export function peakMarks(marks: OptMark[], bars: Bar[]): OptMark[] {
 }
 
 /** SPY Engine'in bugünkü işlemleri ve uyarıları (yalnız grafik işaretleri için) */
-type EngineDay = Pick<EngineMarkInput, "alerts" | "trades" | "log" | "tps"> & { date: string };
-function useEngineDay(): EngineDay {
-  const [d, setD] = useState<EngineDay>({ date: "", alerts: [], trades: [], log: [], tps: [] });
+type EngineLive = Omit<EngineDay, "turns">;
+function useEngineDay(): EngineLive {
+  const [d, setD] = useState<EngineLive>({ date: "", alerts: [], trades: [], log: [], tps: [] });
   useEffect(() => {
     let off = false;
-    const get = (u: string, f: (j: Record<string, never>) => Partial<EngineDay>) => () => void fetch(u, { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (!off && j.ok) setD((o) => ({ ...o, ...f(j) })); }).catch(() => { /* işaretler sonraki okumada */ });
+    const get = (u: string, f: (j: Record<string, never>) => Partial<EngineLive>) => () => void fetch(u, { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (!off && j.ok) setD((o) => ({ ...o, ...f(j) })); }).catch(() => { /* işaretler sonraki okumada */ });
     const a = get("/api/admin/spyopsiyon?engine=1", (j) => ({ date: j.date, alerts: j.alerts, trades: j.trades }));
     const b = get("/api/admin/spyengine/v2/tracker?symbol=SPY", (j) => ({ log: j.alertLog ?? [] }));
     const c = get("/api/admin/engine/SPY/optarchive?days=1", (j) => ({ tps: (j.days as { recs: EngineMarkInput["tps"] }[]).flatMap((x) => x.recs) }));
@@ -221,7 +240,7 @@ function useEngineDay(): EngineDay {
   return d;
 }
 export const ChartLegend = () => <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-500"><span>▲ CALL / ▼ PUT: SPY Engine girişi</span><span>■ çıkış</span><span>Küçük oklar: mum formasyonu</span></div>;
-export const PremNote = () => <p className="mt-2 px-1 text-[12.5px] text-slate-500"><span className="text-[#facc15]">VWAP</span> · <span className="text-[#38bdf8]">EMA8</span> · <span className="text-[#f472b6]">EMA20</span> primin kendi çizgileridir. <span className="text-fuchsia-300">ZİRVE</span> günün en yüksek primi. Mavi ▲ Şef&apos;in alışı, turuncu ▼ satışıdır (Şef ATM kontratla çalışır). Bir grafikte gezdiğin dakika ve yakınlaştırma iki prim grafiğinde birden görünür.</p>;
+export const PremNote = () => <p className="mt-2 px-1 text-[12.5px] text-slate-500">Mavi ▲ Şef&apos;in alışı (adet × fiyat), turuncu ▼ satışıdır; satışın adedi ve fiyatı üstüne gelince görünür. <span className="text-fuchsia-300">ZİRVE</span> günün en yüksek primi. <span className="text-[#facc15]">VWAP</span> · <span className="text-[#38bdf8]">EMA8</span> · <span className="text-[#f472b6]">EMA20</span> primin kendi çizgileridir. Bir grafikte gezdiğin dakika ve yakınlaştırma hepsinde birden görünür.</p>;
 const trDate = (d: string) => d.split("-").reverse().join(".");
 
 export default function SpyOptPage() {
@@ -266,41 +285,39 @@ export function Shell({ pick, right, children }: { pick: ReactNode; right: React
 
 function SpyOptLive({ pick }: { pick: ReactNode }) {
   const s = useSpyLive();
-  const [pin, setPin] = useState<number | null>(null);
-  const { b, bars, err } = useBoard(s.price, pin);
-  const [chef, setChef] = useState<FollowView | null>(null), follow = useMemo(() => chef?.items ?? [], [chef]), eng = useEngineDay(), rows = useTrack();
+  const [chef, setChef] = useState<FollowView | null>(null), follow = useMemo(() => chef?.items ?? [], [chef]), eng = useEngineDay(), chefDay = chef?.date ?? "";
+  const w = chef?.live ? chef.warn : null, picks = useMemo(() => picksOf(follow, w), [follow, w]);
+  const { b, bars, err } = useBoard(picks.map((p) => p.occ).join(","));
   const [sync] = useState(createSync);
   const lastT = s.m1.at(-1)?.time ?? 0, live = !!s.data?.session.isLive && s.data.session.phase === "RTH";
 
   const views = useMemo<View[]>(() => {
     if (!b) return [];
     const t = Math.max(0, ...Object.values(bars).map((x) => x.at(-1)?.[0] ?? 0)), at = live ? b.now : t;
-    return b.legs.map((leg) => { const x = toBars(bars[leg.occ] ?? []); return { leg, bars: x, r: readLeg(leg, x, b.spot, b.expiry, at) }; });
-  }, [b, bars, live]);
+    return picks.flatMap((p) => { const leg = b.legs.find((l) => l.occ === p.occ); return leg ? [viewOf(p, leg, bars[p.occ] ?? [], b.spot, at, chefDay)] : []; });
+  }, [b, bars, live, picks, chefDay]);
   // SPY Engine ile aynı işaretler: erken uyarı, giriş, çıkış, +%20, dönüş uyarısı
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const turns = useMemo<TurnWarn[]>(() => liveTurnWarns(s.m1, s.date), [lastT, s.date, s.m1.length]);
-  const w = chef?.live ? chef.warn : null, [seen, setSeen] = useState<(EngineMarkInput["seen"][number] & { key: string })[]>([]);
+  const [seen, setSeen] = useState<(EngineMarkInput["seen"][number] & { key: string })[]>([]);
   if (w && s.now && !seen.some((x) => x.key === `${w.bar}${w.side}`)) setSeen([...seen, { key: `${w.bar}${w.side}`, t: s.now, side: w.side, text: w.text }].slice(-80));
   const barClock = Math.floor((Math.min(s.now || lastT, lastT + 60) - 60) / 300);
   const marks = useMemo(() => engineMarks({ date: s.date, seen, log: eng.log, alerts: eng.date === s.date ? eng.alerts : [], now: null, trades: eng.date === s.date ? eng.trades : [], tps: eng.tps, turns, barClock }), [s.date, seen, eng, turns, barClock]);
-  const legMarks = useMemo(() => sideMarks(follow), [follow]);
   const turnLast = turns.at(-1), turnNow = live && turnLast && s.now - turnLast.t < 300 && !openOn(follow, turnLast.side) ? turnLast : null;
 
   // erken uyarı → limit fiyatları uyarı anında sabitlenir
-  const alarmOf = (side: OptSide): Alarm | null => {
+  const alarmOf = (p: Pick1): Alarm | null => {
     if (!live || !chef?.live) return null;
-    if (w?.side === side) return { key: `m${w.bar}`, t: s.now, text: `SPY Engine: 5m mum ${nyClock(w.bar + 300)}'de kapanınca tetik kesinleşir · öneri ${w.qty} kontrat` };
-    const f = follow.filter((x) => x.side === side).at(-1);
-    if (f && !f.pass && !f.out && s.now - f.trigAt < 180) return { key: `m${f.trigAt - 300}`, t: f.trigAt, fired: true, text: `SPY Engine tetik verdi (${nyClock(f.trigAt)}) · öneri ${f.qty} kontrat` };
-    return turnNow?.side === side ? { key: `t${turnNow.t}`, t: turnNow.t, text: `${turnNow.text} · tetik değil, yalnız uyarı` } : null;
+    if (w?.occ === p.occ) return { key: `m${w.bar}`, t: s.now, text: `SPY Engine: 5m mum ${nyClock(w.bar + 300)}'de kapanınca tetik kesinleşir · öneri ${w.qty} kontrat` };
+    const f = p.trades.at(-1);
+    return f && !f.pass && !f.out && s.now - f.trigAt < 180 ? { key: `m${f.trigAt - 300}`, t: f.trigAt, fired: true, text: `SPY Engine tetik verdi (${nyClock(f.trigAt)}) · öneri ${f.qty} kontrat` } : null;
   };
   const minute = Math.floor((live ? s.now : lastT + 60) / 60) * 60;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const pull = useMemo(() => readPull(s.m1, minute), [minute, s.m1.length]);
   const [held, setHeld] = useState<Record<string, HeldLimit>>({});
   const cards = views.map((v) => {
-    const alarm = alarmOf(v.leg.side), limit = live && b ? readLimit(pull, v.leg.side, v.leg.strike, b.expiry, s.price ?? b.spot, v.leg.q?.ask, b.now) : null, key = alarm ? `${alarm.key}|${v.leg.occ}` : "";
+    const alarm = alarmOf(v.p), limit = alarm && b ? readLimit(pull, v.p.side, v.p.strike, v.p.expiry, s.price ?? b.spot, v.leg.q?.ask, b.now) : null, key = alarm ? `${alarm.key}|${v.leg.occ}` : "";
     return { v, alarm, limit, key };
   });
   const fresh = cards.find((x) => x.alarm && x.limit && !held[x.key]);
@@ -323,16 +340,13 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
       </div>
       <LiveCharts symbol="SPY" m1={s.m1} m5={s.m5} date={s.date} marks={marks} nowSec={s.now || lastT} height={270} />
 
-      <div className="mb-2 mt-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[15px] font-semibold text-slate-100">OTM2 kontratlar{b && <span className="ml-2 text-[12.5px] font-normal text-slate-400">vade {b.expiry.split("-").reverse().join(".")}{b.dte0 ? " (bugün)" : " (sıradaki seans)"} · ATM {b.atm}</span>}</h2>
-        {b && <button type="button" aria-pressed={pin != null} onClick={() => setPin(pin == null ? b.atm : null)} title="Açık: SPY hareket etse de aynı iki kontrat izlenir (elinde kontrat varken)" className={`rounded border px-2.5 py-1 text-[12.5px] font-semibold ${pin != null ? "border-sky-500/60 bg-sky-500/15 text-sky-200" : "border-[#2a3648] text-slate-300 hover:bg-white/5"}`}>{pin != null ? `Kontratlar sabit · bırak` : "Kontratları sabitle"}</button>}
-      </div>
-      {!b ? <p className="py-10 text-center text-[13px] text-slate-500">Primler yükleniyor…</p> : <>
-        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-          {cards.map((x) => <LegCard key={x.v.leg.side} v={x.v} sync={sync} marks={legMarks[x.v.leg.side]} alarm={x.alarm} held={held[x.key] ?? null} limit={x.limit} />)}
+      <h2 className="mb-2 mt-3 text-[15px] font-semibold text-slate-100">SPY Engine&apos;in bugün önerdiği kontratlar</h2>
+      {!picks.length ? <p className="rounded-md border border-[#1c2635] py-8 text-center text-[13px] text-slate-400">{chef ? "Bugün henüz öneri yok. SPY Engine kontrat önerince burada görünür." : "Yükleniyor…"}</p> : !b ? <p className="py-10 text-center text-[13px] text-slate-500">Primler yükleniyor…</p> : <>
+        <PickTable views={views} />
+        <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
+          {cards.map((x) => <PickCard key={x.v.p.occ} v={x.v} sync={sync} alarm={x.alarm} held={held[x.key] ?? null} limit={x.limit} />)}
         </div>
         <div className="mt-2"><Relation views={views} m1={s.m1} now={live ? b.now : lastT} /></div>
-        <div className="mt-2"><TrackTable rows={rows} now={b.legs.map((l) => `${l.strike}${l.side === "CALL" ? "C" : "P"}`)} /></div>
         <PremNote />
       </>}
     </Shell>

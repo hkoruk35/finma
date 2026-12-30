@@ -5,7 +5,7 @@
  */
 import { isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { occSymbol } from "../spyengine/tradier";
-import { expiryAt, nextAtm, otm2Seen, SIDES, strikeOf, trackRow, type OptBar, type OptBoard, type OptLeg, type OptQuote, type TrackRow } from "./calc";
+import { expiryAt, nextAtm, SIDES, strikeOf, type OptBar, type OptBoard, type OptLeg, type OptQuote } from "./calc";
 
 const HOST = "https://api.tradier.com";
 /** bu sayfanın dakikada en çok isteği · kota bu kadar kalınca yavaşla / dur */
@@ -110,14 +110,17 @@ export async function board(want: number | null, have: Set<string>, since: numbe
   return { now, expiry, dte0: expiry === nyParts(now).ymd, atm, spot: M.spot, legs: out, quoteAt: Math.floor((q?.at ?? 0) / 1000), note: M.err ?? (open && paused ? "Veri kotası azaldı; primler birkaç saniye gecikebilir" : null) };
 }
 
-/** Bugün OTM2 olmuş bütün kontratlar. Fiyatlar tek istekte; 1m mumlar kontrat başına 2 dakikada bir (kota). Seans dışında null */
-export async function track(): Promise<{ now: number; rows: TrackRow[] } | null> {
-  const now = sec(), p = nyParts(now);
-  if (!isOpen(now)) return null;
-  const from = nyDateTimeToEpoch(p.ymd, 570), end = nyDateTimeToEpoch(p.ymd, rthCloseMinOf(p.ymd)), today = (b: OptBar[]) => b.filter((x) => x[0] >= from && x[0] < end);
-  const seen = otm2Seen(today(await bars("SPY", now, true)));
-  if (!seen.length) return { now, rows: [] };
-  const occs = seen.map((x) => occSymbol("SPY", p.ymd, x.side, x.strike)), at = Math.min(now, end);
-  const [q, all] = await Promise.all([quotes(occs, true), Promise.all(occs.map((o) => bars(o, now, true, true)))]);
-  return { now, rows: seen.map((x, i) => { const y = q?.v[occs[i]], mid = y?.bid != null && y.ask != null && y.bid > 0 && y.ask >= y.bid ? (y.bid + y.ask) / 2 : null; return trackRow(x, today(all[i]), mid ?? y?.last ?? null, at); }) };
+export const OCC = /^SPY(\d{6})([CP])(\d{8})$/;
+/** SPY Opsiyon sayfası: yalnız SPY Engine'in bugün önerdiği kontratlar. have / since: board ile aynı */
+export async function picksBoard(occs: string[], have: Set<string>, since: number): Promise<OptBoard> {
+  const now = sec(), open = isOpen(now), calm = occs.length > 4;
+  const [q, all] = await Promise.all([quotes(["SPY", ...occs], open), Promise.all(occs.map((o) => bars(o, now, open, calm)))]);
+  M.spot = q?.v.SPY?.last ?? M.spot;
+  if (M.spot == null) throw new Error(M.err ?? "SPY fiyatı okunamadı");
+  const legs: OptLeg[] = occs.map((occ, i) => {
+    const m = OCC.exec(occ) as RegExpExecArray, delta = since > 0 && have.has(occ);
+    return { occ, side: m[2] === "C" ? "CALL" : "PUT", otm: 0, strike: Number(m[3]) / 1000, q: q?.v[occ] ?? null, bars: delta ? all[i].filter((b) => b[0] >= since) : all[i], delta };
+  });
+  const paused = Date.now() < M.pausedUntil || M.sent.length >= MAX_PER_MIN, expiry = expiryAt(now);
+  return { now, expiry, dte0: expiry === nyParts(now).ymd, atm: Math.round(M.spot), spot: M.spot, legs, quoteAt: Math.floor((q?.at ?? 0) / 1000), note: M.err ?? (open && paused ? "Veri kotası azaldı; primler birkaç saniye gecikebilir" : null) };
 }

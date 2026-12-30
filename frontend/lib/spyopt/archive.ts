@@ -1,5 +1,6 @@
 /**
  * SPY OPSİYON günlük arşivi (sunucu; 2026-12-28, kullanıcı talebi). Supabase `shared_store`: `spyopsiyon_day:{tarih}` → DayDoc.
+ * v2 (2026-12-30): sayfanın tamamı saklanır — BOGA Şef'in önerileri, alış/satışları (saat, adet, fiyat), adımları ve SPY Engine işaretleri.
  * Her seansın SPY 1m mumları ve o gün ATM / OTM1 / OTM2 olabilmiş TÜM kontratların (gün dibi − 2 … gün tepesi + 2) gerçek 1m primleri.
  * Süresi dolan kontratın verisi Tradier'dan ertesi gün silinir → kayıt opsiyon kapanışından hemen sonra (kapanış + 16 dk) alınır,
  * tamamlanana kadar 5 dakikada bir yeniden denenir. Tam kaydedilen gün bir daha değişmez, eski günler silinmez.
@@ -7,7 +8,9 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { occSymbol } from "../spyengine/tradier";
-import type { DayDoc, DayLeg, OptBar } from "./calc";
+import { followView } from "../spyengine/followStore";
+import { picksOf, type DayDoc, type DayLeg, type OptBar } from "./calc";
+import { engineDay } from "./engineDay";
 import { dayBars } from "./feed";
 
 const PRE = "spyopsiyon_day:", sec = () => Math.floor(Date.now() / 1000);
@@ -54,8 +57,17 @@ export async function collectDay(date: string, gap = 1700): Promise<DayDoc | nul
     }
     if (bars.length) legs.push({ occ, side, strike, bars });
   }
+  // önerilen ama aralık dışında kalan (ya da vadesi başka gün olan) kontratlar
+  const { items } = await followView(date);
+  for (const p of picksOf(items)) if (!legs.some((l) => l.occ === p.occ)) {
+    await wait(gap);
+    const b = await dayBars(p.occ, date);
+    if (!b) missing++; else if (b.length) legs.push({ occ: p.occ, side: p.side, strike: p.strike, bars: b });
+  }
   if (missing || !legs.length) return null;
-  return { v: 1, date, spy, legs, savedAt: sec() };
+  // işaretler okunamazsa bir saat yeniden denenir; sonra primler kaybolmasın diye işaretsiz kaydedilir
+  const engine = await engineDay(date).catch((e) => { if (sec() < close + 76 * 60) throw e; console.error(`[spyopsiyon] işaretler okunamadı: ${e instanceof Error ? e.message : String(e)}`); return undefined; });
+  return { v: 2, date, spy, legs, savedAt: sec(), follow: items, engine };
 }
 
 const state = globalThis as typeof globalThis & { __spyOptArchive?: NodeJS.Timeout };
@@ -66,7 +78,7 @@ async function tick(): Promise<void> {
   if (running || done === p.ymd || !isTradingDay(p.ymd) || p.minutes < rthCloseMinOf(p.ymd) + 16) return;
   running = true;
   try {
-    if (!(await readDay(p.ymd))) {
+    if (((await readDay(p.ymd))?.v ?? 0) < 2) {
       const doc = await collectDay(p.ymd);
       if (!doc) { console.log(`[spyopsiyon] ${p.ymd} arşivi eksik, yeniden denenecek`); return; }
       const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + p.ymd, value: doc }, { onConflict: "key" });

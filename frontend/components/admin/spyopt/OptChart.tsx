@@ -13,7 +13,7 @@ import { nyClock, nyParts, type Bar } from "@/lib/spyengine/core";
 import { BTN, OVERLAY, useFull } from "@/components/admin/spyengine/useFull";
 import { premLines } from "@/lib/spyopt/calc";
 
-export interface OptMark { t: number; buy: boolean; text: string; /** günün zirvesi */ peak?: boolean }
+export interface OptMark { t: number; buy: boolean; text: string; /** grafikte işaretin yanında yazar (alışta adet × fiyat) */ label?: string; /** günün zirvesi */ peak?: boolean }
 interface Peer { chart: IChartApi; candle: ISeriesApi<"Candlestick">; px: Map<number, number> }
 /** ortak bağ: grafikler kendini buraya yazar; `lead` = farenin üzerinde olduğu grafik (yalnız o diğerlerini sürükler) */
 export interface Sync { peers: Set<Peer>; lead: () => Peer | null; take: (p: Peer | null) => void }
@@ -88,7 +88,7 @@ export default function OptChart({ bars, sync, marks, viewKey, height = 230, spa
     a.vol.setData(bars.map((b) => ({ time: T(b.time), value: b.volume || 0, color: b.close >= b.open ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)" })));
     const L = premLines(bars), pts = (s: (number | null)[]) => bars.flatMap((b, i) => (s[i] == null ? [] : [{ time: T(b.time), value: s[i] as number }]));
     a.vwap.setData(pts(L.vwap)); a.e8.setData(pts(L.e8)); a.e20.setData(pts(L.e20));
-    a.mk.setMarkers(marks.map((m) => ({ ...m, t: Math.floor(m.t / 60) * 60 })).filter((m) => a.px.has(m.t)).sort((x, y) => x.t - y.t).map((m): SeriesMarker<Time> => ({ time: T(m.t), position: m.buy ? "belowBar" : "aboveBar", shape: m.peak ? "circle" : m.buy ? "arrowUp" : "arrowDown", color: m.peak ? "#e879f9" : m.buy ? "#38bdf8" : "#f59e0b", ...(m.peak ? { text: m.text } : {}) })));
+    a.mk.setMarkers(marks.map((m) => ({ ...m, t: Math.floor(m.t / 60) * 60 })).filter((m) => a.px.has(m.t)).sort((x, y) => x.t - y.t).map((m): SeriesMarker<Time> => ({ time: T(m.t), position: m.buy ? "belowBar" : "aboveBar", shape: m.peak ? "circle" : m.buy ? "arrowUp" : "arrowDown", color: m.peak ? "#e879f9" : m.buy ? "#38bdf8" : "#f59e0b", ...(m.peak ? { text: m.text } : m.label ? { text: m.label } : {}) })));
     tips.current = marks.reduce((x, m) => { const t = Math.floor(m.t / 60) * 60; return x.set(t, [...(x.get(t) ?? []), m.text]); }, new Map<number, string[]>());
     if (bars.length && fitted.current !== viewKey) {
       const last = bars[bars.length - 1].time;

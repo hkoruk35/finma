@@ -1,5 +1,7 @@
 /** SPY OPSİYON sayfası: OTM2 CALL ve PUT primlerinin hesapları (saf; istemci + sunucu). Karar üretmez, emir vermez. */
 import { ema, isRthBar, nextTradingDay, nyDateTimeToEpoch, nyParts, isTradingDay, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
+import type { EngineMarkInput } from "../spyengine/engineMarks";
+import { NOON_STOP, type Follow } from "../spyengine/follow";
 import { bs, impliedVol, yearsToExpiry, type OptSide } from "../spyengine/optionPick";
 
 /** [zaman, açılış, tepe, dip, kapanış, hacim] */
@@ -24,15 +26,10 @@ export function expiryAt(now: number): string {
 
 /** Günlük arşiv: seansın SPY 1m mumları ve o gün ATM/OTM1/OTM2 olabilmiş tüm kontratların 1m primleri */
 export interface DayLeg { occ: string; side: OptSide; strike: number; bars: OptBar[] }
-export interface DayDoc { v: 1; date: string; spy: OptBar[]; legs: DayLeg[]; savedAt: number }
-
-/** gün içinde ATM olan strike'lar ve kaçar dakika kaldıkları (sayfadaki geçiş kuralıyla) */
-export function atmMinutes(spy: OptBar[]): { atm: number; min: number }[] {
-  const m = new Map<number, number>();
-  let a: number | null = null;
-  for (const b of spy) { a = nextAtm(a, b[4]); m.set(a, (m.get(a) ?? 0) + 1); }
-  return [...m].map(([atm, min]) => ({ atm, min })).sort((x, y) => x.atm - y.atm);
-}
+/** SPY Engine'in o günkü işlem, uyarı ve +%20 kayıtları: grafik işaretlerinin girdisi (engineMarks.ts) */
+export type EngineDay = Pick<EngineMarkInput, "alerts" | "trades" | "log" | "tps" | "turns"> & { date: string };
+/** v2 (2026-12-30): sayfanın tamamı — BOGA Şef'in önerileri, alış/satışları, adımları ve SPY Engine işaretleri de kayıtta durur */
+export interface DayDoc { v: 1 | 2; date: string; spy: OptBar[]; legs: DayLeg[]; savedAt: number; follow?: Follow[]; engine?: EngineDay }
 
 export const toBars = (b: OptBar[]): Bar[] => b.map(([time, open, high, low, close, volume]) => ({ time, open, high, low, close, volume }));
 
@@ -90,25 +87,25 @@ export function premLines(bars: Bar[]) {
   return { vwap: sessionVwap(bars) as (number | null)[], e8: ema(c, 8), e20: ema(c, 20) };
 }
 
-/** Günün OTM2 takibi: sayfanın gün boyu OTM2 olarak gösterdiği her kontrat ve o andan bu yana değişimi (2026-12-30, kullanıcı talebi) */
-export interface TrackRow {
-  side: OptSide; strike: number; /** ilk kez OTM2 olduğu an (sn) ve o anki primi */ at: number; first: number | null;
-  now: number | null; /** ilk primden bu yana */ ch: number | null; spans: (number | null)[]; open: number | null;
-  /** OTM2 olduktan sonraki en yüksek prim */ hi: number | null; hiAt: number | null;
+/** Bugün SPY Engine'in önerdiği kontrat (2026-12-30, kullanıcı kararı: sayfa yalnız önerilenleri izler; önerilmeyen yön hiç görünmez) */
+export interface Pick1 { occ: string; side: OptSide; strike: number; expiry: string; /** ilk öneri anı */ at: number; /** önerilen adet */ qty: number; trades: Follow[] }
+/** en yeni öneri başta; warn: henüz tetik vermemiş erken uyarı. Aynı yönde açık işlem ya da 12:00 kuralı yüzünden hiç önerilmeyenler sayılmaz */
+export function picksOf(items: readonly Follow[], warn?: { occ: string; side: OptSide; strike: number; expiry: string; bar: number; qty: number } | null): Pick1[] {
+  const m = new Map<string, Pick1>();
+  for (const f of items) {
+    if (f.pass?.open || f.pass?.why === NOON_STOP.why) continue;
+    const p = m.get(f.occ);
+    if (p) { p.trades.push(f); p.qty = f.qty; } else m.set(f.occ, { occ: f.occ, side: f.side, strike: f.strike, expiry: f.expiry, at: f.trigAt, qty: f.qty, trades: [f] });
+  }
+  if (warn && !m.has(warn.occ)) m.set(warn.occ, { occ: warn.occ, side: warn.side, strike: warn.strike, expiry: warn.expiry, at: warn.bar + 300, qty: warn.qty, trades: [] });
+  const last = (p: Pick1) => p.trades.at(-1)?.trigAt ?? p.at;
+  return [...m.values()].sort((a, b) => last(b) - last(a));
 }
-/** SPY'ın 1m mumlarından: sayfadaki geçiş kuralıyla (nextAtm) hangi strike ne zaman OTM2 oldu */
-export function otm2Seen(spy: OptBar[]): { side: OptSide; strike: number; at: number }[] {
-  const out: { side: OptSide; strike: number; at: number }[] = [];
-  let a: number | null = null;
-  const add = (px: number, at: number) => { a = nextAtm(a, px); for (const side of SIDES) { const strike = strikeOf(side, a, 2); if (!out.some((x) => x.side === side && x.strike === strike)) out.push({ side, strike, at }); } };
-  if (spy.length) add(spy[0][1], spy[0][0]);
-  for (const b of spy) add(b[4], b[0] + 60);
-  return out;
-}
-/** bars: o günün 1m primleri · last: canlı fiyat (yoksa son mumun kapanışı) */
-export function trackRow(x: { side: OptSide; strike: number; at: number }, bars: OptBar[], last: number | null, now: number): TrackRow {
-  const b = toBars(bars), cur = last ?? b.at(-1)?.close ?? null, before = b.filter((y) => y.time + 60 <= x.at).at(-1), after = b.filter((y) => y.time + 60 > x.at);
-  const first = before && x.at - before.time <= 360 ? before.close : after[0]?.open ?? null, top = peakBar(after), rel = (p: number | null | undefined) => (cur != null && p ? cur / p - 1 : null);
-  const hi = top && (cur == null || top.high >= cur) ? top.high : cur;
-  return { ...x, first, now: cur, ch: rel(first), spans: SPANS.map((n) => rel(closeBefore(b, now, n))), open: rel(b[0]?.open), hi, hiAt: top && hi === top.high ? top.time : hi != null ? now : null };
+export interface FillRow { t: number; buy: boolean; n: number; px: number; /** satışta ortalama alışa göre kazanç */ pct: number | null; why: string }
+/** bir işlemin alış ve satışları, saat sırasıyla */
+export function fillsOf(f: Follow): FillRow[] {
+  if (!f.buy) return [];
+  const r = (f.rungs ?? []).filter((x) => x.at != null && x.px != null), avg = f.buy.prem;
+  return [...(r.length ? r.map((x) => ({ t: x.at as number, n: x.n, px: x.px as number })) : [{ t: f.buy.t, n: f.buy.n, px: avg }]).map((x) => ({ ...x, buy: true, pct: null, why: "" })),
+    ...(f.sells ?? []).map((x) => ({ t: x.t, buy: false, n: x.n, px: x.prem, pct: x.prem / avg - 1, why: x.why }))].sort((a, b) => a.t - b.t);
 }

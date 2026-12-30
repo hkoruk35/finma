@@ -1,9 +1,9 @@
-/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?atm=737&since=<sn>&have=<occ,occ> · ?track=1 (bugün OTM2 olmuş kontratların değişimi) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
+/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?occs=<SPY Engine'in önerdiği kontratlar>&since=<sn>&have=<occ,occ> · ?atm=737 (OTM2 çifti) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { listDays, readDay } from "@/lib/spyopt/archive";
-import { liveTrackSpy } from "@/lib/spyengine/liveTrack";
-import { board, track } from "@/lib/spyopt/feed";
+import { engineNow } from "@/lib/spyopt/engineDay";
+import { board, OCC, picksBoard } from "@/lib/spyopt/feed";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,17 +16,16 @@ export async function GET(req: NextRequest) {
   const date = p.get("date"), H = { headers: { "Cache-Control": "no-store, max-age=0" } };
   try {
     if (p.get("days")) return NextResponse.json({ ok: true, days: await listDays() }, H);
-    if (p.get("track")) return NextResponse.json({ ok: true, ...((await track()) ?? { now: 0, rows: [] }) }, H);
-    if (p.get("engine")) {
-      const { read, date: day } = await liveTrackSpy();
-      return NextResponse.json({ ok: true, date: day,
-        alerts: (read?.alerts ?? []).filter((a) => a.level === "HAZIRLAN").map(({ level, t, side, text }) => ({ level, t, side, text })),
-        trades: (read?.trades ?? []).map(({ entryTime, exitTime, side, tag, entry, exit, exitReason }) => ({ entryTime, exitTime, side, tag, entry, exit, exitReason })) }, H);
-    }
+    if (p.get("engine")) return NextResponse.json({ ok: true, ...(await engineNow()) }, H);
     if (date) {
       const doc = /^\d{4}-\d{2}-\d{2}$/.test(date) ? await readDay(date) : null;
       return doc ? NextResponse.json({ ok: true, doc }, H) : NextResponse.json({ ok: false, error: "Bu günün kaydı yok" }, { status: 404 });
     }
-    return NextResponse.json({ ok: true, ...(await board(atm ? Number(atm) : null, new Set((p.get("have") ?? "").split(",").slice(0, 6)), since)) }, H);
+    const occs = p.get("occs")?.split(",").slice(0, 12), have = new Set((p.get("have") ?? "").split(",").slice(0, 12));
+    if (occs) {
+      if (!occs.every((o) => OCC.test(o))) return NextResponse.json({ ok: false, error: "Geçersiz istek" }, { status: 400 });
+      return NextResponse.json({ ok: true, ...(await picksBoard(occs, have, since)) }, H);
+    }
+    return NextResponse.json({ ok: true, ...(await board(atm ? Number(atm) : null, have, since)) }, H);
   } catch (e) { return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 502 }); }
 }
