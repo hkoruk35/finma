@@ -2,8 +2,9 @@
  * BOGA ŞEF — karar kuralları (saf). v3.98 KULLANICI KURALI (2026-12-29): motorun kaydı, Şef, Boga simülasyonu, Sandbox ve Gerçek Hesap AYNI kuralla yürür.
  *  ALIŞ: motorun tetiği esastır, onay İŞLEMİ ENGELLEMEZ. Dört onaya bakılır (1m mum, 15m yön, VIX, önünde güçlü direnç/destek yok):
  *   en az 2'si uygunsa hemen alınır, değilse en çok 3 dk uygun an beklenir ve her durumda alınır. Hepsi tek seferde alınır.
- *   (Boga simülasyonu v4.05: motor adedi, dört kademede alınır — FOLLOW_CFG.rungs; tek zarar stopu 15m yön dönüşüdür.
- *    v4.06 TREND GÜNÜ, yalnız simülasyon: kâr koruma yok, sabırla beklenir; son kontrat hedefsiz, 15m yön dönene kadar taşınır; satış başlasa da dolmayan alış 2 dk sonunda piyasadan alınır.)
+ *   (Boga simülasyonu v4.05: motor adedi, dört kademede alınır — FOLLOW_CFG.rungs; tek zarar stopu 15m yön dönüşüdür.)
+ *  TREND GÜNÜ (v4.06 simülasyon, v4.07 kullanıcı kararıyla Şef, Sandbox ve Gerçek Hesap da; motor işlemin yönünde trend günü derse): kâr koruma yok, sabırla beklenir;
+ *   son kontrat hedefsiz, 15m yön dönene kadar taşınır; satış başlasa da dolmayan alış kademesi süre sonunda piyasadan alınır. Tek kontratta normal kural sürer.
  *  SATIŞ: 1 kontrat → +%20. Daha çok kontrat → kademeli: +%20, +%30, +%40, +%50 (artan kontrat yakın hedefe).
  *   KÂR KORUMA (kalanın hepsi satılır): +%5'ten başlayan basamaklar (lock), fiyat korunan kazanca inince beklemeden (v4.04) · 15m trend yokken 1m ters kapanış · 20 dk dolunca 15m trend yoksa ·
  *   dirençte/destekte 2 dk kalınca +%5, 5 dk kalınca +%2.
@@ -137,7 +138,7 @@ export interface Follow {
   phase: FollowPhase; low: number | null; lowAt: number | null; dip: boolean; prev: number | null;
   /** prem = ortalama alış · n = alınan kontrat */
   buy: { t: number; prem: number; under: number | null; why: string; n: number } | null;
-  /** kademeli alış (2+ kontrat) */ rungs?: FollowRung[] | null; /** v4.05: bu işlem kademeli alınır (yalnız Boga simülasyonu) */ ladder?: boolean; /** v4.06 trend günü kuralları (yalnız Boga simülasyonu); bir kez açılınca işlem bitene kadar kalır */ trend?: boolean;
+  /** kademeli alış (2+ kontrat) */ rungs?: FollowRung[] | null; /** v4.05: bu işlem kademeli alınır (yalnız Boga simülasyonu) */ ladder?: boolean; /** v4.06 trend günü kuralları; bir kez açılınca işlem bitene kadar kalır */ trend?: boolean;
   /** kısmi ve son satışlar */ sells?: { t: number; prem: number; n: number; why: string }[];
   /** satış hedefleri (ilk satışta kurulur) */ targets?: FollowTarget[] | null;
   hi: number; lo: number;
@@ -151,6 +152,7 @@ export interface Follow {
   /** açık kâr koruma basamakları (FOLLOW_CFG.lock'un ilk sayıları); yok = hepsi, boş = kapalı */ lock?: readonly number[]; /** görülen en iyi kazanç ve anı (kâr koruma için) */ pk?: number; pkAt?: number; /** v4.03: görülen kesin en iyi kazanç · fiyat korunan kazancın altında ilk ne zaman okundu */ top?: number; cutAt?: number | null;
   /** v3.98 emir masalarının izi: aynı alış, bütün kademeler açık. Masanın adedi Şef'inkinden farklı olabilir (hedefleri kendi kâr al emirleri satar);
    *  kâr koruma, süre ve 15m dönüşü satışını masalar buradan okur (deskOut) */ desk?: Follow;
+  /** v4.07: aynı izin trend günü kurallı hâli; 2+ kontratlı masalar buna, tek kontratlılar `desk`e bakar */ run?: Follow;
   /** dipten/tepeden dönüş alımı (T5_REV) */ rev?: boolean;
   /** motorun önerdiği adet */ mq?: number; /** elle alındı */ manual?: boolean;
   /** girişteki deneyim notu (experienceStore.ts): yalnız bilgi */ exp?: { v: "İYİ" | "ZAYIF" | "NÖTR" | "YOK"; text: string } | null;
@@ -167,9 +169,9 @@ export interface FollowTick { /** alış anı okuması */ entry?: EntryRead | nu
 
 
 /** Şef alınca açılan masa izi */
-export const deskOf = (f: Follow): Follow => ({ ...f, qty: FOLLOW_CFG.targets.length, buy: f.buy && { ...f.buy, n: FOLLOW_CFG.targets.length }, sells: [], targets: splitTargets(FOLLOW_CFG.targets.length), events: [], desk: undefined });
-/** masalarda kalanın satılacağı an ve nedeni */
-export const deskOut = (f: Follow) => (f.desk ?? f).out;
+export const deskOf = (f: Follow): Follow => ({ ...f, qty: FOLLOW_CFG.targets.length, buy: f.buy && { ...f.buy, n: FOLLOW_CFG.targets.length }, sells: [], targets: splitTargets(FOLLOW_CFG.targets.length), events: [], desk: undefined, run: undefined, trend: undefined });
+/** masalarda kalanın satılacağı an ve nedeni; many: masada 2+ kontrat var (trend günü kuralı işler) */
+export const deskOut = (f: Follow, many: boolean) => ((many ? f.run : null) ?? f.desk ?? f).out;
 
 /** elde kalan kontrat */
 export const heldOf = (f: Follow) => (f.buy?.n ?? 0) - (f.sells ?? []).reduce((a, s) => a + s.n, 0);
@@ -315,7 +317,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.pk = f.top = f.hi; f.cutAt = null; f.pkAt = f.checkAt = k.t; f.stuck = 0; f.targets = splitTargets(f.qty);
     if (runs(f)) replan(f, f.hi);
     if (rest.length) return ev("AL", k.ask, `${n} kontrat ${usd(k.ask)} · ${why} · kalan ${f.qty - n}: ${rest.map((x) => `${x.n} × ${usd(x.limit)}`).join(", ")}, ${C.rungSec / 60} dk'da dolmayan piyasadan`);
-    return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · ${why} · hedef ${planOf(f).map((x) => `${x.n} × ${usd(k.ask * (1 + x.pct))}`).join(", ")}`);
+    return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · ${why} · hedef ${planOf(f).map((x) => `${x.n} × ${usd(k.ask * (1 + x.pct))}`).join(", ")}${runs(f) ? ", son kontrat 15m yön dönene kadar" : ""}`);
   }
 
   const buy = f.buy, sells = (f.sells ??= []), wait = waitingRungs(f);

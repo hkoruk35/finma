@@ -81,7 +81,7 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
   M.tday = lt.read?.trendDay ?? 0;
   if (!M.lv.length || now - M.lvAt > 900) { M.lv = dayLevels([...(lt.hist5 ?? []).filter((b) => nyParts(b.time).ymd < date), ...(lt.inp?.m5 ?? []).filter((b) => nyParts(b.time).ymd === date)], date); M.lvAt = now; }
   for (const t of lt.read?.trades ?? []) {
-    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, f?.desk, M.sim.find((x) => x.id === id)];
+    const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, f?.desk, f?.run, M.sim.find((x) => x.id === id)];
     if (f ? both.every((x) => !x || x.phase === "BİTTİ") : now - t0 > LATE_SEC) continue;
     const c = await pickOf(t, date);
     if (!c) continue;
@@ -120,7 +120,7 @@ async function tick(): Promise<void> {
   let bad: string | null = null;
   const cfg = await simCfg().catch((e) => { bad = e instanceof Error ? e.message : String(e); return null; });
   if (now - M.engAt >= 6) { M.engAt = now; try { await engine(now, ends, cfg); } catch (e) { bad = `motor okunamadı: ${e instanceof Error ? e.message : String(e)}`; } }
-  const live = [...M.items, ...M.items.flatMap((f) => (f.desk ? [f.desk] : [])), ...M.sim].filter((f) => f.phase !== "BİTTİ"), t = sec();
+  const live = [...M.items, ...M.items.flatMap((f) => [f.desk, f.run].filter((x): x is Follow => !!x)), ...M.sim].filter((f) => f.phase !== "BİTTİ"), t = sec();
   // ortak Tradier kotası dakikada 120: takipte 3 sn, uyarıda ya da yalnız taşınan işlem varken 5 sn, boşta 30 sn
   if (t - M.qAt >= (live.some((f) => f.phase !== "TAŞI") ? 3 : M.warn || live.length ? 5 : 30)) {
     const q = await quotes(["SPY", "VIX", ...new Set(live.map((f) => f.occ)), ...(M.warn ? [M.warn.occ] : [])]);
@@ -138,14 +138,16 @@ async function tick(): Promise<void> {
     for (const f of live) {
       const own = M.sim.includes(f) ? M.sim : M.items, sim = own === M.sim;
       if (f.phase === "BİTTİ") continue; // fiyat okunurken elle kapatıldı
-      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; if (M.tday === (f.side === "CALL" ? 1 : -1)) trendOn(f); }
+      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
+      // v4.07: trend günü kuralı Şef'te ve masaların izinde de (tek kontratlı masanın izi `desk` hariç)
+      if (M.tday === (f.side === "CALL" ? 1 : -1) && !M.items.some((x) => x.desk === f)) trendOn(f);
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
       if (!f.buy && f.expiry === f.date && noonNow(f.trigAt)) { passNoon(f, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
-      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(sim ? `sim|${f.id}` : f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
-      if (e?.step === "AL" && !sim) { f.pulse ??= pulseNow(f.side, t); f.desk = deskOf(f); }
+      const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(sim || f.trend ? `sim|${f.id}` : f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
+      if (e?.step === "AL" && !sim) { f.pulse ??= pulseNow(f.side, t); f.desk = deskOf(f); f.run = deskOf(f); if (f.trend) trendOn(f.run); }
       if (e) { M.dirty = true; console.log(`[${sim ? "simülasyon" : own.includes(f) ? "takip" : "masa izi"}] ${f.side} ${f.strike} ${e.step}: ${e.text}`); }
     }
   }
@@ -217,7 +219,7 @@ export function chiefNow(date: string, now = sec()): { items: readonly Follow[];
 /** gerçek hesap: Şef bu işlemi bitirdiyse bekleyen alış iptal edilir */
 export function chiefHold(t0: number, side: OptSide): "wait" | "stop" | null {
   const f = M.items.find((x) => x.trigAt === t0 && x.side === side);
-  return f && (f.desk ?? f).phase !== "TUT" ? "stop" : null;
+  return f && (f.run ?? f.desk ?? f).phase !== "TUT" ? "stop" : null;
 }
 
 const pastC = globalThis as typeof globalThis & { __bogaPast?: { date: string; items: Follow[] } };

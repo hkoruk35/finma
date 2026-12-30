@@ -4,7 +4,8 @@
  *   (followStore.chiefNow: 1m teyidi, 15m yön, VIX, direnç kırılımı). Şef PAS geçerse alınmaz. Kontrat ve önerilen adet şefinki; alış
  *   kademeleri, stop ve bütçe panel ayarı.
  * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (salePlan: 1 kontrat +%20, daha çoğu +%20…+%50 kâr al emirleri);
- *   Şefin koruması satınca (deskOut: 15m yön döndü, kâr koruma, 20 dk, takıldı, gün sonu) kalan piyasadan satılır (autoExit). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
+ *   Şefin koruması satınca (deskOut: 15m yön döndü, kâr koruma, 20 dk, takıldı, gün sonu) kalan piyasadan satılır (autoExit).
+ *   v4.07 (2026-12-30, KULLANICI KARARI): trend gününde 2+ kontratlı işlemde kâr koruma satışı yok, son kontrat 15m yön dönene kadar (autoTrend). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
  * Açıkken panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
@@ -40,10 +41,14 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 }
 
 /** şefin AL dediği yeni işlemler → alış; PAS geçtikleri günlüğe yazılır. Her tetik bir kez denenir. */
-async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
+async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass, autoTrend }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
-  for (const f of c.items) { const out = deskOut(f); if (out && a.open.includes(f.trigAt)) await autoExit(f.trigAt, out.why); }
+  for (const f of c.items) {
+    if (!a.open.includes(f.trigAt)) continue;
+    if (f.run?.trend) await autoTrend(f.trigAt);
+    await autoExit(f.trigAt, deskOut(f, false)?.why ?? null, deskOut(f, true)?.why ?? null);
+  }
   if (!a.on) { autoFeed(feed); return; } // kapatılmış gerçek hesap: yalnız açık pozisyon bitirilir
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;
@@ -59,7 +64,7 @@ async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass }: OrderDeskSide
       }
       // kademeler şefinki gibi tetik priminden sayılır; kırılım alışında tetik primi eskidiği için alış fiyatından
       const now0 = f.rungs?.[0]?.px ?? f.buy.prem, base = f.zone && f.buy.why === "kırılım" ? now0 : f.trig ?? now0;
-      await autoBuy({ id: f.id, tradeId: f.src, side: f.side, at: f.trigAt, pick: late ? null : { strike: f.strike, expiry: f.expiry }, prem: base, ask: now0, contracts: f.qty, whole: !f.rungs?.length });
+      await autoBuy({ id: f.id, tradeId: f.src, side: f.side, at: f.trigAt, pick: late ? null : { strike: f.strike, expiry: f.expiry }, prem: base, ask: now0, contracts: f.qty, whole: !f.rungs?.length, trend: !!f.run?.trend });
     } catch (e) { feed = `Alış denenemedi: ${e instanceof Error ? e.message : String(e)}`; }
   }
   autoFeed(feed);

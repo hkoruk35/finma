@@ -81,6 +81,8 @@ export interface Ticket {
   chief?: boolean;
   /** Şefin son satışı bu fişe uygulandı */
   chiefOut?: boolean;
+  /** v4.07 trend günü: kâr koruma yok, son kontrat hedefsiz taşınır, dolmayan alış satış başlasa da iptal edilmez */
+  trend?: boolean;
   /** Tradier bekleyen alış varken satışı kabul etmedi: alışlar kapanmadan satış konmaz */
   noMix?: boolean;
   /** tümünü kapat istendi: sonradan dolan kademe de piyasadan satılır */
@@ -151,9 +153,11 @@ function fitLegs(t: Ticket, n: number) {
   t.legs = t.legs.filter((l) => l.qty > 0);
 }
 
-/** satış planı (Şef ile aynı, follow.splitTargets): seçilen hedef varsa hepsi orada; yoksa 1 kontrat +%20, daha çoğu +%20…+%50 kademeli. id hedefe sabittir. */
-export const salePlan = (n: number, goal?: number | null): { id: number; qty: number; tp: Target }[] => (n < 1 ? [] : goal ? [{ id: 1, qty: n, tp: { k: "pct", v: goal } }]
-  : splitTargets(n).map((x) => ({ id: FOLLOW_CFG.targets.indexOf(x.pct as (typeof FOLLOW_CFG.targets)[number]) + 1, qty: x.n, tp: { k: "pct" as const, v: x.pct } })));
+/** hedefsiz taşınan son kontratın parça no'su */
+const RUNNER = FOLLOW_CFG.targets.length + 1;
+/** satış planı (Şef ile aynı, follow.splitTargets): seçilen hedef varsa hepsi orada; trend gününde son kontrat hedefsiz; yoksa 1 kontrat +%20, daha çoğu +%20…+%50 kademeli. id hedefe sabittir. */
+export const salePlan = (n: number, goal?: number | null, trend?: boolean): { id: number; qty: number; tp: Target }[] => (n < 1 ? [] : goal ? [{ id: 1, qty: n, tp: { k: "pct", v: goal } }]
+  : trend && n > 1 ? [...salePlan(n - 1), { id: RUNNER, qty: 1, tp: { k: "none" } }] : splitTargets(n).map((x) => ({ id: FOLLOW_CFG.targets.indexOf(x.pct as (typeof FOLLOW_CFG.targets)[number]) + 1, qty: x.n, tp: { k: "pct" as const, v: x.pct } })));
 /** Gerçek hesapta ELLE alınan pozisyonun kâr koruması (Şef onu izlemez): Şef'in basamaklarıyla aynı. Tepeyi günceller; satılacaksa nedeni döner.
  *  Şef'in işlemlerine bakmaz: onları Şef'in kendi koruması satar (v3.92, iki kural çakışmasın). Çok kontratlı işlemde son kontrat hariç. */
 export function guardProfit(t: Ticket, bid: number | null, now: number): string | null {
@@ -163,15 +167,34 @@ export function guardProfit(t: Ticket, bid: number | null, now: number): string 
   return hardCut(t, undefined, g, now);
 }
 /** yeni dolan kontratlar Şefin planına göre eklenir: toplam `was` → `now`. Hedef adetleri dolan adetle hiç azalmaz. */
-function growChief(legs: Leg[], was: number, now: number, goal: number | undefined, make: (id: number, tp: Target) => Leg): void {
-  const old = salePlan(was, goal);
-  for (const p of salePlan(now, goal)) {
+function growChief(legs: Leg[], was: number, now: number, goal: number | undefined, trend: boolean | undefined, make: (id: number, tp: Target) => Leg): void {
+  const old = salePlan(was, goal, trend);
+  for (const p of salePlan(now, goal, trend)) {
     const add = p.qty - (old.find((x) => x.id === p.id)?.qty ?? 0);
     if (add <= 0) continue;
     let l = legs.find((x) => x.id === p.id);
     if (!l) { l = make(p.id, p.tp); legs.push(l); legs.sort((a, b) => a.id - b.id); }
     l.qty += add;
   }
+}
+
+/** Trend günü kuralını açar (Şef'in planıyla alınan, hedefi elle değişmemiş fiş): elde kalan yeniden bölünür, son kontrat hedefsiz kalır. Değişen emirleri stepTicket iptal edip yeniden koyar. */
+export function trendTicket(t: Ticket, now: number): void {
+  if (t.trend || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
+  t.trend = true;
+  note(t, now, "Trend günü: kâr koruma yok, son kontrat 15m yön dönene kadar taşınır");
+  const make = (id: number, tp: Target, stop: number | null): Leg => ({ id, qty: 0, tp, stop, mkt: false, ord: null, fills: [], err: null, n: 0 });
+  if (!t.buy.settled) { if (!t.rungs) t.legs = salePlan(t.qty, null, true).map((x) => ({ ...make(x.id, x.tp, null), qty: x.qty })); return; }
+  const free = t.legs.filter((l) => !l.mkt && leftOf(l) > 0), held = free.reduce((a, l) => a + leftOf(l), 0);
+  if (t.man === "çıkış" || !held || t.buy.filled < 2) return;
+  const T = FOLLOW_CFG.targets as readonly number[], above = Math.max(-1, ...t.legs.filter((l) => l.fills.length || l.ord?.exec).map((l) => (l.tp.k === "pct" ? l.tp.v : -1))), stop = free[0].stop ?? free[0].soft ?? null;
+  for (const l of free) l.qty -= leftOf(l);
+  for (const x of [...(held > 1 ? splitTargets(held - 1, above).map((y) => ({ id: T.indexOf(y.pct) + 1, qty: y.n, tp: { k: "pct" as const, v: y.pct } })) : []), { id: RUNNER, qty: 1, tp: { k: "none" as const } }]) {
+    let l = t.legs.find((y) => y.id === x.id && !y.mkt);
+    if (!l) { l = make(t.legs.some((y) => y.id === x.id) ? Math.max(RUNNER, ...t.legs.map((y) => y.id)) + 1 : x.id, x.tp, stop); t.legs.push(l); }
+    l.qty += x.qty;
+  }
+  t.legs = t.legs.filter((l) => l.qty > 0 || l.ord || l.fills.length).sort((a, b) => a.id - b.id);
 }
 
 export const pendingRungs = (t: Ticket) => (t.rungs ?? []).filter((r) => !isFinal(r.st));
@@ -206,7 +229,7 @@ async function stepRungs(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): P
   b.filled = rungs.reduce((a, r) => a + r.filled, 0);
   b.avg = b.filled ? rungs.reduce((a, r) => a + r.filled * (r.avg ?? r.limit ?? 0), 0) / b.filled : null;
   // fiyat hedefe gitti: aşağıdaki alışların anlamı kalmadı
-  if (pendingRungs(t).length && !b.cancel && t.legs.some((l) => l.fills.length || (l.ord?.exec ?? 0) > 0)) { b.cancel = true; note(t, c.now, "Satış başladı, bekleyen alış kademeleri iptal ediliyor"); }
+  if (!t.trend && pendingRungs(t).length && !b.cancel && t.legs.some((l) => l.fills.length || (l.ord?.exec ?? 0) > 0)) { b.cancel = true; note(t, c.now, "Satış başladı, bekleyen alış kademeleri iptal ediliyor"); }
   if (b.cancel) for (const r of pendingRungs(t)) if (r.id && (r.cancelAt == null || c.now - r.cancelAt >= RECANCEL)) { r.cancelAt = c.now; await B.cancel(r.id); }
   const open = pendingRungs(t).length > 0;
   b.st = open ? "open" : b.filled ? "filled" : rungs.every((r) => r.st === "rejected") ? "rejected" : "canceled";
@@ -217,7 +240,7 @@ async function stepRungs(t: Ticket, orders: OrdView[], B: Broker, c: StepCtx): P
     const keep = t.legs.find((l) => !l.mkt && leftOf(l) > 0);
     const own = t.man === "çıkış" || t.legs.some((l) => l.fills.length > 0);
     const stop = own && keep ? keep.stop ?? keep.soft ?? null : t.sl && b.avg ? Math.max(0.01, c2(b.avg * (1 - t.sl))) : null;
-    if (t.chief) growChief(t.legs, was, b.filled, t.goal, (id, tp) => ({ id, qty: 0, tp, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
+    if (t.chief) growChief(t.legs, was, b.filled, t.goal, t.trend, (id, tp) => ({ id, qty: 0, tp, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
     else growLegs(t.plan ?? [{ qty: t.qty }], t.legs, b.filled, (i) => ({ id: i + 1, qty: 0, tp: t.plan?.[i].tp ?? { k: "none" }, stop: null, mkt: !!t.closing, ord: null, fills: [], err: null, n: 0 }));
     for (const l of t.legs) if (!l.mkt && leftOf(l) > 0) { if (l.soft != null) l.soft = stop; else l.stop = stop; }
   }
@@ -267,7 +290,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   }
   if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
-    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
+    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal, t.trend); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
     else fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
@@ -276,7 +299,9 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   /** kademeli alış beklerken satış reddi: alışlar iptal edilir, satış onlar kapanınca yeniden konur */
   const mixed = (why: string): boolean => {
     if (t.noMix || !pendingRungs(t).length) return false;
-    t.noMix = true; b.cancel = true;
+    t.noMix = true;
+    if (t.trend && t.auto?.wait != null && t.auto.after === "market") { note(t, c.now, `Bekleyen alış varken satış kabul edilmedi (${why}); trend günü: satış alış tamamlanınca konacak`); return true; }
+    b.cancel = true;
     note(t, c.now, `Bekleyen alış varken satış kabul edilmedi (${why}); alış kademeleri iptal ediliyor, satış ardından konacak`);
     return true;
   };
@@ -311,9 +336,12 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
         else { l.err = v.reason ?? "Tradier reddetti"; note(t, c.now, `Satış reddedildi: ${l.err}`); }
       } else if (v.status === "canceled" && o.cancelAt == null) { l.err = "Emir Tradier tarafında iptal edilmiş"; note(t, c.now, l.err); }
     }
+    // plan değişirken eski emir dolduysa fazla satılan, kalan parçalardan düşülür
+    for (const l of t.legs) for (let k = -leftOf(l); k > 0; k--) { const x = t.legs.findLast((y) => y !== l && !y.mkt && leftOf(y) > 0); if (!x) break; x.qty--; l.qty++; }
     // 2) farkı kapat
     for (const l of t.legs) {
       const left = leftOf(l);
+      if (left <= 0 && l.ord?.id && l.ord.qty > l.ord.exec && c.rth && (l.ord.cancelAt == null || c.now - l.ord.cancelAt >= RECANCEL)) { l.ord.cancelAt = c.now; await B.cancel(l.ord.id); }
       if (left <= 0 || c.expired) continue;
       const want: LegSpec = { qty: left, tp: l.mkt ? null : tpPrice(l.tp, entry), stop: l.mkt ? null : l.stop, mkt: l.mkt };
       const o = l.ord;
@@ -533,7 +561,7 @@ export const liveCfg = (qty: number): AutoCfg => ({ qty, type: "ladder", buys: s
 export const liveBuys = (n: number, prem: number, whole: boolean): { qty: number; limit: number | null }[] | undefined =>
   whole || n < 2 ? undefined : (liveCfg(n).buys as BuyRow[]).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, prem) }));
 /** otomasyonun satış kuralı (ayarı yok) */
-export const CHIEF_SELL = "satış Şef ile aynı: 1 kontrat +%20, daha çoğu +%20 / +%30 / +%40 / +%50 kademeli, kâr koruma açık";
+export const CHIEF_SELL = "satış Şef ile aynı: 1 kontrat +%20, daha çoğu +%20 / +%30 / +%40 / +%50 kademeli, kâr koruma açık; trend gününde koruma yok, son kontrat 15m yön dönene kadar";
 export const autoText = (c: AutoCfg) => [
   c.one ? "her işlemde 1 kontrat" : usesBudget(c) ? "motorun önerdiği adet, bütçenin yettiği kadar" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
   c.type === "market" ? "piyasadan alış" : c.type === "ladder" ? ((c.buys ?? []).every((r) => r.off == null) ? "tamamı Şef onayında piyasadan" : `alış ${(c.buys ?? []).map((r) => `${c.qty == null ? `%${(r.qty / AUTO_SHARES) * 100} → ` : `${r.qty}× `}${r.off == null ? "Şef onayında piyasa" : offLabel(r.off)}`).join(", ")}, ${c.wait} dk dolmayanlar ${c.after === "market" ? "piyasadan" : "iptal"}`) : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
