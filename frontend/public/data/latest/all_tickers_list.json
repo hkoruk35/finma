@@ -275,6 +275,94 @@
       "change_pct": -0.97,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 42.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "IOT",
+      "company": "IOT",
+      "sector": "Technology",
+      "master_score": 49.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 44.3849983215332,
+      "change_pct": 2.03,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "UAL",
+      "company": "UAL",
+      "sector": "Industrials",
+      "master_score": 41.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 109.79000091552734,
+      "change_pct": 1.77,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "GE",
+      "company": "GE",
+      "sector": "Industrials",
+      "master_score": 41.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 349.7550048828125,
+      "change_pct": -1.33,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "FWRG",
+      "company": "FWRG",
+      "sector": "Consumer Cyclical",
+      "master_score": 39.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 14.265000343322754,
+      "change_pct": 0.25,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 39.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "TXRH",
+      "company": "TXRH",
+      "sector": "Consumer Cyclical",
+      "master_score": 36.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 184.96499633789062,
+      "change_pct": 0.05,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "MRNA",
+      "company": "MRNA",
+      "sector": "Healthcare",
+      "master_score": 34.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 259.95001220703125,
+      "change_pct": 3.57,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 34.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "RGEN",
+      "company": "RGEN",
+      "sector": "Healthcare",
+      "master_score": 28.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 179.07000732421875,
+      "change_pct": -0.62,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 28.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "NAT",
+      "company": "NAT",
+      "sector": "Energy",
+      "master_score": 26.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 8.250499725341797,
+      "change_pct": 0.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 26.0 | System: TREND_CONT"
     }
   ]
 }
