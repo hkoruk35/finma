@@ -63,20 +63,25 @@
   ],
   "market_indices": {
     "SP500": {
-      "value": 5200,
-      "change_pct": 0.5
+      "value": 735.23,
+      "change_pct": -0.14
     },
     "NASDAQ": {
-      "value": 16000,
-      "change_pct": 0.8
+      "value": 675.3199,
+      "change_pct": 0.09
     },
     "DOW": {
-      "value": 39000,
-      "change_pct": 0.2
+      "value": 502.502,
+      "change_pct": -0.26
     },
     "VIX": {
-      "value": 15.0,
-      "change_pct": -2.0
+      "value": 15.42,
+      "change_pct": -0.84
+    },
+    "RUSSELL2000": {
+      "value": 264.505,
+      "change_pct": -0.78
     }
-  }
+  },
+  "price_updated_at": "2026-12-30T10:30:14.748761-05:00"
 }
