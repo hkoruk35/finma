@@ -143,13 +143,13 @@ function PeriodTable({ ts, len, capital }: { ts: LTrade[]; len: 10 | 7; capital:
 const Empty = ({ text = "Henüz kapanan işlem yok." }: { text?: string }) => <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">{text}</div>;
 
 /** hesabın raporu: Bugün · Günlük · Aylık · Bütün işlemler */
-function Report({ ts, today, capital, bids, fee, hideToday }: { ts: LTrade[]; today: string; capital: number | null; bids: Record<string, number | null> | null; fee: number; hideToday?: boolean }) {
+function Report({ ts, today, capital, bids, fee, hideToday, noSum }: { ts: LTrade[]; today: string; capital: number | null; bids: Record<string, number | null> | null; fee: number; hideToday?: boolean; /** üstteki özet kutusu gösterilmez (Boga Simülasyon: kullanıcı kararı 2026-12-30) */ noSum?: boolean }) {
   const [tab, setTab] = useState<"bugun" | "gun" | "ay" | "hepsi">(hideToday ? "gun" : "bugun");
   const s = ledgerStat(ts), now = ts.filter((t) => t.date === today).sort((a, b) => b.at - a.at), all = ts.slice().sort((a, b) => b.at - a.at);
   const tabs = ([["bugun", `Bugün (${now.length})`], ["gun", "Günlük"], ["ay", "Aylık"], ["hepsi", "Bütün işlemler"]] as const).filter(([k]) => !hideToday || k !== "bugun");
   return (
     <section className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-2 sm:flex sm:flex-wrap">
+      {!noSum && <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-2 sm:flex sm:flex-wrap">
         <Stat k="Toplam net" v={s.n ? sgn(s.net) : "—"} c={tone(s.n ? s.net : null)} />
         <Stat k="Kapanan işlem" v={String(s.n)} />
         <Stat k="Kazanan" v={s.n ? `%${Math.round((100 * s.win) / s.n)}` : "—"} />
@@ -157,7 +157,7 @@ function Report({ ts, today, capital, bids, fee, hideToday }: { ts: LTrade[]; to
         <Stat k="Ort. kayıp" v={s.avgLoss == null ? "—" : sgn(s.avgLoss)} c="text-rose-300" />
         <Stat k="En derin düşüş" v={s.n ? usd(s.maxDd) : "—"} />
         <Stat k="Ücretler" v={usd(s.fee)} />
-      </div>
+      </div>}
       <div role="tablist" aria-label="Rapor" className="flex flex-wrap gap-1.5">{tabs.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`${BTN} ${tab === k ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`}>{t}</button>)}</div>
       {tab === "bugun" ? (now.length ? <TradeTable ts={now} bids={bids} today={today} /> : <Empty text="Bugün işlem yok." />)
         : tab === "gun" ? <PeriodTable ts={ts} len={10} capital={capital} /> : tab === "ay" ? <PeriodTable ts={ts} len={7} capital={capital} />
@@ -309,7 +309,7 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
         </div>
       </div>
       {v.boga.error && <p role="alert" className="text-[12.5px] font-semibold text-amber-200">{v.boga.error}</p>}
-      <Report ts={ts} today={v.today} capital={v.boga.capital} bids={v.boga.bids} fee={v.fee} />
+      <Report ts={ts} today={v.today} capital={v.boga.capital} bids={v.boga.bids} fee={v.fee} noSum />
       {rows && <details className="rounded-md border border-[#1c2635] px-3 py-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-slate-300">Motor kaydı (Şef ile aynı alış ve satış)</summary><div className="mt-2"><LiveBoard rows={rows} onPopout={onPopout} /></div></details>}
     </div>
   );
