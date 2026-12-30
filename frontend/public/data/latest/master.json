@@ -1,8 +1,8 @@
 {
   "date": "2026-12-30",
-  "generated_at": "2026-12-30T14:03:37.044645-05:00",
+  "generated_at": "2026-12-30T17:04:03.289915-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 33,
+  "active_scores_count": 42,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
@@ -23,9 +23,9 @@
     "breakout": {
       "count": 3,
       "tickers": [
-        "AVAH",
         "BJRI",
-        "OSPN"
+        "OSPN",
+        "QMCO"
       ]
     },
     "value": {

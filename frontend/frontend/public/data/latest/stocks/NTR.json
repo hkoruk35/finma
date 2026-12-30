@@ -1,0 +1,89 @@
+{
+  "ticker": "NTR",
+  "company": "Nutrien Ltd.",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T22:01:26.198Z",
+  "sector": "Basic Materials",
+  "industry": "Agricultural Inputs",
+  "price": {
+    "current": 66.19999694824219,
+    "open": 67.19999694824219,
+    "high": 67.37999725341797,
+    "low": 66.13999938964844,
+    "prev_close": 67.41999816894531,
+    "change_pct": -1.8095539214432614,
+    "change_pct_1w": -1.1645362340977878,
+    "change_pct_1m": 3.9736121439545884,
+    "change_pct_1y": 5.953901141582356,
+    "volume": 907047,
+    "avg_volume_30d": 47624347
+  },
+  "scores": {
+    "master_score": 51,
+    "technical_score": 40,
+    "fundamental_score": 56.6,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": -2,
+      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+    }
+  },
+  "technical": {
+    "rsi_14": 46.21385423901675,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 66.69695339684029,
+    "ema_50": 67.86601164122452,
+    "ema_200": 69.02588108352118,
+    "ema_stack_bullish": false,
+    "bb_upper": 69.5099967956543,
+    "bb_middle": 66.19999694824219,
+    "bb_lower": 62.88999710083007,
+    "bb_width": 10,
+    "atr": 1.26,
+    "atr_pct": 1.91,
+    "rvol": 0.913492462164363,
+    "52w_high": 85.36000061035156,
+    "52w_low": 58.7400016784668
+  },
+  "fundamental": {
+    "pe_ratio": 14.454148,
+    "pb_ratio": 1.2229365,
+    "gross_margin": 0.31598,
+    "operating_margin": 0.12965,
+    "net_margin": 0.08041,
+    "market_cap": 31387449344,
+    "revenue_growth_ttm": 0.012,
+    "fcf_yield": 0.06233781542921158,
+    "institutional_ownership_pct": 0.7519,
+    "dividend_rate": 2.2,
+    "dividend_yield": 0.0326
+  },
+  "scores_detail": {
+    "entry_range_low": 65.44,
+    "entry_range_high": 66.33,
+    "target_range_low": 70.5,
+    "target_range_high": 75.77,
+    "target_1": 70.5,
+    "target_2": 72.59,
+    "target_3": 75.77,
+    "stop_loss": 62.89,
+    "risk_reward_ratio": 2.24,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $65.44 – $66.33 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $67.18 direnci veya $65.19 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $62.89 olarak belirlenmiştir. Fiyatın EMA20 ($66.70) veya günlük VWAP ($66.66) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($67.87) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($66.66) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim 30 günlük ortalamaya yakın seviyede (0.9x) — standart piyasa katılımı gözleniyor.",
+    "rationale_rsi": "RSI 46 ile dengeli/nötr bir görünümde."
+  }
+}
