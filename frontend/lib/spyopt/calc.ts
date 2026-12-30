@@ -1,4 +1,4 @@
-/** SPY OPSİYON sayfası: ATM / OTM1 / OTM2 CALL ve PUT primlerinin hesapları (saf; istemci + sunucu). Karar üretmez, emir vermez. */
+/** SPY OPSİYON sayfası: OTM2 CALL ve PUT primlerinin hesapları (saf; istemci + sunucu). Karar üretmez, emir vermez. */
 import { ema, isRthBar, nextTradingDay, nyDateTimeToEpoch, nyParts, isTradingDay, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import { bs, impliedVol, yearsToExpiry, type OptSide } from "../spyengine/optionPick";
 
@@ -53,7 +53,7 @@ export interface LegRead {
   back: number | null; up: number | null;
   /** 1 / 5 / 15 dk değişim oranı */
   ch: (number | null)[];
-  dayHi: number | null; dayLo: number | null;
+  dayHi: number | null; dayLo: number | null; /** günün zirvesinin dakikası */ dayHiAt: number | null;
 }
 export const SPANS = [1, 5, 15] as const;
 
@@ -64,18 +64,22 @@ export function closeBefore(b: { time: number; close: number }[], now: number, n
   return null;
 }
 
+/** primin zirve yaptığı mum */
+export const peakBar = (b: Bar[]): Bar | null => b.reduce<Bar | null>((a, x) => (!a || x.high > a.high ? x : a), null);
+
 /** now: mumların bittiği an (seans kapalıyken son mum) */
 export function readLeg(leg: OptLeg, bars: Bar[], spot: number, expiry: string, now: number): LegRead {
   const q = leg.q, ok = q?.bid != null && q.ask != null && q.bid > 0 && q.ask >= q.bid, mid = ok ? ((q.bid as number) + (q.ask as number)) / 2 : null;
   const T = yearsToExpiry(expiry, Math.floor(Date.now() / 1000)), iv = mid != null ? impliedVol(leg.side, mid, spot, leg.strike, T) : null;
   const at = bars.at(-1)?.time, day = at != null ? nyParts(at).ymd : "", today = bars.filter((b) => nyParts(b.time).ymd === day), cur = bars.at(-1)?.close ?? null;
+  const top = peakBar(today);
   const w = today.filter((b) => b.time > now - 20 * 60), hi = w.length ? Math.max(...w.map((b) => b.high)) : null, lo = w.length ? Math.min(...w.map((b) => b.low)) : null;
   return {
     mid, spread: ok && mid ? ((q.ask as number) - (q.bid as number)) / mid : null, iv, delta: iv != null ? bs(leg.side, spot, leg.strike, T, iv).delta : null,
     breakeven: ok ? leg.strike + (leg.side === "CALL" ? 1 : -1) * (q.ask as number) : null,
     back: cur != null && hi ? 1 - cur / hi : null, up: cur != null && lo ? cur / lo - 1 : null,
     ch: SPANS.map((n) => { const p = closeBefore(today, now, n); return cur != null && p ? cur / p - 1 : null; }),
-    dayHi: today.length ? Math.max(...today.map((b) => b.high)) : null, dayLo: today.length ? Math.min(...today.map((b) => b.low)) : null,
+    dayHi: top?.high ?? null, dayHiAt: top?.time ?? null, dayLo: today.length ? Math.min(...today.map((b) => b.low)) : null,
   };
 }
 

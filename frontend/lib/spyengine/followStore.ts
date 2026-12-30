@@ -32,7 +32,7 @@ const LATE_SEC = 60;
 /** bundan eski alış/satışla karar verilmez */
 const STALE_SEC = 30;
 
-export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string; /** yönün önündeki güçlü direnç/destek: varsa kırılmadan alınmaz */ zone: StrongZone | null }
+export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string; /** motorun önerdiği kontrat sayısı */ qty: number; /** yönün önündeki güçlü direnç/destek: varsa kırılmadan alınmaz */ zone: StrongZone | null }
 interface Mem {
   date: string; items: Follow[]; /** Boga simülasyonunun kaydı */ sim: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; /** alış anı kontrolü: son 1m kapanış, 15m yön, VIX */ entry: Partial<Record<OptSide, EntryRead>>; readAt: number;
   seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; /** gün başı seviyeleri */ lv: Level[]; lvAt: number; err: string | null; timer?: NodeJS.Timeout;
@@ -102,8 +102,8 @@ async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null
   if (!w || noonNow(now) || openOn(M.items, w.trade.side as OptSide)) { if (M.warn && M.warn.bar + 300 > now) M.warn = null; return; }
   const c = await pickOf(w.trade, date);
   if (!c) return;
-  if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = null; }
-  else M.warn = { bar: w.trade.entryTime, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, first: null, text: w.alert.text, zone: null };
+  if (M.warn?.bar === w.trade.entryTime && M.warn.occ === c.occ) { M.warn.text = w.alert.text; M.warn.zone = null; M.warn.qty = w.trade.contracts ?? 1; }
+  else M.warn = { bar: w.trade.entryTime, side: c.side, strike: c.strike, expiry: c.expiry, occ: c.occ, first: null, text: w.alert.text, zone: null, qty: w.trade.contracts ?? 1 };
 }
 
 const ends = new Map<string, number>();

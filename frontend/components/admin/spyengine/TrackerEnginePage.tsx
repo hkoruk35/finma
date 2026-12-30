@@ -50,7 +50,7 @@ import {
   type SpotStats,
 } from "@/components/admin/spyengine/panels";
 import {
-  fromCompact, nyClock, nyParts, nyDateTimeToEpoch, isRthBar, rthCloseMinOf, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
+  fromCompact, nyClock, nyParts, isRthBar, rthCloseMinOf, bucketAggregate, atr, lastNum, feedStaleAge, clipIsolatedSpikes,
   type Bar, type SessionInfo, type CompactBar,
 } from "@/lib/spyengine/core";
 import {
@@ -65,6 +65,7 @@ import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
 import { AccountsPane, type AccTab } from "@/components/admin/spyengine/AccountsHub";
 import FollowPanel, { type ChefHold, type ChefNow } from "@/components/admin/spyengine/FollowPanel";
+import { engineMarks } from "@/lib/spyengine/engineMarks";
 import { liveTurnWarns } from "@/lib/spyengine/turnWarn";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
 
@@ -1675,43 +1676,12 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
   const turnBar = turnNow && <div role="status" className="rounded-lg border-2 border-[#fb923c] bg-[#fb923c]/10 px-4 py-1.5 text-[14px] font-bold text-[#fdba74]">⚠ {nyClock(turnNow.t)} {turnNow.text} · işlem değil, yalnız uyarı</div>;
   /** kapanmış sayılan son 5m dilim (motorun okuması için 60 sn pay) */
   const barClock = Math.floor((evalNow - 60) / 300);
-  const chartMarks = useMemo<ChartMark[]>(() => {
-    if (!date) return [];
-    const sd = (s: string | null | undefined) => (s === "CALL" || s === "PUT" ? s : null);
-    const out: ChartMark[] = [];
-    const warnAt = new Set<string>();
-    const addWarn = (t: number, side: "CALL" | "PUT" | null, text: string) => {
-      const k = `${side}|${Math.floor(t / 300)}`;
-      if (warnAt.has(k)) return;
-      warnAt.add(k);
-      out.push({ t, kind: "warn", side, text });
-    };
-    for (const w of warnSeen) if (nyParts(w.t).ymd === date) addWarn(w.t, w.side, w.text);
-    // sunucuya kaydedilen canlı erken uyarılar (sayfa yeniden açıldıysa): kapanışa kalan saniyeden uyarı anı
-    for (const a of trackHist?.alertLog ?? []) {
-      if (a.date !== date || a.level !== "HAZIRLAN") continue;
-      const [hh, mm] = a.clock.split(":").map(Number);
-      if (!Number.isFinite(hh) || !Number.isFinite(mm)) continue;
-      const close = nyDateTimeToEpoch(date, hh * 60 + mm), left = Number(/(\d+) sn kaldı/.exec(a.text)?.[1] ?? 60);
-      addWarn(close - Math.min(299, Math.max(1, left)), sd(a.side), a.text);
-    }
-    for (const a of track?.alerts ?? []) if (a.level === "HAZIRLAN") addWarn(a.t + 300, sd(a.side), a.text);
-    if (prewarn && nowSec) addWarn(nowSec, sd(prewarn.side), prewarn.text);
-    for (const t of track?.trades ?? []) {
-      out.push({ t: t.entryTime + 299, kind: "entry", side: t.side, text: `${t.tag} giriş ${t.entry.toFixed(2)}` });
-      if (t.exitTime != null) out.push({ t: t.exitTime + 299, kind: "exit", side: t.side, text: `çıkış ${t.exit?.toFixed(2) ?? ""} ${t.exitReason ?? ""}` });
-    }
-    for (const r of todayOpt.some((x) => x.date === date) ? todayOpt : pastOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
-    // v3.99 (kullanıcı: "⚡ işaretinin yanında açıklama da yazsın"): uyarının sonucu işaretin yanında yazar
-    const fired = new Set((track?.trades ?? []).map((t) => t.entryTime));
-    for (const w of turns) out.push({ t: w.t - 1, kind: "turn", side: w.side, text: w.text });
-    return out.map((m) => {
-      if (m.kind !== "warn") return m;
-      const bar = Math.floor(m.t / 300) * 300, s = m.side ? `${m.side} ` : "";
-      return { ...m, label: fired.has(bar) ? `${s}uyarı, işlem açıldı` : barClock * 300 > bar ? `${s}uyarı, işlem açılmadı` : `${s}uyarı, mum kapanışı bekleniyor` };
-    });
+  const chartMarks = useMemo<ChartMark[]>(() => engineMarks({
+    date: date ?? "", seen: warnSeen, log: trackHist?.alertLog ?? [], alerts: track?.alerts ?? [], now: prewarn && nowSec ? { t: nowSec, side: prewarn.side, text: prewarn.text } : null,
+    trades: track?.trades ?? [], tps: todayOpt.some((x) => x.date === date) ? todayOpt : pastOpt, turns, barClock,
+  }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key, barClock, turns]);
+  [date, warnSeen, trackHist, track, todayOpt, prewarn?.key, barClock, turns]);
 
   const desk = useMemo<ChiefDesk | null>(() => (symbol !== "SPY" || replayDate || !chefHold ? null : {
     ...chefHold,

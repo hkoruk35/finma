@@ -6,6 +6,8 @@
  * İşaretler: mum formasyonları (kapanmış mumda, candlePatterns.ts — motorun kullandığı tarama), erken uyarı (⚡), giriş (CALL/PUT),
  * çıkış (motor) ve opsiyon kâr al (+%20). Göstergeler core.ts'ten — motorun kendi fonksiyonları. Yalnız gösterim, karar üretmez.
  * Zaman damgaları gerçek unix saniyesi; eksen New York saatine çevrilir.
+ * 2026-12-30 (kullanıcı: "yazılar grafiği çok kirletmiş"): mumların üstünde yalnız işaret durur, yazı yalnız girişte (CALL/PUT). Açıklama fareyle gelinen
+ *  mumda sol üstte ve grafiğin altındaki "Bugün" satırında.
  * v3.58: her grafik (ve ikisi birlikte) tam ekran olur; ayrı pencerede açılır (çoklu ekran, ?panes=live1m|live5m|livecharts).
  */
 
@@ -70,6 +72,12 @@ function calc(all: Bar[], date: string, step: number, minStrength: number, close
   return { bars, vwap, e8: idx.map((i) => E8[i]), e20: idx.map((i) => E20[i]), rsi: idx.map((i) => R[i]), pats };
 }
 
+const ICON: Record<ChartMark["kind"], [string, string]> = { warn: ["●", "#facc15"], turn: ["●", "#fb923c"], entry: ["●", "#94a3b8"], exit: ["■", "#f59e0b"], tp: ["●", "#4ade80"], cross: ["●", "#38bdf8"] };
+/** işaretin sözlü karşılığı: fareyle gelinen mumda ve "Bugün" satırında */
+const say = (m: ChartMark) => (m.kind === "warn" ? m.label ?? "erken uyarı" : m.kind === "entry" ? `${m.side ?? ""} işlem açıldı`.trim() : m.kind === "exit" ? "çıkış" : m.kind === "tp" ? `${m.text} kâr` : m.kind === "cross" ? `EMA ${m.text}` : m.text);
+/** 5m olayları mum kapanışında (…:59) damgalıdır: kapanış dakikası yazılır */
+const clockOf = (m: ChartMark) => nyClock(m.kind === "warn" ? m.t : Math.ceil(m.t / 60) * 60);
+
 const rsiText = (v: number | null, prev: number | null) => {
   if (v == null) return "RSI —";
   const dir = prev == null ? "" : v > prev + 0.2 ? " ▲" : v < prev - 0.2 ? " ▼" : " ▶";
@@ -92,6 +100,8 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
   const host = useRef<HTMLDivElement | null>(null);
   const ref = useRef<{ chart: IChartApi; candle: ISeriesApi<"Candlestick">; vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; rsi: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> } | null>(null);
   const fitted = useRef<string | null>(null);
+  /** mum başına işaret açıklamaları ve fareyle gelinen mumun yazısı */
+  const tips = useRef(new Map<number, string[]>()), [hover, setHover] = useState<string | null>(null);
   const closedSlot = Math.floor(nowSec / step);
   const { bars: hist, loadOlder } = useBarHistory(symbol, tf);
   const older = useRef(loadOlder);
@@ -130,6 +140,7 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     r.createPriceLine({ price: 30, color: "#22c55e80", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false, title: "" });
     try { chart.panes()[1]?.setHeight(Math.round(height * 0.22)); } catch { /* bölme sonra oturur */ }
     chart.timeScale().subscribeVisibleLogicalRangeChange((range) => { if (range && range.from < 15 && fitted.current) older.current(); });
+    chart.subscribeCrosshairMove((p) => { const t = p.time as number | undefined, x = t != null ? tips.current.get(t) : undefined; setHover(x ? `${nyClock(t as number)} ${x.join(" · ")}` : null); });
     ref.current = { chart, candle, vol, vwap, e8, e20, rsi: r, mk: createSeriesMarkers(candle, []) };
     return () => { ref.current = null; fitted.current = null; chart.remove(); };
   }, [tf, height]);
@@ -149,17 +160,21 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     const times = new Set(bars.map((b) => b.time));
     const ms: SeriesMarker<Time>[] = c.pats.map((p) => ({
       time: T(bars[p.i].time), position: p.long ? "belowBar" : "aboveBar", shape: p.long ? "arrowUp" : "arrowDown", size: 0.6,
-      color: p.long ? "#93c5fd" : "#fda4af", text: p.label,
+      color: p.long ? "#93c5fd" : "#fda4af", 
     }));
     for (const m of marks) {
       const bt = Math.floor(m.t / step) * step;
       if (!times.has(bt)) continue;
       const call = m.side === "CALL";
-      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "turn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#fb923c", size: 1, text: `⚠ ${m.text}` } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: m.label ? `⚡ ${m.label}` : "⚡" }
+      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1 } : m.kind === "turn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#fb923c", size: 1 } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 0.7 }
         : m.kind === "entry" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: call ? "arrowUp" : "arrowDown", color: call ? "#22c55e" : "#ef4444", size: 1.6, text: m.side ?? "GİRİŞ" }
-        : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1.2, text: "ÇIKIŞ" }
-        : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1.2, text: m.text });
+        : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1 }
+        : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1 });
     }
+    const tip = new Map<number, string[]>(), put = (t: number, x: string) => tip.set(t, [...(tip.get(t) ?? []), x]);
+    for (const m of marks) put(Math.floor(m.t / step) * step, `${ICON[m.kind][0]} ${say(m)}`);
+    for (const p of c.pats) put(bars[p.i].time, `${p.long ? "▲" : "▼"} ${p.label} mumu`);
+    tips.current = tip;
     ms.sort((a, b) => (a.time as number) - (b.time as number));
     g.mk.setMarkers(ms);
     // arşiv geldikten sonra ilk görünüm bir kez daha kurulur (bugün ekranda)
@@ -207,7 +222,10 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
           </span>
         )}
       </div>
+      <div className={`relative ${grow ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+      {hover && <div className="pointer-events-none absolute left-2 top-1.5 z-10 max-w-[80%] rounded bg-black/85 px-2 py-0.5 text-[12.5px] text-slate-100">{hover}</div>}
       <div ref={host} style={grow ? undefined : { height: tall ? `max(${height}px, calc(100vh - 230px))` : height }} className={`w-full ${grow ? "min-h-0 flex-1" : ""}`} />
+      </div>
       {n === 0 && <div className="px-2.5 py-1 text-[11.5px] text-slate-500">Bugünün mumu henüz yok.</div>}
     </div>
   );
@@ -215,12 +233,14 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
 
 export type ChartPane = "livecharts" | "live1m" | "live5m";
 
-export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, tall, onPopout, legend }: {
+export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, tall, onPopout, legend, height = 340 }: {
   symbol: string; m1: Bar[]; m5: Bar[]; date: string | null; marks: ChartMark[]; nowSec: number;
   /** çoklu ekran penceresinde yalnız bir grafik */
   only?: "1m" | "5m";
   tall?: boolean;
   onPopout?: (k: ChartPane) => void;
+  /** grafik yüksekliği (px) */
+  height?: number;
   /** alttaki açıklama satırının yerine (Hunter) */
   legend?: ReactNode;
 }) {
@@ -228,9 +248,11 @@ export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, 
   const [full, toggleFull] = useFull(box);
   if (!date || (!m1.length && !m5.length)) return null;
   const chart = (tf: "1m" | "5m") => (
-    <OneChart key={`${symbol}${tf}`} symbol={symbol} tf={tf} all={tf === "1m" ? m1 : m5} date={date} marks={marks} nowSec={nowSec} height={340} tall={tall} fill={full}
+    <OneChart key={`${symbol}${tf}`} symbol={symbol} tf={tf} all={tf === "1m" ? m1 : m5} date={date} marks={marks} nowSec={nowSec} height={height} tall={tall} fill={full}
       onPopout={onPopout ? () => onPopout(tf === "1m" ? "live1m" : "live5m") : undefined} />
   );
+  // uyarısı olmayan sayfada (Hunter) işlemler zaten kendi listesinde yazar
+  const events = !only && marks.some((m) => m.kind === "warn" || m.kind === "turn") ? marks.filter((m) => m.kind !== "cross" && nyParts(m.t).ymd === date).sort((a, b) => b.t - a.t).slice(0, 5) : [];
   return (
     <section ref={box} className={`flex flex-col gap-1 ${full ? OVERLAY : ""}`}>
       {!only && (
@@ -242,14 +264,18 @@ export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, 
       <div className={only ? "flex flex-col" : `grid grid-cols-1 gap-1.5 xl:grid-cols-2 ${full ? "min-h-0 flex-1 auto-rows-fr" : ""}`}>
         {only ? chart(only) : <>{chart("1m")}{chart("5m")}</>}
       </div>
+      {events.length > 0 && <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-300">
+        <b className="text-slate-100">Bugün</b>
+        {events.map((m, i) => <span key={i}><span className="font-mono text-slate-400">{clockOf(m)}</span> <b style={{ color: ICON[m.kind][1] }}>{ICON[m.kind][0]}</b> {say(m)}</span>)}
+      </div>}
       {legend ?? <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
-        <span><b className="text-[#facc15]">⚡</b> erken uyarı (alış değildir)</span>
-        {symbol === "SPY" && <span><b className="text-[#fb923c]">⚠</b> dirençten ya da destekten dönüş uyarısı (alış değildir)</span>}
-        <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> giriş: motor tetiği (5m kapanışı)</span>
-        <span><b className="text-amber-400">■ ÇIKIŞ</b> motorun çıkışı</span>
-        <span><b className="text-green-400">● +%20</b> opsiyon kâr al</span>
-        <span><b className="text-sky-300">▲</b>/<b className="text-rose-300">▼</b> mum formasyonu (kapanmış mum)</span>
-        <span>Hacim çubukları mumun renginde; RSI alt bölmede (70 / 50 / 30)</span>
+        <span><b className="text-[#facc15]">●</b> erken uyarı</span>
+        {symbol === "SPY" && <span><b className="text-[#fb923c]">●</b> dönüş uyarısı</span>}
+        <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> işlem</span>
+        <span><b className="text-amber-400">■</b> çıkış</span>
+        <span><b className="text-green-400">●</b> +%20 kâr</span>
+        <span><b className="text-sky-300">▴</b>/<b className="text-rose-300">▾</b> mum formasyonu</span>
+        <span>Açıklama için işaretin üstüne gel</span>
       </div>}
     </section>
   );

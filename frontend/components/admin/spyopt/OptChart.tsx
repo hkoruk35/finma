@@ -2,9 +2,9 @@
 
 /**
  * Bir kontratın canlı 1m prim grafiği (lightweight-charts; görünüm SPY Engine'deki prim grafiğiyle aynı).
- * Altı grafik birbirine bağlıdır (Sync): birinde gezilen dakika hepsinde işaretlenir, birinde kaydırılan / yakınlaştırılan aralık hepsine geçer.
+ * Grafikler birbirine bağlıdır (Sync): birinde gezilen dakika hepsinde işaretlenir, birinde kaydırılan / yakınlaştırılan aralık hepsine geçer.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
   type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
@@ -13,19 +13,21 @@ import { nyClock, nyParts, type Bar } from "@/lib/spyengine/core";
 import { BTN, OVERLAY, useFull } from "@/components/admin/spyengine/useFull";
 import { premLines } from "@/lib/spyopt/calc";
 
-export interface OptMark { t: number; buy: boolean; text: string }
+export interface OptMark { t: number; buy: boolean; text: string; /** günün zirvesi */ peak?: boolean }
 interface Peer { chart: IChartApi; candle: ISeriesApi<"Candlestick">; px: Map<number, number> }
 /** ortak bağ: grafikler kendini buraya yazar; `lead` = farenin üzerinde olduğu grafik (yalnız o diğerlerini sürükler) */
 export interface Sync { peers: Set<Peer>; lead: () => Peer | null; take: (p: Peer | null) => void }
 export const createSync = (): Sync => { let lead: Peer | null = null; return { peers: new Set(), lead: () => lead, take: (p) => { lead = p; } }; };
 
 const C = { bg: "#0a0e17", grid: "#151c28", border: "#1c2635", text: "#8b949e", up: "#22c55e", down: "#ef4444", vwap: "#facc15", e8: "#38bdf8", e20: "#f472b6" };
+const NO_LINES: { px: number; text: string }[] = [];
 const T = (s: number) => s as unknown as Time;
 
-export default function OptChart({ bars, sync, marks, viewKey, height = 230, span = 90, title, label }: { bars: Bar[]; sync: Sync; marks: OptMark[]; viewKey: string; height?: number; /** açılışta görünen dakika; 0 = tüm mumlar */ span?: number; title: ReactNode; label: string }) {
+export default function OptChart({ bars, sync, marks, viewKey, height = 230, span = 90, title, label, lines = NO_LINES }: { bars: Bar[]; sync: Sync; marks: OptMark[]; viewKey: string; height?: number; /** açılışta görünen dakika; 0 = tüm mumlar */ span?: number; /** yatay çizgiler: limit fiyatları */ lines?: { px: number; text: string }[]; title: ReactNode; label: string }) {
   const box = useRef<HTMLDivElement | null>(null), host = useRef<HTMLDivElement | null>(null);
   const g = useRef<(Peer & { vol: ISeriesApi<"Histogram">; vwap: ISeriesApi<"Line">; e8: ISeriesApi<"Line">; e20: ISeriesApi<"Line">; mk: ISeriesMarkersPluginApi<Time> }) | null>(null);
   const fitted = useRef("");
+  const tips = useRef(new Map<number, string[]>()), [hover, setHover] = useState<string | null>(null);
   const [full, toggleFull] = useFull(box);
 
   useEffect(() => {
@@ -53,6 +55,8 @@ export default function OptChart({ bars, sync, marks, viewKey, height = 230, spa
     el.addEventListener("pointerdown", enter);
     const others = () => [...sync.peers].filter((p) => p !== me);
     chart.subscribeCrosshairMove((p) => {
+      const x = p.time != null ? tips.current.get(p.time as number) : undefined;
+      setHover(x ? `${nyClock(p.time as number)} ${x.join(" · ")}` : null);
       if (sync.lead() !== me) return;
       at = p.time as number | undefined;
       place(at);
@@ -84,13 +88,24 @@ export default function OptChart({ bars, sync, marks, viewKey, height = 230, spa
     a.vol.setData(bars.map((b) => ({ time: T(b.time), value: b.volume || 0, color: b.close >= b.open ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.35)" })));
     const L = premLines(bars), pts = (s: (number | null)[]) => bars.flatMap((b, i) => (s[i] == null ? [] : [{ time: T(b.time), value: s[i] as number }]));
     a.vwap.setData(pts(L.vwap)); a.e8.setData(pts(L.e8)); a.e20.setData(pts(L.e20));
-    a.mk.setMarkers(marks.map((m) => ({ ...m, t: Math.floor(m.t / 60) * 60 })).filter((m) => a.px.has(m.t)).sort((x, y) => x.t - y.t).map((m): SeriesMarker<Time> => ({ time: T(m.t), position: m.buy ? "belowBar" : "aboveBar", shape: m.buy ? "arrowUp" : "arrowDown", color: m.buy ? "#38bdf8" : "#f59e0b", text: m.text })));
+    a.mk.setMarkers(marks.map((m) => ({ ...m, t: Math.floor(m.t / 60) * 60 })).filter((m) => a.px.has(m.t)).sort((x, y) => x.t - y.t).map((m): SeriesMarker<Time> => ({ time: T(m.t), position: m.buy ? "belowBar" : "aboveBar", shape: m.peak ? "circle" : m.buy ? "arrowUp" : "arrowDown", color: m.peak ? "#e879f9" : m.buy ? "#38bdf8" : "#f59e0b", ...(m.peak ? { text: m.text } : {}) })));
+    tips.current = marks.reduce((x, m) => { const t = Math.floor(m.t / 60) * 60; return x.set(t, [...(x.get(t) ?? []), m.text]); }, new Map<number, string[]>());
     if (bars.length && fitted.current !== viewKey) {
       const last = bars[bars.length - 1].time;
       a.chart.timeScale().setVisibleRange({ from: T(span ? Math.max(bars[0].time, last - span * 60) : bars[0].time), to: T(last) });
       fitted.current = viewKey;
     }
   }, [bars, marks, viewKey, span]);
+
+  const lineKey = lines.map((l) => `${l.text}${l.px}`).join("|");
+  useEffect(() => {
+    const a = g.current;
+    if (!a) return;
+    const on = lines.map((l) => a.candle.createPriceLine({ price: l.px, color: "#fbbf24", lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: l.text }));
+    return () => { if (g.current === a) for (const l of on) a.candle.removePriceLine(l); };
+    // yalnız fiyat değişince
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lineKey]);
 
   const zoom = (f: number) => {
     const a = g.current, ts = a?.chart.timeScale(), r = ts?.getVisibleLogicalRange();
@@ -111,6 +126,7 @@ export default function OptChart({ bars, sync, marks, viewKey, height = 230, spa
         </span>
       </div>
       <div className={`relative ${full ? "min-h-0 flex-1" : ""}`}>
+        {hover && <div className="pointer-events-none absolute left-2 top-1.5 z-10 rounded bg-black/85 px-2 py-0.5 text-[12.5px] text-slate-100">{hover}</div>}
         <div ref={host} role="img" aria-label={label} style={full ? undefined : { height }} className={`w-full ${full ? "h-full" : ""}`} />
         {!bars.length && <div className="absolute inset-0 flex items-center justify-center text-[12.5px] text-slate-500">Bu kontratta henüz işlem yok.</div>}
       </div>

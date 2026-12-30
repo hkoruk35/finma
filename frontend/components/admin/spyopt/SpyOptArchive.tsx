@@ -1,12 +1,12 @@
 "use client";
 
-/** SPY Opsiyon arşivi: kayıtlı bir seans, canlı sayfayla aynı düzende (SPY 1m/5m, solda CALL sağda PUT, ATM/OTM1/OTM2). */
+/** SPY Opsiyon arşivi: kayıtlı bir seans, canlı sayfayla aynı düzende (SPY 1m/5m, solda OTM2 CALL sağda OTM2 PUT). Kayıtta diğer strike'lar da durur, burada yalnız OTM2 gösterilir. */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import LiveCharts from "@/components/admin/spyengine/LiveCharts";
 import { bucketAggregate, nyClock, type Bar } from "@/lib/spyengine/core";
 import { atmMinutes, OTM_NAMES, SIDES, strikeOf, toBars, type DayDoc } from "@/lib/spyopt/calc";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
-import { Cell, ChartLegend, chartMarks, COL, NONE, occMarks, PremNote, Shell, usd, useFollow } from "./SpyOptPage";
+import { Cell, ChartLegend, chartMarks, COL, peakMarks, PremNote, Shell, sideMarks, usd, useFollow } from "./SpyOptPage";
 
 const ends = (b: Bar[]) => {
   if (!b.length) return null;
@@ -23,10 +23,10 @@ function DayCard({ name, side, strike, bars, occ, sync, marks }: { name: string;
       <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 px-2.5 py-2 sm:grid-cols-4">
         <Cell k="Açılış" v={usd(e?.open)} />
         <Cell k="Gün dibi" v={usd(e?.lo.low)} sub={e ? nyClock(e.lo.time) : undefined} />
-        <Cell k="Gün tepesi" v={usd(e?.hi.high)} sub={e ? nyClock(e.hi.time) : undefined} />
+        <Cell k="Zirve" v={usd(e?.hi.high)} sub={e ? nyClock(e.hi.time) : undefined} cls="text-fuchsia-300" />
         <Cell k="Kapanış" v={usd(e?.close)} />
       </div>
-      <OptChart bars={bars} sync={sync} marks={marks} viewKey={occ || `${side}${strike}`} span={0} title={<b className="font-sans text-[12.5px] text-slate-100">{n} primi · 1m</b>} label={`SPY ${n} opsiyon primi, 1 dakikalık mumlar`} />
+      <OptChart bars={bars} sync={sync} marks={peakMarks(marks, bars)} viewKey={occ || `${side}${strike}`} span={0} title={<b className="font-sans text-[12.5px] text-slate-100">{n} primi · 1m</b>} label={`SPY ${n} opsiyon primi, 1 dakikalık mumlar`} />
     </article>
   );
 }
@@ -44,8 +44,8 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
   const m5 = useMemo(() => bucketAggregate(m1, 5), [m1]);
   const atms = useMemo(() => atmMinutes(doc?.spy ?? []), [doc]), day = useMemo(() => ends(m1), [m1]);
   const atm = sel ?? [...atms].sort((a, b) => b.min - a.min)[0]?.atm ?? null;
-  const marks = useMemo(() => chartMarks(follow), [follow]), legMarks = useMemo(() => occMarks(follow), [follow]);
-  const legs = useMemo(() => (doc && atm != null ? SIDES.map((side) => ([0, 1, 2] as const).map((o) => {
+  const marks = useMemo(() => chartMarks(follow), [follow]), legMarks = useMemo(() => sideMarks(follow), [follow]);
+  const legs = useMemo(() => (doc && atm != null ? SIDES.map((side) => ([2] as const).map((o) => {
     const strike = strikeOf(side, atm, o), l = doc.legs.find((x) => x.side === side && x.strike === strike);
     return { side, o, strike, occ: l?.occ ?? "", bars: toBars(l?.bars ?? []) };
   })) : []), [doc, atm]);
@@ -69,7 +69,7 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
           {legs.map((ls) => (
             <section key={ls[0].side} aria-label={COL[ls[0].side].title} className="flex min-w-0 flex-col gap-2">
               <h2 className={`text-[14px] font-semibold ${COL[ls[0].side].head}`}>{COL[ls[0].side].title} <span className="text-[12.5px] font-normal text-slate-500">{COL[ls[0].side].hint}</span></h2>
-              {ls.map((l) => <DayCard key={l.o} name={OTM_NAMES[l.o]} side={l.side} strike={l.strike} bars={l.bars} occ={l.occ} sync={sync} marks={legMarks[l.occ] ?? NONE} />)}
+              {ls.map((l) => <DayCard key={l.o} name={OTM_NAMES[l.o]} side={l.side} strike={l.strike} bars={l.bars} occ={l.occ} sync={sync} marks={legMarks[l.side]} />)}
             </section>
           ))}
         </div>

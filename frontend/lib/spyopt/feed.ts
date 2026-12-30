@@ -96,13 +96,13 @@ export async function dayBars(symbol: string, date: string): Promise<OptBar[] | 
   return j ? parseBars(j) : null;
 }
 
-/** want: istenen ATM strike (yoksa fiyattan) · have: istemcide mumları olan kontratlar, since: oradan sonrası yeter */
+/** Yalnız OTM2 CALL ve PUT (kullanıcı kararı 2026-12-30; ATM takibi SPY Engine'in işi). want: istenen ATM strike (yoksa fiyattan) · have: istemcide mumları olan kontratlar, since: oradan sonrası yeter */
 export async function board(want: number | null, have: Set<string>, since: number): Promise<OptBoard> {
   const now = sec(), open = isOpen(now), expiry = expiryAt(now);
   if (M.spot == null) M.spot = (await quotes(["SPY"], open))?.v.SPY?.last ?? null;
   if (M.spot == null) throw new Error(M.err ?? "SPY fiyatı okunamadı");
   const atm = want != null && Math.abs(want - M.spot) <= 15 ? want : nextAtm(null, M.spot);
-  const legs = SIDES.flatMap((side) => ([0, 1, 2] as const).map((otm) => { const strike = strikeOf(side, atm, otm); return { side, otm, strike, occ: occSymbol("SPY", expiry, side, strike) }; }));
+  const legs = SIDES.flatMap((side) => ([2] as const).map((otm) => { const strike = strikeOf(side, atm, otm); return { side, otm, strike, occ: occSymbol("SPY", expiry, side, strike) }; }));
   const [q, all] = await Promise.all([quotes(["SPY", ...legs.map((l) => l.occ)], open), Promise.all(legs.map((l) => bars(l.occ, now, open)))]);
   M.spot = q?.v.SPY?.last ?? M.spot;
   const out: OptLeg[] = legs.map((l, i) => { const delta = since > 0 && have.has(l.occ); return { ...l, q: q?.v[l.occ] ?? null, bars: delta ? all[i].filter((b) => b[0] >= since) : all[i], delta }; });

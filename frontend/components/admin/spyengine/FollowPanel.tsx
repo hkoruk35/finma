@@ -87,11 +87,11 @@ function Reading({ r, side, vix }: { r: FollowRead; side: "CALL" | "PUT"; vix: n
   );
 }
 
-export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü değişince sayfaya bildirir */ onChef?: (c: ChefNow | null, hold: ChefHold | null) => void; onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void }) {
+export default function FollowPanel({ onAlarm, onChef, onView, compact = false }: { /** her okumada tüm kayıt (SPY Opsiyon sayfası) */ onView?: (v: FollowView) => void; /** SPY Opsiyon: önerilen kontrat sayısı yazar; gösterge tablosu ve deneyim kutusu gizlenir */ compact?: boolean; /** şefin sözü değişince sayfaya bildirir */ onChef?: (c: ChefNow | null, hold: ChefHold | null) => void; onAlarm?: (kind: "fired" | "imminent" | "cash", text: string) => void }) {
   const [v, setV] = useState<FollowView | null>(null);
   const [err, setErr] = useState(false);
-  const told = useRef<Set<string> | null>(null), alarm = useRef(onAlarm), chef = useRef(onChef);
-  useEffect(() => { alarm.current = onAlarm; chef.current = onChef; }, [onAlarm, onChef]);
+  const told = useRef<Set<string> | null>(null), alarm = useRef(onAlarm), chef = useRef(onChef), view = useRef(onView);
+  useEffect(() => { alarm.current = onAlarm; chef.current = onChef; view.current = onView; }, [onAlarm, onChef, onView]);
 
   useEffect(() => {
     let alive = true, busy = false;
@@ -105,6 +105,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
         chef.current?.(j.ok ? chefNow(j as FollowView) : null, j.ok ? holdOf(j as FollowView) : null);
         if (j.ok) {
           setV(j as FollowView);
+          view.current?.(j as FollowView);
           const evs = (j as FollowView).items.flatMap((f) => f.events.map((e) => ({ k: `${f.id}|${e.t}|${e.step}`, f, e })));
           if (!told.current) told.current = new Set(evs.map((x) => x.k)); // sayfa açılışında eskiler çalmaz
           for (const x of evs) {
@@ -141,7 +142,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
 
       {warn && (
         <div role="status" className={`rounded-lg border-2 px-3 py-2 ${TONE[warn.zone ? "KIRILIM" : "HAZIRLAN"]}`}>
-          <div className="flex flex-wrap items-center gap-x-3"><span className="text-[22px] font-extrabold leading-tight">{warn.zone ? LABEL.KIRILIM : "HAZIRLAN"}</span><span className="text-[15px] font-bold">{warn.side} {name(warn)}</span><span className="font-mono text-[15px] font-bold">{usd(v.prem[warn.occ]?.ask)}</span></div>
+          <div className="flex flex-wrap items-center gap-x-3"><span className="text-[22px] font-extrabold leading-tight">{warn.zone ? LABEL.KIRILIM : "HAZIRLAN"}</span><span className="text-[15px] font-bold">{warn.side} {name(warn)}</span><span className="font-mono text-[15px] font-bold">{usd(v.prem[warn.occ]?.ask)}</span>{compact && <span className="text-[15px] font-bold">Öneri: {warn.qty} kontrat</span>}</div>
           <div className="mt-0.5 text-[13px] text-slate-200">{warnText(warn)}</div>
         </div>
       )}
@@ -158,6 +159,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
               <span className="text-[15px] font-bold">{f.side} {name(f)}</span>
               <span className="font-mono text-[15px] font-bold">{f.out ? `${usd(f.out.prem)} (${fmtPct(f.out.pct)})` : f.buy ? `${usd(q?.bid)}${pct != null ? ` (${fmtPct(pct)})` : ""}` : usd(q?.ask)}</span>
               {f.buy && gain != null && <span className={`text-[15px] font-bold ${gain >= 0 ? "text-emerald-300" : "text-rose-300"}`}>{money(gain)}</span>}
+              {compact && <span className="text-[15px] font-bold">Öneri: {f.qty} kontrat</span>}
               {f.phase === "BEKLE" && left > 0 && <span className="text-[12.5px]">en geç {left} sn içinde alınır</span>}
             </div>
             <div className="mt-0.5 text-[13px] text-slate-200">{f.say}</div>
@@ -175,10 +177,10 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
       })}
       {!shown.length && !warn && <div className="text-[13px] text-slate-400">{v.live && v.noon ? `${v.noon}.` : v.live ? "Uyarı bekleniyor. Uyarı gelince kontratı seçip izlemeye başlar." : "Seans kapalı. Seans açılınca kendiliğinden çalışır."}</div>}
 
-      {read && side && <Reading r={read} side={side} vix={v.vix} />}
+      {!compact && read && side && <Reading r={read} side={side} vix={v.vix} />}
 
       {v.items.length > 0 && (
-        <details open={shown.length > 0} className="text-[12.5px] text-slate-300">
+        <details open={!compact && shown.length > 0} className="text-[12.5px] text-slate-300">
           <summary className="cursor-pointer font-semibold text-slate-200">Bugünün adımları ({v.items.length} işlem{done.length ? `, biten ${done.map((f) => fmtPct(f.out?.pct ?? 0)).join(" ")}` : ""})</summary>
           <ul className="mt-1 max-h-56 overflow-y-auto">
             {v.items.slice().reverse().flatMap((f) => f.events.slice().reverse().map((e) => (
@@ -187,7 +189,7 @@ export default function FollowPanel({ onAlarm, onChef }: { /** şefin sözü de�
           </ul>
         </details>
       )}
-      <ExperienceBox who="sef" />
+      {!compact && <ExperienceBox who="sef" />}
     </section>
   );
 }
