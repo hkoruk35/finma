@@ -1,8 +1,8 @@
 {
   "ticker": "BLDP",
   "company": "Ballard Power Systems Inc.",
-  "date": "2026-12-28",
-  "generated_at": "2026-12-28T21:03:20.867Z",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T01:35:42.126Z",
   "sector": "Industrials",
   "industry": "Electrical Equipment & Parts",
   "price": {
@@ -14,32 +14,32 @@
     "change_pct": -0.8928562875609045,
     "change_pct_1w": -3.4782576245485726,
     "change_pct_1m": 5.714291877487359,
-    "change_pct_1y": -57.794678098670836,
-    "volume": 1817866,
-    "avg_volume_30d": 100890166
+    "change_pct_1y": -56.809336842879645,
+    "volume": 1820700,
+    "avg_volume_30d": 100893000
   },
   "scores": {
-    "master_score": 40,
+    "master_score": 43,
     "technical_score": 30,
     "fundamental_score": 23.6,
     "momentum_score": 74,
     "sentiment_score": 70,
-    "signal_type": "STRONG_SELL",
-    "score_type": "UNDERPERFORM",
+    "signal_type": "SELL",
+    "score_type": "NEUTRAL",
     "micro_15m": {
       "is_valid": true,
-      "score_bonus": -2,
-      "msg": "⚠️ 15m Uyarı: Son 2 saat yön aşağı"
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
     }
   },
   "technical": {
-    "rsi_14": 43.67523484997234,
+    "rsi_14": 43.67523501971481,
     "macd": 0.1,
     "macd_signal": 0.1,
     "macd_histogram": 0,
-    "ema_20": 1.1351677604465003,
-    "ema_50": 1.343155606195523,
-    "ema_200": 2.2014315273580505,
+    "ema_20": 1.1351677604457622,
+    "ema_50": 1.3431529925032821,
+    "ema_200": 2.1965555202703575,
     "ema_stack_bullish": false,
     "bb_upper": 1.1655000150203705,
     "bb_middle": 1.1100000143051147,
@@ -47,20 +47,20 @@
     "bb_width": 10,
     "atr": 0.06,
     "atr_pct": 5.73,
-    "rvol": 0.6880967566254179,
+    "rvol": 0.6882459635455384,
     "52w_high": 6.570000171661377,
     "52w_low": 0.949999988079071
   },
   "fundamental": {
     "pe_ratio": 0,
-    "pb_ratio": 0.59870553,
+    "pb_ratio": 0.62028044,
     "gross_margin": 0.17663999,
     "operating_margin": -0.55916,
     "net_margin": -0.73151,
-    "market_cap": 390326048,
+    "market_cap": 404391840,
     "revenue_growth_ttm": -0.309,
-    "fcf_yield": -0.09346352411510082,
-    "institutional_ownership_pct": 0.29888,
+    "fcf_yield": -0.09021262150096797,
+    "institutional_ownership_pct": 0.31112,
     "dividend_rate": 0,
     "dividend_yield": 0
   },
@@ -80,9 +80,9 @@
       "confidence": 0
     },
     "entry_condition": "Hesaplanan giriş aralığı $1.07 – $1.12 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $1.14 direnci veya $1.06 desteği üzerindeki seyri takip edilebilir.",
-    "stop_rationale": "Hesaplanan stop-loss seviyesi $1.03 olarak belirlenmiştir. Fiyatın EMA20 ($1.14) veya günlük VWAP ($1.11) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $1.03 olarak belirlenmiştir. Fiyatın EMA20 ($1.14) veya günlük VWAP ($1.14) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
     "rationale_ema": "Fiyat 50 günlük EMA'nın ($1.34) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
-    "rationale_vwap": "Fiyat gün içi VWAP'ın ($1.11) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($1.14) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
     "rationale_volume": "Hacim ortalamanın altında (0.7x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
     "rationale_rsi": "RSI 44 seviyesinde zayıf momentum görünümü sergiliyor."
   }

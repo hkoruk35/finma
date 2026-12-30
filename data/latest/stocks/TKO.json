@@ -1,22 +1,22 @@
 {
   "ticker": "TKO",
   "company": "TKO Group Holdings, Inc.",
-  "date": "2026-12-29",
-  "generated_at": "2026-12-29T21:17:14.348Z",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T04:47:12.213Z",
   "sector": "Communication Services",
   "industry": "Entertainment",
   "price": {
     "current": 222.1699981689453,
     "open": 224.83999633789062,
-    "high": 226.23899841308594,
+    "high": 226.24000549316406,
     "low": 221.17999267578125,
     "prev_close": 225.3699951171875,
     "change_pct": -1.4198859730987077,
     "change_pct_1w": 0.8030872601985,
     "change_pct_1m": 0.5749227286335156,
     "change_pct_1y": 2.8041263900230073,
-    "volume": 613194,
-    "avg_volume_30d": 34981094
+    "volume": 618900,
+    "avg_volume_30d": 34986800
   },
   "scores": {
     "master_score": 85,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 6.41,
     "atr_pct": 2.88,
-    "rvol": 0.7176094606989708,
+    "rvol": 0.7184709661929641,
     "52w_high": 227.63999938964844,
     "52w_low": 170.13999938964844
   },
@@ -62,7 +62,7 @@
     "fcf_yield": 0.019859320016309315,
     "institutional_ownership_pct": 1.12614,
     "dividend_rate": 3.2,
-    "dividend_yield": 0.014199999
+    "dividend_yield": 0.014400001
   },
   "scores_detail": {
     "entry_range_low": 218.32,

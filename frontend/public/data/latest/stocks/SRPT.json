@@ -1,22 +1,22 @@
 {
   "ticker": "SRPT",
   "company": "Sarepta Therapeutics, Inc.",
-  "date": "2026-12-29",
-  "generated_at": "2026-12-29T21:16:05.815Z",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T05:38:02.240Z",
   "sector": "Healthcare",
   "industry": "Biotechnology",
   "price": {
     "current": 13.890000343322754,
     "open": 13.899999618530273,
-    "high": 13.994999885559082,
+    "high": 14,
     "low": 13.649999618530273,
     "prev_close": 13.989999771118164,
     "change_pct": -0.7147922046564666,
     "change_pct_1w": 2.132352600873145,
     "change_pct_1m": 4.436091309223443,
     "change_pct_1y": -36.34280230252473,
-    "volume": 2709126,
-    "avg_volume_30d": 76645026
+    "volume": 2709500,
+    "avg_volume_30d": 76645400
   },
   "scores": {
     "master_score": 43,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 0.63,
     "atr_pct": 4.54,
-    "rvol": 0.9740378455870052,
+    "rvol": 0.9740623703444695,
     "52w_high": 24.68000030517578,
     "52w_low": 12.890000343322754
   },

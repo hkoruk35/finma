@@ -1,13 +1,48 @@
 {
-  "generated_at": "2026-12-29T08:00:11.260794",
+  "generated_at": "2026-12-30T08:00:12.703611",
   "options": {
+    "MRNA": {
+      "dte_30": {
+        "strike": 250.0,
+        "lastPrice": 24.9,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 33,
+        "openInterest": 268,
+        "impliedVolatility": 1.0000000000000003e-05,
+        "expiry": "2027-01-29",
+        "type": "CALL"
+      },
+      "dte_45": {
+        "strike": 250.0,
+        "lastPrice": 35.35,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 142,
+        "openInterest": 371,
+        "impliedVolatility": 1.0000000000000003e-05,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      },
+      "dte_60": {
+        "strike": 250.0,
+        "lastPrice": 35.35,
+        "bid": 0.0,
+        "ask": 0.0,
+        "volume": 142,
+        "openInterest": 371,
+        "impliedVolatility": 1.0000000000000003e-05,
+        "expiry": "2027-02-19",
+        "type": "CALL"
+      }
+    },
     "SOUN": {
       "dte_30": {
         "strike": 2.5,
-        "lastPrice": 0.26,
+        "lastPrice": 0.34,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 25,
+        "volume": 303,
         "openInterest": 521,
         "impliedVolatility": 1.0000000000000003e-05,
         "expiry": "2027-01-29",
@@ -15,10 +50,10 @@
       },
       "dte_45": {
         "strike": 3.0,
-        "lastPrice": 0.19,
+        "lastPrice": 0.2,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 93,
+        "volume": 107,
         "openInterest": 552,
         "impliedVolatility": 0.12500875,
         "expiry": "2027-02-19",
@@ -26,47 +61,12 @@
       },
       "dte_60": {
         "strike": 3.0,
-        "lastPrice": 0.19,
+        "lastPrice": 0.2,
         "bid": 0.0,
         "ask": 0.0,
-        "volume": 93,
+        "volume": 107,
         "openInterest": 552,
         "impliedVolatility": 0.12500875,
-        "expiry": "2027-02-19",
-        "type": "CALL"
-      }
-    },
-    "COIN": {
-      "dte_30": {
-        "strike": 100.0,
-        "lastPrice": 7.2,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 52,
-        "openInterest": 413,
-        "impliedVolatility": 0.015634843750000002,
-        "expiry": "2027-01-29",
-        "type": "CALL"
-      },
-      "dte_45": {
-        "strike": 100.0,
-        "lastPrice": 10.35,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 113,
-        "openInterest": 712,
-        "impliedVolatility": 0.015634843750000002,
-        "expiry": "2027-02-19",
-        "type": "CALL"
-      },
-      "dte_60": {
-        "strike": 100.0,
-        "lastPrice": 10.35,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 113,
-        "openInterest": 712,
-        "impliedVolatility": 0.015634843750000002,
         "expiry": "2027-02-19",
         "type": "CALL"
       }
