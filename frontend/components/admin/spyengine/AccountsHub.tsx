@@ -243,8 +243,8 @@ function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = kor
         <button type="button" aria-pressed={!lock.length} disabled={busy} onClick={() => set({ lock: [] })} className={pick(!lock.length)}>Kapalı</button>
         {FOLLOW_CFG.lock.map(([a, c]) => { const on = lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => set({ lock: on ? lock.filter((x) => x !== a) : [...lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
         <button type="button" disabled={busy || lock.length === FOLLOW_CFG.lock.length} onClick={() => set({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
-        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi korunan kazanç. Prim 10 dk yeni tepe yapmaz ve korunan kazanca inerse kârdayken satılır; tepeye yakın kalırsa taşınır.</span>
-      </div> : <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%5 gören işlem korunur: 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır. 20 dk dolunca 15m trend yoksa kapatılır. 15m yön dönünce hepsi kapanır.</div>}
+        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi korunan kazanç. +%10 ve +%15 beklemez: fiyat korunan kazanca inince hepsi satılır. Ötekiler 10 dk yeni tepe gelmezse satar.</span>
+      </div> : <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%10 gören işlem +%5&apos;e, +%15 gören +%10&apos;a inince hepsi hemen satılır. +%5 gören işlem 10 dk yeni tepe gelmez ve kâr geri verilirse ya da 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır. 20 dk dolunca 15m trend yoksa kapatılır. 15m yön dönünce hepsi kapanır.</div>}
     </>
   );
 }

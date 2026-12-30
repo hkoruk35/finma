@@ -14,7 +14,7 @@
  *  · Reddedilen ya da dışarıdan iptal edilen emir kendiliğinden tekrarlanmaz; kullanıcı "yeniden dene" der.
  */
 
-import { FOLLOW_CFG, fmtPct, givesBack, lockAt, splitTargets } from "./follow";
+import { FOLLOW_CFG, fmtPct, givesBack, hardCut, lockAt, splitTargets } from "./follow";
 import type { OptSide } from "./optionPick";
 import { rthCloseMinOf } from "./core";
 
@@ -92,6 +92,9 @@ export interface Ticket {
   /** v3.87 kâr koruma: alıcı fiyatıyla görülen en iyi kazanç ve anı */
   pk?: number;
   pkAt?: number;
+  /** v4.03 beklemesiz koruma: kesin en iyi kazanç · korunan kazancın altında ilk okunma anı */
+  top?: number;
+  cutAt?: number | null;
   /** v3.54: kullanıcı elle değiştirdi */
   man?: "alış" | "çıkış";
   buy: { id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancel: boolean; cancelAt: number | null; settled: boolean };
@@ -157,6 +160,8 @@ export function guardProfit(t: Ticket, bid: number | null, now: number): string 
   if (!t.chief || t.auto?.t0 || t.done || t.chiefOut || t.closing || !t.buy.settled || !t.buy.avg || !bid || bid <= 0 || !t.legs.some((l) => !l.mkt && leftOf(l) > 0)) return null;
   const g = bid / t.buy.avg - 1;
   if (t.pk == null || g > t.pk + 0.01) { t.pk = g; t.pkAt = now; }
+  const cut = hardCut(t, undefined, g, now);
+  if (cut) return cut;
   const idle = now - (t.pkAt ?? now);
   return givesBack(g, lockAt(undefined, t.pk), idle) ? `kâr koruma (en iyi ${fmtPct(t.pk)}): ${Math.floor(idle / 60)} dk yeni tepe yok, kâr geri veriliyor` : null;
 }
