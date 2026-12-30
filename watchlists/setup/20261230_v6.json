@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "NTAP",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 206.09,
+        "entry_zone": "202.45 - 209.73",
+        "SL": 191.53,
+        "TP": 235.22
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "BB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 14.45,
+        "entry_zone": "14.07 - 14.83",
+        "SL": 12.92,
+        "TP": 17.51
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "S",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 40.52,
+        "entry_zone": "39.64 - 41.40",
+        "SL": 37.02,
+        "TP": 47.53
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "OSPN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 29.26,
+        "entry_zone": "28.70 - 29.83",
+        "SL": 27.0,
+        "TP": 32.65
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "NET",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 421.88,
+        "entry_zone": "410.97 - 432.79",
+        "SL": 378.25,
+        "TP": 509.15
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "ZS",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 309.01,
+        "entry_zone": "302.75 - 315.26",
+        "SL": 283.99,
+        "TP": 359.03
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "AKAM",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 127.79,
+        "entry_zone": "125.34 - 130.24",
+        "SL": 118.0,
+        "TP": 147.36
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "TENB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 63.2,
+        "entry_zone": "61.73 - 64.67",
+        "SL": 57.31,
+        "TP": 72.03
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "YOU",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 59.76,
+        "entry_zone": "58.12 - 61.40",
+        "SL": 53.21,
+        "TP": 72.87
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "P",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 140.03,
+        "entry_zone": "136.82 - 143.24",
+        "SL": 127.19,
+        "TP": 159.29
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "OKTA",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 261.29,
+        "entry_zone": "255.57 - 267.01",
+        "SL": 238.41,
+        "TP": 307.04
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "CRWD",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 276.39,
+        "entry_zone": "270.64 - 282.14",
+        "SL": 253.41,
+        "TP": 322.36
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "GTLB",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 54.53,
+        "entry_zone": "53.46 - 55.60",
+        "SL": 50.26,
+        "TP": 63.07
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "PANW",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 528.45,
+        "entry_zone": "518.20 - 538.70",
+        "SL": 487.47,
+        "TP": 610.41
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "ABT",
+        "sector": "Healthcare",
+        "action": "WATCH",
+        "price": 111.07,
+        "entry_zone": "109.94 - 112.20",
+        "SL": 106.56,
+        "TP": 120.08
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "DDOG",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 204.39,
+        "entry_zone": "199.17 - 209.61",
+        "SL": 183.52,
+        "TP": 246.14
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "LUV",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 43.74,
+        "entry_zone": "42.99 - 44.50",
+        "SL": 40.71,
+        "TP": 49.82
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "SNOW",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 309.87,
+        "entry_zone": "303.66 - 316.08",
+        "SL": 285.01,
+        "TP": 359.58
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "ATEN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 48.76,
+        "entry_zone": "47.73 - 49.79",
+        "SL": 44.64,
+        "TP": 57.01
+    },
+    {
+        "date": "2026-12-30 18:00",
+        "symbol": "KODK",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 11.06,
+        "entry_zone": "10.62 - 11.49",
+        "SL": 9.31,
+        "TP": 14.55
+    }
+]
