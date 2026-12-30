@@ -65,6 +65,7 @@ import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
 import { AccountsPane, type AccTab } from "@/components/admin/spyengine/AccountsHub";
 import FollowPanel, { type ChefHold, type ChefNow } from "@/components/admin/spyengine/FollowPanel";
+import { liveTurnWarns } from "@/lib/spyengine/turnWarn";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
 
 // ── Yanıt tipi (API değişmedi; kullanılan alanlar) ────────────────
@@ -1660,6 +1661,18 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     const side = prewarn.side === "CALL" || prewarn.side === "PUT" ? prewarn.side : null;
     setWarnSeen([...warnSeen, { key: prewarn.key, t: nowSec, kind: "warn" as const, side, text: prewarn.text }].slice(-80));
   }
+  /** v4.00 dirençten/destekten dönüş uyarısı (yalnız SPY): işlem açmaz, emir paneline ve Şef'e gitmez */
+  const turnAt = m1.at(-1)?.time ?? 0;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const turns = useMemo(() => (symbol === "SPY" && date ? liveTurnWarns(m1, date) : []), [symbol, date, turnAt, m1.length]);
+  const turnLast = turns.at(-1), turnNow = !replayDate && turnLast && nowSec - turnLast.t < 300 && !(turnLast.side === "CALL" ? busyCall : busyPut) ? turnLast : null;
+  const turnHeard = useRef(0);
+  useEffect(() => {
+    if (!turnNow || turnHeard.current === turnNow.t) return;
+    turnHeard.current = turnNow.t;
+    if (alertSound) chime("imminent", `${turnNow.text} · işlem değil, yalnız uyarı`);
+  }, [turnNow, alertSound, chime]);
+  const turnBar = turnNow && <div role="status" className="rounded-lg border-2 border-[#fb923c] bg-[#fb923c]/10 px-4 py-1.5 text-[14px] font-bold text-[#fdba74]">⚠ {nyClock(turnNow.t)} {turnNow.text} · işlem değil, yalnız uyarı</div>;
   /** kapanmış sayılan son 5m dilim (motorun okuması için 60 sn pay) */
   const barClock = Math.floor((evalNow - 60) / 300);
   const chartMarks = useMemo<ChartMark[]>(() => {
@@ -1691,13 +1704,14 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
     for (const r of todayOpt.some((x) => x.date === date) ? todayOpt : pastOpt) if (r.date === date && r.tp) out.push({ t: r.tp.t, kind: "tp", side: r.side, text: "+%20" });
     // v3.99 (kullanıcı: "⚡ işaretinin yanında açıklama da yazsın"): uyarının sonucu işaretin yanında yazar
     const fired = new Set((track?.trades ?? []).map((t) => t.entryTime));
+    for (const w of turns) out.push({ t: w.t - 1, kind: "turn", side: w.side, text: w.text });
     return out.map((m) => {
       if (m.kind !== "warn") return m;
       const bar = Math.floor(m.t / 300) * 300, s = m.side ? `${m.side} ` : "";
       return { ...m, label: fired.has(bar) ? `${s}uyarı, işlem açıldı` : barClock * 300 > bar ? `${s}uyarı, işlem açılmadı` : `${s}uyarı, mum kapanışı bekleniyor` };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key, barClock]);
+  }, [date, warnSeen, trackHist, track, todayOpt, prewarn?.key, barClock, turns]);
 
   const desk = useMemo<ChiefDesk | null>(() => (symbol !== "SPY" || replayDate || !chefHold ? null : {
     ...chefHold,
@@ -1729,6 +1743,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       case "karar": return (
         <Fragment key={k}>
           {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} onChef={setChef} />}
+          {turnBar}
           <MarketBriefPanel brief={brief} />
           {trackCfg.roomRule && <DayStyleStrip t={track} />}
           <LiveCharts symbol={symbol} m1={m1} m5={m5D} date={date} marks={chartMarks} nowSec={evalNow} onPopout={popChart} />
@@ -1893,6 +1908,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
         {/* Piyasa Takibi — varsayılan gizli; düğmeye basınca hemen fiyat satırının altında açılır */}
         {showTickers && <SpyMarketWatch symbol={symbol} quotes={quotes} updatedAt={quotesAt} spot={data?.spot ?? null} phase={data?.session.phase ?? "CLOSED"} />}
         {symbol === "SPY" && !replayDate && <FollowPanel onAlarm={alertSound ? chime : undefined} onChef={setChef} />}
+        {turnBar}
         <MarketBriefPanel brief={brief} />
         {trackCfg.roomRule && <DayStyleStrip t={track} />}
         {/* ── v3.57 canlı 1m + 5m grafik (mum formasyonu, hacim, VWAP, EMA8/20, RSI, uyarı/giriş/çıkış işaretleri) ── */}

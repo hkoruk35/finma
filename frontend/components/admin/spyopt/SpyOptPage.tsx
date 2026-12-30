@@ -12,6 +12,7 @@ import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCha
 import { PriceStrip } from "@/components/admin/spyengine/TrackerEnginePage";
 import { PhaseBadge } from "@/components/admin/spyengine/panels";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
+import { liveTurnWarns } from "@/lib/spyengine/turnWarn";
 import { nyClock, rthCloseMinOf, type Bar } from "@/lib/spyengine/core";
 import type { Follow } from "@/lib/spyengine/follow";
 import type { OptSide } from "@/lib/spyengine/optionPick";
@@ -117,7 +118,13 @@ function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number })
 /** işlem kayıtlarından grafik işaretleri (canlı ve arşiv aynı) */
 export const chartMarks = (follow: Follow[]): ChartMark[] => follow.flatMap((f) => [{ t: f.trigAt - 1, kind: "entry" as const, side: f.side, text: `${f.side} ${f.strike}` }, ...(f.out ? [{ t: f.out.t, kind: "exit" as const, side: f.side, text: "ÇIKIŞ" }] : [])]);
 export const occMarks = (follow: Follow[]) => { const m: Record<string, OptMark[]> = {}; for (const f of follow) if (f.buy) (m[f.occ] ??= []).push({ t: f.buy.t, buy: true, text: "ALIŞ" }, ...(f.out ? [{ t: f.out.t, buy: false, text: "SATIŞ" }] : [])); return m; };
-export const ChartLegend = () => <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-500"><span>▲ CALL / ▼ PUT: SPY Engine girişi</span><span>■ çıkış</span><span>Küçük oklar: mum formasyonu</span></div>;
+/** SPY Engine'deki dönüş uyarılarının aynısı; dakikada bir hesaplanır */
+function useTurns(m1: Bar[], date: string): ChartMark[] {
+  const at = m1.at(-1)?.time ?? 0;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => liveTurnWarns(m1, date).map((w) => ({ t: w.t - 1, kind: "turn" as const, side: w.side, text: w.text })), [at, date, m1.length]);
+}
+export const ChartLegend = ({ turn = false }: { turn?: boolean }) => <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[12.5px] text-slate-500"><span>▲ CALL / ▼ PUT: SPY Engine girişi</span><span>■ çıkış</span>{turn && <span><b className="text-[#fb923c]">⚠</b> dirençten ya da destekten dönüş uyarısı (alış değildir)</span>}<span>Küçük oklar: mum formasyonu</span></div>;
 export const PremNote = () => <p className="mt-2 px-1 text-[12.5px] text-slate-500"><span className="text-[#facc15]">VWAP</span> · <span className="text-[#38bdf8]">EMA8</span> · <span className="text-[#f472b6]">EMA20</span> primin kendi çizgileridir. Bir grafikte gezdiğin dakika ve yakınlaştırma altı grafikte birden görünür.</p>;
 const trDate = (d: string) => d.split("-").reverse().join(".");
 
@@ -175,7 +182,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
     return b.legs.map((leg) => { const x = toBars(bars[leg.occ] ?? []); return { leg, bars: x, r: readLeg(leg, x, b.spot, b.expiry, at) }; });
   }, [b, bars, live]);
   const best = views.filter((v) => (v.r.ch[1] ?? 0) >= 0.05).sort((x, y) => (y.r.ch[1] as number) - (x.r.ch[1] as number))[0]?.leg.occ;
-  const marks = useMemo(() => chartMarks(follow), [follow]), legMarks = useMemo(() => occMarks(follow), [follow]);
+  const turns = useTurns(s.m1, s.date), marks = useMemo(() => [...chartMarks(follow), ...turns], [follow, turns]), legMarks = useMemo(() => occMarks(follow), [follow]);
 
   const down = !!s.err && s.now - s.okAt > 5, late = b && live && s.now - b.quoteAt > 20;
   const status = s.stale != null ? ["Veri bayat", "border-red-500/40 text-red-300"] : down ? ["Bağlantı yok", "border-red-500/40 text-red-300"] : !s.data ? ["Bağlanıyor", "border-[#1c2635] text-slate-400"] : live ? ["Canlı", "border-green-500/40 text-green-300"] : ["Piyasa kapalı", "border-amber-500/40 text-amber-300"];
@@ -188,7 +195,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
         badge={s.data ? <PhaseBadge phase={s.data.session.phase} early={rthCloseMinOf(s.date) < 960} /> : null} hour={s.hour} day={s.day} vwap={s.vwap} ema={s.ema} piv={s.piv} />
       {(down || err || b?.note || late) && <p role="alert" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[12.5px] text-amber-200">{down ? `SPY akışı: ${s.err}` : err ? `Primler: ${err}` : b?.note ?? "Primler 20 saniyedir yenilenmedi; ekrandaki son fiyatlardır."}</p>}
 
-      <LiveCharts symbol="SPY" m1={s.m1} m5={s.m5} date={s.date} marks={marks} nowSec={s.now || lastT} legend={<ChartLegend />} />
+      <LiveCharts symbol="SPY" m1={s.m1} m5={s.m5} date={s.date} marks={marks} nowSec={s.now || lastT} legend={<ChartLegend turn />} />
 
       <div className="mb-2 mt-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[15px] font-semibold text-slate-100">Kontratlar{b && <span className="ml-2 text-[12.5px] font-normal text-slate-400">vade {b.expiry.split("-").reverse().join(".")}{b.dte0 ? " (bugün)" : " (sıradaki seans)"} · ATM {b.atm}</span>}</h2>

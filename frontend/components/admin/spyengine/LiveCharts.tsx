@@ -22,7 +22,7 @@ import { mergeBars, useBarHistory } from "@/components/admin/spyengine/useBarHis
 export interface ChartMark {
   /** olay anı (sn) — işaret bu anı içeren mumda durur */
   t: number;
-  kind: "warn" | "entry" | "exit" | "tp" | /** EMA8×EMA20 kesişimi (Hunter) */ "cross";
+  kind: "warn" | /** v4.00 dirençten/destekten dönüş uyarısı (turnWarn.ts) */ "turn" | "entry" | "exit" | "tp" | /** EMA8×EMA20 kesişimi (Hunter) */ "cross";
   side: "CALL" | "PUT" | null;
   text: string;
   /** erken uyarının yanında yazan kısa açıklama */
@@ -155,7 +155,7 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
       const bt = Math.floor(m.t / step) * step;
       if (!times.has(bt)) continue;
       const call = m.side === "CALL";
-      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: m.label ? `⚡ ${m.label}` : "⚡" }
+      ms.push(m.kind === "cross" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: call ? "#38bdf8" : "#f472b6", size: 1.4, text: m.text } : m.kind === "turn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#fb923c", size: 1, text: `⚠ ${m.text}` } : m.kind === "warn" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: "circle", color: "#facc15", size: 1, text: m.label ? `⚡ ${m.label}` : "⚡" }
         : m.kind === "entry" ? { time: T(bt), position: call ? "belowBar" : "aboveBar", shape: call ? "arrowUp" : "arrowDown", color: call ? "#22c55e" : "#ef4444", size: 1.6, text: m.side ?? "GİRİŞ" }
         : m.kind === "exit" ? { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "square", color: "#f59e0b", size: 1.2, text: "ÇIKIŞ" }
         : { time: T(bt), position: call ? "aboveBar" : "belowBar", shape: "circle", color: "#4ade80", size: 1.2, text: m.text });
@@ -244,6 +244,7 @@ export default function LiveCharts({ symbol, m1, m5, date, marks, nowSec, only, 
       </div>
       {legend ?? <div className="flex flex-wrap gap-x-4 gap-y-0.5 px-1 text-[11.5px] text-slate-500">
         <span><b className="text-[#facc15]">⚡</b> erken uyarı (alış değildir)</span>
+        {symbol === "SPY" && <span><b className="text-[#fb923c]">⚠</b> dirençten ya da destekten dönüş uyarısı (alış değildir)</span>}
         <span><b className="text-emerald-400">▲ CALL</b> / <b className="text-rose-400">▼ PUT</b> giriş: motor tetiği (5m kapanışı)</span>
         <span><b className="text-amber-400">■ ÇIKIŞ</b> motorun çıkışı</span>
         <span><b className="text-green-400">● +%20</b> opsiyon kâr al</span>
