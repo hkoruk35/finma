@@ -14,7 +14,7 @@ import { putChiefNoon } from "./chiefNoon";
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { addFollow, closeFollow, deskOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, deskOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, trendOn, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -35,10 +35,10 @@ const STALE_SEC = 30;
 export interface FollowWarn { bar: number; side: OptSide; strike: number; expiry: string; occ: string; first: number | null; text: string; /** motorun önerdiği kontrat sayısı */ qty: number; /** yönün önündeki güçlü direnç/destek: varsa kırılmadan alınmaz */ zone: StrongZone | null }
 interface Mem {
   date: string; items: Follow[]; /** Boga simülasyonunun kaydı */ sim: Follow[]; warn: FollowWarn | null; q: Record<string, Quote>; qAt: number; vix: [number, number][]; read: Partial<Record<OptSide, FollowRead>>; /** alış anı kontrolü: son 1m kapanış, 15m yön, VIX */ entry: Partial<Record<OptSide, EntryRead>>; readAt: number;
-  seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; /** gün başı seviyeleri */ lv: Level[]; lvAt: number; err: string | null; timer?: NodeJS.Timeout;
+  seen: Record<string, number>; engAt: number; savedAt: number; dirty: boolean; /** motorun canlı trend günü yönü */ tday: number; /** gün başı seviyeleri */ lv: Level[]; lvAt: number; err: string | null; timer?: NodeJS.Timeout;
 }
 const G = globalThis as typeof globalThis & { __bogaFollow?: Mem };
-const M = (G.__bogaFollow ??= { date: "", items: [], sim: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, entry: {}, readAt: 0, seen: {}, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
+const M = (G.__bogaFollow ??= { date: "", items: [], sim: [], warn: null, q: {}, qAt: 0, vix: [], read: {}, entry: {}, readAt: 0, seen: {}, tday: 0, engAt: 0, savedAt: 0, dirty: false, lv: [], lvAt: 0, err: null });
 const sec = () => Math.floor(Date.now() / 1000);
 
 let loading: Promise<void> | null = null;
@@ -47,7 +47,7 @@ async function load(date: string): Promise<void> {
   const { data, error } = await supabaseAdmin.from("shared_store").select("value").eq("key", PRE + date).maybeSingle();
   if (error) throw new Error(`takip kaydı okunamadı: ${error.message}`);
   const v = data?.value as { items?: Follow[]; sim?: Follow[] } | undefined;
-  Object.assign(M, { date, items: v?.items ?? [], sim: v?.sim ?? [], warn: null, vix: [], read: {}, entry: {}, seen: {}, lv: [], lvAt: 0 });
+  Object.assign(M, { date, items: v?.items ?? [], sim: v?.sim ?? [], warn: null, vix: [], read: {}, entry: {}, seen: {}, tday: 0, lv: [], lvAt: 0 });
 }
 async function save(): Promise<void> {
   const { error } = await supabaseAdmin.from("shared_store").upsert({ key: PRE + M.date, value: { date: M.date, items: M.items, sim: M.sim }, updated_at: new Date().toISOString() }, { onConflict: "key" });
@@ -78,6 +78,7 @@ const lastClose = (t: number) => { const b = barsOf("SPY").filter((x) => x.time 
 async function engine(now: number, ends: Map<string, number>, cfg: SimCfg | null): Promise<void> {
   const lt = await liveTrackSpy(now), date = lt.date, lim = nyDateTimeToEpoch(date, rthCloseMinOf(date) - 10);
   if (date !== M.date) return;
+  M.tday = lt.read?.trendDay ?? 0;
   if (!M.lv.length || now - M.lvAt > 900) { M.lv = dayLevels([...(lt.hist5 ?? []).filter((b) => nyParts(b.time).ymd < date), ...(lt.inp?.m5 ?? []).filter((b) => nyParts(b.time).ymd === date)], date); M.lvAt = now; }
   for (const t of lt.read?.trades ?? []) {
     const t0 = t.entryTime + 300, id = `${date}|${t0}`, f = M.items.find((x) => x.id === id), both = [f, f?.desk, M.sim.find((x) => x.id === id)];
@@ -137,7 +138,7 @@ async function tick(): Promise<void> {
     for (const f of live) {
       const own = M.sim.includes(f) ? M.sim : M.items, sim = own === M.sim;
       if (f.phase === "BİTTİ") continue; // fiyat okunurken elle kapatıldı
-      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; }
+      if (sim && cfg) { f.tp = cfg.tp; f.lock = cfg.lock; if (!f.buy) f.qty = cfg.qty ?? f.mq ?? f.qty; if (M.tday === (f.side === "CALL" ? 1 : -1)) trendOn(f); }
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
       if (!f.buy && f.expiry === f.date && noonNow(f.trigAt)) { passNoon(f, t); M.dirty = true; continue; }

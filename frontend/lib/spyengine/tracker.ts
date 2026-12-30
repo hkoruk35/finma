@@ -238,7 +238,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "4.05";
+export const TRACK_VERSION = "4.06";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -903,6 +903,8 @@ export interface TrackRead {
   /** v3.95: 12:00'ye kadar işlem açılmadı → bugün yeni giriş yok */
   noonStop?: boolean;
   /** v3.67: günün tarzı ve kalan yol (son kapanmış mumda, fiyatın açılışa göre gittiği yönde) — kural kapalıysa / veri yoksa null */
+  /** v3.16 canlı trend gününün şu anki yönü (0 = yok) */
+  trendDay?: D;
   dayRoom?: (DayRoom & { side: Side; style: "HAREKETLİ" | "SAKİN" | "TREND" }) | null;
 }
 
@@ -2383,7 +2385,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
   return {
     date, prevClose, atrDaily: atrDaily != null ? r2(atrDaily) : null, k0, gap: { pts: gapPts, type: gapType }, eventDay,
     or5, or15, dayClass, dirEstablished: lastSide, confirm10: null, steps, current, trades: inp.hidden?.size ? trades.filter((t) => !hid(t)) : trades, alerts,
-    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast, noonStop: noonStopLast, dayRoom: roomLast,
+    realizedR: r2(inp.hidden?.size ? trades.filter((t) => !hid(t)).reduce((a, x) => a + (x.resultR ?? 0), 0) : realized()), pred, nextCheck, armed: armedNext, zeroDteOpen: zeroOpenLast, trendDay: trendDir, noonStop: noonStopLast, dayRoom: roomLast,
   };
 }
 
