@@ -3,7 +3,7 @@
  *  ALIŞ: motorun tetiği esastır, onay İŞLEMİ ENGELLEMEZ. Dört onaya bakılır (1m mum, 15m yön, VIX, önünde güçlü direnç/destek yok):
  *   en az 2'si uygunsa hemen alınır, değilse en çok 3 dk uygun an beklenir ve her durumda alınır. Hepsi tek seferde alınır.
  *  SATIŞ: 1 kontrat → +%20. Daha çok kontrat → kademeli: +%20, +%30, +%40, +%50 (artan kontrat yakın hedefe).
- *   KÂR KORUMA (kalanın hepsi satılır): +%10 gören +%5'e, +%15 gören +%10'a inince beklemeden (v4.03) · öteki basamaklar (lock) 10 dk yeni tepe gelmezse · 15m trend yokken 1m ters kapanış · 20 dk dolunca 15m trend yoksa ·
+ *   KÂR KORUMA (kalanın hepsi satılır): +%5'ten başlayan basamaklar (lock), fiyat korunan kazanca inince beklemeden (v4.04) · 15m trend yokken 1m ters kapanış · 20 dk dolunca 15m trend yoksa ·
  *   dirençte/destekte 2 dk kalınca +%5, 5 dk kalınca +%2.
  *   15m yön dönünce ya da gün sonunda kalanın hepsi kapanır.
  */
@@ -46,17 +46,14 @@ export const FOLLOW_CFG = {
   zoneSec: 120,
   zonePct: 0.05,
   /** KÂR KORUMA (v3.84 basamakları + v3.92 koruması TEK kural oldu, KULLANICI KURALI 2026-12-28: "+%5'ten başlat, çakışmasın, kâr taşıma potansiyeli kalsın"):
-   *  [görülen en iyi kazanç, korunan kazanç]. idleSec boyunca yeni tepe gelmez VE kazanç basamağın korunan kazancına inerse kârdayken (≥ keep) satılır;
-   *  tepeye yakın duran kontrat taşınmaya devam eder. */
+   *  [görülen en iyi kazanç, korunan kazanç]. v4.04 KULLANICI KURALI (2026-12-30: "koruma devreye girince tüm pozisyonları kârda kapatsın, trend takibi
+   *  beklemesin"): fiyat korunan kazanca indiği anda kalanın hepsi satılır; 10 dk ve 15m trend şartı yok. Kural ölçülmedi. */
   lock: [[0.05, 0.02], [0.1, 0.05], [0.15, 0.1], [0.2, 0.1], [0.3, 0.17], [0.5, 0.3], [0.8, 0.5], [1.2, 0.8]],
-  /** KULLANICI KURALI (2026-12-30, PUT 732 +%19 gördü, iki kez eksiye döndü, 10 dk şartı yüzünden satılmadı): bu basamaklar BEKLEMEZ, fiyat korunan kazanca
-   *  inince kalanın hepsi satılır. Tek bozuk kotasyon sattırmasın diye bir sonraki okumada (~3 sn) da altında olması aranır. */
-  hard: [0.1, 0.15],
   /** 15m yön bozukken ilk basamağı görmüş işlem, 1m mum ters kapanınca beklemeden satılır. maxSec dolunca 15m yön yoksa kapatılır (kâr şartı yok).
    *  Ölçüm (43 gün, 22 Eki–24 Ara, çoğu model prim): 1 kontrat korumasız +$8973 (kazanan %59, artı gün 24)
    *  → +$6407 (%79, 31); motor adedi +$31341 (28) → +$28583 (29). Tepeye bakmadan 10 dk'da satmak +$4847, eski ve yeni kural üst üste +$2032, 5 dk beklemek +$3975, eşikleri tepeye yaklaştırmak +$4690.
    *  Zarara dönmüşken satmak kazananı %50'ye düşürüyor → keep şartı */
-  protect: { keep: 0.01, idleSec: 600, maxSec: 1200 },
+  protect: { keep: 0.01, maxSec: 1200 },
 } as const;
 
 export interface TfRead { tf: "1m" | "5m" | "15m"; candle: number; ema: number; vwap: number; rsi: number; rsiVal: number | null }
@@ -226,31 +223,27 @@ export function lockAt(lock: readonly number[] | undefined, pk: number | null | 
   for (const [a, b] of FOLLOW_CFG.lock) if ((!lock || lock.includes(a)) && (pk ?? -1) >= a - 1e-9) v = b;
   return v;
 }
-/** beklemeden satan basamağın koruduğu kazanç; o basamağa gelinmediyse null */
-export const hardAt = (lock: readonly number[] | undefined, top: number | null | undefined) => lockAt(FOLLOW_CFG.hard.filter((a) => !lock || lock.includes(a)), top);
-/** Beklemesiz koruma: tepeyi günceller; fiyat korunan kazancın altında iki okuma üst üste kaldıysa satış nedeni döner (Şef ve gerçek hesapta elle alınan ortak) */
+/** Kâr koruma: tepeyi günceller; fiyat korunan kazanca inince satış nedeni döner. Kârdayken hemen; fiyat bir anda zararı gösteriyorsa bozuk kotasyon
+ *  olmadığı sonraki okumada (~3 sn) teyit edilir. Şef ve gerçek hesapta elle alınan pozisyon ortak. */
 export function hardCut(x: { pk?: number; top?: number; cutAt?: number | null }, lock: readonly number[] | undefined, g: number, now: number): string | null {
   x.top = Math.max(x.top ?? x.pk ?? g, g);
-  const v = hardAt(lock, x.top);
+  const v = lockAt(lock, x.top);
   if (v == null || g > v + 1e-9) { x.cutAt = null; return null; }
-  if (x.cutAt == null) { x.cutAt = now; return null; }
-  return now > x.cutAt ? `kâr koruma (en iyi ${fmtPct(x.top)}): +%${Math.round(v * 100)} altına indi` : null;
+  if (g <= 0 && x.cutAt == null) { x.cutAt = now; return null; }
+  return g > 0 || now > (x.cutAt ?? now) ? `kâr koruma (en iyi ${fmtPct(x.top)}): +%${Math.round(v * 100)} seviyesine indi` : null;
 }
-/** ekrandaki "korunan kâr" sözü: hemen satan seviye, varsa 10 dk şartlı daha yüksek seviye */
+/** ekrandaki "korunan kâr" sözü */
 export function lockText(f: Follow): string {
-  const h = hardAt(f.lock, f.top ?? f.pk), v = lockAt(f.lock, f.pk), pc = (x: number) => `+%${Math.round(x * 100)}`;
-  return [h != null ? `korunan kâr ${pc(h)}, altına inerse hepsi satılır` : "", v != null && v > (h ?? 0) ? `10 dk yeni tepe olmazsa ${pc(v)}` : ""].filter(Boolean).join(" · ");
+  const v = lockAt(f.lock, f.top ?? f.pk);
+  return v == null ? "" : `korunan kâr +%${Math.round(v * 100)}, buraya inerse hepsi satılır`;
 }
 
-/** yeni tepe gelmedi ve kazanç basamağın altına indi; kârda değilse satılmaz (Şef kaydı ve gerçek hesapta elle alınan pozisyon ortak) */
-export const givesBack = (g: number, floor: number | null, idle: number) => floor != null && g >= FOLLOW_CFG.protect.keep - 1e-9 && g <= floor + 1e-9 && idle >= FOLLOW_CFG.protect.idleSec;
 
 /** Kâr koruma ve süre sınırı: kalanın hepsi satılır. Okuma yoksa trend bozuldu sayılmaz. */
 export function protectSell(f: Follow, k: FollowTick, g: number): string | null {
   if (!f.buy) return null;
-  const C = FOLLOW_CFG, P = C.protect, e = k.entry, flat = e?.m15 === false, pk = f.pk ?? g, idle = k.t - (f.pkAt ?? k.t), v = lockAt(f.lock, pk), best = fmtPct(pk);
+  const C = FOLLOW_CFG, P = C.protect, e = k.entry, flat = e?.m15 === false, pk = f.top ?? f.pk ?? g, v = lockAt(f.lock, pk), best = fmtPct(pk);
   if (v != null && g >= P.keep - 1e-9 && flat && e?.c1 && e.c1.t > f.buy.t && e.c1.d < 0) return `kâr koruma (en iyi ${best}): 15m trend yok, 1m mum ters kapandı`;
-  if (givesBack(g, v, idle)) return `kâr koruma (en iyi ${best}): ${Math.floor(idle / 60)} dk yeni tepe yok, kâr geri veriliyor`;
   if (flat && k.t - f.buy.t >= P.maxSec) return `${P.maxSec / 60} dk doldu, 15m trend yok`;
   const z = f.zone, stuck = f.stuck ?? 0;
   if (z && stuck >= C.stuckSec && g >= C.stuckPct) return `${zoneText(z, f.side)} önünde takıldı, kâra geçince kapatıldı`;
