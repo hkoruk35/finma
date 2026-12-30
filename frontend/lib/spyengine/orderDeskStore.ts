@@ -11,7 +11,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "./core";
 import {
-  AUTO_DEFAULT, autoEodMin, budgetLeft, budgetPlan, usesBudget, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, rungPrice, sellN, shareOut, stepTicket, targetLabel,
+  AUTO_DEFAULT, autoEodMin, budgetLeft, mirrorSold, autoCfgError, autoQty, autoText, checkSoft, DESK_MAX_RUNGS, envOf, isFinal, leftOf, onlyRunner, pendingRungs, sellN, stepTicket, targetLabel,
   type Arm, type AutoState, type Budget, type DeskAction, type DeskEnv, type DeskState, type Target, type Ticket,
   guardProfit, LIVE_MAX_QTY, liveBuys, liveCfg, salePlan, trendTicket,
 } from "./orderDesk";
@@ -125,9 +125,9 @@ async function sync(): Promise<void> {
   const orders = await deskOrders(ENV, ids);
   const s = session();
   let changed = false;
-  for (const t of active) if (auto().on || LIVE || t.add) changed = (await autoStep(t, s)) || changed;
+  for (const t of active) if (auto().on || LIVE || t.add || t.mirror) changed = (await autoStep(t, s)) || changed;
   // gerçek hesap: reddedilen satış insan beklemeden yeniden denenir; Şef'in satışı ve gün sonu asla takılı kalmaz
-  if (LIVE && s.rth) for (const t of active) if (nowSec() - (t.log.at(-1)?.t ?? 0) >= RETRY_SEC) for (const l of t.legs) if (l.err && leftOf(l) > 0 && (l.mkt || l.n < 40)) { errNote(`${t.side} ${t.strike} satışı: ${l.err}`); l.err = null; changed = true; }
+  if (s.rth) for (const t of active) if ((LIVE || t.mirror) && nowSec() - (t.log.at(-1)?.t ?? 0) >= RETRY_SEC) for (const l of t.legs) if (l.err && leftOf(l) > 0 && (l.mkt || l.n < 40)) { errNote(`${t.side} ${t.strike} satışı: ${l.err}`); l.err = null; changed = true; }
   // gerçek hesapta elle alınan pozisyonun kâr koruması; Şef'in işlemlerini Şef korur
   if (LIVE && s.rth) {
     const own = active.filter((t) => t.chief && !t.auto?.t0 && t.buy.settled), q = own.length ? await deskQuotes(ENV, own.map((t) => t.occ)) : {};
@@ -219,7 +219,7 @@ async function autoPending(): Promise<{ on: boolean; onAt: number; seen: string[
   if (!ready()) return null;
   const a = auto(), open = mine(mem.tickets ?? []).filter((t) => !t.done && t.chief && !t.chiefOut && t.auto?.t0).map((t) => t.auto?.t0 as number);
   // gerçek hesap: kapatılsa da açık pozisyon Şef'in planıyla bitirilir
-  return a.on || a.arm || (LIVE && open.length) ? { on: a.on, onAt: a.onAt, seen: a.seen, arm: a.arm ?? null, open } : null;
+  return a.on || a.arm || (open.length && (LIVE || (mem.tickets ?? []).some((t) => !t.done && t.mirror))) ? { on: a.on, onAt: a.onAt, seen: a.seen, arm: a.arm ?? null, open } : null;
 }
 
 /** v3.57 TETİKTE AL: kurulan mum tetik verdi → kurulan kontrat piyasadan. Otomasyon aynı tetiği ayrıca almaz (seen). */
@@ -280,7 +280,7 @@ const chiefSet = (t0: number) => mine(mem.tickets ?? []).filter((x) => !x.done &
 const isMany = (ts: Ticket[]) => !ts.some((t) => t.goal) && ts.reduce((a, t) => a + (isFinal(t.buy.st) ? t.buy.filled : t.qty), 0) > 1;
 /** v4.07: motor bu işlemin yönünde trend günü dedi → açık fiş trend kuralına geçer */
 function autoTrend(t0: number): Promise<void> {
-  const need = () => { const ts = chiefSet(t0); return isMany(ts) ? ts.filter((t) => !t.trend && t.qty > 1) : []; };
+  const need = () => { const ts = chiefSet(t0); return isMany(ts) ? ts.filter((t) => !t.trend && !t.mirror && t.qty > 1) : []; };
   if (!need().length) return Promise.resolve();
   return lock(async () => {
     if (!auto().on && !LIVE) return;
@@ -300,7 +300,7 @@ function autoExit(t0: number, one: string | null, many: string | null = one): Pr
     await load();
     const now = nowSec(), why = whyOf();
     if (!why || (!auto().on && !LIVE)) return;
-    const ts = chiefSet(t0); // elle eklenen kontratlar da
+    const ts = chiefSet(t0).filter((t) => !t.mirror); // elle eklenen kontratlar da
     if (!ts.length) return;
     for (const t of ts) {
       t.chiefOut = true;
@@ -308,6 +308,25 @@ function autoExit(t0: number, one: string | null, many: string | null = one): Pr
       closeOne(t, now, `Şef sattı: ${why}`);
     }
     autoNote(`${nyClock(t0)} ${ts[0].side} ${ts[0].strike}: Şef sattı, kalan kontratlar piyasadan satılıyor (${why})`);
+    try { await save(); for (let i = 0; i < 3; i++) { await sync(); await sleep(500); } mem.error = null; } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
+  });
+}
+
+/** v4.09 Sandbox = Engine: kayıtta alınan `n`, o ana kadar satılan `sold`; `out` = Engine işlemi bitirdi, `one` = tek kontratlık fişin satış nedeni */
+function autoMirror(t0: number, m: { n: number; sold: number; why: string; out: string | null; one: string | null }): Promise<void> {
+  const endOf = (t: Ticket) => m.out ?? (t.qty === 1 && m.n > 1 ? m.one : null);
+  const short = (t: Ticket) => (t.buy.settled && t.buy.filled ? mirrorSold(t.buy.filled, m.n, m.sold) - (t.buy.filled - t.legs.reduce((a, l) => a + (l.mkt ? 0 : leftOf(l)), 0)) : 0);
+  const need = () => chiefSet(t0).filter((t) => t.mirror && !t.closing && (endOf(t) || short(t) > 0));
+  if (!need().length) return Promise.resolve();
+  return lock(async () => {
+    const now = nowSec(), ts = need();
+    if (!ts.length) return;
+    for (const t of ts) {
+      const why = endOf(t);
+      if (why) { t.chiefOut = true; closeOne(t, now, `Engine sattı: ${why}`); }
+      else { const k = sellN(t, short(t)); t.log.push({ t: now, text: `Engine sattı (${m.why}): ${k} kontrat piyasadan satılıyor` }); }
+    }
+    if (m.out) autoNote(`${nyClock(t0)} ${ts[0].side} ${ts[0].strike}: Engine işlemi bitirdi, kalan piyasadan satılıyor (${m.out})`);
     try { await save(); for (let i = 0; i < 3; i++) { await sync(); await sleep(500); } mem.error = null; } catch (e) { mem.error = e instanceof Error ? e.message : String(e); }
   });
 }
@@ -336,15 +355,15 @@ function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pi
     try {
       if (!g.pick) fail("Şefin alış kararı geç göründü, fiyat kaçmış olabilir");
       if (today.some((t) => t.src?.slice(0, 15) === g.tradeId.slice(0, 15))) fail("bu tetik için zaten emir var"); // tarih-saat
-      if (own.some((t) => !t.done && t.add && t.side === g.side && !onlyRunner(t))) fail(`elle alınmış açık ${g.side} pozisyonu var`);
-      if (usesCarry("SPY", s.ymd, g.pick && g.pick.expiry === s.ymd ? 0 : 1)) {
+      if (real && own.some((t) => !t.done && t.add && t.side === g.side && !onlyRunner(t))) fail(`elle alınmış açık ${g.side} pozisyonu var`);
+      if (!real) { /* v4.09: Engine aldıysa Sandbox da alır; açık pozisyon kuralını Engine zaten uyguladı */ }
+      else if (usesCarry("SPY", s.ymd, g.pick && g.pick.expiry === s.ymd ? 0 : 1)) {
         // v3.52 (kullanıcı kuralı): taşınan otomatik pozisyon +%30'a değmeden yeni işlem açılmaz (yön fark etmez)
         for (const t of own.filter((x) => !x.done && x.auto && !x.add)) {
           if (!(await carryReached(t, s.ymd))) fail(`taşınan ${nyClock(t.auto?.t0 ?? t.createdAt)} ${t.side} ${t.strike} henüz +%${Math.round(OPT_CARRY_PCT * 100)}'a ulaşmadı${t.buy.filled ? "" : " (alış bekliyor)"}`);
         }
       } else if (own.some((t) => !t.done && t.auto && t.side === g.side && !onlyRunner(t))) fail(`açık otomatik ${g.side} pozisyonu var (yalnız son kontrat kalınca yenisi alınır)`);
-      const byBud = usesBudget(c);
-      if ((c.type !== "market" || byBud || real) && g.prem == null) fail("kontratın primi okunamadı");
+      if (real && g.prem == null) fail("kontratın primi okunamadı");
       const pick = g.pick as { strike: number; expiry: string };
       let n: number, cut: string | null;
       if (real) {
@@ -354,19 +373,15 @@ function autoBuy(g: { id: string; tradeId: string; side: OptSide; at: number; pi
         const f = await fitLive(occSymbol("SPY", pick.expiry, g.side, pick.strike), want, prem, leftNow(bud, all));
         if (!f.n) fail(f.why ?? `bütçe yetmedi: 1 kontrat $${Math.round(f.px * 100)}, kalan para $${Math.floor(f.left)}`);
         n = f.n; cut = n < want ? `ayar ${want}, kalan para $${Math.floor(f.left)} için ${n}` : null;
-      } else if (byBud) {
-        const bud = (await ensureBudget(true)) ?? fail("günlük bütçe okunamadı"), left = leftNow(bud, all), p = budgetPlan(g.contracts, cost as number, left);
-        if (!p.n) fail(`bütçe yetmedi: 1 kontrat $${Math.round((cost as number) * 100)}, kalan bütçe $${Math.floor(left)}`);
-        ({ n, cut } = p);
       } else ({ n, cut } = autoQty(c, g.contracts));
-      const goal = real ? c.goal : null, trend = !!g.trend && n > 1 && !goal, legs = salePlan(n, goal, trend).map((l) => ({ qty: l.qty, tp: l.tp })); // satış Şefin planı; gerçek hesapta seçiliyse kâr hedefi
-      const buys = real ? liveBuys(n, g.prem as number, !!g.whole) : c.type === "ladder" ? shareOut(c.buys ?? [], n).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, g.prem as number) })) : undefined;
+      const goal = real ? c.goal : null, trend = real && !!g.trend && n > 1 && !goal, legs: { qty: number; tp: Target }[] = !real ? [{ qty: n, tp: { k: "none" } }] : salePlan(n, goal, trend).map((l) => ({ qty: l.qty, tp: l.tp })); // satış Şefin planı; gerçek hesapta seçiliyse kâr hedefi
+      const buys = real ? liveBuys(n, g.prem as number, !!g.whole) : undefined; // Sandbox: Engine gibi hepsi tek seferde piyasadan
       await open("SPY", {
         a: "open", id: `a${g.tradeId.replace(/\D/g, "").slice(0, 12)}${g.side === "CALL" ? "c" : "p"}`, side: g.side, strike: pick.strike, expiry: pick.expiry, qty: n,
         ...(buys ? { buys } : {}),
-        type: c.type === "market" || (real && !buys) ? "market" : "limit", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : c.type === "limit" ? Math.max(0.01, Math.round((g.prem as number) * (1 - c.below) * 100) / 100) : null, legs, autoBe: false, src: g.tradeId,
-      }, all, s, now, { sl: c.sl, checked: real, chief: true, ...(goal ? { goal } : {}), ...(trend ? { trend } : {}), auto: { wait: c.type !== "market" && (!real || buys) ? c.wait : null, after: c.after, eod: true, t0: g.at } });
-      autoNote(`${name}: Şef onayladı (tetikten ${now - g.at} sn sonra), ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}, satış planı ${legs.map((l) => `${l.qty}× ${l.tp.k === "none" ? "taşınır" : targetLabel(l.tp)}`).join(", ")}`);
+        type: buys ? "limit" : "market", limit: buys ? Math.max(...buys.map((r) => r.limit ?? (g.prem as number))) : null, legs, autoBe: false, src: g.tradeId,
+      }, all, s, now, { sl: real ? c.sl : null, checked: real, chief: true, ...(real ? {} : { mirror: true }), ...(goal ? { goal } : {}), ...(trend ? { trend } : {}), auto: { wait: buys ? c.wait : null, after: c.after, eod: true, t0: g.at } });
+      autoNote(`${name}: Şef onayladı (tetikten ${now - g.at} sn sonra), ${n} kontrat alış gönderildi${cut ? ` (${cut})` : ""}${g.prem != null ? `, tetik primi $${g.prem.toFixed(2)}` : ""}, ${real ? `satış planı ${legs.map((l) => `${l.qty}× ${l.tp.k === "none" ? "taşınır" : targetLabel(l.tp)}`).join(", ")}` : "satış Engine ile aynı anda"}`);
       console.log(`[orderdesk:${ENV}] otomasyon ${name}: alış gönderildi`);
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
@@ -435,7 +450,7 @@ function deskAct(sym: string, x: DeskAction): Promise<void> {
           const was = a.on;
           if (!was) { a.on = true; a.onAt = now; mem.feed = null; }
           autoNote(`${was ? "Otomasyon ayarı değişti" : "Otomasyon açıldı"}: ${autoText(a.cfg)}`);
-        } else if (a.on) { a.on = false; autoNote("Otomasyon kapatıldı, takip manuel"); }
+        } else if (a.on) { a.on = false; autoNote(all.some((t) => !t.done && t.mirror) ? "Otomasyon kapatıldı: yeni alış yok, açık pozisyon Engine ile birlikte biter" : "Otomasyon kapatıldı"); }
       } else if (x.a === "power") {
         const a = auto();
         if (x.qty != null && (!Number.isInteger(x.qty) || x.qty < 1 || x.qty > LIVE_MAX_QTY)) fail(`Kontrat sayısı 1–${LIVE_MAX_QTY} olmalı`);
@@ -561,7 +576,7 @@ function deskAct(sym: string, x: DeskAction): Promise<void> {
   });
 }
 
-async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, { checked, ...extra }: Pick<Ticket, "sl" | "auto" | "chief" | "add" | "goal" | "trend"> & { /** gerçek para ön kontrolü yapıldı (fitLive) */ checked?: boolean } = {}): Promise<void> {
+async function open(sym: string, x: Extract<DeskAction, { a: "open" }>, all: Ticket[], s: ReturnType<typeof session>, now: number, { checked, ...extra }: Pick<Ticket, "sl" | "auto" | "chief" | "add" | "goal" | "trend" | "mirror"> & { /** gerçek para ön kontrolü yapıldı (fitLive) */ checked?: boolean } = {}): Promise<void> {
   if (!/^[a-z0-9]{8,24}$/.test(x.id)) fail("Geçersiz emir kimliği");
   if (all.some((t) => t.id === x.id)) return; // aynı düğmeye iki kez basıldı
   if (x.side !== "CALL" && x.side !== "PUT") fail("Geçersiz yön");
@@ -626,7 +641,7 @@ async function deskReport(): Promise<{ configured: boolean; on: boolean; qty: nu
   const cur = mine(mem.tickets ?? []).filter((t) => !mem.hist.some((x) => x.id === t.id)).map((t) => ticketTrade(t, nyParts(t.createdAt).ymd));
   return { configured: ready(), on: auto().on, qty: auto().cfg.qty, trades: [...mem.hist, ...cur] };
 }
-return { env: ENV, ready, autoPending, armBuy, armDrop, autoFeed, autoExit, autoTrend, autoPass, autoBuy, deskTick, deskState, deskAct, deskReport, setHold: (f: ChiefHold) => { mem.hold = f; } };
+return { env: ENV, ready, autoPending, armBuy, armDrop, autoFeed, autoExit, autoTrend, autoMirror, autoPass, autoBuy, deskTick, deskState, deskAct, deskReport, setHold: (f: ChiefHold) => { mem.hold = f; } };
 }
 export type OrderDeskSide = ReturnType<typeof makeDesk>;
 export const desks: Record<DeskEnv, OrderDeskSide> = { sandbox: makeDesk("sandbox"), live: makeDesk("live") };

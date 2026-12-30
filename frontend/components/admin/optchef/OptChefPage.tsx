@@ -46,14 +46,11 @@ function usePremBars(side: Side, strike: number | null, occ: string | null): Opt
 
 /** tek cümle karar */
 function wordOf(v: View): { step: string; cls: string; text: string } {
-  const t = v.trades.find((x) => !x.out);
-  if (t) return { step: "TUT", cls: "text-sky-300", text: `${t.side} ${t.strike} · ${t.note}` };
+  const o = v.trades.filter((x) => !x.out);
+  if (o.length) return { step: "TUT", cls: "text-sky-300", text: o.map((t) => `${t.side} ${t.strike}`).join(", ") };
   if (!v.rth) return { step: "BEKLE", cls: "text-slate-300", text: "Seans kapalı. Açılınca kendiliğinden çalışır." };
   if (!v.state.on) return { step: "KAPALI", cls: "text-slate-300", text: "Otomasyon kapalı. Elle alış düğmeleri çalışır." };
-  if (v.gate) return { step: "BEKLE", cls: "text-slate-300", text: `${v.gate[0].toLocaleUpperCase("tr")}${v.gate.slice(1)}.` };
-  const near = v.read && v.spot != null ? (["CALL", "PUT"] as const).map((s) => v.read!.sides[s]).filter((s) => !s.wait).sort((a, b) => Math.abs(a.need - v.spot!) - Math.abs(b.need - v.spot!))[0] : null;
-  if (!near) return { step: "BEKLE", cls: "text-slate-300", text: v.read ? "Şu an iki yönde de giriş yeri yok." : "1m mumlar bekleniyor." };
-  return { step: "HAZIR", cls: "text-amber-300", text: `1m mum ${f2(near.need)} ${near.side === "CALL" ? "üstünde" : "altında"} kapanırsa ${near.side} alınır.` };
+  return { ...v.engine, cls: v.engine.step === "HAZIR" ? "text-amber-300" : "text-slate-300" };
 }
 
 export default function OptChefPage() {
@@ -79,13 +76,13 @@ export default function OptChefPage() {
     await load(); setBusy(false);
   };
 
-  const open = v?.trades.find((t) => !t.out) ?? null, done = useMemo(() => (v?.trades.filter((t) => t.out) ?? []).sort((a, b) => b.out!.at - a.out!.at), [v]);
+  const opens = v?.trades.filter((t) => !t.out) ?? [], open = opens.at(-1) ?? null, own = opens.some((t) => !t.eng), done = useMemo(() => (v?.trades.filter((t) => t.out) ?? []).sort((a, b) => b.out!.at - a.out!.at), [v]);
   const dflt = v?.legs.find((l) => l.side === "PUT" && l.otm === 0) ?? null;
   // seçim yoksa açık işlemin, o da yoksa son işlemin kontratı
   const auto = open ?? done[0] ?? dflt, shown = pick ?? (auto ? { side: auto.side, strike: auto.strike, occ: auto.occ } : null);
   const raw = usePremBars(shown?.side ?? "PUT", shown?.strike ?? null, shown?.occ ?? null), bars = useMemo(() => toBars(raw), [raw]);
-  const marks = useMemo<OptMark[]>(() => (v?.trades ?? []).filter((t) => t.occ === shown?.occ).flatMap((t) => [...(t.part ? [] : [{ t: Math.floor(t.at / 60) * 60, buy: true, text: `AL ${f2(t.entry)}` }]), ...(t.out ? [{ t: Math.floor(t.out.at / 60) * 60, buy: false, text: `SAT ${f2(t.out.px)}` }] : [])]), [v, shown?.occ]);
-  const w = v ? wordOf(v) : null, lv = open ? v?.live[open.id] : null, g = open && lv?.bid != null ? pctOf(open, lv.bid) : null;
+  const marks = useMemo<OptMark[]>(() => (v?.trades ?? []).filter((t) => t.occ === shown?.occ).flatMap((t) => [...(t.part ? [] : [{ t: Math.floor(t.at / 60) * 60, buy: true, text: `AL ${f2(t.entry)}` }]), ...(t.sells?.length ? t.sells.map((x) => ({ t: Math.floor(x.at / 60) * 60, buy: false, text: `SAT ${f2(x.px)}` })) : t.out ? [{ t: Math.floor(t.out.at / 60) * 60, buy: false, text: `SAT ${f2(t.out.px)}` }] : [])]), [v, shown?.occ]);
+  const w = v ? wordOf(v) : null;
   const today = done.reduce((a, t) => a + usdOf(t) - (v?.fee ?? 0) * 2 * t.qty, 0), stale = !!v?.rth && v.now - v.quoteAt > 20;
 
   return (
@@ -99,9 +96,7 @@ export default function OptChefPage() {
           <nav className="flex gap-1" aria-label="Diğer sayfalar">{([["/admin/spyengine/v1", "SPY Engine"], ["/admin/hunter", "Hunter"], ["/admin/spyopsiyon", "SPY Opsiyon"]] as const).map(([h, n]) => <Link key={h} href={h} className="rounded-md border border-slate-600/60 px-2 py-0.5 text-[12.5px] text-slate-300 hover:bg-white/5">{n}</Link>)}</nav>
         </div>
         {v?.canWrite && <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-slate-300">
-          <label className="flex items-center gap-1.5">Otomatik strike
-            <select value={v.state.otm} disabled={busy} onChange={(e) => void act({ a: "otm", otm: Number(e.target.value) as 0 | 1 })} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 text-[12.5px]"><option value={0}>ATM</option><option value={1}>OTM1</option></select></label>
-          <label className="flex items-center gap-1.5">Kontrat
+          <label className="flex items-center gap-1.5">Elle alış adedi
             <select value={v.state.qty} disabled={busy} onChange={(e) => void act({ a: "qty", qty: Number(e.target.value) })} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 text-[12.5px]">{Array.from({ length: v.maxQty }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
           <button type="button" disabled={busy} onClick={() => void act({ a: "on", on: !v.state.on })} className={`${BTN} ${v.state.on ? "border-emerald-500/60 bg-emerald-500/15 text-emerald-200" : "border-slate-500 text-slate-200"}`}>{v.state.on ? "Otomasyon açık · durdur" : "Otomasyon kapalı · başlat"}</button>
         </div>}
@@ -115,20 +110,21 @@ export default function OptChefPage() {
           <p role="status" className={`text-[17px] font-semibold ${w.cls}`}>{w.step} · {w.text}</p>
           <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[12.5px] text-slate-300">
             <span>SPY <b className="text-slate-100">{f2(v.spot)}</b></span>
-            {v.read && <><span>VWAP {f2(v.read.vwap)}</span><span>EMA20 (1m) {f2(v.read.e20)}</span></>}
-            {!open && v.rth && v.read && (["CALL", "PUT"] as const).map((s) => { const r = v.read!.sides[s]; return <span key={s} className="font-sans"><b className={sideCls(s)}>{s}</b> {r.wait ?? `${f2(r.need)} ${s === "CALL" ? "üstü" : "altı"} kapanış bekleniyor`}</span>; })}
           </div>
-          {open && <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-md border border-[#1c2635] bg-black/30 px-3 py-2 text-[12.5px]">
-            <b className={`text-[15px] ${sideCls(open.side)}`}>SPY {open.strike} {open.side} · {open.qty} kontrat</b>
-            <span className="font-mono text-[15px]">{f2(open.entry)} → {f2(lv?.bid)}</span>
-            {g != null && lv?.bid != null && <b className={`font-mono text-[19px] ${color(g)}`}>{pct1(g)} · {money((lv.bid - open.entry) * 100 * open.qty)}</b>}
-            <span className="text-slate-400">{nyClock(open.at, true)} · satış tabanı {f2(lv?.out)}{open.stopPx != null ? ` · SPY sınırı ${f2(open.stopPx)}` : ""}</span>
-          </div>}
+          {opens.map((t) => { const x = v.live[t.id], g = x?.bid != null ? pctOf(t, x.bid) : null; return <div key={t.id} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-md border border-[#1c2635] bg-black/30 px-3 py-2 text-[12.5px]">
+            <b className={`text-[15px] ${sideCls(t.side)}`}>SPY {t.strike} {t.side} · {x && x.held < t.qty ? `${t.qty} kontrat, elde ${x.held}` : `${t.qty} kontrat`}</b>
+            <span className="font-mono text-[15px]">{f2(t.entry)} → {f2(x?.bid)}</span>
+            {g != null && x?.net != null && <b className={`font-mono text-[17px] ${color(x.net)}`}>{pct1(g)} · {money(x.net)}</b>}
+            <span className="text-slate-400">{nyClock(t.at, true)} · {t.eng ? "Engine satınca satılır" : `satış tabanı ${f2(x?.out)} · ${t.note}`}</span>
+            {v.canWrite && <span className="flex flex-wrap gap-1.5">
+              <button type="button" disabled={busy || (x?.held ?? 0) >= v.maxQty} onClick={() => void act({ a: "add", id: t.id })} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle</button>
+              <button type="button" disabled={busy || (x?.held ?? 0) < 2} onClick={() => void act({ a: "half", id: t.id })} className={`${BTN} border-amber-400/70 text-amber-100`}>Yarısını kapat</button>
+              <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>Kapat</button>
+            </span>}
+          </div>; })}
           {v.canWrite && <div className="flex flex-wrap items-center gap-2">
-            {v.legs.map((l) => <button key={`${l.side}${l.otm}`} type="button" disabled={busy || !!open || !v.rth || !l.ask} onClick={() => void act({ a: "buy", side: l.side, strike: l.strike })} className={`${BTN} ${l.side === "CALL" ? "border-emerald-500/70 bg-emerald-500/15 text-emerald-100" : "border-rose-500/70 bg-rose-500/15 text-rose-100"}`}>{l.side} al · {l.strike} {l.otm ? "OTM1" : "ATM"} · {f2(l.ask)}</button>)}
-            <button type="button" disabled={busy || !open || open.qty >= v.maxQty} onClick={() => void act({ a: "add" })} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle</button>
-            <button type="button" disabled={busy || !open || open.qty < 2} onClick={() => void act({ a: "half" })} className={`${BTN} border-amber-400/70 text-amber-100`}>Yarısını kapat</button>
-            <button type="button" disabled={busy || !open} onClick={() => void act({ a: "close" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>Tüm pozisyonu kapat</button>
+            {v.legs.map((l) => <button key={`${l.side}${l.otm}`} type="button" disabled={busy || own || !v.rth || !l.ask} onClick={() => void act({ a: "buy", side: l.side, strike: l.strike })} className={`${BTN} ${l.side === "CALL" ? "border-emerald-500/70 bg-emerald-500/15 text-emerald-100" : "border-rose-500/70 bg-rose-500/15 text-rose-100"}`}>{l.side} al · {l.strike} {l.otm ? "OTM1" : "ATM"} · {f2(l.ask)}</button>)}
+            <button type="button" disabled={busy || !open} onClick={() => void act({ a: "close" })} className={`${BTN} border-rose-500/70 bg-rose-500/15 text-rose-100`}>Tüm pozisyonları kapat</button>
           </div>}
         </section>
 
@@ -157,11 +153,9 @@ export default function OptChefPage() {
           <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">{[...v.log].reverse().map((l, i) => <div key={i} className="text-slate-300"><span className="mr-2 font-mono text-slate-400">{nyClock(l.t, true)}</span>{l.text}</div>)}{!v.log.length && <span className="text-slate-400">Henüz kayıt yok.</span>}</div></details>
         <details className={`${BOX} px-3 py-2 text-[12.5px]`}><summary className="cursor-pointer text-[13px] font-semibold text-slate-100">Kurallar</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-300">
-            <li>Alış: 1m mum VWAP ve EMA20&apos;nin öbür tarafına geçer, son 5 kapanışı aşar; PUT için alçalan tepe, CALL için yükselen dip aranır. 15m yön ve hacim şartı yok.</li>
-            <li>Kâr: +%20 görülünce en az +%12 kilitlenir. +%30&apos;dan sonra en iyi kârın %60&apos;ı korunur ve işlem taşınır.</li>
-            <li>Zarar: prim −%30, SPY giriş yapısını bozarsa ya da 10 dakikada +%10 görülmezse satılır.</li>
-            <li>Otomatik alış 09:40–15:00. 12:00&apos;ye kadar işlem açılmadıysa o gün otomatik alış yok. Aynı anda tek işlem.</li>
-            <li>Elle alınan işlem de aynı kâr kilidi, stop ve süreyle izlenir; SPY sınırı yalnız otomatik alışta var.</li>
+            <li>Otomatik işlemler SPY Engine ile birebir aynıdır: aynı kontrat, aynı adet, aynı alış ve satış anı.</li>
+            <li>Engine işlem açmadıysa burada da otomatik işlem açılmaz.</li>
+            <li>Elle alınan işlem ayrı izlenir: +%20 görülünce en az +%12 kilitlenir, +%30&apos;dan sonra en iyi kârın %60&apos;ı korunur; prim −%30 ya da 10 dakikada +%10 görülmezse satılır.</li>
           </ul></details>
       </>}
     </div>

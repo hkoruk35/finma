@@ -79,6 +79,8 @@ export interface Ticket {
   plan?: { qty: number; tp: Target }[];
   /** v3.74 satış BOGA Şef'e göre: hedefler chiefLegs, kalanı Şef SAT deyince satılır (autoExit) */
   chief?: boolean;
+  /** v4.09 Sandbox: Engine'in birebir aynısı. Kendi kâr al emri yoktur; Engine kaç kontrat sattıysa o kadarı aynı anda piyasadan satılır */
+  mirror?: boolean;
   /** Şefin son satışı bu fişe uygulandı */
   chiefOut?: boolean;
   /** v4.07 trend günü: kâr koruma yok, son kontrat hedefsiz taşınır, dolmayan alış satış başlasa da iptal edilmez */
@@ -180,7 +182,7 @@ function growChief(legs: Leg[], was: number, now: number, goal: number | undefin
 
 /** Trend günü kuralını açar (Şef'in planıyla alınan, hedefi elle değişmemiş fiş): elde kalan yeniden bölünür, son kontrat hedefsiz kalır. Değişen emirleri stepTicket iptal edip yeniden koyar. */
 export function trendTicket(t: Ticket, now: number): void {
-  if (t.trend || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
+  if (t.trend || t.mirror || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
   t.trend = true;
   note(t, now, "Trend günü: kâr koruma yok, son kontrat 15m yön dönene kadar taşınır");
   const make = (id: number, tp: Target, stop: number | null): Leg => ({ id, qty: 0, tp, stop, mkt: false, ord: null, fills: [], err: null, n: 0 });
@@ -290,7 +292,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   }
   if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
-    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal, t.trend); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
+    if (t.chief && !t.mirror && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal, t.trend); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
     else fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
@@ -560,14 +562,11 @@ export const liveCfg = (qty: number): AutoCfg => ({ qty, type: "ladder", buys: s
 /** alış kademeleri; Şef hepsini birden aldıysa ya da tek kontratsa undefined (tamamı piyasadan) */
 export const liveBuys = (n: number, prem: number, whole: boolean): { qty: number; limit: number | null }[] | undefined =>
   whole || n < 2 ? undefined : (liveCfg(n).buys as BuyRow[]).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, prem) }));
-/** otomasyonun satış kuralı (ayarı yok) */
-export const CHIEF_SELL = "satış Şef ile aynı: 1 kontrat +%20, daha çoğu +%20 / +%30 / +%40 / +%50 kademeli, kâr koruma açık; trend gününde koruma yok, son kontrat 15m yön dönene kadar";
-export const autoText = (c: AutoCfg) => [
-  c.one ? "her işlemde 1 kontrat" : usesBudget(c) ? "motorun önerdiği adet, bütçenin yettiği kadar" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`,
-  c.type === "market" ? "piyasadan alış" : c.type === "ladder" ? ((c.buys ?? []).every((r) => r.off == null) ? "tamamı Şef onayında piyasadan" : `alış ${(c.buys ?? []).map((r) => `${c.qty == null ? `%${(r.qty / AUTO_SHARES) * 100} → ` : `${r.qty}× `}${r.off == null ? "Şef onayında piyasa" : offLabel(r.off)}`).join(", ")}, ${c.wait} dk dolmayanlar ${c.after === "market" ? "piyasadan" : "iptal"}`) : `limit tetik priminin %${Math.round(c.below * 100)} altı, ${c.wait} dk dolmazsa ${c.after === "market" ? "piyasadan" : "iptal"}`,
-  CHIEF_SELL,
-  c.sl != null ? `stop −%${Math.round(c.sl * 100)}` : "stopsuz",
-].join(" · ");
+/** v4.09 (2026-12-30, KULLANICI KURALI): Sandbox, Engine ile birebir gider; seçilebilen tek şey adettir */
+export const CHIEF_SELL = "alış ve satış Engine ile aynı anda, aynı adette, piyasadan";
+export const autoText = (c: AutoCfg) => [c.one ? "her işlemde 1 kontrat" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`, CHIEF_SELL].join(" · ");
+/** Engine kaydında satılan adet → fişte o ana kadar satılmış olması gereken. Adet farklı seçildiyse oranlanır, sona 1 kontrat kalır */
+export const mirrorSold = (qty: number, n: number, sold: number) => (qty === n || sold >= n ? Math.min(qty, sold >= n ? qty : sold) : Math.min(qty - 1, Math.floor((qty * sold) / n)));
 
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {

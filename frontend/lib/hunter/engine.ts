@@ -56,24 +56,32 @@
  *  Ölçüm (21 seans, model prim, 28–30 Ara gerçek prim): v3.0 371 işlem %63 $230 → 117 işlem %70 $386; iki yarı ve bütün komşu ayarlar artıda.
  *  Reddedilen: +%5 görünce +%0–2 taban (primin sıradan oynaması satıyor), hepsini +%5'te satmak, tetikte yalnız uzama süzgeci (−$82), derin geri çekilme şartı
  *  (66 işlem $134: iyi işlemleri kaçırıyor).
+ *
+ * v3.2 (2026-12-30, KULLANICI: "Engine ile eş zamanlı düzenle, stop sistemini 15m yön yap, girişleri daha agresif yap"):
+ *  GİRİŞ: tetik mumu kapanınca HEMEN alınır (v3.1'in ikinci mum teyidi ve "hareket uzamış" süzgeci kalktı); tek şart 15m yönün işleme ters olmaması.
+ *  Engine/BOGA Şef alınca Hunter'da açık işlem yoksa aynı kontratı aynı anda alır (regime ENGINE, hedef +%20).
+ *  STOP: yalnız 15m yön ters dönünce (kapanan 5m mumda bakılır; Engine'in tanımı: fiyat 15m EMA20 ve VWAP'ın öbür tarafında). −%20 stop, "yanlış giriş" ve
+ *  "momentum yok" satışları kalktı. 10 dk dolunca yalnız kârdaysa satılır; ekside ise hedef, kâr koruma ya da 15m yön beklenir. Hedefler ve kâr koruma aynı.
+ *  Ölçüm (21 seans, çoğu model prim, 1 kontrat): v3.1 117 işlem $386 → 294 işlem %91 kazanan $1780. Zarar eden azdır ama büyüktür: 15m dönüşünde kontrat
+ *  başına en çok −$140, 21 günün 5'i ekside. 10 dk'da ekside de satmak $1152; yalnız 15m yön lehteyken girmek $1534.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import { FORMS, readSetups, type FormId } from "../spyengine/playbook";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "3.1";
+export const HUNTER_VERSION = "3.2";
 export const HUNTER_VERSION_DATE = "2026-12-30";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
 
 export const RULES = {
-  tpTrend: 0.2, tpNormal: 0.1, sl: 0.2, holdMin: 10, maxLosses: 2, minPrem: 0.5,
+  tpTrend: 0.2, tpNormal: 0.1, holdMin: 10, maxLosses: 2, minPrem: 0.5,
   /** 1m tetik: gövde/aralık, aralık (ATR katı), hacim (son 20 muma göre) */
   body: 0.5, rng: 0.8, volTrend: 1, volNormal: 1.2,
-  /** DÖNÜŞ: hedef, süre, bayatlama · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
-  turn: { tp: 0.2, holdMin: 10, staleSec: 180, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
+  /** DÖNÜŞ: hedef, süre · uç en çok `back` mum önce · gidiş ve tepki boyu (ATR katı) · geri çekilme tepkinin en az bu payını korur */
+  turn: { tp: 0.2, holdMin: 10, back: 12, leg: 4, react: 1.2, keep: 0.15, body: 0.5, loc: 0.65, vol: 1.2 },
   /** v2.6 KÂR KORUMA: arm gören işlem, kapanan 1m mum ters renkteyse kâr ≥ keep iken satılır */
   protect: { arm: 0.05, keep: 0.01 },
   /** v2.6 VWAP DÖNÜŞÜ (yatay sabah): saat aralığı (ET dk), son `look` dk'da en az `cross` VWAP kesişimi, tetik mumunun gövdesi, kapanış yeri, hacmi (bu saatin normaline göre) */
@@ -82,12 +90,8 @@ export const RULES = {
   form: { tp: 0.2, vol: 0.8, set: ["PB8", "PB20", "RECLAIM", "REJECT", "ORB", "FAILED", "DOUBLE", "EXPAND"] as readonly FormId[] },
   /** v3.0: simülasyonda art arda maxLosses zarardan sonra mola (dk); gerçek hesapta otomasyon durur */
   restMin: 15,
-  /** çıkış kontrolü: kaç sn'de bir; ekside iken kaç sn yeni uç yoksa momentum bitmiş sayılır */
-  checkSec: 30, staleSec: 90,
-  /** v2.9: 5m mumun ilk `calm` saniyesi ters tepkiye bırakılır */
-  calm: 180,
-  /** v3.1 TEYİT: kurulum ömrü (dk) · teyit mumunun gövdesi · 1m EMA20'ye en çok uzaklık ve son 5 dk'da en çok yol (5 dk ATR katı) */
-  confirm: { min: 6, body: 0.5, ext: 1.2, run: 1.1 },
+  /** takip notu kaç sn'de bir yenilenir */
+  checkSec: 30,
   /** ilk giriş 09:32; son giriş kapanıştan 30 dk, zorunlu çıkış 10 dk önce */
   openAfter: 2, lastEntry: 30, eod: 10,
 } as const;
@@ -96,7 +100,7 @@ export type Dir = 1 | -1 | 0;
 export const sideOf = (d: Dir): OptSide | null => (d === 1 ? "CALL" : d === -1 ? "PUT" : null);
 
 /** DÖNÜŞ: 5m okumasından bağımsız, mum ve hacimle yön değişimi (readTurn) */
-export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ" | "FORMASYON";
+export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ" | "FORMASYON" | "ENGINE";
 export interface DirRead {
   /** işlem aranan yön (yatayda ya da EMA ile VWAP çelişince 0) */
   d: Dir; regime: Regime; tp: number;
@@ -249,28 +253,7 @@ export function readForm(m1c: Bar[], r: DirRead, now: number): { dir: DirRead; t
   };
 }
 
-/** v3.1 KURULUM: tetik geldi, teyit mumu bekleniyor. sig: tetik mumunun kapanış anı · inv: burası kapanışla geçilirse kurulum düşer */
-export interface Setup { dir: DirRead; trig: Trigger; sig: number; atr5: number; inv: number; note: string }
-const askFor = (d: Dir, z: Bar) => `${f2(d === 1 ? z.high : z.low)} ${d === 1 ? "üstünde" : "altında"} güçlü 1m kapanışla teyit bekleniyor`;
-export function newSetup(dir: DirRead, trig: Trigger, z: Bar, sig: number): Setup | null {
-  if (!dir.d || !dir.atr5) return null;
-  return { dir, trig, sig, atr5: dir.atr5, inv: dir.d === 1 ? z.low : z.high, note: askFor(dir.d, z) };
-}
-/** Kurulumu tetikten sonraki kapanmış 1m mumlarla yürütür. buy: şu kapanışta alınır · drop: kurulum düştü · ikisi de yoksa beklenir */
-export function stepSetup(s: Setup, m1c: Bar[], now: number): { buy?: { dir: DirRead; trig: Trigger }; drop?: string } {
-  const C = RULES.confirm, d = s.dir.d, up = d === 1, w = m1c.slice(-300), n = w.length - 1, z = w[n], p = w[n - 1], after = w.filter((b) => b.time >= s.sig);
-  if (after.some((b) => (b.close - s.inv) * d < 0)) return { drop: `fiyat ${f2(s.inv)} ${up ? "altında" : "üstünde"} kapandı, tetik bozuldu` };
-  if (Math.floor(now / 60) * 60 - s.sig > C.min * 60) return { drop: `${C.min} dk içinde teyit gelmedi` };
-  if (!after.length || !p) return {};
-  const rng = z.high - z.low;
-  if (!(rng > 0) || ((z.close - z.open) * d) / rng < C.body || (z.close - (up ? p.high : p.low)) * d <= 0) { s.note = askFor(d, z); return {}; }
-  const e20 = ema(w.map((b) => b.close), 20).at(-1) ?? z.close, far = w.length > 5 ? w[n - 5].close : z.close;
-  if (((z.close - e20) * d) / s.atr5 > C.ext || ((z.close - far) * d) / s.atr5 > C.run) return { drop: "teyit geldi ama hareket uzamış, geç giriş alınmaz" };
-  const ends = after.map((b) => (up ? b.low : b.high)), stopPx = up ? Math.min(...ends) : Math.max(...ends);
-  return { buy: { dir: s.dir, trig: { ...s.trig, stopPx, text: `${s.trig.text} · teyit ${f2(z.close)}` } } };
-}
-
-export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE";
+export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE" | "15M YÖN" | "ENGINE";
 export interface HTrade {
   id: string; sym: HSym; side: OptSide; strike: number; expiry: string; occ: string; qty: number;
   /** sim = canlı Tradier fiyatıyla sanal · live = gerçek hesap */
@@ -294,34 +277,29 @@ export interface HTrade {
 export const DIR = (s: OptSide) => (s === "CALL" ? 1 : -1);
 export const pctOf = (t: Pick<HTrade, "entry">, px: number) => px / t.entry - 1;
 export const tpOf = (t: Pick<HTrade, "tp">) => t.tp ?? RULES.tpTrend;
-/** en çok taşıma (dk) */
+/** bu süreden sonra kârdaysa satılır (dk) */
 export const holdOf = (t: Pick<HTrade, "regime">) => (t.regime === "DÖNÜŞ" ? RULES.turn.holdMin : RULES.holdMin);
 export const tpPx = (t: Pick<HTrade, "entry" | "tp">) => Math.ceil(t.entry * (1 + tpOf(t)) * 100 - 1e-6) / 100;
-export const slPx = (entry: number) => Math.max(0.01, Math.floor(entry * (1 - RULES.sl) * 100 + 1e-6) / 100);
 const pct = (v: number) => `${v < 0 ? "−" : "+"}%${Math.abs(v * 100).toFixed(0)}`;
 
 /** m1c'nin son kapanan mumu alıştan sonra kapandı ve işlemin tersi renkte mi (v2.6 kâr koruma) */
 export const turnedBar = (t: Pick<HTrade, "side" | "at">, b: Bar | undefined) => !!b && b.time + 60 > t.at && (b.close - b.open) * DIR(t.side) < 0;
 
-/** Her fiyat okumasında: hedef, stop, kâr koruma, gün sonu, süre; 30 saniyede bir yanlış giriş ve momentum kontrolü */
-export function tickExit(t: HTrade, bid: number, under: number | null, now: number, turned = false): { why: ExitWhy; text: string; px: number } | null {
+/** Her fiyat okumasında: hedef, kâr koruma, 15m yön (rev: alıştan sonra kapanan 5m mumda 15m yön işlemin tersine döndü), gün sonu; süre dolunca yalnız kârdaysa */
+export function tickExit(t: HTrade, bid: number, under: number | null, now: number, turned = false, rev = false): { why: ExitWhy; text: string; px: number } | null {
   t.hi = Math.max(t.hi, bid); t.lo = Math.min(t.lo, bid);
-  const d = DIR(t.side), way = under == null ? null : (under - t.under) * d, gain = pctOf(t, bid);
+  const d = DIR(t.side), way = under == null ? null : (under - t.under) * d, gain = pctOf(t, bid), late = now - t.at >= holdOf(t) * 60;
   if (way != null && way > t.best + 1e-6) { t.best = way; t.bestAt = now; }
-  // hedef limit satıştır: hedef fiyattan dolar · stop piyasadan: o anki alıcı fiyatı
+  // hedef limit satıştır: hedef fiyattan dolar
   if (bid >= tpPx(t)) return { why: "TP", px: tpPx(t), text: `hedef ${pct(tpOf(t))}` };
-  if (bid <= slPx(t.entry)) return { why: "STOP", px: bid, text: "stop −%20" };
   if (turned && pctOf(t, t.hi) >= RULES.protect.arm - 1e-9 && gain >= RULES.protect.keep) return { why: "KÂR KORUMA", px: bid, text: `en iyi ${pct(pctOf(t, t.hi))}, 1m mum ters kapandı, ${pct(gain)} ile satıldı` };
+  if (rev) return { why: "15M YÖN", px: bid, text: `15m yön ${d === 1 ? "aşağı" : "yukarı"} döndü` };
   const ymd = nyParts(now).ymd;
   if (now >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd) - RULES.eod)) return { why: "GÜN SONU", px: bid, text: "gün sonu kapanışı" };
-  if (now - t.at >= holdOf(t) * 60) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu` };
+  if (late && gain > 0) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu, ${pct(gain)} ile satıldı` };
   if (now - Math.max(t.at, t.seen) < RULES.checkSec) return null;
   t.seen = now;
-  if (now % 300 < RULES.calm) { t.note = `5m mumun ilk ${RULES.calm / 60} dakikası, ters tepkide satılmaz (${pct(gain)}, tepe ${pct(pctOf(t, t.hi))})`; return null; }
-  if (under != null && t.stopPx != null && (under - t.stopPx) * d < 0) return { why: "YANLIŞ GİRİŞ", px: bid, text: `fiyat tetik mumunun ${d === 1 ? "dibinin altına indi" : "tepesinin üstüne çıktı"} (${f2(t.stopPx)})` };
-  const stale = now - (t.bestAt ?? t.at);
-  if (gain <= 0 && stale >= (t.regime === "DÖNÜŞ" ? RULES.turn.staleSec : RULES.staleSec)) return { why: "MOMENTUM YOK", px: bid, text: `${Math.round(stale)} sn'dir yeni uç yok, işlem ekside` };
-  t.note = stale >= RULES.checkSec ? `yavaşladı: ${Math.round(stale)} sn'dir yeni uç yok (${pct(gain)})` : `momentum sürüyor (${pct(gain)}, tepe ${pct(pctOf(t, t.hi))})`;
+  t.note = `${pct(gain)}, tepe ${pct(pctOf(t, t.hi))}${late ? " · süre doldu, kâra geçince satılır" : ""}`;
   return null;
 }
 
@@ -339,7 +317,7 @@ export function statOf(ts: HTrade[], fee: number): Stat {
     const w = (byWhy[t.out!.why] ??= { n: 0, net: 0 }); w.n++; w.net += v;
   }
   const avg = (f: (t: HTrade) => number) => (c.length ? c.reduce((a, t) => a + f(t), 0) / c.length : 0);
-  return { n: c.length, win, tp: byWhy.TP?.n ?? 0, stop: byWhy.STOP?.n ?? 0, net, gross, avgPct: avg((t) => pctOf(t, t.out!.px)), pf: minus > 0 ? plus / minus : null, avgMin: avg((t) => (t.out!.at - t.at) / 60), maxDd: dd, byWhy };
+  return { n: c.length, win, tp: byWhy.TP?.n ?? 0, stop: (byWhy.STOP?.n ?? 0) + (byWhy["15M YÖN"]?.n ?? 0), net, gross, avgPct: avg((t) => pctOf(t, t.out!.px)), pf: minus > 0 ? plus / minus : null, avgMin: avg((t) => (t.out!.at - t.at) / 60), maxDd: dd, byWhy };
 }
 
 /** art arda zarar (masraf dahil): kârlı kapanış sayacı sıfırlar */

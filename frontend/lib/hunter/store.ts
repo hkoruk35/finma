@@ -6,7 +6,7 @@
  * Aynı karar yolu gerçek hesapta da kullanılır; tek fark emri live.ts'nin göndermesidir. Sandbox kullanılmaz.
  */
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { isTradingDay, nyClock, nyParts, rthCloseMinOf } from "../spyengine/core";
+import { isTradingDay, nyClock, nyParts, rthCloseMinOf, type Bar } from "../spyengine/core";
 import { expAt } from "../spyengine/experienceStore";
 import { pulseNow } from "../spyengine/pulseStore";
 import { leftOf, LIVE_WORD, sellN, type Ticket } from "../spyengine/orderDesk";
@@ -14,9 +14,11 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, newSetup, pctOf, readDir, readForm, readTrigger, restUntil, readTurn, readVwap, RULES, sideOf, statOf, stepSetup, tickExit, tpOf, turnedBar,
-  type DirRead, type ExitWhy, type HSym, type HTrade, type Setup, type Trigger,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readForm, readTrigger, restUntil, readTurn, readVwap, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
+  type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
+import { readEntry } from "../spyengine/follow";
+import { chiefNow } from "../spyengine/followStore";
 import { chiefOf } from "./chief";
 import { barAge, barsOf, expirations, feedInfo, feedTight, paintLast, quotes, refreshBars, type Quote } from "./feed";
 import { liveBuy, liveClose, liveOrders, liveResult, liveStep } from "./live";
@@ -34,7 +36,7 @@ const LATE_SEC = 25;
 export interface HState { on: boolean; qty: number; env: "sim" | "live"; since: number }
 export interface HLog { t: number; sym: HSym | null; text: string }
 interface Day { date: string; trades: HTrade[]; log: HLog[]; tickets: Ticket[]; asked: Record<string, ExitWhy> }
-interface Mem { /** v3.1: teyit bekleyen kurulum (yalnız bellekte; yeniden başlarsa düşer) */ setup?: Setup | null; st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number; vix?: [number, number][]; stDirty?: boolean }
+interface Mem { /** v3.2: son kapanan 5m mumda 15m yön hangi işlemin tersine */ m15?: { at: number; rev: Record<"CALL" | "PUT", boolean> }; st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number; vix?: [number, number][]; stDirty?: boolean }
 const G = globalThis as typeof globalThis & { __hunter?: Mem };
 const M = (G.__hunter ??= { st: null, day: null, past: [], q: {}, qAt: 0, min: {}, read: {}, dirty: false, savedAt: 0, err: null, chain: Promise.resolve(), slow: 0 });
 
@@ -64,7 +66,7 @@ async function ensure(now: number): Promise<{ st: HState; day: Day }> {
     const days = (data ?? []).map((r) => r.value as Day);
     M.past = days.filter((d) => d.date < date).sort((a, b) => a.date.localeCompare(b.date)).flatMap((d) => d.trades.filter((t) => t.out && t.sym === "SPY"));
     M.day = days.find((d) => d.date === date) ?? { date, trades: [], log: [], tickets: [], asked: {} };
-    M.min = {}; M.read = {}; M.setup = null;
+    M.min = {}; M.read = {}; M.m15 = undefined;
   }
   return { st: M.st, day: M.day as Day };
 }
@@ -99,25 +101,28 @@ function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: num
   const d = M.day as Day;
   if (t.mode === "sim") return close(t, x, now);
   const k = d.tickets.find((y) => y.id === t.id);
-  if (!k || x.why === "TP" || x.why === "STOP" || d.asked[t.id]) return; // hedef ve stop Tradier'daki OCO emrinde
+  if (!k || x.why === "TP" || x.why === "STOP" || d.asked[t.id]) return; // hedef Tradier'daki emirde
   d.asked[t.id] = x.why; liveClose(k); say(t.sym, `${t.side} ${t.strike}: ${x.why}, piyasadan satış istendi · ${x.text}`);
 }
 
-/** alış; alınamazsa nedenini döner. manual: elle düğmeyle */
-async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual?: "CALL" | "PUT"): Promise<string | null> {
+/** 15m yön (Engine'in tanımı) bu işlemin tersini gösteriyor mu */
+const against = (m1: Bar[], side: "CALL" | "PUT", now: number) => readEntry(m1, side === "CALL" ? "PUT" : "CALL", now, null).m15 === true;
+
+/** alış; alınamazsa nedenini döner. eng: BOGA Şef'in aldığı kontrat (aynı anda alınır). manual: elle düğmeyle */
+async function enter(sym: HSym, dir: DirRead, trig: Trigger, sig: number, manual?: "CALL" | "PUT", eng?: { strike: number; expiry: string }): Promise<string | null> {
   const st = M.st as HState, d = M.day as Day, side = manual ?? sideOf(dir.d);
   const fail = (why: string) => { say(sym, `${side} ${manual ? "elle alış" : "tetiği"} ${nyClock(sig)}: alınmadı, ${why}`); return `Alınmadı: ${why}`; };
   // elle alış dönüşün ters yönündeyse normal hedef ve süreyle takip edilir
   const off = !!manual && dir.regime === "DÖNÜŞ" && manual !== sideOf(dir.d), spot = M.q[sym]?.last ?? dir.px;
   if (!side || spot == null || dir.atr1 == null) return "Alınmadı: fiyat henüz okunmadı";
-  const strike = Math.round(spot), exps = (await expirations(sym)).slice(0, 2);
+  const strike = eng?.strike ?? Math.round(spot), exps = eng ? [eng.expiry] : (await expirations(sym)).slice(0, 2);
   if (!exps.length) return fail("vade listesi okunamadı");
   const occ = exps.map((e) => occSymbol(sym, e, side, strike)), q = await quotes(occ);
   let why = "kontrat fiyatı okunamadı", at = -1;
   for (let i = 0; i < occ.length && at < 0; i++) {
     const x = q[occ[i]];
     if (!x || !x.bid || !x.ask || sec() - x.t > 60) continue;
-    if (x.ask < RULES.minPrem) { why = `prim ${usd(x.ask)}, en az ${usd(RULES.minPrem)}`; continue; }
+    if (!eng && x.ask < RULES.minPrem) { why = `prim ${usd(x.ask)}, en az ${usd(RULES.minPrem)}`; continue; }
     if ((x.ask - x.bid) / x.ask > MAX_SPREAD) { why = `makas geniş (${usd(x.bid)}/${usd(x.ask)})`; break; }
     at = i;
   }
@@ -158,7 +163,7 @@ async function stepLive(now: number, rth: boolean): Promise<void> {
     if (!was && k.buy.settled && k.buy.filled) { t.entry = k.buy.avg ?? t.entry; t.qty = k.buy.filled; t.at = now; M.dirty = true; }
     if (!k.done) continue;
     const r = liveResult(k, d.asked[t.id] ?? null);
-    if (r) close(t, { ...r, text: d.asked[t.id] ? "piyasadan satıldı" : r.why === "TP" ? `hedef +%${Math.round(tpOf(t) * 100)}` : "stop −%20" }, now);
+    if (r) close(t, { ...r, text: d.asked[t.id] ? "piyasadan satıldı" : r.why === "TP" ? `hedef +%${Math.round(tpOf(t) * 100)}` : "piyasadan satıldı" }, now);
     else { d.trades = d.trades.filter((y) => y !== t); say(t.sym, `${t.side} ${t.strike}: alış dolmadı, işlem yok`); }
   }
 }
@@ -176,9 +181,16 @@ async function tick(): Promise<void> {
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
     if (bid == null || (k && !k.buy.settled)) continue;
-    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)));
+    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)), !!M.m15 && M.m15.at >= t.at && M.m15.rev[t.side]);
     if (t.seen !== seen) M.dirty = true;
     if (x) exit(t, x, now);
+  }
+  // v3.2: Engine/BOGA Şef aldı → açık işlem yoksa aynı kontrat aynı anda (mola ve 1m bekleme aranmaz)
+  if (rth && st.on && !openT().length && p.minutes < close1 - RULES.eod) for (const f of chiefNow(p.ymd, now).items) {
+    if (!f.buy || f.out || f.manual || f.trigAt < st.since || now - f.buy.t > LATE_SEC || day.trades.some((t) => t.id === `hspy${f.buy!.t}`)) continue;
+    const m1 = closedOf(barsOf("SPY"), 60, now), dir = { ...readDir(m1, now), d: f.side === "CALL" ? 1 as const : -1 as const, regime: "ENGINE" as const, tp: RULES.tpTrend };
+    await enter("SPY", dir, { ok: true, text: "Engine ile aynı anda", rvol: null, stopPx: null }, f.buy.t, undefined, { strike: f.strike, expiry: f.expiry });
+    break;
   }
   // yeni kapanan 1m mum
   const slot = Math.floor(now / 60) * 60;
@@ -191,20 +203,13 @@ async function tick(): Promise<void> {
     M.min[sym] = slot;
     const dir0 = readDir(m1, now), trig0 = readTrigger(m1, dir0, now), { dir, trig } = (trig0.ok ? null : readTurn(m1, dir0, now) ?? readVwap(m1, dir0, now) ?? readForm(m1, dir0, now)) ?? { dir: dir0, trig: trig0 };
     M.read[sym] = { dir, trig, at: slot };
+    if (slot % 300 === 0) M.m15 = { at: slot, rev: { CALL: against(m1, "CALL", now), PUT: against(m1, "PUT", now) } };
     if (!rth) return;
-    const gate = !st.on ? "otomasyon kapalı" : gateNow(st, day, now), was = M.setup;
-    // v3.1: tetik kurulumdur; alış ikinci güçlü mumla, teyitte (engine.stepSetup). Kurulum fren varken de izlenir, alış frene bakar
-    const r = was ? stepSetup(was, m1, now) : {}, tell = (text: string) => { if (st.on && gate !== "açık işlem var") say(sym, text); };
-    if (was && r.drop) { M.setup = null; tell(`${sideOf(was.dir.d)} kurulumu ${nyClock(was.sig)} düştü: ${r.drop}`); }
-    if (r.buy) {
-      M.setup = null;
-      if (gate) tell(`${sideOf(r.buy.dir.d)} teyidi ${nyClock(slot)}: alınmadı, ${gate}`); else await enter(sym, r.buy.dir, r.buy.trig, slot);
-      return;
-    }
-    if (!trig.ok || M.setup?.dir.d === dir.d) return;
-    if (M.setup) tell(`${sideOf(M.setup.dir.d)} kurulumu ${nyClock(M.setup.sig)} düştü: ters tetik geldi`);
-    M.setup = newSetup(dir, trig, l, slot);
-    if (M.setup) tell(`${sideOf(dir.d)} kurulumu ${nyClock(slot)}: ${trig.text} · ${M.setup.note}`);
+    if (!trig.ok) return;
+    // v3.2: tetik mumu kapanınca hemen alınır; 15m yön terse (stop anında çalışırdı) alınmaz
+    const side = sideOf(dir.d), gate = !st.on ? "otomasyon kapalı" : gateNow(st, day, now) ?? (side && against(m1, side, now) ? `15m yön ${side === "CALL" ? "aşağı" : "yukarı"}` : null);
+    if (!gate) await enter(sym, dir, trig, slot);
+    else if (st.on && gate !== "açık işlem var") say(sym, `${side} tetiği ${nyClock(slot)}: alınmadı, ${gate}`);
   }));
   for (const sym of HSYMS) paintLast(sym, q[sym]?.last ?? null);
   if (day.tickets.some((k) => !k.done)) await stepLive(now, rth);
@@ -231,7 +236,6 @@ export async function hunterView() {
   const chief = chiefOf({
     on: st.on, gate: syms.SPY.gate, dir: M.read.SPY?.dir ?? null, trig: M.read.SPY?.trig ?? null, open, bid: open ? M.q[open.occ]?.bid ?? null : null,
     last: day.trades.filter((t) => t.out).sort((a, b) => b.out!.at - a.out!.at)[0] ?? null, m1: barsOf("SPY"), vixMove: v && old ? (v / old[1] - 1) * 100 : null, now,
-    setup: M.setup ?? null,
   });
   return {
     version: HUNTER_VERSION, versionDate: HUNTER_VERSION_DATE, now, state: st, fee: HUNTER_FEE, maxQty: HUNTER_MAX_QTY, account: account(st.env), chief, liveReady: PROD && !!deskToken("live"),
@@ -266,7 +270,6 @@ export const hunterAct = (x: HunterAct): Promise<void> => lock(async () => {
     if (open.length) bad("Açık işlem var; önce sat");
     const read1 = M.read.SPY;
     if (!read1 || now - M.qAt > 10) bad("Canlı fiyat bekleniyor");
-    M.setup = null;
     const no = await enter("SPY", read1!.dir, read1!.trig, now, x.side);
     if (no) bad(no);
   }

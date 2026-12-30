@@ -6,6 +6,8 @@
  * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (salePlan: 1 kontrat +%20, daha çoğu +%20…+%50 kâr al emirleri);
  *   Şefin koruması satınca (deskOut: 15m yön döndü, kâr koruma, 20 dk, takıldı, gün sonu) kalan piyasadan satılır (autoExit).
  *   v4.07 (2026-12-30, KULLANICI KARARI): trend gününde 2+ kontratlı işlemde kâr koruma satışı yok, son kontrat 15m yön dönene kadar (autoTrend). TETİKTE AL (elle kurulum) eskisi gibi doğrudan tetikte alır.
+ * v4.09 (2026-12-30, KULLANICI KURALI: "sandbox engine ile paralel olmalı"): Sandbox, Engine kaydını birebir izler (autoMirror): aynı adet, hepsi piyasadan,
+ *   Engine kaç kontrat sattıysa aynı anda o kadar satış. Kendi kâr al emri, bütçesi, kademesi yok: 15 dk gecikmeli fiyat kararı bozmasın. Gerçek hesap değişmedi.
  * Açıkken panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.
  *  · Tetik art arda iki okumada görülmeli (tek okumalık veri hatasıyla emir gitmesin), en geç LATE_SEC içinde.
@@ -21,7 +23,7 @@ import { ENGINES } from "./engines";
 import { halfDayCfg } from "./tracker";
 import { getLiveTick } from "./liveTicks";
 import { liveTrackSpy } from "./liveTrack";
-import { deskOut } from "./follow";
+import { deskOut, heldOf } from "./follow";
 import { chiefHold, chiefNow } from "./followStore";
 import { desks, type OrderDeskSide } from "./orderDeskStore";
 import { ARM_GRACE_SEC } from "./orderDesk";
@@ -41,15 +43,16 @@ async function srcGap(date: string, t0: number, close: number): Promise<number |
 }
 
 /** şefin AL dediği yeni işlemler → alış; PAS geçtikleri günlüğe yazılır. Her tetik bir kez denenir. */
-async function chiefBuy({ autoBuy, autoExit, autoFeed, autoPass, autoTrend }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
+async function chiefBuy({ autoBuy, autoExit, autoFeed, autoMirror, autoPass, autoTrend }: OrderDeskSide, date: string, now: number, a: NonNullable<Awaited<ReturnType<OrderDeskSide["autoPending"]>>>): Promise<void> {
   const c = chiefNow(date, now), np = nyParts(now);
   let feed = np.minutes >= 572 ? c.err : null;
   for (const f of c.items) {
     if (!a.open.includes(f.trigAt)) continue;
+    if (f.buy) await autoMirror(f.trigAt, { n: f.buy.n, sold: f.buy.n - heldOf(f), why: f.sells?.at(-1)?.why ?? "", out: f.out?.why ?? null, one: deskOut(f, false)?.why ?? null });
     if (f.run?.trend) await autoTrend(f.trigAt);
     await autoExit(f.trigAt, deskOut(f, false)?.why ?? null, deskOut(f, true)?.why ?? null);
   }
-  if (!a.on) { autoFeed(feed); return; } // kapatılmış gerçek hesap: yalnız açık pozisyon bitirilir
+  if (!a.on) { autoFeed(feed); return; } // kapatılmış otomasyon: yalnız açık pozisyon bitirilir
   for (const f of c.items) {
     if (!f.src || f.trigAt < a.onAt || a.seen.includes(f.id)) continue;
     // aynı tetik için elle kurulmuş "tetikte al" varsa önce o sonuçlanır
@@ -76,7 +79,7 @@ export async function autoTick(desk: OrderDeskSide, now = Math.floor(Date.now() 
   const { armBuy, armDrop, autoFeed, autoPending } = desk, a = await autoPending();
   if (!a) return;
   getLiveTick("SPY", now); // canlı akış açık kalsın
-  if (a.on || desk.env === "live") await chiefBuy(desk, np.ymd, now, a);
+  if (a.on || desk.env === "live" || a.open.length) await chiefBuy(desk, np.ymd, now, a);
   if (!a.arm) return;
   const s = now % 300;
   if (a.arm && now > a.arm.bar + 300 + LATE_SEC + 60) { await armDrop(a.arm.bar); a.arm = null; }

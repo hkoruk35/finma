@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
-import { holdOf, HSYMS, pctOf, RULES, slPx, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
+import { holdOf, HSYMS, pctOf, RULES, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
 import type { HunterAct, HView } from "@/lib/hunter/store";
 import { nyClock } from "@/lib/spyengine/core";
 import { LIVE_WORD } from "@/lib/spyengine/orderDesk";
@@ -32,7 +32,7 @@ function Closed({ title, rows, fee }: { title: string; rows: HTrade[]; fee: numb
   return (
     <section className="overflow-x-auto rounded-lg border border-[#1c2635] bg-[#0b1019]">
       <h2 className="flex flex-wrap items-baseline gap-x-3 border-b border-[#1c2635] px-3 py-2 text-[13px] font-semibold text-slate-100">{title}
-        {s.n > 0 && <span className="text-[12.5px] font-normal text-slate-400">{s.n} işlem · {s.win} kazanan · hedef: {s.tp} · stop: {s.stop} · net <b className={`font-mono ${color(s.net)}`}>{money(s.net)}</b></span>}
+        {s.n > 0 && <span className="text-[12.5px] font-normal text-slate-400">{s.n} işlem · {s.win} kazanan · hedef: {s.tp} · 15m stop: {s.stop} · net <b className={`font-mono ${color(s.net)}`}>{money(s.net)}</b></span>}
       </h2>
       {rows.length ? <table className="w-full min-w-[900px] text-[12.5px] text-slate-300">
         <thead><tr className="text-left text-slate-400"><th className="px-3 py-1.5">Kontrat</th><th className="px-2">Giriş</th><th className="px-2">Çıkış</th><th className="px-2">Prim</th><th className="px-2">Sonuç</th><th className="px-2">En iyi / en kötü</th><th className="px-2">Neden</th></tr></thead>
@@ -126,7 +126,7 @@ export default function HunterPage() {
           <Stat k="Net (bugün)" v={money(s.net)} c={color(s.net)} />
           <Stat k="Kazanan" v={s.n ? `${s.win} / ${s.n}` : "—"} />
           <Stat k="Hedefe ulaşan" v={String(s.tp)} />
-          <Stat k="Stop" v={String(s.stop)} />
+          <Stat k="15m stop" v={String(s.stop)} />
           <Stat k="Toplam işlem" v={String(v.account.n)} />
           <Stat k="Toplam net" v={v.account.n ? money(v.account.net) : "—"} c={color(v.account.net)} />
         </div>
@@ -140,7 +140,7 @@ export default function HunterPage() {
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
               <td className="px-2 font-mono">{t.entry.toFixed(2)} → {bid?.toFixed(2) ?? "—"}</td>
               <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * left)}`}</td>
-              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : t.regime === "YATAY" ? "VWAP dönüşü · " : t.regime === "FORMASYON" ? "formasyon · " : ""}hedef {tpPx(t).toFixed(2)} · stop {slPx(t.entry).toFixed(2)} · {Math.max(0, Math.ceil(holdOf(t) - (v.now - t.at) / 60))} dk kaldı</td>
+              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : t.regime === "YATAY" ? "VWAP dönüşü · " : t.regime === "FORMASYON" ? "formasyon · " : t.regime === "ENGINE" ? "Engine · " : ""}hedef {tpPx(t).toFixed(2)} · stop 15m yön · {v.now - t.at < holdOf(t) * 60 ? `${Math.ceil(holdOf(t) - (v.now - t.at) / 60)} dk sonra kârdaysa satılır` : "kâra geçince satılır"}</td>
               <td className="px-2 text-slate-300">{t.note}</td>
               <td className="px-2 text-right">{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/50 text-rose-200`}>Kapat</button>}</td>
             </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Açık işlem yok.</p>}
@@ -156,7 +156,7 @@ export default function HunterPage() {
         <section className="rounded-lg border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-300">
           <h2 className="text-[13px] font-semibold text-slate-100">Gerçek hesap bağlantısı</h2>
           {v.state.env === "live"
-            ? <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-rose-200">Tradier gerçek hesabına bağlı. Her işlemde {v.state.qty} kontrat.</span>{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "env", env: "sim" })} className={`${BTN} border-sky-500/60 text-sky-200`}>Bağlantıyı kapat (simülasyona dön)</button>}{open.some((t) => t.mode === "live") && <span className="text-slate-400">Bağlantıyı kapatırsan açık işlem satılmaz, hedef ya da stopla bitene kadar izlenir.</span>}</div>
+            ? <div className="mt-2 flex flex-wrap items-center gap-3"><span className="text-rose-200">Tradier gerçek hesabına bağlı. Her işlemde {v.state.qty} kontrat.</span>{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "env", env: "sim" })} className={`${BTN} border-sky-500/60 text-sky-200`}>Bağlantıyı kapat (simülasyona dön)</button>}{open.some((t) => t.mode === "live") && <span className="text-slate-400">Bağlantıyı kapatırsan açık işlem satılmaz, hedef ya da 15m yönle bitene kadar izlenir.</span>}</div>
             : <div className="mt-2 flex flex-wrap items-center gap-3">
               <button type="button" disabled={busy || !v.canWrite || !v.liveReady} onClick={() => setLink(true)} className={`${BTN} border-rose-500/60 text-rose-200`}>Tradier gerçek hesaba bağla</button>
               <span className="text-slate-400">{!v.liveReady ? "Gerçek hesap anahtarı sunucuda yok." : `İstediğin zaman bağlanıp kapatabilirsin. Bağlanınca her işlem ${v.state.qty} kontrat ve gerçek para; otomasyonu ayrıca başlatman gerekir.`}</span>

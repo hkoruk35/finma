@@ -19,7 +19,7 @@ const openOf = (ts: HTrade[], bid: (t: HTrade) => number | null | undefined, hel
 
 async function chef(): Promise<SideAccount> {
   const v = await get<ChefView>("/api/admin/opsiyonsefi");
-  return { key: "opsefi", name: "Opsiyon Şefi", href: "/admin/opsiyonsefi", on: v.state.on, real: false, days: Object.fromEntries(v.days.map((d) => [d.date, { n: d.n, win: d.win, net: d.net }])), ...openOf(v.trades, (t) => v.live[t.id]?.bid, (t) => t.qty, v.fee) };
+  return { key: "opsefi", name: "Opsiyon Şefi", href: "/admin/opsiyonsefi", on: v.state.on, real: false, days: Object.fromEntries(v.days.map((d) => [d.date, { n: d.n, win: d.win, net: d.net }])), openN: Object.keys(v.live).length, openNet: Object.values(v.live).reduce<number | null>((a, x) => (a == null || x.net == null ? null : a + x.net), 0) };
 }
 async function hunter(): Promise<SideAccount> {
   const [v, r] = await Promise.all([get<HView>("/api/admin/hunter"), get<{ trades: HTrade[]; fee: number }>("/api/admin/hunter?report=1")]), by: Record<string, HTrade[]> = {};
