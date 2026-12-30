@@ -65,6 +65,7 @@ import type { RvolBase } from "@/lib/spyengine/ladder";
 import { playCashRegister } from "@/lib/spyengine/cashSound";
 import { AccountsPane, type AccTab } from "@/components/admin/spyengine/AccountsHub";
 import FollowPanel, { type ChefHold, type ChefNow } from "@/components/admin/spyengine/FollowPanel";
+import { useTickPrice } from "@/components/admin/spyengine/spyTick";
 import { engineMarks } from "@/lib/spyengine/engineMarks";
 import { liveTurnWarns } from "@/lib/spyengine/turnWarn";
 import LiveCharts, { type ChartMark, type ChartPane } from "@/components/admin/spyengine/LiveCharts";
@@ -705,11 +706,13 @@ function DistRow({ k, v, price }: { k: string; v: number | null; price: number |
   );
 }
 
-export function PriceStrip({ symbol, price, change, changePct, badge, hour, day, vwap, ema, piv }: {
+export function PriceStrip({ symbol, price: polled, change: polledChange, changePct: polledPct, live = false, badge, hour, day, vwap, ema, piv }: {
   symbol: string;
   price: number | null;
   change: number | null;
   changePct: number | null;
+  /** canlı seans: SPY fiyatı grafiklerle aynı akıştan okunur (yalnız gösterim) */
+  live?: boolean;
   badge: ReactNode;
   hour: HiLo | null;
   day: HiLo | null;
@@ -717,6 +720,9 @@ export function PriceStrip({ symbol, price, change, changePct, badge, hour, day,
   ema: number | null;
   piv: MtfPivotRead | null;
 }) {
+  const tick = useTickPrice(live && symbol === "SPY"), base = polled != null && polledChange != null ? polled - polledChange : null;
+  const on = tick != null && polled != null && Math.abs(tick / polled - 1) < 0.01, price = on ? tick : polled;
+  const change = on && base != null ? tick - base : polledChange, changePct = on && base ? ((tick - base) / base) * 100 : polledPct;
   return (
     <div className="-mx-2 mb-2 border-b border-[#1c2635] bg-[#0a0e17]/95 px-2 py-1.5 backdrop-blur sm:mx-0 sm:rounded-lg sm:border lg:sticky lg:top-0 lg:z-30">
       <div className="grid grid-cols-2 items-center gap-x-4 gap-y-1.5 sm:grid-cols-[auto_1fr_1fr_auto] lg:grid-cols-[auto_1fr_1fr_auto_minmax(200px,auto)]">
@@ -1845,6 +1851,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
       {/* SPY anlık fiyat şeridi — kaydırınca üstte sabit kalır */}
       <PriceStrip
         symbol={symbol}
+        live={!replayDate}
         price={price}
         change={data?.spot.change ?? null}
         changePct={data?.spot.changePct ?? null}

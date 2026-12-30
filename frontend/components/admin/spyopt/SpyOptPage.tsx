@@ -313,7 +313,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
       <span className={`rounded border px-2 py-1 ${status[1]}`}>{status[0]}</span>
       <span className="rounded border border-[#1c2635] px-2 py-1 text-slate-400">{s.now ? `${nyClock(s.now, true)} ET` : "—"}</span>
     </>}>
-      <PriceStrip symbol="SPY" price={s.price} change={s.data?.spot.change ?? null} changePct={s.data?.spot.changePct ?? null}
+      <PriceStrip symbol="SPY" live price={s.price} change={s.data?.spot.change ?? null} changePct={s.data?.spot.changePct ?? null}
         badge={s.data ? <PhaseBadge phase={s.data.session.phase} early={rthCloseMinOf(s.date) < 960} /> : null} hour={s.hour} day={s.day} vwap={s.vwap} ema={s.ema} piv={s.piv} />
       {(down || err || b?.note || late) && <p role="alert" className="mb-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[12.5px] text-amber-200">{down ? `SPY akışı: ${s.err}` : err ? `Primler: ${err}` : b?.note ?? "Primler 20 saniyedir yenilenmedi; ekrandaki son fiyatlardır."}</p>}
 

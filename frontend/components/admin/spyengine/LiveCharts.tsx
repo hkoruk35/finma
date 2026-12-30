@@ -8,10 +8,11 @@
  * Zaman damgaları gerçek unix saniyesi; eksen New York saatine çevrilir.
  * 2026-12-30 (kullanıcı: "yazılar grafiği çok kirletmiş"): mumların üstünde yalnız işaret durur, yazı yalnız girişte (CALL/PUT). Açıklama fareyle gelinen
  *  mumda sol üstte ve grafiğin altındaki "Bugün" satırında.
+ * 2026-12-30: SPY'da oluşan mum Tradier canlı akışıyla boyanır (spyTick.ts); her grafikte mum kapanış geri sayımı var.
  * v3.58: her grafik (ve ikisi birlikte) tam ekran olur; ayrı pencerede açılır (çoklu ekran, ?panes=live1m|live5m|livecharts).
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   createChart, CandlestickSeries, HistogramSeries, LineSeries, LineStyle, CrosshairMode, createSeriesMarkers,
   type IChartApi, type ISeriesApi, type ISeriesMarkersPluginApi, type SeriesMarker, type Time,
@@ -19,6 +20,7 @@ import {
 import { ema, isRthBar, nyClock, nyParts, rsi, type Bar } from "@/lib/spyengine/core";
 import { detectCandlePatterns } from "@/lib/spyengine/candlePatterns";
 import { BTN, OVERLAY, useFull } from "@/components/admin/spyengine/useFull";
+import { liveBar, liveNow, tickFresh, watchTick } from "@/components/admin/spyengine/spyTick";
 import { mergeBars, useBarHistory } from "@/components/admin/spyengine/useBarHistory";
 
 export interface ChartMark {
@@ -78,6 +80,19 @@ const say = (m: ChartMark) => (m.kind === "warn" ? m.label ?? "erken uyarı" : m
 /** 5m olayları mum kapanışında (…:59) damgalıdır: kapanış dakikası yazılır */
 const clockOf = (m: ChartMark) => nyClock(m.kind === "warn" ? m.t : Math.ceil(m.t / 60) * 60);
 
+/** mumun kapanmasına kalan süre; akış canlıysa yeşil nokta. Son mum eskiyse (seans kapalı, arşiv) görünmez */
+function Countdown({ step, last, live }: { step: number; last: number | undefined; live: boolean }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => { const go = () => setNow(Math.floor(liveNow() / 1000)), first = setTimeout(go, 0), id = setInterval(go, 250); return () => { clearTimeout(first); clearInterval(id); }; }, []);
+  if (!now || last == null || now - last >= 2 * step + 30) return null;
+  const left = step - (now % step), soon = left <= 10;
+  return (
+    <span title={`${step === 60 ? "1m" : "5m"} mumun kapanmasına kalan süre`} className={`rounded border px-1.5 font-bold tabular-nums ${soon ? "border-amber-400 bg-amber-500/20 text-amber-200" : "border-[#2a3648] text-slate-100"}`}>
+      {live && tickFresh() && <span className="mr-1 text-[#22c55e]" title="Tradier canlı akış">●</span>}Kapanış {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+    </span>
+  );
+}
+
 const rsiText = (v: number | null, prev: number | null) => {
   if (v == null) return "RSI —";
   const dir = prev == null ? "" : v > prev + 0.2 ? " ▲" : v < prev - 0.2 ? " ▼" : " ▶";
@@ -102,6 +117,7 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
   const fitted = useRef<string | null>(null);
   /** mum başına işaret açıklamaları ve fareyle gelinen mumun yazısı */
   const tips = useRef(new Map<number, string[]>()), [hover, setHover] = useState<string | null>(null);
+  const lastBar = useRef<Bar | undefined>(undefined), paint = useRef<() => void>(() => {}), px = useRef<HTMLSpanElement | null>(null);
   const closedSlot = Math.floor(nowSec / step);
   const { bars: hist, loadOlder } = useBarHistory(symbol, tf);
   const older = useRef(loadOlder);
@@ -145,6 +161,9 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     return () => { ref.current = null; fitted.current = null; chart.remove(); };
   }, [tf, height]);
 
+  // başlıktaki fiyat ekrana çizilmeden önce canlı değerine döner
+  useLayoutEffect(() => { lastBar.current = c.bars.at(-1); paint.current(); }, [c]);
+
   useEffect(() => {
     const g = ref.current;
     if (!g) return;
@@ -156,6 +175,9 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     g.e8.setData(line(c.e8));
     g.e20.setData(line(c.e20));
     g.rsi.setData(line(c.rsi));
+    // yoklama akıştan biraz geridedir: canlı fiyat hemen yeniden işlenir, mum geri zıplamaz
+    lastBar.current = bars.at(-1);
+    paint.current();
     // işaretler: formasyon + olaylar, mum başına zaman sıralı
     const times = new Set(bars.map((b) => b.time));
     const ms: SeriesMarker<Time>[] = c.pats.map((p) => ({
@@ -186,6 +208,20 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     }
   }, [c, marks, step, tf, date, hist.length]);
 
+  // SPY: oluşan mum Tradier akışıyla saniyede birkaç kez boyanır (yalnız gösterim)
+  useEffect(() => {
+    if (symbol !== "SPY") return;
+    paint.current = () => {
+      const g = ref.current, b = liveBar(lastBar.current, step as 60 | 300);
+      if (!g || !b) return;
+      // çizilmiş son mumdan eskiyse kütüphane hata verir
+      try { g.candle.update({ time: T(b.time), open: b.open, high: b.high, low: b.low, close: b.close }); } catch { return; }
+      if (px.current) px.current.textContent = `${nyClock(b.time)} · K ${f2(b.close)}`;
+    };
+    const off = watchTick(() => paint.current());
+    return () => { off(); paint.current = () => {}; };
+  }, [symbol, step]);
+
   const zoom = (f: number) => {
     const ts = ref.current?.chart.timeScale(), r = ts?.getVisibleLogicalRange();
     if (ts && r) ts.setVisibleLogicalRange({ from: r.to - Math.max(10, (r.to - r.from) * f), to: r.to });
@@ -205,7 +241,8 @@ function OneChart({ symbol, tf, all: live, date, marks, nowSec, height, tall, fi
     <div ref={box} className={`flex min-w-0 flex-col ${full ? OVERLAY : `rounded-md border border-[#1c2635] bg-[#0a0e17] ${fill ? "min-h-0 flex-1" : ""}`}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 border-b border-[#1c2635] px-2.5 py-1 font-mono text-[11.5px] text-slate-400">
         <b className="font-sans text-[12.5px] text-slate-100">{tf} canlı</b>
-        {lb && <span>{nyClock(lb.time)} · K {f2(lb.close)}</span>}
+        <Countdown step={step} last={lb?.time} live={symbol === "SPY"} />
+        {lb && <span ref={px}>{`${nyClock(lb.time)} · K ${f2(lb.close)}`}</span>}
         <span style={{ color: C.vwap }}>VWAP {f2(c.vwap[n - 1])}</span>
         <span style={{ color: C.e8 }}>EMA8 {f2(c.e8[n - 1])}</span>
         <span style={{ color: C.e20 }}>EMA20 {f2(c.e20[n - 1])}</span>
