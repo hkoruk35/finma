@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T17:02:03.396344-05:00",
+  "generated_at": "2026-12-30T09:03:39.096223-05:00",
   "picks": [
     {
       "ticker": "ASO",
@@ -14,20 +14,8 @@
       "score": 34.5
     },
     {
-      "ticker": "CRL",
-      "sector": "Healthcare",
-      "date_added": "2026-12-29",
-      "score": 51.5
-    },
-    {
       "ticker": "PARR",
       "sector": "Energy",
-      "date_added": "2026-12-29",
-      "score": 51.0
-    },
-    {
-      "ticker": "PGNY",
-      "sector": "Healthcare",
       "date_added": "2026-12-29",
       "score": 51.0
     },
@@ -38,28 +26,40 @@
       "score": 50.0
     },
     {
-      "ticker": "GM",
-      "sector": "Consumer Cyclical",
-      "date_added": "2026-12-29",
-      "score": 47.5
-    },
-    {
       "ticker": "STLD",
       "sector": "Basic Materials",
       "date_added": "2026-12-29",
       "score": 47.5
     },
     {
-      "ticker": "ALRM",
-      "sector": "Technology",
-      "date_added": "2026-12-29",
-      "score": 44.0
-    },
-    {
       "ticker": "FIGS",
       "sector": "Consumer Cyclical",
       "date_added": "2026-12-29",
       "score": 39.5
+    },
+    {
+      "ticker": "ESTC",
+      "sector": "Technology",
+      "date_added": "2026-12-30",
+      "score": 42.0
+    },
+    {
+      "ticker": "AKAM",
+      "sector": "Technology",
+      "date_added": "2026-12-30",
+      "score": 39.0
+    },
+    {
+      "ticker": "PD",
+      "sector": "Technology",
+      "date_added": "2026-12-30",
+      "score": 36.5
+    },
+    {
+      "ticker": "VST",
+      "sector": "Utilities",
+      "date_added": "2026-12-30",
+      "score": 27.5
     }
   ]
 }

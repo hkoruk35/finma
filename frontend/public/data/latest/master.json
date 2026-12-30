@@ -1,30 +1,31 @@
 {
-  "date": "2026-12-29",
-  "generated_at": "2026-12-29T17:02:02.980421-05:00",
+  "date": "2026-12-30",
+  "generated_at": "2026-12-30T09:03:38.571457-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 46,
+  "active_scores_count": 25,
   "market_regime": "STRONG",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "DT",
-        "DPZ",
-        "WST",
-        "TKO",
-        "TRGP",
-        "MOH",
-        "CLF",
-        "HPQ",
-        "RGEN",
-        "GEN"
+        "DTM",
+        "ELV",
+        "STLD",
+        "AVAH",
+        "SUNC",
+        "GMRS",
+        "TNL",
+        "VSNT",
+        "ULS",
+        "ICUI"
       ]
     },
     "breakout": {
-      "count": 2,
+      "count": 3,
       "tickers": [
-        "GNRC",
-        "AVAH"
+        "AVAH",
+        "BJRI",
+        "OSPN"
       ]
     },
     "value": {
@@ -46,42 +47,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "DT",
-      "score": 64.0,
+      "ticker": "DTM",
+      "score": 54.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "DPZ",
-      "score": 58.0,
+      "ticker": "ELV",
+      "score": 57.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "WST",
-      "score": 58.0,
+      "ticker": "STLD",
+      "score": 50.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 735.23,
-      "change_pct": -0.14
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 675.3199,
-      "change_pct": 0.09
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 502.502,
-      "change_pct": -0.26
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 15.42,
-      "change_pct": -0.84
-    },
-    "RUSSELL2000": {
-      "value": 264.505,
-      "change_pct": -0.78
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-30T10:30:14.748761-05:00"
+  }
 }
