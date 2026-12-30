@@ -5,7 +5,7 @@
  */
 import { isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { occSymbol } from "../spyengine/tradier";
-import { expiryAt, nextAtm, SIDES, strikeOf, type OptBar, type OptBoard, type OptLeg, type OptQuote } from "./calc";
+import { expiryAt, nextAtm, otm2Seen, SIDES, strikeOf, trackRow, type OptBar, type OptBoard, type OptLeg, type OptQuote, type TrackRow } from "./calc";
 
 const HOST = "https://api.tradier.com";
 /** bu sayfanın dakikada en çok isteği · kota bu kadar kalınca yavaşla / dur */
@@ -72,8 +72,8 @@ const parseBars = (j: Record<string, unknown>): OptBar[] => (list((j.series as {
   .map((x) => [x.timestamp, x.open, x.high, x.low, x.close, x.volume ?? 0].map(Number) as OptBar).filter((b) => b.every(Number.isFinite) && b[4] > 0);
 
 /** ilk istekte önceki işlem gününden bugüne; sonra yalnız son dakikalar */
-async function bars(occ: string, now: number, open: boolean): Promise<OptBar[]> {
-  const c: { at: number; v: OptBar[] } | undefined = M.b.get(occ), ttl = open ? (slow() ? 90_000 : 30_000) : 10 * 60_000;
+async function bars(occ: string, now: number, open: boolean, calm = false): Promise<OptBar[]> {
+  const c: { at: number; v: OptBar[] } | undefined = M.b.get(occ), ttl = open ? (slow() ? (calm ? 300_000 : 90_000) : calm ? 120_000 : 30_000) : 10 * 60_000;
   if (c && Date.now() - c.at < ttl) return c.v;
   return once(`b${occ}`, async () => {
     let d = nyParts(now).ymd;
@@ -108,4 +108,16 @@ export async function board(want: number | null, have: Set<string>, since: numbe
   const out: OptLeg[] = legs.map((l, i) => { const delta = since > 0 && have.has(l.occ); return { ...l, q: q?.v[l.occ] ?? null, bars: delta ? all[i].filter((b) => b[0] >= since) : all[i], delta }; });
   const paused = Date.now() < M.pausedUntil || M.sent.length >= MAX_PER_MIN;
   return { now, expiry, dte0: expiry === nyParts(now).ymd, atm, spot: M.spot, legs: out, quoteAt: Math.floor((q?.at ?? 0) / 1000), note: M.err ?? (open && paused ? "Veri kotası azaldı; primler birkaç saniye gecikebilir" : null) };
+}
+
+/** Bugün OTM2 olmuş bütün kontratlar. Fiyatlar tek istekte; 1m mumlar kontrat başına 2 dakikada bir (kota). Seans dışında null */
+export async function track(): Promise<{ now: number; rows: TrackRow[] } | null> {
+  const now = sec(), p = nyParts(now);
+  if (!isOpen(now)) return null;
+  const from = nyDateTimeToEpoch(p.ymd, 570), end = nyDateTimeToEpoch(p.ymd, rthCloseMinOf(p.ymd)), today = (b: OptBar[]) => b.filter((x) => x[0] >= from && x[0] < end);
+  const seen = otm2Seen(today(await bars("SPY", now, true)));
+  if (!seen.length) return { now, rows: [] };
+  const occs = seen.map((x) => occSymbol("SPY", p.ymd, x.side, x.strike)), at = Math.min(now, end);
+  const [q, all] = await Promise.all([quotes(occs, true), Promise.all(occs.map((o) => bars(o, now, true, true)))]);
+  return { now, rows: seen.map((x, i) => { const y = q?.v[occs[i]], mid = y?.bid != null && y.ask != null && y.bid > 0 && y.ask >= y.bid ? (y.bid + y.ask) / 2 : null; return trackRow(x, today(all[i]), mid ?? y?.last ?? null, at); }) };
 }

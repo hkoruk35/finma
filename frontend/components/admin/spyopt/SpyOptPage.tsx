@@ -16,10 +16,10 @@ import SessionGuard from "@/components/admin/spyengine/SessionGuard";
 import { engineMarks, type EngineMarkInput } from "@/lib/spyengine/engineMarks";
 import type { FollowView } from "@/lib/spyengine/followStore";
 import { liveTurnWarns, type TurnWarn } from "@/lib/spyengine/turnWarn";
-import { nyClock, nyParts, rthCloseMinOf, type Bar } from "@/lib/spyengine/core";
+import { isRthBar, nyClock, nyParts, rthCloseMinOf, type Bar } from "@/lib/spyengine/core";
 import { openOn, type Follow } from "@/lib/spyengine/follow";
 import type { OptSide } from "@/lib/spyengine/optionPick";
-import { closeBefore, mergeLeg, nextAtm, OTM_NAMES, peakBar, readLeg, SIDES, SPANS, toBars, type LegRead, type OptBar, type OptBoard, type OptLeg } from "@/lib/spyopt/calc";
+import { closeBefore, mergeLeg, nextAtm, OTM_NAMES, peakBar, readLeg, SIDES, SPANS, toBars, type TrackRow, type LegRead, type OptBar, type OptBoard, type OptLeg } from "@/lib/spyopt/calc";
 import { readLimit, readPull, type LimitRead } from "@/lib/spyopt/limit";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
 import SpyOptArchive from "./SpyOptArchive";
@@ -75,7 +75,7 @@ export const Cell = ({ k, v, sub, cls = "text-slate-100" }: { k: string; v: stri
 );
 
 /** bir yönde şu an geçerli erken uyarı; key aynı kaldıkça limit fiyatları ilk andaki gibi durur */
-interface Alarm { key: string; t: number; text: string }
+interface Alarm { key: string; t: number; text: string; /** motor tetik verdi */ fired?: boolean }
 interface HeldLimit { t: number; lim: LimitRead }
 const c2 = (v: number) => v.toFixed(2).replace(".", ",");
 
@@ -84,7 +84,7 @@ function LimitBox({ side, alarm, held, live }: { side: OptSide; alarm: Alarm | n
   return (
     <div role={alarm ? "status" : undefined} className={`mx-2.5 mb-2 rounded-md border px-2.5 py-1.5 ${alarm ? "border-amber-400 bg-amber-500/15" : "border-[#1c2635]"}`}>
       <div className="flex flex-wrap items-baseline gap-x-3 text-[12.5px]">
-        <b className={alarm ? "text-[14px] text-amber-200" : "text-slate-300"}>{alarm ? `⚡ ERKEN UYARI · ${side}` : "Limit alış · uyarı yok"}</b>
+        <b className={alarm ? "text-[14px] text-amber-200" : "text-slate-300"}>{alarm ? `⚡ ${alarm.fired ? "TETİK" : "ERKEN UYARI"} · ${side}` : "Limit alış · uyarı yok"}</b>
         {dir && <span className={dir[1]}>{dir[0]}</span>}
         {alarm && held && <span className="text-slate-300">fiyatlar {nyClock(held.t, true)} uyarı anından</span>}
       </div>
@@ -127,9 +127,11 @@ function LegCard({ v, sync, marks, alarm, held, limit }: { v: View; sync: Sync; 
   );
 }
 
-/** SPY ne yaptı, primler ne yaptı: 1 / 5 / 15 dk yan yana */
+/** SPY ne yaptı, primler ne yaptı: son dakikalar ve seans başından bu yana */
 function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number }) {
-  const cur = m1.at(-1)?.close ?? null, spy = SPANS.map((n) => { const p = closeBefore(m1, now, n); return cur != null && p != null ? cur - p : null; });
+  const at = m1.at(-1)?.time, ymd = at != null ? nyParts(at).ymd : "", day = m1.filter((b) => isRthBar(b) && nyParts(b.time).ymd === ymd);
+  const cur = day.at(-1)?.close ?? null, diff = (p: number | null | undefined) => (cur != null && p != null ? cur - p : null);
+  const spans = [...SPANS.map((n, i) => ({ name: `Son ${n} dk`, spy: diff(closeBefore(day, now, n)), leg: (r: LegRead) => r.ch[i] })), { name: "Seans başı", spy: diff(day[0]?.open), leg: (r: LegRead) => r.chOpen }];
   const of = (s: OptSide) => views.find((v) => v.leg.side === s);
   return (
     <section aria-label="SPY ile primlerin ilişkisi" className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019]">
@@ -137,15 +139,50 @@ function Relation({ views, m1, now }: { views: View[]; m1: Bar[]; now: number })
         <thead className="font-sans text-slate-400">
           <tr><th className="px-3 pt-2 text-left font-semibold text-slate-200">SPY ile birlikte</th><th className="px-3 pt-2">SPY</th>{SIDES.map((s) => <th key={s} className={`px-3 pt-2 ${COL[s].head}`}>{s} {OTM_NAMES[2]} {of(s)?.leg.strike ?? ""}</th>)}</tr>
         </thead>
-        <tbody>{SPANS.map((n, i) => (
-          <tr key={n} className="border-t border-[#151c28]">
-            <th className="px-3 py-1 text-left font-sans font-normal text-slate-400">Son {n} dk</th>
-            <td className={`px-3 ${spy[i] == null || Math.abs(spy[i] as number) < 0.01 ? "text-slate-300" : (spy[i] as number) > 0 ? "text-[#4ade80]" : "text-[#f87171]"}`}>{spy[i] == null ? "—" : `${(spy[i] as number) >= 0 ? "+" : "−"}${Math.abs(spy[i] as number).toFixed(2)}$`}</td>
-            {SIDES.map((s) => { const x = of(s)?.r.ch[i]; return <td key={s} className={`px-3 ${tone(x)} ${x != null && x >= 0.2 ? "font-bold" : ""}`}>{pct(x)}</td>; })}
+        <tbody>{spans.map((x) => (
+          <tr key={x.name} className="border-t border-[#151c28]">
+            <th className="px-3 py-1 text-left font-sans font-normal text-slate-400">{x.name}</th>
+            <td className={`px-3 ${x.spy == null || Math.abs(x.spy) < 0.01 ? "text-slate-300" : x.spy > 0 ? "text-[#4ade80]" : "text-[#f87171]"}`}>{x.spy == null ? "—" : `${x.spy >= 0 ? "+" : "−"}${Math.abs(x.spy).toFixed(2)}$`}</td>
+            {SIDES.map((s) => { const r = of(s)?.r, v = r ? x.leg(r) : null; return <td key={s} className={`px-3 ${tone(v)} ${v != null && v >= 0.2 ? "font-bold" : ""}`}>{pct(v)}</td>; })}
           </tr>))}</tbody>
       </table>
     </section>
   );
+}
+
+/** Bugün OTM2 olmuş bütün kontratlar: ilk OTM2 olduğu andan bu yana (canlı ve arşiv aynı) */
+export function TrackTable({ rows, now, closed = false }: { rows: TrackRow[]; /** şu an OTM2 olanlar */ now?: string[]; closed?: boolean }) {
+  if (!rows.length) return null;
+  const P = ({ v, b }: { v: number | null; b?: boolean }) => <td className={`px-2.5 ${tone(v)} ${b ? "font-bold" : ""}`}>{pct(v)}</td>;
+  return (
+    <section aria-label="Bugünkü OTM2 kontratları" className="overflow-x-auto rounded-md border border-[#1c2635] bg-[#0b1019]">
+      <h2 className="px-3 pt-2 text-[14px] font-semibold text-slate-100">Günün OTM2 kontratları <span className="text-[12.5px] font-normal text-slate-400">sabahtan beri OTM2 olan her kontrat, OTM2 olduğu andan {closed ? "kapanışa" : "şu ana"}</span></h2>
+      <table className="w-full min-w-[860px] text-right font-mono text-[12.5px]">
+        <thead className="font-sans text-slate-400"><tr>{["Kontrat", "OTM2 olduğu saat", "O anki prim", closed ? "Kapanış" : "Şimdi", "Değişim", "Zirve", "Zirvede", ...(closed ? [] : SPANS.map((n) => `${n} dk`)), "Seans başı"].map((h) => <th key={h} className={`px-2.5 py-1 font-normal ${h === "Kontrat" ? "text-left" : ""}`}>{h}</th>)}</tr></thead>
+        <tbody>{SIDES.flatMap((side) => rows.filter((r) => r.side === side)).map((r) => {
+          const n = `${r.strike}${r.side === "CALL" ? "C" : "P"}`, on = now?.includes(n);
+          return (
+            <tr key={n} className={`border-t border-[#151c28] ${on ? "bg-sky-500/10" : ""}`}>
+              <th className={`whitespace-nowrap px-2.5 py-1 text-left ${COL[r.side].head}`}>{r.side} {n}{on && <span className="ml-1.5 font-sans font-normal text-sky-300">şu an OTM2</span>}</th>
+              <td className="px-2.5 text-slate-300">{nyClock(r.at)}</td><td className="px-2.5 text-slate-300">{usd(r.first)}</td><td className="px-2.5 font-bold text-slate-100">{usd(r.now)}</td><P v={r.ch} b />
+              <td className="whitespace-nowrap px-2.5 text-fuchsia-300">{usd(r.hi)}{r.hiAt != null && <span className="ml-1 text-slate-500">{nyClock(r.hiAt)}</span>}</td><P v={r.hi != null && r.first ? r.hi / r.first - 1 : null} />
+              {!closed && r.spans.map((v, i) => <P key={i} v={v} />)}<P v={r.open} />
+            </tr>);
+        })}</tbody>
+      </table>
+    </section>
+  );
+}
+function useTrack(): TrackRow[] {
+  const [rows, setRows] = useState<TrackRow[]>([]);
+  useEffect(() => {
+    let off = false;
+    const load = () => { if (document.visibilityState === "visible") void fetch("/api/admin/spyopsiyon?track=1", { credentials: "include", cache: "no-store" }).then((r) => r.json()).then((j) => { if (!off && j.ok) setRows(j.rows); }).catch(() => { /* sonraki okumada */ }); };
+    load();
+    const id = setInterval(load, 15_000);
+    return () => { off = true; clearInterval(id); };
+  }, []);
+  return rows;
 }
 
 /** işlem kayıtlarından grafik işaretleri (canlı ve arşiv aynı) */
@@ -231,7 +268,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
   const s = useSpyLive();
   const [pin, setPin] = useState<number | null>(null);
   const { b, bars, err } = useBoard(s.price, pin);
-  const [chef, setChef] = useState<FollowView | null>(null), follow = useMemo(() => chef?.items ?? [], [chef]), eng = useEngineDay();
+  const [chef, setChef] = useState<FollowView | null>(null), follow = useMemo(() => chef?.items ?? [], [chef]), eng = useEngineDay(), rows = useTrack();
   const [sync] = useState(createSync);
   const lastT = s.m1.at(-1)?.time ?? 0, live = !!s.data?.session.isLive && s.data.session.phase === "RTH";
 
@@ -255,7 +292,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
     if (!live || !chef?.live) return null;
     if (w?.side === side) return { key: `m${w.bar}`, t: s.now, text: `SPY Engine: 5m mum ${nyClock(w.bar + 300)}'de kapanınca tetik kesinleşir · öneri ${w.qty} kontrat` };
     const f = follow.filter((x) => x.side === side).at(-1);
-    if (f && !f.pass && !f.out && s.now - f.trigAt < 180) return { key: `m${f.trigAt - 300}`, t: f.trigAt, text: `SPY Engine tetik verdi (${nyClock(f.trigAt)}) · öneri ${f.qty} kontrat` };
+    if (f && !f.pass && !f.out && s.now - f.trigAt < 180) return { key: `m${f.trigAt - 300}`, t: f.trigAt, fired: true, text: `SPY Engine tetik verdi (${nyClock(f.trigAt)}) · öneri ${f.qty} kontrat` };
     return turnNow?.side === side ? { key: `t${turnNow.t}`, t: turnNow.t, text: `${turnNow.text} · tetik değil, yalnız uyarı` } : null;
   };
   const minute = Math.floor((live ? s.now : lastT + 60) / 60) * 60;
@@ -295,6 +332,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
           {cards.map((x) => <LegCard key={x.v.leg.side} v={x.v} sync={sync} marks={legMarks[x.v.leg.side]} alarm={x.alarm} held={held[x.key] ?? null} limit={x.limit} />)}
         </div>
         <div className="mt-2"><Relation views={views} m1={s.m1} now={live ? b.now : lastT} /></div>
+        <div className="mt-2"><TrackTable rows={rows} now={b.legs.map((l) => `${l.strike}${l.side === "CALL" ? "C" : "P"}`)} /></div>
         <PremNote />
       </>}
     </Shell>

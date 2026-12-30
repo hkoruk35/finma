@@ -51,11 +51,11 @@ export interface LegRead {
   mid: number | null; spread: number | null; delta: number | null; iv: number | null; breakeven: number | null;
   /** son 20 dk tepesinden ucuzlama ve dibinden yükselme (oran) */
   back: number | null; up: number | null;
-  /** 1 / 5 / 15 dk değişim oranı */
-  ch: (number | null)[];
+  /** 1 / 5 / 15 / 60 dk değişim oranı */
+  ch: (number | null)[]; /** seans başından (ilk mumun açılışı) bu yana */ chOpen: number | null;
   dayHi: number | null; dayLo: number | null; /** günün zirvesinin dakikası */ dayHiAt: number | null;
 }
-export const SPANS = [1, 5, 15] as const;
+export const SPANS = [1, 5, 15, 60] as const;
 
 /** `now` anından n dakika önceki kapanış; o dakika işlem yoksa en son bilinen (en çok 5 dk eskisi) */
 export function closeBefore(b: { time: number; close: number }[], now: number, n: number): number | null {
@@ -79,6 +79,7 @@ export function readLeg(leg: OptLeg, bars: Bar[], spot: number, expiry: string, 
     breakeven: ok ? leg.strike + (leg.side === "CALL" ? 1 : -1) * (q.ask as number) : null,
     back: cur != null && hi ? 1 - cur / hi : null, up: cur != null && lo ? cur / lo - 1 : null,
     ch: SPANS.map((n) => { const p = closeBefore(today, now, n); return cur != null && p ? cur / p - 1 : null; }),
+    chOpen: cur != null && today[0]?.open ? cur / today[0].open - 1 : null,
     dayHi: top?.high ?? null, dayHiAt: top?.time ?? null, dayLo: today.length ? Math.min(...today.map((b) => b.low)) : null,
   };
 }
@@ -87,4 +88,27 @@ export function readLeg(leg: OptLeg, bars: Bar[], spot: number, expiry: string, 
 export function premLines(bars: Bar[]) {
   const c = bars.map((b) => b.close);
   return { vwap: sessionVwap(bars) as (number | null)[], e8: ema(c, 8), e20: ema(c, 20) };
+}
+
+/** Günün OTM2 takibi: sayfanın gün boyu OTM2 olarak gösterdiği her kontrat ve o andan bu yana değişimi (2026-12-30, kullanıcı talebi) */
+export interface TrackRow {
+  side: OptSide; strike: number; /** ilk kez OTM2 olduğu an (sn) ve o anki primi */ at: number; first: number | null;
+  now: number | null; /** ilk primden bu yana */ ch: number | null; spans: (number | null)[]; open: number | null;
+  /** OTM2 olduktan sonraki en yüksek prim */ hi: number | null; hiAt: number | null;
+}
+/** SPY'ın 1m mumlarından: sayfadaki geçiş kuralıyla (nextAtm) hangi strike ne zaman OTM2 oldu */
+export function otm2Seen(spy: OptBar[]): { side: OptSide; strike: number; at: number }[] {
+  const out: { side: OptSide; strike: number; at: number }[] = [];
+  let a: number | null = null;
+  const add = (px: number, at: number) => { a = nextAtm(a, px); for (const side of SIDES) { const strike = strikeOf(side, a, 2); if (!out.some((x) => x.side === side && x.strike === strike)) out.push({ side, strike, at }); } };
+  if (spy.length) add(spy[0][1], spy[0][0]);
+  for (const b of spy) add(b[4], b[0] + 60);
+  return out;
+}
+/** bars: o günün 1m primleri · last: canlı fiyat (yoksa son mumun kapanışı) */
+export function trackRow(x: { side: OptSide; strike: number; at: number }, bars: OptBar[], last: number | null, now: number): TrackRow {
+  const b = toBars(bars), cur = last ?? b.at(-1)?.close ?? null, before = b.filter((y) => y.time + 60 <= x.at).at(-1), after = b.filter((y) => y.time + 60 > x.at);
+  const first = before && x.at - before.time <= 360 ? before.close : after[0]?.open ?? null, top = peakBar(after), rel = (p: number | null | undefined) => (cur != null && p ? cur / p - 1 : null);
+  const hi = top && (cur == null || top.high >= cur) ? top.high : cur;
+  return { ...x, first, now: cur, ch: rel(first), spans: SPANS.map((n) => rel(closeBefore(b, now, n))), open: rel(b[0]?.open), hi, hiAt: top && hi === top.high ? top.time : hi != null ? now : null };
 }

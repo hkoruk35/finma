@@ -4,9 +4,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import LiveCharts from "@/components/admin/spyengine/LiveCharts";
 import { bucketAggregate, nyClock, type Bar } from "@/lib/spyengine/core";
-import { atmMinutes, OTM_NAMES, SIDES, strikeOf, toBars, type DayDoc } from "@/lib/spyopt/calc";
+import { atmMinutes, otm2Seen, OTM_NAMES, SIDES, strikeOf, toBars, trackRow, type DayDoc } from "@/lib/spyopt/calc";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
-import { Cell, ChartLegend, chartMarks, COL, peakMarks, PremNote, Shell, sideMarks, usd, useFollow } from "./SpyOptPage";
+import { Cell, ChartLegend, chartMarks, COL, peakMarks, PremNote, Shell, sideMarks, TrackTable, usd, useFollow } from "./SpyOptPage";
 
 const ends = (b: Bar[]) => {
   if (!b.length) return null;
@@ -49,6 +49,7 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
     const strike = strikeOf(side, atm, o), l = doc.legs.find((x) => x.side === side && x.strike === strike);
     return { side, o, strike, occ: l?.occ ?? "", bars: toBars(l?.bars ?? []) };
   })) : []), [doc, atm]);
+  const rows = useMemo(() => (doc ? otm2Seen(doc.spy).map((x) => trackRow(x, doc.legs.find((l) => l.side === x.side && l.strike === x.strike)?.bars ?? [], null, (doc.spy.at(-1)?.[0] ?? 0) + 60)) : []), [doc]);
   const ch = day ? day.close - day.open : 0;
   return (
     <Shell pick={pick} right={<span className="rounded border border-sky-500/40 px-2 py-1 text-sky-300">Arşiv · {date.split("-").reverse().join(".")}</span>}>
@@ -73,6 +74,7 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
             </section>
           ))}
         </div>
+        <div className="mt-2"><TrackTable rows={rows} closed /></div>
         <PremNote />
       </>}
     </Shell>

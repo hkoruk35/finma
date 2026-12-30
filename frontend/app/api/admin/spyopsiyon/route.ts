@@ -1,9 +1,9 @@
-/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?atm=737&since=<sn>&have=<occ,occ> · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
+/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?atm=737&since=<sn>&have=<occ,occ> · ?track=1 (bugün OTM2 olmuş kontratların değişimi) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { listDays, readDay } from "@/lib/spyopt/archive";
 import { liveTrackSpy } from "@/lib/spyengine/liveTrack";
-import { board } from "@/lib/spyopt/feed";
+import { board, track } from "@/lib/spyopt/feed";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,6 +16,7 @@ export async function GET(req: NextRequest) {
   const date = p.get("date"), H = { headers: { "Cache-Control": "no-store, max-age=0" } };
   try {
     if (p.get("days")) return NextResponse.json({ ok: true, days: await listDays() }, H);
+    if (p.get("track")) return NextResponse.json({ ok: true, ...((await track()) ?? { now: 0, rows: [] }) }, H);
     if (p.get("engine")) {
       const { read, date: day } = await liveTrackSpy();
       return NextResponse.json({ ok: true, date: day,
