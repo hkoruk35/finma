@@ -1,8 +1,8 @@
 {
   "ticker": "ULTA",
   "company": "Ulta Beauty, Inc.",
-  "date": "2026-12-30",
-  "generated_at": "2026-12-30T21:40:01.151Z",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T03:45:23.040Z",
   "sector": "Consumer Cyclical",
   "industry": "Specialty Retail",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": -3.3527667807453696,
     "change_pct_1m": -4.546629802936414,
     "change_pct_1y": -2.7237273472773484,
-    "volume": 517158,
-    "avg_volume_30d": 19090758
+    "volume": 517900,
+    "avg_volume_30d": 19091500
   },
   "scores": {
     "master_score": 61,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 22.24,
     "atr_pct": 3.77,
-    "rvol": 0.7510413153841246,
+    "rvol": 0.7512453185972815,
     "52w_high": 714.969970703125,
     "52w_low": 443.6000061035156
   },

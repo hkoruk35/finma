@@ -1,0 +1,89 @@
+{
+  "ticker": "MAN",
+  "company": "ManpowerGroup Inc.",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T07:18:31.195Z",
+  "sector": "Industrials",
+  "industry": "Staffing & Employment Services",
+  "price": {
+    "current": 44,
+    "open": 44.2400016784668,
+    "high": 44.310001373291016,
+    "low": 43.619998931884766,
+    "prev_close": 44.459999084472656,
+    "change_pct": -1.0346358388327266,
+    "change_pct_1w": -0.3397542937591555,
+    "change_pct_1m": 0,
+    "change_pct_1y": 45.35843850215353,
+    "volume": 309600,
+    "avg_volume_30d": 18967000
+  },
+  "scores": {
+    "master_score": 56,
+    "technical_score": 55,
+    "fundamental_score": 56.6,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "NEUTRAL",
+    "score_type": "NEUTRAL",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 45.4411835803469,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 44.627449974759806,
+    "ema_50": 46.07185507540303,
+    "ema_200": 43.9348979810423,
+    "ema_stack_bullish": false,
+    "bb_upper": 46.2,
+    "bb_middle": 44,
+    "bb_lower": 41.8,
+    "bb_width": 10,
+    "atr": 1.52,
+    "atr_pct": 3.44,
+    "rvol": 0.5587494068645542,
+    "52w_high": 63.880001068115234,
+    "52w_low": 25.149999618530273
+  },
+  "fundamental": {
+    "pe_ratio": 17.391304,
+    "pb_ratio": 0.9560021,
+    "gross_margin": 0.16049999,
+    "operating_margin": 0.01694,
+    "net_margin": 0.00636,
+    "market_cap": 2046244992,
+    "revenue_growth_ttm": 0.044,
+    "fcf_yield": 0.0546672057536305,
+    "institutional_ownership_pct": 1.1418,
+    "dividend_rate": 1.44,
+    "dividend_yield": 0.0327
+  },
+  "scores_detail": {
+    "entry_range_low": 43.09,
+    "entry_range_high": 44.15,
+    "target_range_low": 46.75,
+    "target_range_high": 59.09,
+    "target_1": 46.75,
+    "target_2": 48.06,
+    "target_3": 59.09,
+    "stop_loss": 41.8,
+    "risk_reward_ratio": 2.44,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $43.09 – $44.15 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $44.76 direnci veya $42.79 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $41.80 olarak belirlenmiştir. Fiyatın EMA200 ($43.93) veya günlük VWAP ($44.01) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($46.07) altında bulunuyor — trend ivmesinde yavaşlamaya işaret edebilir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($44.01) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 45 ile dengeli/nötr bir görünümde."
+  }
+}

@@ -1,8 +1,8 @@
 {
   "ticker": "KEYS",
   "company": "Keysight Technologies, Inc.",
-  "date": "2026-12-30",
-  "generated_at": "2026-12-30T21:39:15.013Z",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T03:46:18.550Z",
   "sector": "Technology",
   "industry": "Scientific & Technical Instruments",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": -4.90351096479737,
     "change_pct_1m": -4.824980016521872,
     "change_pct_1y": 45.44440215150339,
-    "volume": 662880,
-    "avg_volume_30d": 46230880
+    "volume": 668200,
+    "avg_volume_30d": 46236200
   },
   "scores": {
     "master_score": 56,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 10.66,
     "atr_pct": 3.56,
-    "rvol": 0.451981013556307,
+    "rvol": 0.4526193761598055,
     "52w_high": 389.92999267578125,
     "52w_low": 203.0800018310547
   },

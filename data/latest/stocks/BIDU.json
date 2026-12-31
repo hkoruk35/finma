@@ -1,8 +1,8 @@
 {
   "ticker": "BIDU",
   "company": "Baidu, Inc.",
-  "date": "2026-12-30",
-  "generated_at": "2026-12-30T21:39:54.562Z",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T05:42:40.971Z",
   "sector": "Communication Services",
   "industry": "Internet Content & Information",
   "price": {
@@ -15,8 +15,8 @@
     "change_pct_1w": -7.269560020522274,
     "change_pct_1m": -4.7037751533934875,
     "change_pct_1y": -55.77126674916572,
-    "volume": 2347186,
-    "avg_volume_30d": 86861986
+    "volume": 2675000,
+    "avg_volume_30d": 87189800
   },
   "scores": {
     "master_score": 39,
@@ -47,7 +47,7 @@
     "bb_width": 10,
     "atr": 2.04,
     "atr_pct": 3.49,
-    "rvol": 0.9660004319956489,
+    "rvol": 0.9849271359723271,
     "52w_high": 165.3000030517578,
     "52w_low": 58.29999923706055
   },
@@ -62,7 +62,7 @@
     "fcf_yield": -0.3324023492918509,
     "institutional_ownership_pct": 0.2076,
     "dividend_rate": 0.88,
-    "dividend_yield": 0.0148
+    "dividend_yield": 0.015
   },
   "scores_detail": {
     "entry_range_low": 57.33,

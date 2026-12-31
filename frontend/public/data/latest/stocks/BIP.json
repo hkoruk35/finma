@@ -1,0 +1,89 @@
+{
+  "ticker": "BIP",
+  "company": "Brookfield Infrastructure Partners Inc.",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T06:30:05.719Z",
+  "sector": "Utilities",
+  "industry": "Utilities - Diversified",
+  "price": {
+    "current": 50.90999984741211,
+    "open": 50.93000030517578,
+    "high": 51.290000915527344,
+    "low": 50.72999954223633,
+    "prev_close": 50.97999954223633,
+    "change_pct": -0.13730815114312592,
+    "change_pct_1w": 4.731535091918429,
+    "change_pct_1m": 9.980554850961454,
+    "change_pct_1y": 46.125142435254986,
+    "volume": 1828600,
+    "avg_volume_30d": 108451000
+  },
+  "scores": {
+    "master_score": 73,
+    "technical_score": 90,
+    "fundamental_score": 61.55,
+    "momentum_score": 56,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 74.22984168895441,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 48.03162480815041,
+    "ema_50": 44.57448233330052,
+    "ema_200": 39.79227352010964,
+    "ema_stack_bullish": true,
+    "bb_upper": 53.45549983978272,
+    "bb_middle": 50.90999984741211,
+    "bb_lower": 48.3644998550415,
+    "bb_width": 10,
+    "atr": 1.18,
+    "atr_pct": 2.31,
+    "rvol": 0.556315755502485,
+    "52w_high": 51.81999969482422,
+    "52w_low": 33.209999084472656
+  },
+  "fundamental": {
+    "pe_ratio": 363.64285,
+    "pb_ratio": 5.2767415,
+    "gross_margin": 0.26365998,
+    "operating_margin": 0.24619,
+    "net_margin": 0.00382,
+    "market_cap": 57326542848,
+    "revenue_growth_ttm": 0.097,
+    "fcf_yield": 0.00405135192986965,
+    "institutional_ownership_pct": 0.63956,
+    "dividend_rate": 1.82,
+    "dividend_yield": 0.0357
+  },
+  "scores_detail": {
+    "entry_range_low": 50.2,
+    "entry_range_high": 51.03,
+    "target_range_low": 53.15,
+    "target_range_high": 58.21,
+    "target_1": 53.15,
+    "target_2": 55.68,
+    "target_3": 58.21,
+    "stop_loss": 48.36,
+    "risk_reward_ratio": 2.25,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $50.20 – $51.03 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $51.69 direnci veya $49.97 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $48.36 olarak belirlenmiştir. Fiyatın EMA20 ($48.03) veya günlük VWAP ($50.97) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($50.97) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 74 seviyesi ile aşırı alım bölgesinde — kısa vadede konsolidasyon veya momentum duraklaması gözlenebilir."
+  }
+}
