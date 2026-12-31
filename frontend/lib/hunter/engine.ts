@@ -78,12 +78,15 @@
  *  GİRİŞ: TREND DEVAMI eklendi (plan.go): trend gününde büyük düzeltme beklemez, 1m EMA20'ye değip dönen mum yeni dip/tepe yapınca alır.
  *  Ölçüm (22 seans, 31 Ara gerçek prim, diğerleri model, 1 kontrat, Engine'siz): v3.3 146 işlem +$1313 · yeni çıkışlar 160 işlem +$308 · trend devamıyla
  *  186 işlem +$419 (komşu ayarlar $339–533). En büyük tek zarar $146 → $85. Hedef +%20 kalsaydı yeni çıkışlarla +$572. Toplam kazanç düşer: kullanıcı kararı.
+ *
+ * v3.5 (2026-12-31, KULLANICI KURALI: "5m mum kapanışı olmadan ve geri çekilmeden alım yapmaz"): satıştan sonraki HER otomatik alış (Engine ile aynı anda alış
+ *  dahil; boşluk oradaydı) rebuyWait'ten geçer: satıştan sonra bir 5m kapanış, aynı yönde ise ayrıca 0,4 ATR geri çekilme. Elle alış serbesttir.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "3.4";
+export const HUNTER_VERSION = "3.5";
 export const HUNTER_VERSION_DATE = "2026-12-31";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
@@ -230,6 +233,16 @@ export function readPlan(m1c: Bar[], r: DirRead, now: number, last: { at: number
   const rng = z.high - z.low, body = rng > 0 ? (op - c) / rng : 0, brk = body >= P.trig && c < lo(y), pin = q.length - 1 - t <= 1 && rng >= P.pinRng * (r.atr1 ?? 0) && op > c && (hi(z) - Math.max(op, c)) / rng >= P.wick;
   if (!brk && !pin) return wt(`düzeltme ${f2(Math.abs(top))} seviyesinde, ${up ? "yukarı" : "aşağı"} dönen 1m mum bekleniyor`);
   return { turn, dir: { ...r, d, regime: "DÜZELTME", tp: P.tp }, trig: { ok: true, rvol: null, stopPx: Math.abs(top), text: `${up ? "geri çekilme" : "düzeltme"} bitti · ${f2(Math.abs(top))} ${up ? "dibinden" : "tepesinden"} ${pin ? "reddedildi" : "döndü"} (EMA8 ${f2(ref)})` } };
+}
+
+/** v3.5: son satıştan sonra yeniden otomatik alışı bekleten sebep; yoksa null. Ters yönde (dönüş) yalnız 5m kapanış aranır */
+export function rebuyWait(m1c: Bar[], d: Dir, atr5: number | null, now: number, last: { at: number; px: number; d: Dir } | null): string | null {
+  if (!last || !d) return null;
+  if (Math.floor(now / 300) * 300 <= last.at) return "son satıştan sonra 5m mum kapanışı bekleniyor";
+  if (d !== last.d) return null;
+  let ext = d * last.px, pull = 0; // satıştan sonraki en iyi fiyat ve ondan sonraki en büyük ters gidiş
+  for (const b of m1c) if (b.time >= last.at) { pull = Math.max(pull, ext - d * (d === 1 ? b.low : b.high)); ext = Math.max(ext, d * (d === 1 ? b.high : b.low)); }
+  return atr5 != null && pull >= RULES.plan.rebuy * atr5 ? null : "son satıştan sonra geri çekilme olmadı";
 }
 
 export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE" | "15M YÖN" | "ENGINE";
