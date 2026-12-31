@@ -14,7 +14,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, pctOf, readDir, readPlan, restUntil, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, turnBroken, pctOf, readDir, readPlan, restUntil, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { readEntry } from "../spyengine/follow";
@@ -36,7 +36,7 @@ const LATE_SEC = 25;
 export interface HState { on: boolean; qty: number; env: "sim" | "live"; since: number }
 export interface HLog { t: number; sym: HSym | null; text: string }
 interface Day { date: string; trades: HTrade[]; log: HLog[]; tickets: Ticket[]; asked: Record<string, ExitWhy> }
-interface Mem { /** v3.3: günün son trend dönüşünün yönü (0: yok); ters yöne alış yapılmaz */ turn?: number; /** v3.2: son kapanan 5m mumda 15m yön hangi işlemin tersine */ m15?: { at: number; rev: Record<"CALL" | "PUT", boolean> }; st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number; vix?: [number, number][]; stDirty?: boolean }
+interface Mem { /** v3.3: günün son trend dönüşünün yönü (0: yok); ters yöne alış yapılmaz */ turn?: number; /** v3.2: son kapanan 5m mumda 15m yön hangi işlemin tersine */ m15?: { at: number; /** o mumun kapanışı */ px: number; rev: Record<"CALL" | "PUT", boolean> }; st: HState | null; day: Day | null; past: HTrade[]; q: Record<string, Quote>; qAt: number; min: Record<string, number>; read: Partial<Record<HSym, { dir: DirRead; trig: Trigger; at: number }>>; dirty: boolean; savedAt: number; err: string | null; chain: Promise<unknown>; timer?: NodeJS.Timeout; slow: number; vix?: [number, number][]; stDirty?: boolean }
 const G = globalThis as typeof globalThis & { __hunter?: Mem };
 const M = (G.__hunter ??= { st: null, day: null, past: [], q: {}, qAt: 0, min: {}, read: {}, dirty: false, savedAt: 0, err: null, chain: Promise.resolve(), slow: 0 });
 
@@ -104,6 +104,9 @@ function exit(t: HTrade, x: { why: ExitWhy; px: number; text: string }, now: num
   if (!k || x.why === "TP" || x.why === "STOP" || d.asked[t.id]) return; // hedef Tradier'daki emirde
   d.asked[t.id] = x.why; liveClose(k); say(t.sym, `${t.side} ${t.strike}: ${x.why}, piyasadan satış istendi · ${x.text}`);
 }
+
+/** son kapanan işlem: kâr alınan yerden yeniden alınmasın diye */
+const lastOut = (day: Day) => { const t = day.trades.filter((y) => y.out).sort((a, b) => b.out!.at - a.out!.at)[0]; return t ? { at: t.out!.at, px: t.out!.under, d: t.side === "CALL" ? 1 as const : -1 as const } : null; };
 
 /** 15m yön (Engine'in tanımı) bu işlemin tersini gösteriyor mu */
 const against = (m1: Bar[], side: "CALL" | "PUT", now: number) => readEntry(m1, side === "CALL" ? "PUT" : "CALL", now, null).m15 === true;
@@ -181,7 +184,7 @@ async function tick(): Promise<void> {
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
     if (bid == null || (k && !k.buy.settled)) continue;
-    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)), !!M.m15 && M.m15.at >= t.at && M.m15.rev[t.side]);
+    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)), !!M.m15 && M.m15.at >= t.at && M.m15.rev[t.side] && turnBroken(t, M.m15.px));
     if (t.seen !== seen) M.dirty = true;
     if (x) exit(t, x, now);
   }
@@ -201,10 +204,10 @@ async function tick(): Promise<void> {
     if (!l) return;
     if (l.time + 60 !== slot || top < l.time) { if (now - slot > 20) M.min[sym] = slot; return; } // mum henüz gelmedi, sonraki turda yeniden
     M.min[sym] = slot;
-    const { dir, trig, turn } = readPlan(m1, readDir(m1, now), now, Math.max(0, ...day.trades.filter((t) => !t.part).map((t) => t.at)));
+    const { dir, trig, turn } = readPlan(m1, readDir(m1, now), now, lastOut(day));
     M.turn = turn?.d ?? 0;
     M.read[sym] = { dir, trig, at: slot };
-    if (slot % 300 === 0) M.m15 = { at: slot, rev: { CALL: against(m1, "CALL", now), PUT: against(m1, "PUT", now) } };
+    if (slot % 300 === 0) M.m15 = { at: slot, px: l.close, rev: { CALL: against(m1, "CALL", now), PUT: against(m1, "PUT", now) } };
     if (!rth) return;
     if (!trig.ok) return;
     // v3.2: tetik mumu kapanınca hemen alınır; 15m yön terse (stop anında çalışırdı) alınmaz

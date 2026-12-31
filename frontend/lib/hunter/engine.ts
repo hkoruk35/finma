@@ -65,19 +65,19 @@
  *  Ölçüm (21 seans, çoğu model prim, 1 kontrat): v3.1 117 işlem $386 → 294 işlem %91 kazanan $1780. Zarar eden azdır ama büyüktür: 15m dönüşünde kontrat
  *  başına en çok −$140, 21 günün 5'i ekside. 10 dk'da ekside de satmak $1152; yalnız 15m yön lehteyken girmek $1534.
  *
- * v3.3 (2026-12-30, KULLANICI: "her 5 dk'da bir gereksiz giriş yerine EMA20'ye yakın düzeltme tepesinde alsın; 14:35'te trend dönüyor, ısrarla PUT alıyor,
- *  CALL alması gerekirdi; art arda girişi engelle"): GİRİŞ PLANI (readPlan). Eski tetiklerin hepsi (1m kırılım, VWAP dönüşü, formasyon) kalktı; iki giriş var:
- *  EMA20 DÜZELTMESİ ve TREND DÖNÜŞÜ. Bir alıştan sonra yenisi için fiyat yeni uç yapıp yeniden düzeltmeli. Dönüşten sonra uç kırılmadıkça ters yöne alış yok
- *  (Engine ile eş zamanlı alış dahil). Dönüşte 15m yön aranmaz (henüz dönmemiştir). Çıkış kuralları v3.2 ile aynı.
- *  30 Ara gerçek primle: 24 işlem → 10 işlem, −$89'luk 15:10 PUT'u yok, 14:45'te CALL var.
- *  Ölçüm (21 seans, model prim, Engine'siz, 1 kontrat): 89 işlem, 79 kazanan, +$555; v3.2 aynı ölçümde 273 işlem +$1924. İşlem azaltmak kullanıcı kararıdır.
+ * v3.3 (2026-12-31, KULLANICI: "+%10 aldıktan sonra aynı kontratı geri çekilmeden tekrar alıyor, 1 dolar kârla satıyor; scalp yapsın ama her gördüğüne
+ *  atlamasın; EMA, VWAP ve mumla erken girsin, kâr odaklı olsun; hacim beklenirse işlem kaçıyor"): GİRİŞ PLANI (readPlan) eski tetiklerin hepsinin yerine geçti.
+ *  İki giriş: DÜZELTME ve DÖNÜŞ; hacim şartı yok. Dönüşten sonra uç kırılmadıkça ters yöne alış yok (Engine ile eş zamanlı alış dahil).
+ *  DÖNÜŞ işleminde 15m yön girişte terstir; stop, dönüşün ucu 5m kapanışla kırılınca çalışır (turnBroken).
+ *  ÇIKIŞ: kâr koruma ve 10 dk satışı en az +%5'te (önce +%1). Hedef +%20, 15m yön stopu ve gün sonu aynı.
+ *  Ölçüm (21 seans, model prim, Engine'siz, 1 kontrat): 138 işlem, 120 kazanan, +$969 (işlem başına $7,0); v3.2 273 işlem +$1924 (işlem başına $7,0).
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
 export const HUNTER_VERSION = "3.3";
-export const HUNTER_VERSION_DATE = "2026-12-30";
+export const HUNTER_VERSION_DATE = "2026-12-31";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
@@ -85,9 +85,9 @@ export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).inc
 export const RULES = {
   tpTrend: 0.2, tpNormal: 0.1, holdMin: 10, maxLosses: 2, minPrem: 0.5,
   /** v2.6 KÂR KORUMA: arm gören işlem, kapanan 1m mum ters renkteyse kâr ≥ keep iken satılır */
-  protect: { arm: 0.05, keep: 0.01 },
-  /** v3.3 plan: dönüş mumu gövdesi, EMA20'den uzaklığı (ATR) · düzeltme: bakılan dk, boyu, EMA20'ye yakınlığı (ATR), tepeden sonra en çok dk ve en çok pay, 1m mum gövdesi, tepeden en az uzaklık */
-  plan: { tp: 0.2, body: 0.6, far: 2, again: 1.5, look: 90, size: 0.8, near: 1.4, fresh: 12, late: 0.6, trig: 0.5, off: 0.2 },
+  protect: { arm: 0.05, keep: 0.05 },
+  /** v3.3 plan (uzaklıklar 5m ATR katı): dönüş mumunun gövdesi ve EMA20'den uzaklığı · düzeltme: bakılan dk, boyu, EMA8'e yakınlığı, son satıştan sonra gereken geri çekilme, tepeden sonra en çok dk ve en çok pay, EMA8'den en çok uzaklık, 1m kırılım gövdesi, iğne mumun boyu (1m ATR) ve payı */
+  plan: { tp: 0.2, body: 0.6, far: 2, again: 1.5, look: 90, size: 0.6, near: 1, rebuy: 0.4, fresh: 6, late: 0.6, ext: 1.3, trig: 0.5, pinRng: 0.8, wick: 0.5 },
   /** v3.0: simülasyonda art arda maxLosses zarardan sonra mola (dk); gerçek hesapta otomasyon durur */
   restMin: 15,
   /** takip notu kaç sn'de bir yenilenir */
@@ -100,7 +100,7 @@ export type Dir = 1 | -1 | 0;
 export const sideOf = (d: Dir): OptSide | null => (d === 1 ? "CALL" : d === -1 ? "PUT" : null);
 
 /** v3.3'ten beri yalnız EMA20, DÖNÜŞ ve ENGINE işlem açar; diğerleri eski kayıtlarda ve 5m okumasında görülür */
-export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ" | "FORMASYON" | "ENGINE" | "EMA20";
+export type Regime = "TREND" | "NORMAL" | "YATAY" | "DÖNÜŞ" | "FORMASYON" | "ENGINE" | "DÜZELTME" | "EMA20";
 export interface DirRead {
   /** işlem aranan yön (yatayda ya da EMA ile VWAP çelişince 0) */
   d: Dir; regime: Regime; tp: number;
@@ -164,11 +164,12 @@ export interface Trigger { ok: boolean; text: string; rvol: number | null; /** t
 /** v3.3 GİRİŞ PLANI: günde iki tür giriş. 5m yön önce belirlenir, sonra yer beklenir */
 export interface Plan { dir: DirRead; trig: Trigger; /** son dönüş: yönü, ucu, anı. Uç kırılmadıkça ters yöne işlem yok */ turn: { d: 1 | -1; ext: number; t: number } | null }
 /**
- * lastAt: günün son alış anı (0: yok). Art arda giriş yok: son alıştan sonra fiyat yeni uç yapıp yeniden düzeltmeli.
- *  DÜZELTME (EMA20): 5m EMA8/EMA20 ve VWAP aynı yönde → fiyat yeni uç yapar → EMA20'ye yakın düzeltir → 1m mum trend yönüne kırılınca alış.
+ * last: son kapanan işlem (çıkış anı, o anki SPY, yönü). Hacim aranmaz.
+ *  DÜZELTME: 5m EMA8/EMA20 ve VWAP aynı yönde → yeni uç → EMA8'e doğru düzeltme → dönen ilk 1m mum (önceki mumu kırar ya da iğneyle reddeder) → alış.
+ *   Aynı yönde yeniden alış için son satıştan sonra yeni bir düzeltme gerekir; EMA8'den uzaklaşmış fiyat kovalanmaz.
  *  DÖNÜŞ: fiyat EMA20'den çok uzakta uç yapar → kapanan 5m mum önceki iki mumu ve EMA8'i geri alır → o yönde alış.
  */
-export function readPlan(m1c: Bar[], r: DirRead, now: number, lastAt: number): Plan {
+export function readPlan(m1c: Bar[], r: DirRead, now: number, last: { at: number; px: number; d: Dir } | null): Plan {
   const P = RULES.plan, w = m1c.slice(-900), day = todayOf(w, now), z = day.at(-1), y = day.at(-2);
   const wait = (text: string, d: Dir, regime: Regime, turn: Plan["turn"]): Plan => ({ dir: { ...r, d, regime }, trig: { ok: false, text, rvol: null, stopPx: null }, turn });
   if (!z || !y || r.vwap == null || !r.atr5) return wait("ilk mumlar bekleniyor", 0, "YATAY", null);
@@ -191,7 +192,7 @@ export function readPlan(m1c: Bar[], r: DirRead, now: number, lastAt: number): P
     }
     if (i < n) fresh = false;
   }
-  if (turn && fresh && now - turn.t < 60 && turn.t > lastAt) {
+  if (turn && fresh && now - turn.t < 60 && turn.t > (last?.at ?? 0)) {
     const b = m5[n], d = turn.d;
     return { turn, dir: { ...r, d, regime: "DÖNÜŞ", tp: P.tp }, trig: { ok: true, rvol: null, stopPx: turn.ext, text: `trend dönüşü · ${f2(turn.ext)} ${d === 1 ? "dibinden" : "tepesinden"} güçlü 5m mum, kapanış ${f2(b.close)}` } };
   }
@@ -199,18 +200,20 @@ export function readPlan(m1c: Bar[], r: DirRead, now: number, lastAt: number): P
   const E = sgn(e8(n) - e20(n)), V = sgn(z.close - r.vwap), d: Dir = E === V && (e20(n) - e20(n - 3)) * E > 0 ? E : 0;
   if (turn && d !== turn.d) return wait(`trend ${turn.d === 1 ? "yukarı" : "aşağı"} döndü (${f2(turn.ext)}), ${turn.d === 1 ? "PUT" : "CALL"} alınmaz`, turn.d, "DÖNÜŞ", turn);
   if (!d) return wait("EMA8, EMA20 ve VWAP aynı yönü göstermiyor", 0, "YATAY", turn);
-  const up = d === 1, need = `EMA20 (${f2(e20(n))}) yakınına ${up ? "geri çekilme" : "düzeltme"} bekleniyor`, hi = (b: Bar) => (up ? -b.low : b.high), lo = (b: Bar) => (up ? -b.high : b.low);
-  // son 90 dk'nın ucu, ondan sonraki düzeltmenin tepesi
+  const up = d === 1, ref = e8(n), need = `EMA8 (${f2(ref)}) yakınına ${up ? "geri çekilme" : "düzeltme"} bekleniyor`, hi = (b: Bar) => (up ? -b.low : b.high), lo = (b: Bar) => (up ? -b.high : b.low);
+  const wt = (text: string) => wait(text, d, "DÜZELTME", turn);
+  // son dakikaların ucu, ondan sonraki düzeltmenin tepesi
   const q = day.slice(-P.look);
   let a = 0; for (let k = 0; k < q.length; k++) if (lo(q[k]) < lo(q[a])) a = k;
   let t = a; for (let k = a; k < q.length; k++) if (hi(q[k]) >= hi(q[t])) t = k;
-  const X = lo(q[a]), top = hi(q[t]), at = q[t].time + 60, e = up ? -e20(n) : e20(n);
-  if (top - X < P.size * A || e - top > P.near * A) return wait(need, d, "EMA20", turn);
-  if (q[a].time <= lastAt || q[t].time <= lastAt) return wait(`bu düzeltmede alındı, yenisi bekleniyor · ${need}`, d, "EMA20", turn);
-  const rng = z.high - z.low, c = up ? -z.close : z.close;
-  if (now - at > P.fresh * 60 || top - c > P.late * (top - X)) return wait(`${up ? "dip" : "tepe"} kaçtı · ${need}`, d, "EMA20", turn);
-  if (t === q.length - 1 || !(rng > 0) || ((z.close - z.open) * d) / rng < P.trig || c >= lo(y) || top - c < P.off * A) return wait(`düzeltme EMA20'de (${f2(Math.abs(top))}), ${up ? "yukarı" : "aşağı"} dönen 1m mum bekleniyor`, d, "EMA20", turn);
-  return { turn, dir: { ...r, d, regime: "EMA20", tp: P.tp }, trig: { ok: true, rvol: null, stopPx: Math.abs(top), text: `EMA20 düzeltmesi · ${f2(Math.abs(top))} ${up ? "dibinden" : "tepesinden"} döndü (EMA20 ${f2(e20(n))})` } };
+  const X = lo(q[a]), top = hi(q[t]), e = up ? -ref : ref, c = up ? -z.close : z.close, op = up ? -z.open : z.open;
+  if (top - X < P.size * A || e - top > P.near * A) return wt(need);
+  // kâr alınan yerden yeniden alınmaz: düzeltme son çıkıştan sonra ve o fiyattan uzakta olmalı
+  if (last && (q[t].time < last.at || (last.d === d && top - Math.min(up ? -last.px : last.px, ...q.filter((b) => b.time >= last.at).map(lo)) < P.rebuy * A))) return wt(`son satıştan sonra yeni düzeltme bekleniyor · ${need}`);
+  if (now - q[t].time - 60 > P.fresh * 60 || top - c > P.late * (top - X) || e - c > P.ext * A) return wt(`${up ? "dip" : "tepe"} kaçtı · ${need}`);
+  const rng = z.high - z.low, body = rng > 0 ? (op - c) / rng : 0, brk = body >= P.trig && c < lo(y), pin = q.length - 1 - t <= 1 && rng >= P.pinRng * (r.atr1 ?? 0) && op > c && (hi(z) - Math.max(op, c)) / rng >= P.wick;
+  if (!brk && !pin) return wt(`düzeltme ${f2(Math.abs(top))} seviyesinde, ${up ? "yukarı" : "aşağı"} dönen 1m mum bekleniyor`);
+  return { turn, dir: { ...r, d, regime: "DÜZELTME", tp: P.tp }, trig: { ok: true, rvol: null, stopPx: Math.abs(top), text: `${up ? "geri çekilme" : "düzeltme"} bitti · ${f2(Math.abs(top))} ${up ? "dibinden" : "tepesinden"} ${pin ? "reddedildi" : "döndü"} (EMA8 ${f2(ref)})` } };
 }
 
 export type ExitWhy = "TP" | "STOP" | "SÜRE" | "MOMENTUM YOK" | "YANLIŞ GİRİŞ" | "KÂR KORUMA" | "GÜN SONU" | "ELLE" | "15M YÖN" | "ENGINE";
@@ -245,6 +248,9 @@ const pct = (v: number) => `${v < 0 ? "−" : "+"}%${Math.abs(v * 100).toFixed(0
 /** m1c'nin son kapanan mumu alıştan sonra kapandı ve işlemin tersi renkte mi (v2.6 kâr koruma) */
 export const turnedBar = (t: Pick<HTrade, "side" | "at">, b: Bar | undefined) => !!b && b.time + 60 > t.at && (b.close - b.open) * DIR(t.side) < 0;
 
+/** DÖNÜŞ işleminde 15m yön girişte zaten terstir: 15m stopu ancak dönüşün ucu 5m kapanışla kırılınca çalışır. Diğer işlemlerde hep çalışır */
+export const turnBroken = (t: Pick<HTrade, "side" | "regime" | "stopPx">, close5: number) => t.regime !== "DÖNÜŞ" || t.stopPx == null || (close5 - t.stopPx) * DIR(t.side) < 0;
+
 /** Her fiyat okumasında: hedef, kâr koruma, 15m yön (rev: alıştan sonra kapanan 5m mumda 15m yön işlemin tersine döndü), gün sonu; süre dolunca yalnız kârdaysa */
 export function tickExit(t: HTrade, bid: number, under: number | null, now: number, turned = false, rev = false): { why: ExitWhy; text: string; px: number } | null {
   t.hi = Math.max(t.hi, bid); t.lo = Math.min(t.lo, bid);
@@ -256,10 +262,10 @@ export function tickExit(t: HTrade, bid: number, under: number | null, now: numb
   if (rev) return { why: "15M YÖN", px: bid, text: `15m yön ${d === 1 ? "aşağı" : "yukarı"} döndü` };
   const ymd = nyParts(now).ymd;
   if (now >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd) - RULES.eod)) return { why: "GÜN SONU", px: bid, text: "gün sonu kapanışı" };
-  if (late && gain > 0) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu, ${pct(gain)} ile satıldı` };
+  if (late && gain >= RULES.protect.keep) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu, ${pct(gain)} ile satıldı` };
   if (now - Math.max(t.at, t.seen) < RULES.checkSec) return null;
   t.seen = now;
-  t.note = `${pct(gain)}, tepe ${pct(pctOf(t, t.hi))}${late ? " · süre doldu, kâra geçince satılır" : ""}`;
+  t.note = `${pct(gain)}, tepe ${pct(pctOf(t, t.hi))}${late ? " · süre doldu, +%5 olunca satılır" : ""}`;
   return null;
 }
 
