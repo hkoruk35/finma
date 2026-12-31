@@ -14,7 +14,7 @@ import { occSymbol } from "../spyengine/tradier";
 import { readBalance } from "../spyengine/tradierBalance";
 import { deskToken } from "../spyengine/tradierTrade";
 import {
-  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, turnBroken, pctOf, readDir, readPlan, restUntil, RULES, sideOf, statOf, tickExit, tpOf, turnedBar,
+  closedOf, gateOf, HSYMS, HUNTER_VERSION, HUNTER_VERSION_DATE, lossStreak, turnBroken, pctOf, readDir, readPlan, restUntil, RULES, sideOf, statOf, tickExit, tpOf, turnedBars,
   type DirRead, type ExitWhy, type HSym, type HTrade, type Trigger,
 } from "./engine";
 import { readEntry } from "../spyengine/follow";
@@ -184,7 +184,7 @@ async function tick(): Promise<void> {
   for (const t of openT()) {
     const k = t.mode === "live" ? day.tickets.find((y) => y.id === t.id) : null, bid = usable(t);
     if (bid == null || (k && !k.buy.settled)) continue;
-    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBar(t, closedOf(barsOf(t.sym), 60, now).at(-1)), !!M.m15 && M.m15.at >= t.at && M.m15.rev[t.side] && turnBroken(t, M.m15.px));
+    const seen = t.seen, x = tickExit(t, bid, q[t.sym]?.last ?? null, now, turnedBars(t, closedOf(barsOf(t.sym), 60, now)), !!M.m15 && M.m15.at >= t.at && M.m15.rev[t.side] && turnBroken(t, M.m15.px));
     if (t.seen !== seen) M.dirty = true;
     if (x) exit(t, x, now);
   }

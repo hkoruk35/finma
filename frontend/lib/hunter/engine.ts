@@ -71,23 +71,32 @@
  *  DÖNÜŞ işleminde 15m yön girişte terstir; stop, dönüşün ucu 5m kapanışla kırılınca çalışır (turnBroken).
  *  ÇIKIŞ: kâr koruma ve 10 dk satışı en az +%5'te (önce +%1). Hedef +%20, 15m yön stopu ve gün sonu aynı.
  *  Ölçüm (21 seans, model prim, Engine'siz, 1 kontrat): 138 işlem, 120 kazanan, +$969 (işlem başına $7,0); v3.2 273 işlem +$1924 (işlem başına $7,0).
+ *
+ * v3.4 (2026-12-31, KULLANICI KURALI: "Hunter scalp sayfası, pozisyon en çok 15 dk açık kalır; kâr hedefi +%10'dan başlar; kâr koruma +%5'te, iki ters 1m
+ *  kapanış ya da uzun ve ters formasyonlu tek 1m mumla; trend gününde geç giriyor"; 12:45 PUT 719 iki saat açık kalıp −%77 olmuştu):
+ *  ÇIKIŞ: 15 dk dolunca kâr/zarar bakmadan satılır (maxMin). Hedef her girişte +%10. Kâr koruma tek ters mumda değil, turnedBars teyidiyle satar.
+ *  GİRİŞ: TREND DEVAMI eklendi (plan.go): trend gününde büyük düzeltme beklemez, 1m EMA20'ye değip dönen mum yeni dip/tepe yapınca alır.
+ *  Ölçüm (22 seans, 31 Ara gerçek prim, diğerleri model, 1 kontrat, Engine'siz): v3.3 146 işlem +$1313 · yeni çıkışlar 160 işlem +$308 · trend devamıyla
+ *  186 işlem +$419 (komşu ayarlar $339–533). En büyük tek zarar $146 → $85. Hedef +%20 kalsaydı yeni çıkışlarla +$572. Toplam kazanç düşer: kullanıcı kararı.
  */
 
 import { atr, bucketAggregate, ema, isRthBar, isTradingDay, nyClock, nyDateTimeToEpoch, nyParts, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { OptSide } from "../spyengine/optionPick";
 
-export const HUNTER_VERSION = "3.3";
+export const HUNTER_VERSION = "3.4";
 export const HUNTER_VERSION_DATE = "2026-12-31";
 export const HSYMS = ["SPY"] as const;
 export type HSym = (typeof HSYMS)[number];
 export const isHSym = (s: string): s is HSym => (HSYMS as readonly string[]).includes(s);
 
 export const RULES = {
-  tpTrend: 0.2, tpNormal: 0.1, holdMin: 10, maxLosses: 2, minPrem: 0.5,
-  /** v2.6 KÂR KORUMA: arm gören işlem, kapanan 1m mum ters renkteyse kâr ≥ keep iken satılır */
-  protect: { arm: 0.05, keep: 0.05 },
+  tpTrend: 0.1, tpNormal: 0.1, holdMin: 10, maxMin: 15, maxLosses: 2, minPrem: 0.5,
+  /** KÂR KORUMA: arm gören işlem, ters dönüş kapanışla teyit edilince (turnedBars) kâr ≥ keep iken satılır · long: uzun ters mumun boyu (1m ATR), pin: fitil payı */
+  protect: { arm: 0.05, keep: 0.05, long: 1.2, pin: 0.5 },
   /** v3.3 plan (uzaklıklar 5m ATR katı): dönüş mumunun gövdesi ve EMA20'den uzaklığı · düzeltme: bakılan dk, boyu, EMA8'e yakınlığı, son satıştan sonra gereken geri çekilme, tepeden sonra en çok dk ve en çok pay, EMA8'den en çok uzaklık, 1m kırılım gövdesi, iğne mumun boyu (1m ATR) ve payı */
-  plan: { tp: 0.2, body: 0.6, far: 2, again: 1.5, look: 90, size: 0.6, near: 1, rebuy: 0.4, fresh: 6, late: 0.6, ext: 1.3, trig: 0.5, pinRng: 0.8, wick: 0.5 },
+  plan: { tp: 0.1, body: 0.6, far: 2, again: 1.5, look: 90, size: 0.6, near: 1, rebuy: 0.4, fresh: 6, late: 0.6, ext: 1.3, trig: 0.5, pinRng: 0.8, wick: 0.5,
+    /** v3.4 trend devamı: son look dk'da 1m EMA20'ye near ATR yaklaşma, önceki n mumun ucunu kıran mum, 1m EMA20'den ve 5m EMA8'den en çok uzaklık */
+    go: { look: 8, near: 0.1, n: 3, ext1: 0.8, ext5: 1.5 } },
   /** v3.0: simülasyonda art arda maxLosses zarardan sonra mola (dk); gerçek hesapta otomasyon durur */
   restMin: 15,
   /** takip notu kaç sn'de bir yenilenir */
@@ -202,6 +211,13 @@ export function readPlan(m1c: Bar[], r: DirRead, now: number, last: { at: number
   if (!d) return wait("EMA8, EMA20 ve VWAP aynı yönü göstermiyor", 0, "YATAY", turn);
   const up = d === 1, ref = e8(n), need = `EMA8 (${f2(ref)}) yakınına ${up ? "geri çekilme" : "düzeltme"} bekleniyor`, hi = (b: Bar) => (up ? -b.low : b.high), lo = (b: Bar) => (up ? -b.high : b.low);
   const wt = (text: string) => wait(text, d, "DÜZELTME", turn);
+  // v3.4 trend devamı: trend gününde (hacim dışındaki koşulların hepsi) 1m EMA20'ye değip dönen mum yeni uç yapınca
+  const g = P.go, E1 = ema(w.slice(-200).map((b) => b.close), 20), k0 = day.length - 1, sg = up ? -1 : 1, at1 = (i: number) => sg * (E1[E1.length - day.length + i] as number), rz = z.high - z.low;
+  if (day.length > 12 && r.regime !== "YATAY" && r.checks.slice(0, 5).every((x) => x.ok) && at1(k0) < at1(k0 - 3)) {
+    const touch = day.slice(-1 - g.look).some((b, j, a) => hi(b) >= at1(k0 - a.length + 1 + j) - g.near * A && (!last || b.time >= last.at)), cz = sg * z.close;
+    if (touch && rz > 0 && (sg * z.open - cz) / rz >= P.trig && cz < Math.min(...day.slice(-1 - g.n, -1).map(lo)) && at1(k0) - cz <= g.ext1 * A && sg * ref - cz <= g.ext5 * A)
+      return { turn, dir: { ...r, d, regime: "DÜZELTME", tp: P.tp }, trig: { ok: true, rvol: null, stopPx: null, text: `trend devamı · 1m EMA20'den ${up ? "yukarı" : "aşağı"} döndü, yeni ${up ? "tepe" : "dip"} ${f2(z.close)}` } };
+  }
   // son dakikaların ucu, ondan sonraki düzeltmenin tepesi
   const q = day.slice(-P.look);
   let a = 0; for (let k = 0; k < q.length; k++) if (lo(q[k]) < lo(q[a])) a = k;
@@ -245,27 +261,35 @@ export const holdOf = (t: Pick<HTrade, "regime">) => (void t, RULES.holdMin);
 export const tpPx = (t: Pick<HTrade, "entry" | "tp">) => Math.ceil(t.entry * (1 + tpOf(t)) * 100 - 1e-6) / 100;
 const pct = (v: number) => `${v < 0 ? "−" : "+"}%${Math.abs(v * 100).toFixed(0)}`;
 
-/** m1c'nin son kapanan mumu alıştan sonra kapandı ve işlemin tersi renkte mi (v2.6 kâr koruma) */
-export const turnedBar = (t: Pick<HTrade, "side" | "at">, b: Bar | undefined) => !!b && b.time + 60 > t.at && (b.close - b.open) * DIR(t.side) < 0;
+/** v3.4 kâr koruma teyidi: alıştan sonra art arda 2 ters 1m kapanış, ya da uzun ve dönüş formasyonlu (önceki mumu yutan ya da fitille reddeden) tek ters 1m mum */
+export function turnedBars(t: Pick<HTrade, "side" | "at" | "atr1">, m1c: Bar[]): boolean {
+  const d = DIR(t.side), b = m1c.at(-1), a = m1c.at(-2), P = RULES.protect, opp = (x: Bar) => x.time + 60 > t.at && (x.close - x.open) * d < 0;
+  if (!b || !a || !opp(b)) return false;
+  if (opp(a)) return true;
+  const rng = b.high - b.low, eats = d === 1 ? b.close < Math.min(a.open, a.close) && b.open >= Math.max(a.open, a.close) - 0.1 * rng : b.close > Math.max(a.open, a.close) && b.open <= Math.min(a.open, a.close) + 0.1 * rng;
+  const wick = d === 1 ? b.high - b.open : b.open - b.low;
+  return rng > 0 && rng >= P.long * t.atr1 && (eats || wick / rng >= P.pin);
+}
 
 /** DÖNÜŞ işleminde 15m yön girişte zaten terstir: 15m stopu ancak dönüşün ucu 5m kapanışla kırılınca çalışır. Diğer işlemlerde hep çalışır */
 export const turnBroken = (t: Pick<HTrade, "side" | "regime" | "stopPx">, close5: number) => t.regime !== "DÖNÜŞ" || t.stopPx == null || (close5 - t.stopPx) * DIR(t.side) < 0;
 
-/** Her fiyat okumasında: hedef, kâr koruma, 15m yön (rev: alıştan sonra kapanan 5m mumda 15m yön işlemin tersine döndü), gün sonu; süre dolunca yalnız kârdaysa */
+/** Her fiyat okumasında: hedef, kâr koruma, 15m yön (rev: alıştan sonra kapanan 5m mumda 15m yön işlemin tersine döndü), gün sonu; 10 dk dolunca +%5 ve üstündeyse, 15 dk dolunca kâr/zarar bakmadan */
 export function tickExit(t: HTrade, bid: number, under: number | null, now: number, turned = false, rev = false): { why: ExitWhy; text: string; px: number } | null {
   t.hi = Math.max(t.hi, bid); t.lo = Math.min(t.lo, bid);
   const d = DIR(t.side), way = under == null ? null : (under - t.under) * d, gain = pctOf(t, bid), late = now - t.at >= holdOf(t) * 60;
   if (way != null && way > t.best + 1e-6) { t.best = way; t.bestAt = now; }
   // hedef limit satıştır: hedef fiyattan dolar
   if (bid >= tpPx(t)) return { why: "TP", px: tpPx(t), text: `hedef ${pct(tpOf(t))}` };
-  if (turned && pctOf(t, t.hi) >= RULES.protect.arm - 1e-9 && gain >= RULES.protect.keep) return { why: "KÂR KORUMA", px: bid, text: `en iyi ${pct(pctOf(t, t.hi))}, 1m mum ters kapandı, ${pct(gain)} ile satıldı` };
+  if (turned && pctOf(t, t.hi) >= RULES.protect.arm - 1e-9 && gain >= RULES.protect.keep) return { why: "KÂR KORUMA", px: bid, text: `en iyi ${pct(pctOf(t, t.hi))}, 1m mumlar ters döndü, ${pct(gain)} ile satıldı` };
   if (rev) return { why: "15M YÖN", px: bid, text: `15m yön ${d === 1 ? "aşağı" : "yukarı"} döndü` };
   const ymd = nyParts(now).ymd;
   if (now >= nyDateTimeToEpoch(ymd, rthCloseMinOf(ymd) - RULES.eod)) return { why: "GÜN SONU", px: bid, text: "gün sonu kapanışı" };
+  if (now - t.at >= RULES.maxMin * 60) return { why: "SÜRE", px: bid, text: `${RULES.maxMin} dk doldu, ${pct(gain)} ile satıldı` };
   if (late && gain >= RULES.protect.keep) return { why: "SÜRE", px: bid, text: `${holdOf(t)} dk doldu, ${pct(gain)} ile satıldı` };
   if (now - Math.max(t.at, t.seen) < RULES.checkSec) return null;
   t.seen = now;
-  t.note = `${pct(gain)}, tepe ${pct(pctOf(t, t.hi))}${late ? " · süre doldu, +%5 olunca satılır" : ""}`;
+  t.note = `${pct(gain)}, tepe ${pct(pctOf(t, t.hi))}${late ? " · +%5 olunca ya da ${RULES.maxMin}. dakikada satılır" : ""}`;
   return null;
 }
 

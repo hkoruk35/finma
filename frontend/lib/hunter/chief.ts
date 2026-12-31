@@ -5,7 +5,7 @@
  */
 import { readFollow, type FollowRead } from "../spyengine/follow";
 import { type Bar } from "../spyengine/core";
-import { pctOf, sideOf, tpOf, tpPx, type DirRead, type HTrade, type Trigger } from "./engine";
+import { pctOf, RULES, sideOf, tpOf, tpPx, type DirRead, type HTrade, type Trigger } from "./engine";
 
 export type ChiefStep = "KAPALI" | "BEKLE" | "HAZIR" | "AL" | "TUT" | "SAT";
 export interface Chief { step: ChiefStep; text: string; read: FollowRead | null }
@@ -20,7 +20,7 @@ export function chiefOf(x: { on: boolean; gate: string | null; dir: DirRead | nu
   const t = x.open;
   if (t) {
     const g = x.bid == null ? null : pctOf(t, x.bid);
-    return say("TUT", `${t.side} ${t.strike} tut${g == null ? "" : ` (${pct(g)})`} · ${usd(tpPx(t))} (+%${Math.round(tpOf(t) * 100)}) gelince sat, ${t.regime === "DÖNÜŞ" && t.stopPx != null ? `${t.stopPx.toFixed(2).replace(".", ",")} kırılırsa` : "15m yön dönerse"} çık · ${t.note}`);
+    return say("TUT", `${t.side} ${t.strike} tut${g == null ? "" : ` (${pct(g)})`} · ${usd(tpPx(t))} (+%${Math.round(tpOf(t) * 100)}) gelince sat, ${t.regime === "DÖNÜŞ" && t.stopPx != null ? `${t.stopPx.toFixed(2).replace(".", ",")} kırılırsa` : "15m yön dönerse"} ya da ${RULES.maxMin} dk dolunca çık · ${t.note}`);
   }
   if (x.last?.out && x.now - x.last.out.at < 30) return say("SAT", `${x.last.side} ${x.last.strike} satıldı: ${usd(x.last.out.px)} (${pct(pctOf(x.last, x.last.out.px))}) · ${x.last.out.text}`);
   if (x.gate === "seans kapalı") return say("KAPALI", "Seans kapalı. Seans açılınca kendiliğinden okur.");

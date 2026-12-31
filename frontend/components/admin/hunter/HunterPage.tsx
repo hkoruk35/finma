@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import SessionGuard from "@/components/admin/spyengine/SessionGuard";
-import { holdOf, HSYMS, pctOf, RULES, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
+import { HSYMS, pctOf, RULES, statOf, tpPx, usdOf, type HTrade } from "@/lib/hunter/engine";
 import type { HunterAct, HView } from "@/lib/hunter/store";
 import { nyClock } from "@/lib/spyengine/core";
 import { LIVE_WORD } from "@/lib/spyengine/orderDesk";
@@ -106,7 +106,7 @@ export default function HunterPage() {
 
       {v && s && tab === "Hunter" && <>
         <section className="flex flex-col gap-2 rounded-lg border border-sky-500/40 bg-[#0b1019] px-4 py-3">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2 className="text-[14px] font-semibold text-slate-100">Hızlı Şef</h2><span className="text-[12.5px] text-slate-400">SPY · ATM · taşıma yok · 09:32–15:30 · art arda {RULES.maxLosses} zararda {v.state.env === "live" ? "otomasyon durur" : `${RULES.restMin} dk mola`}</span></div>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2 className="text-[14px] font-semibold text-slate-100">Hızlı Şef</h2><span className="text-[12.5px] text-slate-400">SPY · ATM · en çok {RULES.maxMin} dk · hedef +%10 · 09:32–15:30 · art arda {RULES.maxLosses} zararda {v.state.env === "live" ? "otomasyon durur" : `${RULES.restMin} dk mola`}</span></div>
           <p className={`text-[17px] font-semibold ${STEP_CLS[v.chief.step]}`}>{v.chief.step} · {v.chief.text}</p>
           {v.chief.read && <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px] text-slate-300">
             {v.chief.read.tfs.map((t) => <span key={t.tf}><b className="text-slate-100">{t.tf}</b> mum {MARK(t.candle)} · EMA {MARK(t.ema)} · VWAP {MARK(t.vwap)} · RSI {t.rsiVal ?? "—"}</span>)}
@@ -140,7 +140,7 @@ export default function HunterPage() {
               <td className="px-2 font-mono">{nyClock(t.at, true)}</td>
               <td className="px-2 font-mono">{t.entry.toFixed(2)} → {bid?.toFixed(2) ?? "—"}</td>
               <td className={`px-2 font-mono text-[14px] font-bold ${color(g ?? 0)}`}>{g == null || bid == null ? "—" : `${pct1(g)} · ${money((bid - t.entry) * 100 * left)}`}</td>
-              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : t.regime === "YATAY" ? "VWAP dönüşü · " : t.regime === "FORMASYON" ? "formasyon · " : t.regime === "ENGINE" ? "Engine · " : t.regime === "DÜZELTME" || t.regime === "EMA20" ? "düzeltme · " : ""}hedef {tpPx(t).toFixed(2)} · stop {t.regime === "DÖNÜŞ" && t.stopPx != null ? `SPY ${t.stopPx.toFixed(2)}` : "15m yön"} · {v.now - t.at < holdOf(t) * 60 ? `${Math.ceil(holdOf(t) - (v.now - t.at) / 60)} dk sonra +%5 ve üstündeyse satılır` : "+%5 olunca satılır"}</td>
+              <td className="px-2 text-slate-400">{t.regime === "TREND" ? "trend · " : t.regime === "NORMAL" ? "normal gün · " : t.regime === "DÖNÜŞ" ? "dönüş · " : t.regime === "YATAY" ? "VWAP dönüşü · " : t.regime === "FORMASYON" ? "formasyon · " : t.regime === "ENGINE" ? "Engine · " : t.regime === "DÜZELTME" || t.regime === "EMA20" ? "düzeltme · " : ""}hedef {tpPx(t).toFixed(2)} · stop {t.regime === "DÖNÜŞ" && t.stopPx != null ? `SPY ${t.stopPx.toFixed(2)}` : "15m yön"} · {`en geç ${nyClock(t.at + RULES.maxMin * 60)}'de satılır`}</td>
               <td className="px-2 text-slate-300">{t.note}</td>
               <td className="px-2 text-right">{v.canWrite && <button type="button" disabled={busy} onClick={() => void act({ a: "close", id: t.id })} className={`${BTN} border-rose-500/50 text-rose-200`}>Kapat</button>}</td>
             </tr>); })}</tbody></table> : <p className="px-3 py-3 text-[12.5px] text-slate-400">Açık işlem yok.</p>}
