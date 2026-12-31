@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T17:04:03.503684-05:00",
+  "generated_at": "2026-12-31T09:03:54.839792-05:00",
   "picks": [
     {
       "ticker": "AKAM",
@@ -14,28 +14,16 @@
       "score": 41.5
     },
     {
-      "ticker": "PTGX",
-      "sector": "Healthcare",
-      "date_added": "2026-12-30",
-      "score": 39.0
+      "ticker": "TXRH",
+      "sector": "Consumer Cyclical",
+      "date_added": "2026-12-31",
+      "score": 34.0
     },
     {
-      "ticker": "CXT",
-      "sector": "Industrials",
-      "date_added": "2026-12-30",
-      "score": 38.0
-    },
-    {
-      "ticker": "DUOL",
+      "ticker": "MPWR",
       "sector": "Technology",
-      "date_added": "2026-12-30",
-      "score": 36.5
-    },
-    {
-      "ticker": "APP",
-      "sector": "Communication Services",
-      "date_added": "2026-12-30",
-      "score": 31.0
+      "date_added": "2026-12-31",
+      "score": 21.5
     }
   ]
 }

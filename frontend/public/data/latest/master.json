@@ -1,29 +1,28 @@
 {
-  "date": "2026-12-30",
-  "generated_at": "2026-12-30T17:04:03.289915-05:00",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T09:03:54.507340-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 42,
+  "active_scores_count": 27,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "DTM",
-        "ELV",
-        "STLD",
-        "AVAH",
-        "SUNC",
-        "GMRS",
-        "TNL",
-        "VSNT",
-        "ULS",
-        "ICUI"
+        "MAIR",
+        "OSPN",
+        "P",
+        "CSL",
+        "META",
+        "IOT",
+        "UAL",
+        "GE",
+        "FWRG",
+        "TXRH"
       ]
     },
     "breakout": {
-      "count": 3,
+      "count": 2,
       "tickers": [
-        "BJRI",
         "OSPN",
         "QMCO"
       ]
@@ -47,42 +46,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "DTM",
-      "score": 54.0,
+      "ticker": "MAIR",
+      "score": 51.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "ELV",
-      "score": 57.0,
+      "ticker": "OSPN",
+      "score": 49.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "STLD",
-      "score": 50.5,
+      "ticker": "P",
+      "score": 47.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 728.34,
-      "change_pct": -0.17
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 669.63,
-      "change_pct": 0.0
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 497.31,
-      "change_pct": -0.3
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 17.57,
-      "change_pct": 4.46
-    },
-    "RUSSELL2000": {
-      "value": 261.56,
-      "change_pct": -0.34
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2026-12-31T09:30:12.884022-05:00"
+  }
 }
