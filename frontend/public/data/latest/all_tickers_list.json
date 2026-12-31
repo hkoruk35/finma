@@ -27,12 +27,12 @@
       "ticker": "P",
       "company": "P",
       "sector": "Technology",
-      "master_score": 47.0,
+      "master_score": 44.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 135.63999938964844,
-      "change_pct": -1.54,
+      "price": 136.02000427246094,
+      "change_pct": -2.26,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 47.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: DEFAULT"
     },
     {
       "ticker": "CSL",
@@ -60,12 +60,12 @@
       "ticker": "IOT",
       "company": "IOT",
       "sector": "Technology",
-      "master_score": 47.0,
+      "master_score": 49.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 44.54999923706055,
-      "change_pct": 2.41,
+      "price": 44.66999816894531,
+      "change_pct": 0.27,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 47.0 | System: TREND_CONT"
+      "ai_short_summary": "BOGA AI Score: 49.0 | System: TREND_CONT"
     },
     {
       "ticker": "UAL",
@@ -93,12 +93,12 @@
       "ticker": "FWRG",
       "company": "FWRG",
       "sector": "Consumer Cyclical",
-      "master_score": 39.5,
+      "master_score": 42.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 14.210000038146973,
-      "change_pct": -0.14,
+      "price": 13.595000267028809,
+      "change_pct": -4.33,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 39.5 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 42.5 | System: DEFAULT"
     },
     {
       "ticker": "TXRH",
@@ -115,12 +115,12 @@
       "ticker": "MRNA",
       "company": "MRNA",
       "sector": "Healthcare",
-      "master_score": 34.5,
+      "master_score": 31.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 259.8800048828125,
-      "change_pct": 3.54,
+      "price": 255.00999450683594,
+      "change_pct": -1.87,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 34.5 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 31.5 | System: DEFAULT"
     },
     {
       "ticker": "RGEN",
@@ -247,12 +247,12 @@
       "ticker": "VNO",
       "company": "VNO",
       "sector": "Real Estate",
-      "master_score": 49.5,
+      "master_score": 35.0,
       "score_type": "POSITIVE_BIAS",
-      "price": 36.68000030517578,
-      "change_pct": -1.48,
+      "price": 35.81999969482422,
+      "change_pct": -2.34,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 49.5 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 35.0 | System: DEFAULT"
     },
     {
       "ticker": "SNX",
@@ -269,12 +269,12 @@
       "ticker": "TKO",
       "company": "TKO",
       "sector": "Communication Services",
-      "master_score": 41.0,
+      "master_score": 46.5,
       "score_type": "POSITIVE_BIAS",
-      "price": 224.36000061035156,
-      "change_pct": 0.99,
+      "price": 220.1199951171875,
+      "change_pct": -1.89,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 41.0 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 46.5 | System: DEFAULT"
     },
     {
       "ticker": "SUNC",
@@ -319,6 +319,50 @@
       "change_pct": -3.78,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "AKAM",
+      "company": "AKAM",
+      "sector": "Technology",
+      "master_score": 36.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 122.62000274658203,
+      "change_pct": -2.15,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "RVTY",
+      "company": "RVTY",
+      "sector": "Healthcare",
+      "master_score": 36.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 156.30999755859375,
+      "change_pct": 0.12,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 36.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "CHEF",
+      "company": "CHEF",
+      "sector": "Consumer Defensive",
+      "master_score": 35.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 116.27999877929688,
+      "change_pct": -1.53,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "BCO",
+      "company": "BCO",
+      "sector": "Industrials",
+      "master_score": 33.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 126.95999908447266,
+      "change_pct": -0.62,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 33.5 | System: DEFAULT"
     }
   ]
 }

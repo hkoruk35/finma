@@ -1,9 +1,9 @@
 {
   "date": "2026-12-31",
-  "generated_at": "2026-12-31T14:03:18.040527-05:00",
+  "generated_at": "2026-12-31T17:03:39.162365-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 29,
-  "market_regime": "HIGH_VOLATILITY",
+  "active_scores_count": 33,
+  "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
       "count": 10,
@@ -57,7 +57,7 @@
     },
     {
       "ticker": "P",
-      "score": 47.0,
+      "score": 44.0,
       "score_type": "POSITIVE_BIAS"
     }
   ],
