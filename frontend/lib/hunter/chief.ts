@@ -1,7 +1,7 @@
 /**
  * HIZLI ŞEF (Hunter v2.0, 2026-12-25, kullanıcı: "Şefin bir versiyonunu Hızlı Şef adıyla burada çalıştır, her şeyi şef yönetsin").
  * Hunter'ın kararlarını (engine.ts: yön, tetik, hedef, çıkış) tek cümlede söyler ve 1m · 5m · 15m + VIX okumasını gösterir. Saf.
- * Okuma tablosu BİLGİDİR; girişte yalnız 15m yönün ters olmaması aranır (store.ts, v3.2).
+ * Okuma tablosu BİLGİDİR; giriş kararı readPlan'dadır (engine.ts, v3.3).
  */
 import { readFollow, type FollowRead } from "../spyengine/follow";
 import { type Bar } from "../spyengine/core";
