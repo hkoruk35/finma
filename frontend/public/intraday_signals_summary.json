@@ -1,6 +1,6 @@
 {
   "date": "2026-12-31",
-  "last_updated": "2026-12-31T12:30:16.286127-05:00",
+  "last_updated": "2026-12-31T13:00:14.710884-05:00",
   "tickers": {
     "FCX": {
       "status_history": [
@@ -30,6 +30,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -66,6 +70,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -100,6 +108,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -136,6 +148,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -170,6 +186,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -206,6 +226,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -240,6 +264,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -276,6 +304,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -310,6 +342,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -346,6 +382,10 @@
         {
           "hour": "12:30",
           "status": "WAIT"
+        },
+        {
+          "hour": "13:00",
+          "status": "WAIT"
         }
       ],
       "current_status": "WAIT",
@@ -381,9 +421,13 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "WAIT"
         }
       ],
-      "current_status": "ENTRY_NOW",
+      "current_status": "WAIT",
       "entry_triggered_at": "2026-12-31T09:33:23.686511-05:00",
       "entry_price": 66.73
     },
@@ -415,6 +459,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -451,6 +499,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -485,6 +537,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -521,6 +577,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -555,6 +615,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -591,6 +655,10 @@
         {
           "hour": "12:30",
           "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
       "current_status": "ENTRY_NOW",
@@ -625,6 +693,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
@@ -661,9 +733,13 @@
         {
           "hour": "12:30",
           "status": "WAIT"
+        },
+        {
+          "hour": "13:00",
+          "status": "ENTRY_NOW"
         }
       ],
-      "current_status": "WAIT",
+      "current_status": "ENTRY_NOW",
       "entry_triggered_at": "2026-12-31T09:33:23.686511-05:00",
       "entry_price": 177.05
     },
@@ -695,6 +771,10 @@
         },
         {
           "hour": "12:30",
+          "status": "ENTRY_NOW"
+        },
+        {
+          "hour": "13:00",
           "status": "ENTRY_NOW"
         }
       ],
