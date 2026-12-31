@@ -156,6 +156,8 @@ export interface OptRec {
   fill?: "limit" | "piyasa";
   /** emir bekliyor (limit dolmadı, 3 dk geçmedi) — arşive yazılmaz */
   pending?: boolean;
+  /** v4.10 (withChief): tetik geldi, Şef henüz almadı */
+  wait?: boolean;
   /** v3.52: ALINMADI — 3. dakika teyidi geçmedi ya da taşıma kapısı (an ve neden) — arşive yazılmaz */
   skip?: (OptEvent & { why: string; by: "teyit" | "kapı" }) | null;
   /** +%30 / +%40 / +%50'ye ilk değiş (v3.40; eski kayıtlarda yok → zirveden okunur: tpHit) */
@@ -607,14 +609,20 @@ export function tpEstimates(p: {
 /* ---------------- v3.98 motor kaydı = Şef (SPY) ---------------- */
 /** KULLANICI KURALI (2026-12-29): SPY'de motorun opsiyon kaydı Şef'in alış ve satışlarıyla aynıdır. Arşivdeki ham kayıt (zirve, +%30/40/50) değişmez, bu yalnız okurken eklenir. */
 export const OPT_CHIEF_FROM = "2026-12-30";
+/** v4.10 KULLANICI KURALI (2026-12-30): bu günden sonra Şef'in almadığı işlem motorun opsiyon kaydında da alınmış görünmez; Şef karar verene kadar "bekliyor"dur */
+export const OPT_CHIEF_ONLY_FROM = "2026-12-31";
+/** Şef tetiği en geç bu kadar sn içinde görür (followStore LATE_SEC + okuma payı) */
+const CHIEF_SEE_SEC = 90;
 export interface ChiefFill { side: OptSide; trigAt: number; manual?: boolean; buy: { t: number; prem: number; under: number | null; n: number } | null; sells?: { t: number; prem: number; n: number; why: string }[]; out: { t: number; prem: number; pct: number; under: number | null; why: string } | null; pass?: { t: number; why: string } | null }
-export function withChief(r: OptRec, items: readonly ChiefFill[]): OptRec {
+/** items null: Şef'in kaydı henüz okunmadı */
+export function withChief(r: OptRec, items: readonly ChiefFill[] | null, now = Math.floor(Date.now() / 1000)): OptRec {
   const t0 = (r.trig ?? r.buy).t, S0 = (r.trig ?? r.buy).under;
   if (r.sym !== "SPY" || r.date < OPT_CHIEF_FROM) return r;
-  const f = items.find((x) => !x.manual && x.side === r.side && x.trigAt === t0);
-  if (!f) return r;
+  const only = r.date >= OPT_CHIEF_ONLY_FROM, wait = (): OptRec => (only ? { ...r, wait: true } : r);
+  const f = items?.find((x) => !x.manual && x.side === r.side && x.trigAt === t0);
+  if (!f) return !only || !items || now - t0 < CHIEF_SEE_SEC ? wait() : asSkip(r, { ...ev(t0, r.buy.prem, S0), why: "Şef bu tetikte işlem açmadı", by: "kapı" });
   if (f.pass) return asSkip(r, { ...ev(f.pass.t, r.buy.prem, S0), why: f.pass.why, by: "kapı" });
-  if (!f.buy) return r;
+  if (!f.buy) return wait();
   const b = f.buy, rp = (v: number) => Math.round(v * 1000) / 1000, re = <T extends OptEvent & { pct: number }>(e: T | null) => (e ? { ...e, pct: rp(e.prem / b.prem - 1) } : null);
   const sells = (f.sells ?? []).map((s) => ({ t: s.t, clock: nyClock(s.t), prem: s.prem, n: s.n, why: s.why }));
   const first = sells.find((s) => s.prem >= b.prem * (1 + OPT_TP_PCT) - 0.005), pct = f.out ? rp(f.out.pct) : null;

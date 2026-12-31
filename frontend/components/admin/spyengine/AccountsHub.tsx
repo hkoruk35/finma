@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * v3.82 (2026-12-26, kullanıcı talebi) — HESAPLAR: Genel · 1 Boga Simülasyon · 2 Sandbox · 3 Gerçek Hesap, tek bölümde sekmeler (yalnız "admin", yalnız SPY).
- *  Boga simülasyonu: BOGA Şef'in tetikleri, canlı Tradier fiyatı; adet, kâr hedefi ve kâr koruma seçilir, elle al/sat yapılır (v3.84, emir gitmez). Sandbox: sanal para, eski hâliyle.
+ * v3.82 (2026-12-26, kullanıcı talebi) — HESAPLAR: Genel · 1 Boga Simülasyon · 2 Gerçek Hesap, tek bölümde sekmeler (yalnız "admin", yalnız SPY).
+ *  Boga simülasyonu: BOGA Şef'in kaydının aynısı, canlı Tradier fiyatı; elle al/sat yapılabilir (emir gitmez). Sandbox v4.10'da kaldırıldı (kullanıcı kararı 2026-12-30).
  *  Gerçek hesap: kontrat sayısı ve kâr hedefi seçilir (v3.87), kâr koruma Şef'te (v3.92), tek düğmeyle açılır/kapanır; alış ve satışı Şef yönetir. Kapalıyken hiçbir işlem izlenmez.
- *  Üç hesap aynı defterle raporlanır (lib/spyengine/ledger.ts); paraları birbirine EKLENMEZ.
+ *  İki hesap aynı defterle raporlanır (lib/spyengine/ledger.ts); paraları birbirine EKLENMEZ.
  */
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { nyClock } from "@/lib/spyengine/core";
@@ -14,16 +14,15 @@ import { LIVE_MAX_QTY } from "@/lib/spyengine/orderDesk";
 import { FOLLOW_CFG } from "@/lib/spyengine/follow";
 import { SIM_MAX_QTY, SIM_TPS, type SimAction } from "@/lib/spyengine/simRules";
 import { usePersistedState } from "@/lib/spyengine/usePersistedState";
-import { AutoPanel, Balances, type Desk, DeskPositions, LiveBoard, ManualBar, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
+import { Balances, type Desk, DeskPositions, LiveBoard, ManualBar, Sure, type SysRow, TradierTab, useOrderDesk } from "./OrderDesk";
 import PnlBars from "./PnlBars";
 import { sumDays, useSideAccounts, type SideKey, type SideState } from "./useSideAccounts";
 import Link from "next/link";
 
 export type AccTab = "genel" | Account;
-const TABS: [AccTab, string][] = [["genel", "Genel"], ["boga", "1 · Boga Simülasyon"], ["sandbox", "2 · Sandbox"], ["live", "3 · Gerçek Hesap"]];
+const TABS: [AccTab, string][] = [["genel", "Genel"], ["boga", "1 · Boga Simülasyon"], ["live", "2 · Gerçek Hesap"]];
 const ACC: Record<Account, { name: string; money: string; cls: string }> = {
   boga: { name: "Boga Simülasyon", money: "canlı Tradier fiyatı, emir gitmez", cls: "border-sky-500/50" },
-  sandbox: { name: "Sandbox", money: "sanal para, fiyatlar 15 dk gecikmeli", cls: "border-violet-400/50" },
   live: { name: "Gerçek Hesap", money: "GERÇEK PARA", cls: "border-rose-400/60" },
 };
 const usd = (v: number) => `$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -68,7 +67,7 @@ function useAccounts(enabled: boolean) {
   const v = useMemo(() => {
     if (!past || !cur) return null;
     const mix = (k: Account) => { const now = cur[k].trades.filter((t) => t.date === cur.today); return [...past[k].trades.filter((t) => t.date !== cur.today), ...now]; };
-    return { ...cur, boga: { ...cur.boga, trades: mix("boga") }, sandbox: { ...cur.sandbox, trades: mix("sandbox") }, live: { ...cur.live, trades: mix("live") } };
+    return { ...cur, boga: { ...cur.boga, trades: mix("boga") }, live: { ...cur.live, trades: mix("live") } };
   }, [past, cur]);
   /** simülasyon ayarı ya da elle işlem; hata metni döner */
   const post = useCallback(async (body: object): Promise<string | null> => {
@@ -169,8 +168,8 @@ function Report({ ts, today, capital, bids, fee, hideToday, noSum }: { ts: LTrad
 
 const openNet = (ts: LTrade[], bids: Record<string, number | null> | null) => { const o = ts.filter((t) => t.buys.length && !t.done); let v: number | null = 0; for (const t of o) { const n = netOf(t, bids?.[t.occ]); v = n == null || v == null ? null : v + n; } return { n: o.length, v }; };
 
-/** v3.96: Opsiyon Şefi ve Hunter kartları; tıklayınca kendi sayfası açılır. Başlangıç sermayesi Boga Simülasyon ile aynı varsayım. */
-const SIDE: Record<SideKey, { name: string; cls: string }> = { opsefi: { name: "Opsiyon Şefi", cls: "border-amber-400/50" }, hunter: { name: "Hunter", cls: "border-emerald-400/50" } };
+/** v3.96: Hunter kartı; tıklayınca kendi sayfası açılır. Başlangıç sermayesi Boga Simülasyon ile aynı varsayım. */
+const SIDE: Record<SideKey, { name: string; cls: string }> = { hunter: { name: "Hunter", cls: "border-emerald-400/50" } };
 function SideCard({ k, s, today, capital }: { k: SideKey; s: SideState[SideKey]; today: string; capital: number }) {
   const box = `flex flex-1 flex-col gap-2 rounded-md border bg-[#0b1019] px-3 py-2.5 text-left ${SIDE[k].cls}`;
   if (!s || s === "hata") return <div className={box}><b className="text-[14px] text-slate-100">{SIDE[k].name}</b><span className="text-[12.5px] text-slate-400">{s ? "Kayıt okunamadı, yeniden deneniyor" : "Yükleniyor…"}</span></div>;
@@ -189,7 +188,7 @@ function SideCard({ k, s, today, capital }: { k: SideKey; s: SideState[SideKey];
   );
 }
 
-function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk; go: (t: AccTab) => void }) {
+function Overview({ v, live, go }: { v: View; live: Desk; go: (t: AccTab) => void }) {
   const month = v.today.slice(0, 7), side = useSideAccounts(), sideDays = (k: SideKey) => { const s = side[k]; return s && s !== "hata" ? s.days : {}; };
   const card = (k: Account, state: { text: string; on: boolean }, balance: string, balLabel: string) => {
     const ts = v[k].trades, bids = k === "boga" ? v.boga.bids : null, day = ledgerStat(ts.filter((t) => t.date === v.today)), mon = ledgerStat(ts.filter((t) => t.date.startsWith(month))), all = ledgerStat(ts), op = openNet(ts.filter((t) => t.date === v.today), bids);
@@ -205,31 +204,30 @@ function Overview({ v, live, sandbox, go }: { v: View; live: Desk; sandbox: Desk
         </span>
       </button>);
   };
-  const lb = live.state?.balances?.live, sb = (sandbox.state?.balances ?? live.state?.balances)?.sandbox, lOpen = live.state?.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0));
-  const days = [...new Set((["boga", "sandbox", "live"] as const).flatMap((k) => v[k].trades.filter(closed).map((t) => t.date)).concat(Object.keys(sideDays("opsefi")), Object.keys(sideDays("hunter"))))].sort().reverse().slice(0, 15);
+  const lb = live.state?.balances?.live, lOpen = live.state?.tickets.some((t) => !t.done && !(t.add && !t.auto?.t0));
+  const days = [...new Set((["boga", "live"] as const).flatMap((k) => v[k].trades.filter(closed).map((t) => t.date)).concat(Object.keys(sideDays("hunter"))))].sort().reverse().slice(0, 15);
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-2 lg:flex-row">
         {card("boga", { text: v.boga.live ? "ÇALIŞIYOR" : "SEANS KAPALI", on: v.boga.live }, usd(v.boga.capital + ledgerStat(v.boga.trades).net), "Sermaye")}
-        {card("sandbox", { text: v.sandbox.on ? "OTOMASYON AÇIK" : "OTOMASYON KAPALI", on: v.sandbox.on }, sb ? usd(sb.equity) : "—", "Bakiye")}
         {card("live", { text: v.live.on ? "AÇIK" : lOpen ? "KAPANIYOR" : "KAPALI", on: v.live.on }, lb ? usd(lb.equity) : "—", "Bakiye")}
       </div>
-      <div className="flex flex-col gap-2 lg:flex-row">{(["opsefi", "hunter"] as const).map((k) => <SideCard key={k} k={k} s={side[k]} today={v.today} capital={v.boga.capital} />)}</div>
+      <div className="flex flex-col gap-2 lg:flex-row"><SideCard k="hunter" s={side.hunter} today={v.today} capital={v.boga.capital} /></div>
       {days.length > 0 ? (
         <div className="overflow-x-auto rounded-md border border-[#1c2635]">
           <table className="w-full min-w-[760px] text-[12.5px] text-slate-200">
-            <thead className="bg-[#0f1623]"><tr><th className={TH}>Gün</th>{(["boga", "sandbox", "live"] as const).map((k) => <th key={k} className={TH}>{ACC[k].name}</th>)}{(["opsefi", "hunter"] as const).map((k) => <th key={k} className={TH}>{SIDE[k].name}</th>)}</tr></thead>
-            <tbody>{days.map((d) => <tr key={d} className="border-t border-[#1c2635]"><td className={TD}>{dmy(d)}</td>{(["boga", "sandbox", "live"] as const).map((k) => { const s = ledgerStat(v[k].trades.filter((t) => t.date === d)); return <td key={k} className={`${TD} ${tone(s.n ? s.net : null)}`}>{s.n ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}{(["opsefi", "hunter"] as const).map((k) => { const s = sideDays(k)[d]; return <td key={k} className={`${TD} ${tone(s ? s.net : null)}`}>{s ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}</tr>)}</tbody>
+            <thead className="bg-[#0f1623]"><tr><th className={TH}>Gün</th>{(["boga", "live"] as const).map((k) => <th key={k} className={TH}>{ACC[k].name}</th>)}{(["hunter"] as const).map((k) => <th key={k} className={TH}>{SIDE[k].name}</th>)}</tr></thead>
+            <tbody>{days.map((d) => <tr key={d} className="border-t border-[#1c2635]"><td className={TD}>{dmy(d)}</td>{(["boga", "live"] as const).map((k) => { const s = ledgerStat(v[k].trades.filter((t) => t.date === d)); return <td key={k} className={`${TD} ${tone(s.n ? s.net : null)}`}>{s.n ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}{(["hunter"] as const).map((k) => { const s = sideDays(k)[d]; return <td key={k} className={`${TD} ${tone(s ? s.net : null)}`}>{s ? <><b>{sgn(s.net)}</b> <span className="text-slate-500">{s.win}/{s.n}</span></> : "—"}</td>; })}</tr>)}</tbody>
           </table>
         </div>
       ) : <Empty />}
-      <p className="text-[11.5px] leading-snug text-slate-500">Hesaplar ayrıdır, sonuçları toplanmaz. Sandbox fiyatları 15 dakika gecikmeli olduğu için aynı işlemde Boga Simülasyon ile farklı sonuç verebilir.</p>
+      <p className="text-[11.5px] leading-snug text-slate-500">Hesaplar ayrıdır, sonuçları toplanmaz.</p>
     </div>
   );
 }
 
-/** v3.87: kâr hedefi ve kâr koruma seçenekleri — simülasyon ve gerçek hesap ortak */
-function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = koruma seçilmez, Şef'inki geçerli */ lock?: readonly number[]; busy: boolean; set: (x: { tp?: number | null; lock?: number[] }) => void }) {
+/** v3.87: gerçek hesabın kâr hedefi seçenekleri */
+function SaleOptions({ tp, busy, set }: { tp: number | null; busy: boolean; set: (x: { tp: number | null }) => void }) {
   const pick = (on: boolean) => `${BTN} ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`;
   return (
     <>
@@ -238,36 +236,21 @@ function SaleOptions({ tp, lock, busy, set }: { tp: number | null; /** yok = kor
         <button type="button" aria-pressed={tp == null} disabled={busy} onClick={() => set({ tp: null })} className={pick(tp == null)}>Şef karar versin</button>
         {SIM_TPS.map((x) => <button key={x} type="button" aria-pressed={tp === x} disabled={busy} onClick={() => set({ tp: x })} className={pick(tp === x)}>+%{Math.round(x * 100)}</button>)}
       </div>
-      {lock ? <div className="flex flex-wrap items-center gap-2">
-        <span className="w-[96px] text-[12.5px] text-slate-400">Kâr koruma</span>
-        <button type="button" aria-pressed={!lock.length} disabled={busy} onClick={() => set({ lock: [] })} className={pick(!lock.length)}>Kapalı</button>
-        {FOLLOW_CFG.lock.map(([a, c]) => { const on = lock.includes(a); return <button key={a} type="button" aria-pressed={on} disabled={busy} onClick={() => set({ lock: on ? lock.filter((x) => x !== a) : [...lock, a] })} className={pick(on)} title={`Kazanç +%${Math.round(a * 100)} gördükten sonra +%${Math.round(c * 100)}'e düşerse satar`}>{on ? "✓ " : ""}+%{Math.round(a * 100)} → +%{Math.round(c * 100)}</button>; })}
-        <button type="button" disabled={busy || lock.length === FOLLOW_CFG.lock.length} onClick={() => set({ lock: FOLLOW_CFG.lock.map(([a]) => a) })} className={`${BTN} ${PLAIN}`}>Hepsini aç</button>
-        <span className="w-full text-[12.5px] text-slate-400">İlk sayı görülen en iyi kazanç, ikincisi korunan kazanç. Fiyat korunan kazanca inince beklemeden hepsi satılır.</span>
-      </div> : <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%5 gören işlem +%2&apos;ye, +%10 gören +%5&apos;e, +%15 gören +%10&apos;a, +%30 gören +%17&apos;ye inince beklemeden hepsi satılır. +%5 gören işlem 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır. 20 dk dolunca 15m trend yoksa kapatılır. 15m yön dönünce hepsi kapanır.</div>}
+      <div className="text-[12.5px] leading-snug text-slate-300"><b>Kâr koruma Şef&apos;te, her zaman açık:</b> +%5 gören işlem +%2&apos;ye, +%10 gören +%5&apos;e, +%15 gören +%10&apos;a, +%30 gören +%17&apos;ye inince beklemeden hepsi satılır. +%5 gören işlem 15m trend bozulup 1m mum ters kapanırsa kârdayken satılır. 20 dk dolunca 15m trend yoksa kapatılır. 15m yön dönünce hepsi kapanır.</div>
     </>
   );
 }
 
-/** v3.84: adet, kâr hedefi, kâr koruma ve elle işlem — yalnız simülasyon */
+/** elle işlem — yalnız simülasyon; adet, alış ve satış Şef'te (v4.10) */
 function SimControls({ b, day, post }: { b: View["boga"]; day: LTrade[]; post: (x: object) => Promise<string | null> }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [fixed, setFixed] = useState(b.qty ?? 1);
-  const act = async (x: SimAction | object) => { setBusy(true); setMsg(await post(x)); setBusy(false); };
-  const open = day.filter((t) => t.buys.length && !t.done).sort((a, c) => c.at - a.at), wait = day.some((t) => !t.buys.length && !t.done), last = open[0], n = b.qty ?? 1;
-  const pick = (on: boolean) => `${BTN} ${on ? "border-sky-400 bg-sky-500/20 text-sky-100" : PLAIN}`, has = (s: string) => open.some((t) => t.side === s);
-  const buy = (side: "CALL" | "PUT") => <button type="button" disabled={busy || !b.open || has(side)} onClick={() => void act({ a: "buy", side })} className={`${BTN} ${side === "CALL" ? "border-emerald-500/70 bg-emerald-500/15 text-emerald-100" : "border-rose-500/70 bg-rose-500/15 text-rose-100"}`}>{side} al · {n} ATM</button>;
+  const act = async (x: SimAction) => { setBusy(true); setMsg(await post(x)); setBusy(false); };
+  const open = day.filter((t) => t.buys.length && !t.done).sort((a, c) => c.at - a.at), wait = day.some((t) => !t.buys.length && !t.done), last = open[0], has = (s: string) => open.some((t) => t.side === s);
+  const buy = (side: "CALL" | "PUT") => <button type="button" disabled={busy || !b.open || has(side)} onClick={() => void act({ a: "buy", side })} className={`${BTN} ${side === "CALL" ? "border-emerald-500/70 bg-emerald-500/15 text-emerald-100" : "border-rose-500/70 bg-rose-500/15 text-rose-100"}`}>{side} al · 1 ATM</button>;
   return (
-    <section aria-label="Simülasyon ayarları" className="flex flex-col gap-2.5 rounded-md border border-[#2a3648] bg-[#0b1019] px-3 py-2.5">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Kontrat sayısı">
-        <span className="w-[96px] text-[12.5px] text-slate-400">Kontrat</span>
-        <button type="button" aria-pressed={b.qty != null} disabled={busy} onClick={() => void act({ qty: fixed })} className={pick(b.qty != null)}>Sabit {fixed} kontrat</button>
-        <select aria-label="Sabit kontrat sayısı" value={fixed} disabled={busy} onChange={(e) => { const x = Number(e.target.value); setFixed(x); void act({ qty: x }); }} className="rounded border border-[#2a3648] bg-[#111827] px-1.5 py-1 font-mono text-[14px] font-bold text-white disabled:opacity-50">{Array.from({ length: SIM_MAX_QTY }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select>
-        <button type="button" aria-pressed={b.qty == null} disabled={busy} onClick={() => void act({ qty: null })} className={pick(b.qty == null)}>Motorun önerdiği adet</button>
-      </div>
-      <SaleOptions tp={b.tp} lock={b.lock} busy={busy} set={(x) => void act(x)} />
-      <div className="flex flex-wrap items-center gap-2 border-t border-[#1c2635] pt-2.5">
+    <section aria-label="Elle müdahale" className="flex flex-col gap-2.5 rounded-md border border-[#2a3648] bg-[#0b1019] px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         {buy("CALL")}{buy("PUT")}
         <button type="button" disabled={busy || !b.open || !last || leftN(last) >= SIM_MAX_QTY} onClick={() => { if (last) void act({ a: "add", id: last.id }); }} className={`${BTN} border-sky-500/70 bg-sky-500/15 text-sky-100`}>+1 kontrat ekle{open.length > 1 ? ` (${last.side} ${last.strike})` : ""}</button>
         <button type="button" disabled={busy || !b.open || !open.some((t) => leftN(t) > 1)} onClick={() => void act({ a: "half" })} className={`${BTN} border-amber-400/70 bg-amber-500/10 text-amber-100`}>Yarısını kapat</button>
@@ -293,7 +276,7 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
   };
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-[12.5px] leading-snug text-slate-300">Motorun verdiği kontratları motorun önerdiği adetle alır. Alış kademeli: ilki tetikte, sonrakiler prim %4, %8 ve %12 inince; 2 dk&apos;da dolmayan piyasadan. Satış kademeli: +%20/30/40/50; kâr koruma açık. Sabit stop yok, 15m yön dönünce kalanın hepsi satılır. Trend gününde kâr koruma çalışmaz, son kontrat 15m yön dönene kadar taşınır. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır. Kendiliğinden çalışır, emir göndermez. Buradaki ayarlar Sandbox ve Gerçek Hesap&apos;ı değiştirmez.</p>
+      <p className="text-[12.5px] leading-snug text-slate-300">BOGA Şef ne yaparsa aynısı: aynı kontrat, aynı adet, aynı anda alış ve satış, aynı fiyat. Alış canlı Tradier satış fiyatından, satış canlı alış fiyatından yazılır; emir gönderilmez. Elle müdahale edersen o işlem Şef&apos;ten ayrılır ve kalanı aynı kurallarla yürür; Şef&apos;i ve Gerçek Hesap&apos;ı değiştirmez.</p>
       <SimControls b={v.boga} day={day} post={post} />
       <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-md border border-sky-500/40 bg-[#0b1019] px-3 py-2.5 sm:flex sm:flex-wrap">
         <Stat k="Gün başı sermaye" v={usd(start)} />
@@ -316,22 +299,6 @@ function BogaTab({ v, rows, onPopout, post }: { v: View; rows: SysRow[] | null; 
 }
 
 const More = ({ title, bad, children }: { title: string; bad?: boolean; children: ReactNode }) => <details className="rounded-md border border-[#1c2635] px-3 py-2"><summary className="cursor-pointer text-[12.5px] font-semibold text-slate-300">{title} {bad != null && <b className={bad ? "text-rose-300" : "text-emerald-300"}>●</b>}</summary><div className="mt-2">{children}</div></details>;
-
-function SandboxTab({ v, desk, dir }: { v: View | null; desk: Desk; dir: { text: string; cls: string } | null }) {
-  const s = desk.state;
-  if (!s) return <Empty text="Sandbox okunuyor…" />;
-  if (!s.configured) return <Empty text="Sandbox anahtarı sunucuda tanımlı değil." />;
-  return (
-    <div className="flex flex-col gap-3">
-      <Balances desk={desk} />
-      <AutoPanel desk={desk} />
-      <ManualBar desk={desk} />
-      {s.tickets.length || s.error ? <DeskPositions desk={desk} /> : <div className="text-[12.5px] text-slate-500">Bugün emir yok.</div>}
-      {v && <Report ts={v.sandbox.trades} today={v.today} capital={null} bids={null} fee={v.fee} hideToday />}
-      <More title="Emir iletimi" bad={!!s.error || !!s.health?.feed.paused}><TradierTab desk={desk} dir={dir} /></More>
-    </div>
-  );
-}
 
 /** GERÇEK HESAP: adet seç → tek düğme. Kapatınca yeni alış durur; açık pozisyonu Şef bitirir. */
 function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: { text: string; cls: string } | null; refPrem: number | null }) {
@@ -357,7 +324,7 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
           <div className="mt-0.5 text-slate-300">{goal || qty === 1 ? `Prim +%${Math.round((goal ?? FOLLOW_CFG.sysTp) * 100)} olunca ${qty > 1 ? "kontratların hepsi" : "kontrat"} satılır.` : `${qty} kontrat +%20'den başlayarak +%50'ye kadar kademeli satılır.`} Kâr koruma ve 15m yön dönüşü daha önce kapatabilir.</div>
         </div>
         <div className="flex flex-col gap-2 border-t border-[#1c2635] pt-2.5">
-          <SaleOptions tp={goal} busy={desk.busy} set={(x) => void desk.act({ a: "power", ...(x.tp !== undefined ? { goal: x.tp } : {}) })} />
+          <SaleOptions tp={goal} busy={desk.busy} set={(x) => void desk.act({ a: "power", goal: x.tp })} />
           <span className="text-[12.5px] text-slate-400">Kâr hedefi sonraki alıştan geçerlidir.</span>
         </div>
         {hand && <div className="text-[13px] font-semibold text-amber-200">Otomasyon kapalı. Elle aldığın pozisyon açık: kâr hedefleri çalışır, kalanı sen satarsın ya da gün sonunda kapanır.</div>}
@@ -378,12 +345,12 @@ function LiveTab({ v, desk, dir, refPrem }: { v: View | null; desk: Desk; dir: {
   );
 }
 
-export default function AccountsHub({ symbol, desk, dir, rows, onPopout, refPrem, only }: { symbol: string; /** sandbox masası */ desk: Desk; dir: { text: string; cls: string } | null; rows: SysRow[] | null; onPopout?: (key?: string) => void; /** şu anki kontratın satış fiyatı (risk tahmini) */ refPrem: number | null; /** ayrı pencere: tek sekme */ only?: AccTab }) {
+export default function AccountsHub({ desk, dir, rows, onPopout, refPrem, only }: { /** gerçek hesabın masası */ desk: Desk; dir: { text: string; cls: string } | null; rows: SysRow[] | null; onPopout?: (key?: string) => void; /** şu anki kontratın satış fiyatı (risk tahmini) */ refPrem: number | null; /** ayrı pencere: tek sekme */ only?: AccTab }) {
   const [saved, setTab] = usePersistedState<AccTab>("spyengine_ui_acc_tab", "genel");
-  const tab = only ?? saved, ok = !!desk.state;
-  const live = useOrderDesk(symbol, ok, "live"), { v, err, post } = useAccounts(ok);
+  const tab = only ?? (TABS.some(([k]) => k === saved) ? saved : "genel"), ok = !!desk.state;
+  const { v, err, post } = useAccounts(ok);
   if (!ok) return null;
-  const lOn = !!live.state?.auto.on, dot = (k: AccTab) => (k === "live" && lOn ? <b className="ml-1 text-rose-300">● AKTİF</b> : k === "sandbox" && desk.state?.auto.on ? <b className="ml-1 text-emerald-300">●</b> : null);
+  const lOn = !!desk.state?.auto.on, dot = (k: AccTab) => (k === "live" && lOn ? <b className="ml-1 text-rose-300">● AKTİF</b> : null);
   const wait = <Empty text={err ?? "Hesaplar yükleniyor…"} />;
   return (
     <section className="flex flex-col gap-3" aria-label="Hesaplar">
@@ -395,9 +362,9 @@ export default function AccountsHub({ symbol, desk, dir, rows, onPopout, refPrem
       )}
       {err && v && <p role="alert" className="text-[12.5px] font-semibold text-amber-200">{err}</p>}
       <Fragment key={tab}>
-        {tab === "genel" ? (v ? <Overview v={v} live={live} sandbox={desk} go={setTab} /> : wait)
+        {tab === "genel" ? (v ? <Overview v={v} live={desk} go={setTab} /> : wait)
           : tab === "boga" ? (v ? <BogaTab v={v} rows={rows} onPopout={onPopout ? () => onPopout() : undefined} post={post} /> : wait)
-            : tab === "sandbox" ? <SandboxTab v={v} desk={desk} dir={dir} /> : <LiveTab v={v} desk={live} dir={dir} refPrem={refPrem} />}
+            : <LiveTab v={v} desk={desk} dir={dir} refPrem={refPrem} />}
       </Fragment>
     </section>
   );
@@ -406,5 +373,5 @@ export default function AccountsHub({ symbol, desk, dir, rows, onPopout, refPrem
 /** ?panes=acc-… penceresi */
 export function AccountsPane({ tab }: { tab: AccTab }) {
   const desk = useOrderDesk("SPY", true);
-  return <AccountsHub symbol="SPY" desk={desk} dir={null} rows={null} refPrem={null} only={tab} />;
+  return <AccountsHub desk={desk} dir={null} rows={null} refPrem={null} only={tab} />;
 }

@@ -65,7 +65,6 @@ const SECTIONS = [
 
 const QUICK = [
   { href: "/admin/spyopsiyon", label: "🎟️ SPY Opsiyon" },
-  { href: "/admin/opsiyonsefi", label: "🎯 Opsiyon Şefi" },
   { href: "/admin/trading/swing", label: "📈 Swing listesi" },
   { href: "/admin/trading/options", label: "🎯 Opsiyon tarayıcı" },
   { href: "/admin/supertrade/v4", label: "🦅 SuperTrade V4" },

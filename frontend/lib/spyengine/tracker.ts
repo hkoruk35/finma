@@ -226,6 +226,8 @@
  * v3.98 (2026-12-29, kullanıcı kuralı) — YALNIZ SPY: 12:00 kuralında ölçü Şef'in alışıdır; Şef 12:00'ye kadar almadıysa motor da yeni işlem açmaz (29 Ara 14:30 PUT
  *     böyle açılmıştı). Motorun opsiyon kaydı, BOGA Şef, simülasyon, Sandbox ve Gerçek Hesap aynı kuralla yürür (follow.ts):
  *     esnek onay (engellemez, en çok 3 dk), 1 kontrat +%20, daha çoğu +%20…+%50 kademeli, kâr koruma, 15m yön dönünce hepsi kapanır. 12:00 sonrası hacim şartı (RVOL ≥ 1,5) aynen.
+ * v4.10 (2026-12-30, kullanıcı kararı) — Şef hepsini yönetir: Boga simülasyonu ve (31 Ara'dan) motorun opsiyon kaydı Şef'in kaydının aynısıdır; Şef almadıysa kayıtta da
+ *     alış yoktur. Sandbox (elle alış formu ve TETİKTE AL dahil) ve Opsiyon Şefi kaldırıldı. Tetik ve Şef kuralları, Gerçek Hesap değişmedi.
  */
 
 import { featOf, lessonHit, type Lesson, type TradeFeat } from "./learn";
@@ -238,7 +240,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "4.09";
+export const TRACK_VERSION = "4.10";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */

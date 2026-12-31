@@ -1,13 +1,12 @@
 /**
  * v3.65 (2026-12-22, kullanıcı talebi) — Tradier hesap bakiyeleri (sunucu tarafı, YALNIZ OKUMA: bu dosyada GET dışında istek yok).
- *  gerçek hesap → api.tradier.com (TRADIER_TOKEN) · sandbox → sandbox.tradier.com (TRADIER_SANDBOX_TOKEN).
+ *  gerçek hesap → api.tradier.com (TRADIER_TOKEN).
  * Piyasa verisi istemcisinden (tradier.ts) ayrı: buradaki bir hata canlı veri akışını duraklatmaz.
  */
 import type { AccountBalance, DeskBalances } from "./orderDesk";
 
 const SIDES = {
   live: { host: "https://api.tradier.com", token: () => process.env.TRADIER_TOKEN?.trim(), account: () => process.env.TRADIER_LIVE_ACCOUNT?.trim() },
-  sandbox: { host: "https://sandbox.tradier.com", token: () => process.env.TRADIER_SANDBOX_TOKEN?.trim(), account: () => process.env.TRADIER_SANDBOX_ACCOUNT?.trim() },
 };
 type Side = keyof typeof SIDES;
 type Obj = Record<string, unknown>;
@@ -54,13 +53,12 @@ export async function deskBalances(): Promise<DeskBalances | null> {
   if (Date.now() - tried > TTL_MS && !running) {
     tried = Date.now();
     running = (async () => {
-      const [l, s] = await Promise.allSettled([readBalance("live"), readBalance("sandbox")]);
+      const [l] = await Promise.allSettled([readBalance("live")]);
       const err = (r: PromiseSettledResult<AccountBalance>) => (r.status === "rejected" ? (r.reason instanceof Error ? r.reason.message : String(r.reason)) : null);
-      // okunamayan tarafta son bilinen değer kalır, hata yanında gösterilir
+      // okunamazsa son bilinen değer kalır, hata yanında gösterilir
       cache = {
         at: Math.floor(Date.now() / 1000),
         live: l.status === "fulfilled" ? l.value : cache?.live ?? null, liveErr: err(l),
-        sandbox: s.status === "fulfilled" ? s.value : cache?.sandbox ?? null, sandboxErr: err(s),
       };
     })().finally(() => { running = null; });
   }

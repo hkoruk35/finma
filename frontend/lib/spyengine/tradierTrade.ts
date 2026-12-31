@@ -1,15 +1,13 @@
 /**
  * Tradier EMİR istemcisi (sunucu tarafı). Piyasa verisi istemcisi ayrı: tradier.ts.
- *  · sandbox → sanal para (TRADIER_SANDBOX_TOKEN, TRADIER_SANDBOX_ACCOUNT); veri 15 dk gecikmeli, dolumlar bu veriye göre.
  *  · live    → GERÇEK PARA (v3.66, kullanıcı onayı 2026-12-22; TRADIER_TOKEN). Hangi hesabın kullanılacağına bu dosya karar VERMEZ:
  *    her çağrı `env` alır, fiş kendi hesabını taşır (Ticket.env). Gerçek hesapta yalnız Şef otomasyonu alır, düğmesini kullanıcı açar (orderDeskStore desks.live).
  *    Birden çok aktif hesap varsa TRADIER_LIVE_ACCOUNT tanımlı olmalı; yoksa hesap seçilmez, emir gitmez.
  */
 
-import { envOf, type Broker, type DeskEnv, type DeskQuote, type FillWhy, type LegSpec, type OrdStatus, type OrdView, type PlaceResult, type Rung, type Ticket } from "./orderDesk";
+import { type Broker, type DeskEnv, type DeskQuote, type FillWhy, type LegSpec, type OrdStatus, type OrdView, type PlaceResult, type Rung, type Ticket } from "./orderDesk";
 
 const SIDE: Record<DeskEnv, { host: string; token: () => string | undefined; account: () => string | undefined; name: string }> = {
-  sandbox: { host: "https://sandbox.tradier.com", token: () => process.env.TRADIER_SANDBOX_TOKEN, account: () => process.env.TRADIER_SANDBOX_ACCOUNT, name: "Sandbox" },
   live: { host: "https://api.tradier.com", token: () => process.env.TRADIER_TOKEN, account: () => process.env.TRADIER_LIVE_ACCOUNT, name: "Gerçek hesap" },
 };
 
@@ -21,7 +19,7 @@ export const deskToken = (env: DeskEnv) => SIDE[env].token()?.trim() || null;
 interface Reply { ok: boolean; status: number; body: Record<string, unknown> | null; text: string }
 
 /** v3.57: son çağrıların süresi ve sonucu (emir iletimi sağlığı) */
-const callLog: Record<DeskEnv, { at: number; ms: number; ok: boolean }[]> = { sandbox: [], live: [] };
+const callLog: Record<DeskEnv, { at: number; ms: number; ok: boolean }[]> = { live: [] };
 const callErr: Partial<Record<DeskEnv, { t: number; text: string }>> = {};
 export function deskCallStats(env: DeskEnv) {
   const calls = callLog[env], ok = calls.filter((c) => c.ok), ms = ok.map((c) => c.ms);
@@ -159,13 +157,13 @@ export async function previewBuy(env: DeskEnv, sym: string, occ: string, qty: nu
   return { cost };
 }
 
-export const placeBuy = (t: Ticket): Promise<PlaceResult> => place(envOf(t), {
+export const placeBuy = (t: Ticket): Promise<PlaceResult> => place(t.env, {
   class: "option", symbol: t.sym, option_symbol: t.occ, side: "buy_to_open", quantity: String(t.qty), type: t.type, duration: "day",
   ...(t.type === "limit" ? { price: (t.limit as number).toFixed(2) } : {}), tag: t.buy.tag,
 });
 
 /** v3.55: tek alış kademesi */
-export const placeRung = (t: Ticket, r: Rung): Promise<PlaceResult> => place(envOf(t), {
+export const placeRung = (t: Ticket, r: Rung): Promise<PlaceResult> => place(t.env, {
   class: "option", symbol: t.sym, option_symbol: t.occ, side: "buy_to_open", quantity: String(r.qty), type: r.limit != null ? "limit" : "market", duration: "day",
   ...(r.limit != null ? { price: r.limit.toFixed(2) } : {}), tag: r.tag,
 });
@@ -200,7 +198,7 @@ export const brokerOf = (env: DeskEnv): Broker => ({
 
 const quoteCaches: Partial<Record<DeskEnv, { key: string; at: number; value: Record<string, DeskQuote> }>> = {};
 
-/** Hesabın kendi fiyatları (sandbox 15 dk gecikmeli, gerçek hesap canlı); 5 sn önbellek. Okunamazsa boş. */
+/** Hesabın kendi fiyatları (canlı); 5 sn önbellek. Okunamazsa boş. */
 export async function deskQuotes(env: DeskEnv, occ: string[]): Promise<Record<string, DeskQuote>> {
   const syms = [...new Set(occ)].sort().join(","), key = `${env}|${syms}`;
   if (!syms) return {};

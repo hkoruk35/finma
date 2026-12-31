@@ -256,7 +256,7 @@ async function chiefDocs(sym: string): Promise<Map<string, ChiefFill[]>> {
 export async function readOptArchive(sym: string, days = 60): Promise<{ date: string; recs: OptRec[]; iv: number | null; frozen: boolean }[]> {
   const store = await readStore(sym), chief = await chiefDocs(sym);
   return Object.keys(store.days).sort().reverse().slice(0, days)
-    .map((d) => ({ date: d, recs: visible(store, d).map((r) => withChief(r, chief.get(d) ?? [])).filter((r) => !r.skip), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
+    .map((d) => ({ date: d, recs: visible(store, d).map((r) => withChief(r, chief.get(d) ?? null)).filter((r) => !r.skip && !r.wait), iv: store.iv[d] ?? null, frozen: store.built[d] === BUILT_TAG }));
 }
 
 /** Günün model primli kayıtlarını gerçek 1m primle değiştirir (sayfa kapalıyken oluşanlar dahil). barsOf: kontratın mumları. */

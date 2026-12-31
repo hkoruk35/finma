@@ -37,7 +37,6 @@ export default function IndexHubPage() {
       <HubSection title="Diğer endeks araçları">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <HubLink href="/admin/spyopsiyon">SPY Opsiyon</HubLink>
-          <HubLink href="/admin/opsiyonsefi">Opsiyon Şefi</HubLink>
           <HubLink href="/admin/supertrade">SPX Yön Motoru</HubLink>
           <HubLink href="/admin/supertrade/v4">Fırsat Tarayıcı</HubLink>
           <HubLink href="/admin/supertrade/performance">Performans</HubLink>

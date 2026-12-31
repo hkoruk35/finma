@@ -46,16 +46,14 @@ export interface Leg {
 /** v3.55 alış kademesi: kendi emri olan alış parçası */
 export interface Rung { qty: number; /** null = piyasa */ limit: number | null; /** baştaki fiyat (süre dolunca `limit` piyasaya çevrilebilir) */ limit0: number | null; id: string | null; tag: string; at: number; st: OrdStatus; filled: number; avg: number | null; err: string | null; cancelAt: number | null }
 
-/** v3.66 emirlerin gittiği hesap: sandbox = sanal para, live = GERÇEK PARA */
-export type DeskEnv = "sandbox" | "live";
+/** emirlerin gittiği hesap: GERÇEK PARA (sandbox v4.10'da kaldırıldı, kullanıcı kararı 2026-12-30) */
+export type DeskEnv = "live";
 /** gerçek hesaba bağlanırken yazılması gereken söz (Hunter) */
 export const LIVE_WORD = "GERÇEK PARA";
-export const envOf = (t: { env?: DeskEnv }): DeskEnv => t.env ?? "sandbox";
 
 export interface Ticket {
   id: string;
-  /** yok = sandbox (v3.66 öncesi) */
-  env?: DeskEnv;
+  env: DeskEnv;
   sym: string;
   side: OptSide;
   strike: number;
@@ -79,8 +77,6 @@ export interface Ticket {
   plan?: { qty: number; tp: Target }[];
   /** v3.74 satış BOGA Şef'e göre: hedefler chiefLegs, kalanı Şef SAT deyince satılır (autoExit) */
   chief?: boolean;
-  /** v4.09 Sandbox: Engine'in birebir aynısı. Kendi kâr al emri yoktur; Engine kaç kontrat sattıysa o kadarı aynı anda piyasadan satılır */
-  mirror?: boolean;
   /** Şefin son satışı bu fişe uygulandı */
   chiefOut?: boolean;
   /** v4.07 trend günü: kâr koruma yok, son kontrat hedefsiz taşınır, dolmayan alış satış başlasa da iptal edilmez */
@@ -166,7 +162,7 @@ export function guardProfit(t: Ticket, bid: number | null, now: number): string 
   if (!t.chief || t.auto?.t0 || t.done || t.chiefOut || t.closing || !t.buy.settled || !t.buy.avg || !bid || bid <= 0 || !t.legs.some((l) => !l.mkt && leftOf(l) > 0)) return null;
   const g = bid / t.buy.avg - 1;
   if (t.pk == null || g > t.pk + 0.01) { t.pk = g; t.pkAt = now; }
-  return hardCut(t, undefined, g, now);
+  return hardCut(t, g, now);
 }
 /** yeni dolan kontratlar Şefin planına göre eklenir: toplam `was` → `now`. Hedef adetleri dolan adetle hiç azalmaz. */
 function growChief(legs: Leg[], was: number, now: number, goal: number | undefined, trend: boolean | undefined, make: (id: number, tp: Target) => Leg): void {
@@ -182,7 +178,7 @@ function growChief(legs: Leg[], was: number, now: number, goal: number | undefin
 
 /** Trend günü kuralını açar (Şef'in planıyla alınan, hedefi elle değişmemiş fiş): elde kalan yeniden bölünür, son kontrat hedefsiz kalır. Değişen emirleri stepTicket iptal edip yeniden koyar. */
 export function trendTicket(t: Ticket, now: number): void {
-  if (t.trend || t.mirror || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
+  if (t.trend || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
   t.trend = true;
   note(t, now, "Trend günü: kâr koruma yok, son kontrat 15m yön dönene kadar taşınır");
   const make = (id: number, tp: Target, stop: number | null): Leg => ({ id, qty: 0, tp, stop, mkt: false, ord: null, fills: [], err: null, n: 0 });
@@ -292,7 +288,7 @@ export async function stepTicket(t: Ticket, orders: OrdView[], B: Broker, c: Ste
   }
   if (!t.rungs && isFinal(b.st) && !b.settled) {
     b.settled = true;
-    if (t.chief && !t.mirror && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal, t.trend); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
+    if (t.chief && !t.legs.some((l) => l.mkt)) { const p = salePlan(b.filled, t.goal, t.trend); t.legs = t.legs.map((l) => ({ ...l, qty: p.find((x) => JSON.stringify(x.tp) === JSON.stringify(l.tp))?.qty ?? 0 })).filter((l) => l.qty > 0); }
     else fitLegs(t, b.filled);
     if (!b.filled) t.done = true;
     else if (t.sl && b.avg) for (const l of t.legs) l.stop = Math.max(0.01, c2(b.avg * (1 - t.sl)));
@@ -396,46 +392,16 @@ export function sellN(t: Ticket, n: number): number {
   return n - need;
 }
 
-/** satır adetlerini toplam n olacak şekilde ayarlar (fazlası sondan düşer, eksiği sona eklenir) */
-export function fitRows<T extends { qty: number }>(rows: T[], n: number): T[] {
-  const out = rows.map((r) => ({ ...r }));
-  let d = n - out.reduce((a, r) => a + r.qty, 0);
-  if (d > 0) out[out.length - 1].qty += d;
-  for (let i = out.length - 1; i >= 0 && d < 0; i--) { const k = Math.min(-d, out[i].qty); out[i].qty -= k; d += k; }
-  return out.filter((r) => r.qty > 0);
-}
-
-/** hazır kademeli dağılım: 1 tanesi +%10, 1 tanesi +%20, 1 tanesi +%50, kalanı 2x */
-export function ladderRows(n: number): { qty: number; tp: Target }[] {
-  const steps = [0.1, 0.2, 0.5, 1].slice(0, Math.min(4, n));
-  return steps.map((v, i) => ({ qty: i === steps.length - 1 ? n - i : 1, tp: { k: "pct", v } }));
-}
-
 export const targetLabel = (tp: Target) => (tp.k === "none" ? "hedefsiz" : tp.k === "price" ? `$${tp.v.toFixed(2)}` : tp.v >= 1 && Number.isInteger(tp.v) ? `${1 + tp.v}x` : `+%${Math.round(tp.v * 100)}`);
 
 // ── v3.55 kademeli alış ──
 /** `off`: null = tetik anında PİYASADAN (kullanıcı kararı 2026-12-21: tetik fiyatı = piyasa fiyatı); sayı = tetik fiyatının altında limit */
 export interface BuyRow { qty: number; off: number | null }
 export const DESK_MAX_RUNGS = 8;
-export const offLabel = (off: number | null, mkt = "tetikte piyasa") => (off == null ? mkt : `−%${Math.round(off * 100)}`);
 export const rungPrice = (off: number | null, base: number) => (off == null ? null : Math.max(0.01, c2(base * (1 - off))));
-/** hazır dağılımlar; adet dağılamazsa ilk kademelerde kalır */
-export type BuyPreset = "tetik" | "yarı" | "kademe" | "alt";
-const PRESETS: Record<BuyPreset, BuyRow[]> = {
-  tetik: [{ qty: 1, off: null }],
-  yarı: [{ qty: 2, off: null }, { qty: 1, off: 0.04 }, { qty: 1, off: 0.08 }],
-  kademe: [null, 0.04, 0.08, 0.12].map((off) => ({ qty: 1, off })),
-  alt: [{ qty: 1, off: 0.12 }],
-};
-export const buyPreset = (k: BuyPreset, n: number): BuyRow[] => shareOut(PRESETS[k], n);
-export const buyLadder = (n: number): BuyRow[] => buyPreset("kademe", n);
-export const samePreset = (rows: BuyRow[] | undefined, k: BuyPreset, n: number) => JSON.stringify((rows ?? []).map((r) => [r.qty, r.off])) === JSON.stringify(buyPreset(k, n).map((r) => [r.qty, r.off]));
-const buyRowsOk = (rows: unknown, n: number) => Array.isArray(rows) && rows.length > 0 && rows.length <= DESK_MAX_RUNGS
-  && rows.every((r: BuyRow) => int(r?.qty, 1, Infinity) && (r.off === null || frac(r.off, 0, 0.5))) && rows.reduce((a: number, r: BuyRow) => a + r.qty, 0) === n;
-
 // ── v3.44 otomasyon ──
 export interface AutoCfg {
-  /** null = motorun tetikte önerdiği kontrat sayısı; o zaman legs adetleri paydır (AUTO_SHARES çeyrek) */
+  /** baştan seçilen sabit adet */
   qty: number | null;
   /** ladder (v3.55): `buys` kademeleri; bekleme ve `after` dolmayan kademelere uygulanır */
   type: "limit" | "market" | "ladder";
@@ -460,9 +426,6 @@ export interface AutoCfg {
   goal?: number | null;
   lock?: number[];
 }
-export const AUTO_SHARES = 4;
-/** v3.45 (kullanıcı kararı): adet motorun önerisi, stop yok */
-export const AUTO_DEFAULT: AutoCfg = { qty: null, type: "limit", below: 0.12, wait: 3, after: "market", legs: [{ qty: AUTO_SHARES, tp: { k: "pct", v: 0.2 } }], sl: null, autoBe: false, eod: true };
 /** payları n kontrata dağıtır (oran korunur, artanlar en büyük kesirden, eşitlikte yakın satırdan) */
 export function shareOut<T extends { qty: number }>(legs: T[], n: number): T[] {
   const sum = legs.reduce((a, l) => a + l.qty, 0);
@@ -471,39 +434,10 @@ export function shareOut<T extends { qty: number }>(legs: T[], n: number): T[] {
   for (const l of [...out].sort((a, b) => b.rest - a.rest || a.i - b.i)) { if (d <= 0) break; l.qty += 1; d -= 1; }
   return out.filter((x) => x.qty > 0).map(({ qty, l }) => ({ ...l, qty }));
 }
-export const legsFor = (legs: AutoCfg["legs"], n: number): AutoCfg["legs"] => shareOut(legs, n);
-/** alınacak adet: motorun önerisi adet ve tutar sınırına sığdırılır; `cut` = kısıldıysa nedeni */
-export function autoQty(c: AutoCfg, suggested: number | null): { n: number; cut: string | null } {
-  if (c.one) return { n: 1, cut: (c.qty ?? suggested ?? 1) > 1 ? `tek kontrat sınırı, ${c.qty != null ? "ayar" : "öneri"} ${c.qty ?? suggested}` : null };
-  if (c.qty != null) return { n: c.qty, cut: null };
-  return { n: Math.max(1, Math.floor(suggested ?? 1)), cut: null };
-}
-/**
- * v3.65 (2026-12-22, kullanıcı kuralı) — BÜTÇEYE GÖRE ADET VE KÂR AL.
- *  · Her işlem günü 09:30'da gerçek hesabın opsiyon alım gücü okunur, o günün bütçesi budur (hesapta para yoksa sandbox bakiyesi).
- *  · Adet = motorun önerisi, bütçenin yettiği kadar. Bir kontrata yetmiyorsa alınmaz.
- *  · Kâr al motorun ÖNERİSİNE bakar (alınan adede değil): öneri ≥ STRONG_MIN (momentum/hacim puanı 5+) → +%20'den başlar, +%10 yok;
- *    daha az öneri → +%10'dan başlar. Adetler basamaklara eşit dağılır, artan yakın hedefe.
- */
-export const STRONG_MIN = 5;
-export const TP_STRONG = [0.2, 0.3, 0.5, 1];
-export const TP_WEAK = [0.1, 0.2, 0.3, 0.5];
 export interface AccountBalance { account: string; type: string; equity: number; /** opsiyon alım gücü */ power: number; /** hesaptaki nakit */ cash: number; /** bugünkü değişim $ (kapanan + açık) */ day: number; dayPct: number | null }
-export interface DeskBalances { at: number; live: AccountBalance | null; liveErr: string | null; sandbox: AccountBalance | null; sandboxErr: string | null }
+export interface DeskBalances { at: number; live: AccountBalance | null; liveErr: string | null }
 /** günün bütçesi: 09:30 okuması */
-export interface Budget { ymd: string; at: number; amount: number; src: "live" | "sandbox"; /** nakit hesap: satıştan gelen para ertesi gün kullanılır */ cash: boolean; /** v3.66 bütçe, emirlerin gittiği hesabın kendi parası: okumadan önceki alışlar zaten düşülmüştür */ own?: boolean }
-/** bütçe planı: elle adet ve tek kontrat sınırı seçiliyken uygulanmaz */
-export const usesBudget = (c: AutoCfg) => c.budget !== false && c.qty == null && !c.one;
-export const budgetLegs = (n: number, suggested: number): { qty: number; tp: Target }[] =>
-  shareOut((suggested >= STRONG_MIN ? TP_STRONG : TP_WEAK).slice(0, n).map((v) => ({ qty: 1, tp: { k: "pct" as const, v } })), n);
-export function budgetPlan(suggested: number | null, prem: number, left: number): { n: number; want: number; strong: boolean; legs: { qty: number; tp: Target }[]; cut: string | null } {
-  const want = Math.max(1, Math.floor(suggested ?? 1)), one = prem * 100;
-  const byBudget = Math.max(0, Math.floor(left / one + 1e-6)), n = Math.min(want, byBudget);
-  return {
-    n, want, strong: want >= STRONG_MIN, legs: n > 0 ? budgetLegs(n, want) : [],
-    cut: n < want ? `öneri ${want}, kalan bütçe $${Math.floor(left)} için ${n}` : null,
-  };
-}
+export interface Budget { ymd: string; at: number; amount: number; /** nakit hesap: satıştan gelen para ertesi gün kullanılır */ cash: boolean; /** v3.66 bütçe, emirlerin gittiği hesabın kendi parası: okumadan önceki alışlar zaten düşülmüştür */ own?: boolean }
 /** bütçeden kalan ($): bugünkü alışlar düşülür, satışlar eklenir (nakit hesapta eklenmez), bekleyen alışlar ayrılmış sayılır */
 export function budgetLeft(b: Budget, tickets: Ticket[], ymdOf: (t: number) => string): number {
   let left = b.amount;
@@ -513,22 +447,14 @@ export function budgetLeft(b: Budget, tickets: Ticket[], ymdOf: (t: number) => s
     if (today) {
       left -= t.buy.filled * px * 100;
       if (!b.cash) left += t.legs.reduce((a, l) => a + l.fills.reduce((x, f) => x + f.px * f.qty * 100, 0), 0);
-    } else if (!t.done && b.src === "live") left -= heldOf(t) * px * 100;
+    } else if (!t.done) left -= heldOf(t) * px * 100;
     if (!t.done && !isFinal(t.buy.st)) left -= t.rungs ? pendingRungs(t).reduce((a, r) => a + (r.qty - r.filled) * (r.limit ?? t.limit ?? px) * 100, 0) : (t.qty - t.buy.filled) * (t.limit ?? px) * 100;
   }
   return Math.max(0, left);
 }
-/** otomasyonun günde alacağı en çok işlem */
 /** gün sonu satışı: kapanıştan 10 dk önce — 15:50 (v3.51: erken kapanış günü 12:50) */
 export const autoEodMin = (ymd: string) => rthCloseMinOf(ymd) - 10;
-/**
- * v3.57 (2026-12-22, kullanıcı talebi) — TETİKTE AL: erken uyarıda kontrat sabitlenir, tek dokunuşla kurulur; o 5m mum aynı yönde
- * TETİK verirse sunucu anında piyasadan alır (otomasyon kapalıyken de). Tetik gelmezse kendiliğinden düşer, emir gitmez.
- */
-export interface Arm { side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; /** uyarının 5m mumu (başlangıç anı) */ bar: number; at: number }
-/** kurulumun beklediği en geç an: mum kapanışından bu kadar sn sonra tetik görülmediyse düşer */
-export const ARM_GRACE_SEC = 90;
-export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; arm?: Arm | null; bud?: Budget | null; /** v3.66–v3.81: kullanılmıyor, v3.82'den beri her hesabın kendi masası var */ env?: DeskEnv }
+export interface AutoState { on: boolean; cfg: AutoCfg; onAt: number; /** denenmiş tetikler (`tarih|kapanış anı`) */ seen: string[]; log: { t: number; text: string }[]; bud?: Budget | null }
 /** v3.57 emir iletimi sağlığı (yalnız gösterim) */
 export interface DeskHealth {
   /** sunucu saati */
@@ -542,19 +468,6 @@ export interface DeskHealth {
   /** son hatalar (yeniden eskiye) */
   errors: { t: number; text: string }[];
 }
-const int = (v: unknown, a: number, b: number) => Number.isInteger(v) && (v as number) >= a && (v as number) <= b;
-const frac = (v: unknown, a: number, b: number) => typeof v === "number" && v >= a && v <= b;
-/** gelen ayarı doğrular; geçersizse hata metni */
-export function autoCfgError(c: AutoCfg | null | undefined): string | null {
-  if (!c || (c.qty !== null && !int(c.qty, 1, Infinity))) return "Kontrat sayısı en az 1 olmalı";
-  if (c.type !== "limit" && c.type !== "market" && c.type !== "ladder") return "Geçersiz emir türü";
-  if (c.type === "ladder" && !buyRowsOk(c.buys, c.qty ?? AUTO_SHARES)) return "Alış kademeleri kontrat sayısına uymuyor";
-  if (!frac(c.below, 0, 0.5)) return "Limit, tetik priminin en çok %50 altı olabilir";
-  if (!int(c.wait, 1, 30) || (c.after !== "market" && c.after !== "cancel")) return "Geçersiz bekleme ayarı";
-  if (!Array.isArray(c.legs) || !c.legs.length || !c.legs.every((l) => int(l.qty, 1, Infinity) && l.tp && (l.tp.k === "none" || (l.tp.k === "pct" && frac(l.tp.v, 0.01, 20)))) || c.legs.reduce((a, l) => a + l.qty, 0) !== (c.qty ?? AUTO_SHARES)) return "Kâr al dağılımı kontrat sayısına uymuyor";
-  if (c.sl != null && !frac(c.sl, 0.01, 0.95)) return "Stop, alışın %1–%95 altı olmalı";
-  return null;
-}
 // ── v3.82 gerçek hesap: BOGA Şef'in planı, adet kullanıcının baştan seçtiği sabit sayı ──
 export const LIVE_MAX_QTY = 10;
 /** kademeler Şefinki gibi (tetik primi, −%4, −%8, −%12); dolmayan kademe Şef'in süresi dolunca piyasadan */
@@ -562,12 +475,6 @@ export const liveCfg = (qty: number): AutoCfg => ({ qty, type: "ladder", buys: s
 /** alış kademeleri; Şef hepsini birden aldıysa ya da tek kontratsa undefined (tamamı piyasadan) */
 export const liveBuys = (n: number, prem: number, whole: boolean): { qty: number; limit: number | null }[] | undefined =>
   whole || n < 2 ? undefined : (liveCfg(n).buys as BuyRow[]).map((r) => ({ qty: r.qty, limit: rungPrice(r.off, prem) }));
-/** v4.09 (2026-12-30, KULLANICI KURALI): Sandbox, Engine ile birebir gider; seçilebilen tek şey adettir */
-export const CHIEF_SELL = "alış ve satış Engine ile aynı anda, aynı adette, piyasadan";
-export const autoText = (c: AutoCfg) => [c.one ? "her işlemde 1 kontrat" : c.qty == null ? "motorun önerdiği adet" : `${c.qty} kontrat`, CHIEF_SELL].join(" · ");
-/** Engine kaydında satılan adet → fişte o ana kadar satılmış olması gereken. Adet farklı seçildiyse oranlanır, sona 1 kontrat kalır */
-export const mirrorSold = (qty: number, n: number, sold: number) => (qty === n || sold >= n ? Math.min(qty, sold >= n ? qty : sold) : Math.min(qty - 1, Math.floor((qty * sold) / n)));
-
 export interface DeskQuote { bid: number | null; ask: number | null; last: number | null }
 export interface DeskState {
   /** v3.83 elle al düğmelerinin kontratları (seans kapalıysa ya da okunamazsa null) */
@@ -578,19 +485,17 @@ export interface DeskState {
   account: string | null;
   error: string | null;
   tickets: Ticket[];
-  auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null; arm?: Arm | null };
+  auto: Pick<AutoState, "on" | "cfg" | "onAt" | "log"> & { /** motor verisi sorunu */ feed: string | null; };
   health?: DeskHealth;
   /** v3.65 */
   balances?: DeskBalances | null;
   budget?: (Budget & { left: number }) | null;
-  /** seçili hesabın fiyatları (sandbox 15 dk gecikmeli) — OCC sembolüne göre */
+  /** hesabın canlı fiyatları — OCC sembolüne göre */
   quotes: Record<string, DeskQuote>;
 }
 
 export type DeskAction =
-  | { a: "open"; id: string; side: OptSide; strike: number; expiry: string; qty: number; type: "limit" | "market"; limit: number | null; legs: { qty: number; tp: Target }[]; autoBe: boolean; src: string | null; /** v3.55 kademeli alış (fiyat null = piyasa); type limit, limit = en yüksek kademe */ buys?: { qty: number; limit: number | null }[] }
   | { a: "cancelBuy"; id: string }
-  | { a: "reprice"; id: string; price: number | null }
   | { a: "sell"; id: string; qty: number; be?: boolean }
   | { a: "be"; id: string }
   | { a: "stop"; id: string; price: number | null }
@@ -602,9 +507,7 @@ export type DeskAction =
   | { a: "buy"; id: string; side: OptSide; strike: number; expiry: string; qty: number }
   | { a: "add"; id: string; to: string; qty: number }
   | { a: "half" }
-  | { a: "arm"; side: OptSide; strike: number; expiry: string; qty: number; legs: { qty: number; tp: Target }[]; bar: number }
-  | { a: "disarm" }
   /** v3.82 yalnız gerçek hesap: aç/kapat ve/veya sabit kontrat sayısı */
-  | { a: "power"; on?: boolean; qty?: number; /** v3.87 */ goal?: number | null }
-  | { a: "auto"; on: true; cfg: AutoCfg }
-  | { a: "auto"; on: false };
+  | { a: "power"; on?: boolean; qty?: number; /** v3.87 */ goal?: number | null };
+/** fişin alış emri (sunucu kurar) */
+export interface OpenSpec { id: string; side: OptSide; strike: number; expiry: string; qty: number; type: "limit" | "market"; limit: number | null; legs: { qty: number; tp: Target }[]; autoBe: boolean; src: string | null; /** v3.55 kademeli alış (fiyat null = piyasa); type limit, limit = en yüksek kademe */ buys?: { qty: number; limit: number | null }[] }

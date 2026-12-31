@@ -1,8 +1,8 @@
 /**
- * v3.82 (2026-12-26, kullanıcı talebi) — HESAP DEFTERİ (saf): Boga simülasyonu, Sandbox ve Gerçek hesap aynı biçimde raporlanır.
- *  · Boga simülasyonu = BOGA Şef'in tetik ve kurallarıyla yürüyen ayrı kayıt (followStore.ts `sim`, follow.ts): alış canlı Tradier SATIŞ fiyatından (ask), satış ALIŞ fiyatından (bid), kademeler dahil.
+ * v3.82 (2026-12-26, kullanıcı talebi) — HESAP DEFTERİ (saf): Boga simülasyonu ve Gerçek hesap aynı biçimde raporlanır.
+ *  · Boga simülasyonu = BOGA Şef'in kaydı (followStore.ts `sim`, follow.ts): alış canlı Tradier SATIŞ fiyatından (ask), satış ALIŞ fiyatından (bid), kademeler dahil.
  *    Ayrı fiyat hesabı YAPILMAZ; burada yalnız kontrat adedi ve sermaye ile toplanır.
- *  · Sandbox / Gerçek hesap = Tradier'ın bildirdiği dolumlar (Ticket).
+ *  · Gerçek hesap = Tradier'ın bildirdiği dolumlar (Ticket).
  * Net = brüt − ücret varsayımı (FEE, kontrat ve yön başına).
  */
 import { heldOf as followHeld, type Follow } from "./follow";
@@ -11,7 +11,7 @@ import { heldOf as deskHeld, type Ticket } from "./orderDesk";
 
 /** varsayım: borsa/takas ücretleri, kontrat ve yön başına $ (Hunter ile aynı) */
 export const FEE = 0.05;
-export type Account = "boga" | "sandbox" | "live";
+export type Account = "boga" | "live";
 export interface Fill { t: number; n: number; px: number; why?: string }
 export interface LTrade {
   id: string; date: string; /** tetik (yoksa emir) anı */ at: number; side: OptSide; strike: number; expiry: string; occ: string;

@@ -809,7 +809,7 @@ export type { EngineSymbol };
 /** v3.18 ÇOKLU EKRAN: sayfa bölümleri ayrı pencerelerde (?panes=a,b) açılır — her pencere aynı motoru canlı çalıştırır, başka ekrana sürüklenir */
 const PANES: [string, string][] = [
   ["karar", "Karar satırı + piyasa durumu"], ["livecharts", "Canlı grafikler (1m + 5m)"], ["live1m", "Canlı grafik · yalnız 1m"], ["live5m", "Canlı grafik · yalnız 5m"],
-  ["contracts", "Kontrat · canlı takip · vade merdiveni"], ["acc-genel", "Hesaplar · genel istatistik (SPY)"], ["acc-boga", "Boga Simülasyon (SPY)"], ["acc-sandbox", "Sandbox (SPY)"], ["acc-live", "Gerçek Hesap (SPY)"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
+  ["contracts", "Kontrat · canlı takip · vade merdiveni"], ["acc-genel", "Hesaplar · genel istatistik (SPY)"], ["acc-boga", "Boga Simülasyon (SPY)"], ["acc-live", "Gerçek Hesap (SPY)"], ["map", "Tahmin Haritası"], ["wide", "Geniş Harita"],
   ["tech", "Teknik Analiz (5m + 15m)"], ["tech5", "Teknik Analiz · 5m grafik"], ["tech15", "Teknik Analiz · 15m grafik"],
   ["htf", "4H · Haftalık (vade durumu + iki grafik)"], ["htf4h", "4H · Haftalık · yalnız 4h grafik"], ["htf1w", "4H · Haftalık · yalnız haftalık grafik"],
   ["tracker", "Takip kartları"], ["pivot", "Pivot noktaları"], ["flow", "Likidite · akıllı para"], ["comments", "Mum yorumları"], ["log", "İşlem + uyarı kaydı"], ["learn", "Öğrenme (gözlem)"],
@@ -1737,7 +1737,7 @@ export default function TrackerEnginePage({ symbol }: { symbol: EngineSymbol }) 
           <OvernightPanel symbol={symbol} />
         </Fragment>
       );
-      case "acc-genel": case "acc-boga": case "acc-sandbox": case "acc-live": return symbol === "SPY" ? <AccountsPane key={k} tab={k.slice(4) as AccTab} /> : null;
+      case "acc-genel": case "acc-boga": case "acc-live": return symbol === "SPY" ? <AccountsPane key={k} tab={k.slice(4) as AccTab} /> : null;
       case "map": return <MapTerminal key={k} {...mapProps} forceTab="map" />;
       case "wide": return <MapTerminal key={k} {...mapProps} forceTab="wide" />;
       case "tech": return <MapTerminal key={k} {...mapProps} forceTab="tech" />;

@@ -1,9 +1,9 @@
-/** Hesaplar (yalnız "admin"): GET → bugün · GET ?past=1 → bütün geçmiş · POST {capital|qty|tp|lock} → simülasyon ayarı · POST {a: buy|add|half|closeAll} → simülasyonda elle işlem (emir gitmez) */
+/** Hesaplar (yalnız "admin"): GET → bugün · GET ?past=1 → bütün geçmiş · POST {capital} → simülasyonun başlangıç sermayesi · POST {a: buy|add|half|closeAll} → simülasyonda elle işlem (emir gitmez) */
 import { NextRequest, NextResponse } from "next/server";
 import { isStaffWriteAuthed } from "@/lib/apiAuth";
 import { accountsView } from "@/lib/spyengine/accountsStore";
 import { simAct } from "@/lib/spyengine/followStore";
-import { setSimCfg } from "@/lib/spyengine/simCfg";
+import { setSimCapital } from "@/lib/spyengine/simCfg";
 import type { SimAction } from "@/lib/spyengine/simRules";
 
 export const runtime = "nodejs";
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   const x = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!x) return NextResponse.json({ ok: false, error: "Geçersiz istek" }, { status: 400 });
   try {
-    if (x.a === undefined) await setSimCfg({ capital: x.capital, qty: x.qty, tp: x.tp, lock: x.lock });
+    if (x.a === undefined) await setSimCapital(x.capital);
     else if ((x.a === "buy" && (x.side === "CALL" || x.side === "PUT")) || (x.a === "add" && typeof x.id === "string") || x.a === "half" || x.a === "closeAll") await simAct(x as SimAction);
     else throw new Error("Geçersiz işlem");
     return NextResponse.json({ ok: true, ...(await accountsView(false)) }, { headers: H });
