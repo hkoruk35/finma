@@ -1,4 +1,17 @@
 {
-  "generated_at": "2026-12-31T14:03:18.299990-05:00",
-  "picks": []
+  "generated_at": "2026-12-31T17:03:39.175642-05:00",
+  "picks": [
+    {
+      "ticker": "NAT",
+      "sector": "Energy",
+      "date_added": "2026-12-31",
+      "score": 25.5
+    },
+    {
+      "ticker": "AVGO",
+      "sector": "Technology",
+      "date_added": "2026-12-31",
+      "score": 25.0
+    }
+  ]
 }
