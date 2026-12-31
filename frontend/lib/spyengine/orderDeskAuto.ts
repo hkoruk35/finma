@@ -5,7 +5,7 @@
  *   kademeleri, stop ve bütçe panel ayarı.
  * v3.74 (2026-12-25, KULLANICI KARARI: "satışta şef'e göre olacak"): satış planı Şefinki (salePlan: 1 kontrat +%20, daha çoğu +%20…+%50 kâr al emirleri);
  *   Şefin koruması satınca (deskOut: 15m yön döndü, kâr koruma, 20 dk, takıldı, gün sonu) kalan piyasadan satılır (autoExit).
- *   v4.07 (2026-12-30, KULLANICI KARARI): trend gününde 2+ kontratlı işlemde kâr koruma satışı yok, son kontrat 15m yön dönene kadar (autoTrend).
+ *   v4.07 (2026-12-30, KULLANICI KARARI): trend gününde 2+ kontratlı işlemde kâr koruma satışı yok, son kontrat momentum bitene kadar (v4.11, follow.momAtr; autoTrend).
  * v4.10 (2026-12-30, KULLANICI KARARI): Sandbox ve TETİKTE AL (elle kurulum) kaldırıldı; yalnız gerçek hesap kaldı.
  * Açıkken panelin kaydettiği kontratı (modelPick) baştan seçilen ayarla alır; kâr al ve stop
  * emirleri alış dolunca fişin kendi döngüsüyle konur (orderDesk.stepTicket). Sayfa kapalıyken de çalışır.

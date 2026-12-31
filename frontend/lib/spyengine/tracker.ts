@@ -240,14 +240,14 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "4.10";
+export const TRACK_VERSION = "4.11";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
 export const TRACK_LOG_VERSION = "3.30";
 /** Sürümün yayın tarihi (YYYY-AA-GG) — sayfanın en üstünde sürümle birlikte gösterilir.
  *  KULLANICI KURALI (2026-11-10): motorda her güncellemede TRACK_VERSION artırılır ve bu tarih yenilenir. */
-export const TRACK_VERSION_DATE = "2026-12-30";
+export const TRACK_VERSION_DATE = "2026-12-31";
 
 export const TRACK_CFG = {
   /** ilk 15m kapanışı (yön teyidi bundan sonra var) ve son giriş */
@@ -576,6 +576,10 @@ export const TRACK_CFG = {
   /** v3.95 (2026-12-29, KULLANICI KURALI: "12'ye kadar işlem açmadıysa ne şef açsın ne engine önersin; 0DTE için geçerli"): bu tarihten (dahil) itibaren
    *  kesime kadar 0DTE işlemi yoksa o gün HİÇ yeni giriş yok (dteAfterCutoff vadesiyle de önerilmez) · "" = kapalı. 3DTE Adayları kaydı ayrıdır (overnightStore) */
   noonStopFrom: "2026-12-29",
+  /** v4.11 (KULLANICI KURALI 2026-12-31: "11:30'dan sonra engine yeni işlem önermemeli, Şef de almamalı"): 0DTE'de günün son tetiği bu dakikanın (ET)
+   *  5m kapanışıdır; önce işlem açılmış olsa da · 0 = kapalı (yalnız SPY açık, engines.ts). 3DTE Adayları kaydı ayrıdır */
+  lastNew: 0,
+  lastNewFrom: "",
   /** v3.98 (KULLANICI KURALI 2026-12-29): 12:00 kuralında motorun kendi işlemine değil BOGA Şef'in alışına bakılır (chiefNoon.ts; yalnız SPY) */
   noonByChief: false,
   /** sayfadaki kontrat tablosunun vade merdiveni (takvim günü) */
@@ -1322,10 +1326,12 @@ export function trackerRead(inp: TrackInput): TrackRead {
     const dteNow: number | null = C.optLabel === "0DTE" ? (zeroOpen ? 0 : C.dteAfterCutoff) : null;
     zeroOpenLast = zeroOpen;
     // v3.95: kesime kadar işlem yoksa günün son girişi 12:00 kapanışıdır; işlem açıldıysa son giriş saati değişmez
-    const noonRule = daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !had0;
-    const lastEntry = noonRule ? Math.min(C.lastEntry, C.zeroDteCutoff) : C.lastEntry;
-    const noonStop = noonRule && !zeroOpen;
-    const noonWhy = `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;
+    // v4.11: lastNew açıksa işlem açılmış olsa da son giriş odur
+    const lateRule = daily0 && C.lastNew > 0 && date >= C.lastNewFrom;
+    const noonRule = lateRule || (daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !had0);
+    const lastEntry = noonRule ? Math.min(C.lastEntry, lateRule ? C.lastNew : C.zeroDteCutoff) : C.lastEntry;
+    const noonStop = lateRule ? m > C.lastNew : noonRule && !zeroOpen;
+    const noonWhy = lateRule ? `${hm(C.lastNew)}'dan sonra yeni işlem yok` : `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;
     noonStopLast = noonStop;
     if (noonStop && !zeroCutNoted) {
       zeroCutNoted = true;

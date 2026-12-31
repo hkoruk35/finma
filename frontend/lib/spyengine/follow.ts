@@ -4,13 +4,15 @@
  *  ALIŞ: motorun tetiği esastır, onay İŞLEMİ ENGELLEMEZ. Dört onaya bakılır (1m mum, 15m yön, VIX, önünde güçlü direnç/destek yok):
  *   en az 2'si uygunsa hemen alınır, değilse en çok 3 dk uygun an beklenir ve her durumda alınır. Hepsi tek seferde alınır.
  *  TREND GÜNÜ (v4.07 kullanıcı kararı; motor işlemin yönünde trend günü derse): kâr koruma yok, sabırla beklenir;
- *   son kontrat hedefsiz, 15m yön dönene kadar taşınır. Tek kontratta normal kural sürer.
+ *   son kontrat hedefsiz taşınır. Tek kontratta normal kural sürer.
+ *   MOMENTUM (v4.11 kullanıcı kararı 2026-12-31: "kâr alınca momentum kayboluyor, hâlâ dönüş bekliyor"): kâr satışı başladıktan sonra 5m mum EMA8'in ters tarafında
+ *   net kapanırsa kalanın hepsi satılır, 15m yönün dönmesi beklenmez.
  *  SATIŞ: 1 kontrat → +%20. Daha çok kontrat → kademeli: +%20, +%30, +%40, +%50 (artan kontrat yakın hedefe).
  *   KÂR KORUMA (kalanın hepsi satılır): +%5'ten başlayan basamaklar (lock), fiyat korunan kazanca inince beklemeden (v4.04) · 15m trend yokken 1m ters kapanış · 20 dk dolunca 15m trend yoksa ·
  *   dirençte/destekte 2 dk kalınca +%5, 5 dk kalınca +%2.
  *   15m yön dönünce ya da gün sonunda kalanın hepsi kapanır.
  */
-import { bucketAggregate, ema, lastNum, nyDateTimeToEpoch, rsi, sessionVwap, isRthBar, type Bar } from "./core";
+import { atr, bucketAggregate, ema, lastNum, nyDateTimeToEpoch, rsi, sessionVwap, isRthBar, type Bar } from "./core";
 import type { OptSide } from "./optionPick";
 import { zoneAhead, type Level, type Zone } from "./zones";
 
@@ -57,6 +59,9 @@ export const FOLLOW_CFG = {
    *  → +$6407 (%79, 31); motor adedi +$31341 (28) → +$28583 (29). Tepeye bakmadan 10 dk'da satmak +$4847, eski ve yeni kural üst üste +$2032, 5 dk beklemek +$3975, eşikleri tepeye yaklaştırmak +$4690.
    *  Zarara dönmüşken satmak kazananı %50'ye düşürüyor → keep şartı */
   protect: { keep: 0.01, maxSec: 1200 },
+  /** v4.11 momentum bitti: 5m kapanış EMA8'i işleme karşı bu kadar ATR5 geçti. Ölçüm (30–31 Ara, trend günü 6 işlemin son kontratı, gerçek 1m prim): 0 → 0,1 payda
+   *  30 Ara 734 +%173, 732 −%2'de erken çıkıyor; 0,25 → +%573 / +%324 / +%261 / −%8 · 31 Ara +%90 / −%8; 0,5 biraz daha geç. Kâr koruma basamakları trendi başında kesiyordu (+%50, +%10). */
+  momAtr: 0.25,
 } as const;
 
 export interface TfRead { tf: "1m" | "5m" | "15m"; candle: number; ema: number; vwap: number; rsi: number; rsiVal: number | null }
@@ -87,11 +92,16 @@ export function readFollow(m1: Bar[], side: OptSide, vixMove: number | null): Fo
 
 /** Alış anı okuması. m15: fiyat, 15m EMA20 ve günün VWAP'ının işlem tarafında mı (motorun 15m yön tanımı, oluşan mumla) · c1: son KAPANAN 1m mumun
  *  işlem yönüne göre rengi (+1 lehte, −1 ters) ve kapanış anı · vix: VIX'in son ~15 dk değişimi % (veri yoksa null) */
-export interface EntryRead { m15: boolean | null; c1: { t: number; d: number } | null; vix: number | null }
+export interface EntryRead { m15: boolean | null; c1: { t: number; d: number } | null; vix: number | null; /** son KAPANAN 5m mum: kapanış anı ve EMA8'i işleme karşı net geçti mi */ mom?: { t: number; lost: boolean } | null }
+/** momentum okuması (yalnız kapanmış 5m mumlar) */
+export function readMom(rth: Bar[], d: 1 | -1, now: number): EntryRead["mom"] {
+  const m5 = bucketAggregate(rth, 5).filter((b) => b.time + 300 <= now), l = m5.at(-1), e8 = lastNum(ema(m5.map((b) => b.close), 8)), a = lastNum(atr(m5, 14));
+  return !l || e8 == null || a == null ? null : { t: l.time + 300, lost: (e8 - l.close) * d > FOLLOW_CFG.momAtr * a };
+}
 export function readEntry(m1: Bar[], side: OptSide, now: number, vixMove: number | null): EntryRead {
   const d = side === "CALL" ? 1 : -1, rth = m1.slice(-2400).filter(isRthBar).slice(-900), l = rth.filter((b) => b.time + 60 <= now).at(-1), px = rth.at(-1)?.close ?? null;
   const e20 = lastNum(ema(bucketAggregate(rth, 15).map((b) => b.close), 20)), vw = lastNum(sessionVwap(rth));
-  return { m15: px == null || e20 == null || vw == null ? null : (px - e20) * d > 0 && (px - vw) * d > 0, c1: l ? { t: l.time + 60, d: sign(l.close - l.open) * d } : null, vix: vixMove };
+  return { m15: px == null || e20 == null || vw == null ? null : (px - e20) * d > 0 && (px - vw) * d > 0, c1: l ? { t: l.time + 60, d: sign(l.close - l.open) * d } : null, vix: vixMove, mom: readMom(rth, d, now) };
 }
 
 const vixText = (e: EntryRead | null | undefined) => (e?.vix == null ? "VIX ölçülemedi" : Math.abs(e.vix) < 0.05 ? "VIX yatay" : `VIX ${e.vix > 0 ? "+" : "−"}%${Math.abs(e.vix).toFixed(1).replace(".", ",")}`);
@@ -192,11 +202,14 @@ export const noonShut = (date: string, boughtAt: readonly number[], now: number)
   const end = nyDateTimeToEpoch(date, NOON_STOP.min + 1);
   return date >= NOON_STOP.from && now >= end && !boughtAt.some((t) => t < end);
 };
+/** v4.11 KULLANICI KURALI (2026-12-31'den, 0DTE): 11:30 tetiğinden sonra yeni alış yok, önce alış yapılmış olsa da (motordaki karşılığı: lastNew) */
+export const LATE_STOP = { from: "2026-12-31", min: 690, why: "11:30'dan sonra yeni işlem yok" } as const;
+export const lateShut = (date: string, now: number): boolean => date >= LATE_STOP.from && now >= nyDateTimeToEpoch(date, LATE_STOP.min + 1);
 /** Şef bu gün 12:00'ye kadar alış yaptı mı (motorun 12:00 kuralı da buna bakar, chiefNoon.ts) */
 export const boughtByNoon = (date: string, items: readonly Follow[]): boolean => items.some((f) => !!f.buy && f.trigAt < nyDateTimeToEpoch(date, NOON_STOP.min + 1));
-export function passNoon(f: Follow, t: number): Follow {
-  f.pass = { t, why: NOON_STOP.why }; f.phase = "BİTTİ"; f.say = NOON_STOP.why;
-  f.events.push({ t, step: "PAS", prem: null, under: null, text: NOON_STOP.why });
+export function passNoon(f: Follow, t: number, why: string = NOON_STOP.why): Follow {
+  f.pass = { t, why }; f.phase = "BİTTİ"; f.say = why;
+  f.events.push({ t, step: "PAS", prem: null, under: null, text: why });
   return f;
 }
 /** n kontratın satış planı: 1 kontrat +%20; daha çoğu +%20…+%50 kademelerine bölünür, artan yakın hedefe. above: yalnız bu kazancın üstündeki hedefler */
@@ -246,7 +259,7 @@ export function hardCut(x: { pk?: number; top?: number; cutAt?: number | null },
 }
 /** ekrandaki "korunan kâr" sözü */
 export function lockText(f: Follow): string {
-  if (runs(f)) return "trend günü: 15m yön dönene kadar tutulur";
+  if (runs(f)) return f.sells?.length ? "trend günü: momentum bitene kadar tutulur" : "trend günü: 15m yön dönene kadar tutulur";
   const v = lockAt(f.top ?? f.pk);
   return v == null ? "" : `korunan kâr +%${Math.round(v * 100)}, buraya inerse hepsi satılır`;
 }
@@ -297,7 +310,7 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     f.buy = { t: k.t, prem: k.ask, under: k.under, why, n: f.qty };
     f.phase = "TUT"; f.hi = f.lo = k.bid / k.ask - 1; f.pk = f.top = f.hi; f.cutAt = null; f.pkAt = f.checkAt = k.t; f.stuck = 0; f.targets = splitTargets(f.qty);
     if (runs(f)) replan(f, f.hi);
-    return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · ${why} · hedef ${planOf(f).map((x) => `${x.n} × ${usd(k.ask * (1 + x.pct))}`).join(", ")}${runs(f) ? ", son kontrat 15m yön dönene kadar" : ""}`);
+    return ev("AL", k.ask, `${f.qty} kontrat ${usd(k.ask)} · ${why} · hedef ${planOf(f).map((x) => `${x.n} × ${usd(k.ask * (1 + x.pct))}`).join(", ")}${runs(f) ? ", son kontrat momentum bitene kadar" : ""}`);
   }
 
   const buy = f.buy, sells = (f.sells ??= []);
@@ -311,8 +324,10 @@ export function stepFollow(f: Follow, k: FollowTick): FollowEvent | null {
     const n = hit.reduce((a, x) => a + x.n, 0), top = hit[hit.length - 1];
     if (n >= heldOf(f)) return closeFollow(f, k, k.bid, name(top));
     sells.push({ t: k.t, prem: k.bid, n, why: name(top) });
-    return ev("KISMİ", k.bid, `${n} kontrat ${usd(k.bid)} (${fmtPct(g)}) satıldı · kalan ${heldOf(f)}: ${[...planOf(f).map((x) => `${x.n} × ${usd(buy.prem * (1 + x.pct))}`), ...(runs(f) ? ["son kontrat 15m yön dönene kadar"] : [])].join(", ")}`);
+    return ev("KISMİ", k.bid, `${n} kontrat ${usd(k.bid)} (${fmtPct(g)}) satıldı · kalan ${heldOf(f)}: ${[...planOf(f).map((x) => `${x.n} × ${usd(buy.prem * (1 + x.pct))}`), ...(runs(f) ? ["son kontrat momentum bitene kadar"] : [])].join(", ")}`);
   }
+  const mom = k.entry?.mom, sold = sells.find((s) => s.prem > buy.prem);
+  if (runs(f) && sold && mom?.lost && mom.t > sold.t) return closeFollow(f, k, k.bid, `momentum bitti: 5m mum EMA8'in ${f.side === "CALL" ? "altında" : "üstünde"} kapandı`);
   const guard = runs(f) ? null : hardCut(f, g, k.t) ?? protectSell(f, k, g);
   if (guard) return closeFollow(f, k, k.bid, guard);
   if (k.t >= k.endAt) return closeFollow(f, k, k.bid, "15m yön döndü ya da gün sonu");

@@ -27,7 +27,7 @@ import AccountsHub from "@/components/admin/spyengine/AccountsHub";
 import ContractTabs from "@/components/admin/spyengine/ContractTabs";
 import PremChart, { type PremLevel } from "@/components/admin/spyengine/PremChart";
 import {
-  applyReal, OPT_CHIEF_FROM, resultOf, withChief, type ChiefFill, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TRIGGER_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
+  applyReal, OPT_CHIEF_FROM, resultOf, withChief, CHIEF_NONE, type ChiefFill, carryGate, entryCheck, limitOf, modelPick, cutDue, holdRead, OPT_CARRY_PCT, OPT_SMART_SYMS, OPT_CUT_MAX, OPT_CUT_MIN, OPT_SQ_MIN, OPT_LIMIT_MIN, OPT_LIMIT_PCT, OPT_LIMIT_SYMS, OPT_TRIGGER_SYMS, OPT_TP_MORE, OPT_TP_PCT, offsetOf, premAt, summarizeOpt, tpEstimates, tpHit, trackOption,
   usesCarry, usesCheck, usesLimit, usesRealPrem, type OptRec, type PremBar, type TpEstimate,
 } from "@/lib/spyengine/optionTrack";
 import { dteLabel, halfDayCfg, type TrackAlert, type TrackCfg, type TrackRead } from "@/lib/spyengine/tracker";
@@ -330,12 +330,18 @@ export default function ContractPanel({
     const id = setInterval(load, 4000);
     return () => { alive = false; clearInterval(id); };
   }, [chiefOn, today]);
-  const seenRecs = useMemo(() => (chiefOn ? rawRecs.map((r) => withChief(r, fills)) : rawRecs), [rawRecs, chiefOn, fills]);
+  const seenRecs = useMemo(() => {
+    if (!chiefOn) return rawRecs;
+    // v4.11: motor veri düzeltmesiyle tetiği listeden düşürse de Şef'in aldığı işlem arşiv kaydıyla görünür
+    const at = (r: OptRec) => `${r.side}|${(r.trig ?? r.buy).t}`, have = new Set(rawRecs.map(at)), del = new Set(dayOk?.deleted ?? []);
+    const lost = (dayOk?.recs ?? []).filter((r) => !have.has(at(r)) && !del.has(r.id) && fills?.some((f) => !!f.buy && `${f.side}|${f.trigAt}` === at(r)));
+    return [...rawRecs, ...lost].map((r) => withChief(r, fills));
+  }, [rawRecs, chiefOn, fills, dayOk]);
   const recs = useMemo(() => seenRecs.filter((r) => !r.skip && !r.wait), [seenRecs]);
   /** v4.10: tetik geldi, Şef henüz almadı */
   const chiefWait = seenRecs.filter((r) => r.wait).at(-1) ?? null;
   /** v3.52: alınmayan tetikler (3. dakika teyidi geçmedi · taşıma kapısı) — arşive yazılmaz, tabloda bilgi satırı */
-  const skipped = useMemo(() => [...gated, ...(chiefOn ? seenRecs : [])].filter((r) => r.skip), [gated, chiefOn, seenRecs]);
+  const skipped = useMemo(() => [...gated, ...(chiefOn ? seenRecs : [])].filter((r) => r.skip && r.skip.why !== CHIEF_NONE), [gated, chiefOn, seenRecs]);
   const checkOn = usesCheck(symbol, today, 0);
 
   useEffect(() => { onRecs?.(recs); }, [recs, onRecs]);
@@ -732,7 +738,7 @@ export default function ContractPanel({
           <section className="flex flex-col gap-2">
             <SectionHead n={1} title="Emir hazırlığı" sub={limitOn ? `5m tetik yönü verir; emir tetik priminin %${Math.round(OPT_LIMIT_PCT * 100)} altına limit konur, ${OPT_LIMIT_MIN} dakikada dolmazsa ${checkOn ? "1m/5m/15m kontrolü geçerse " : ""}piyasadan alınır` : symbol === "SPY" ? "Tetik gelince alınacak kontrat — alış ve satış zamanını BOGA Şef söyler" : "Tetik gelince gönderilecek emir — tetik mumu kapanınca beklemeden piyasadan alınır"} />
             {track?.noonStop && !focus ? (
-              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">12:00&apos;ye kadar işlem açılmadı, bugün yeni işlem yok.</div>
+              <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">{symbol === "SPY" ? "11:30'dan sonra yeni işlem yok." : "12:00'ye kadar işlem açılmadı, bugün yeni işlem yok."}</div>
             ) : lateNoEntry ? (
               <div className="rounded-md border border-[#1c2635] bg-[#0b1019] px-3 py-3 text-[12.5px] text-slate-400">Bugün yeni giriş yok — son giriş saati {hhmm(trackEnd)} ET geçti{closeMin < 960 ? " (erken kapanış günü)" : ""}. Açılan kontratların takibi aşağıda.</div>
             ) : !ctx ? (

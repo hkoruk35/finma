@@ -180,7 +180,7 @@ function growChief(legs: Leg[], was: number, now: number, goal: number | undefin
 export function trendTicket(t: Ticket, now: number): void {
   if (t.trend || t.done || !t.chief || t.goal || t.chiefOut || t.closing || t.qty < 2) return;
   t.trend = true;
-  note(t, now, "Trend günü: kâr koruma yok, son kontrat 15m yön dönene kadar taşınır");
+  note(t, now, "Trend günü: kâr koruma yok, son kontrat momentum bitene kadar taşınır");
   const make = (id: number, tp: Target, stop: number | null): Leg => ({ id, qty: 0, tp, stop, mkt: false, ord: null, fills: [], err: null, n: 0 });
   if (!t.buy.settled) { if (!t.rungs) t.legs = salePlan(t.qty, null, true).map((x) => ({ ...make(x.id, x.tp, null), qty: x.qty })); return; }
   const free = t.legs.filter((l) => !l.mkt && leftOf(l) > 0), held = free.reduce((a, l) => a + leftOf(l), 0);

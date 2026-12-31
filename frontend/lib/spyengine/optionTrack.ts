@@ -611,6 +611,8 @@ export function tpEstimates(p: {
 export const OPT_CHIEF_FROM = "2026-12-30";
 /** v4.10 KULLANICI KURALI (2026-12-30): bu günden sonra Şef'in almadığı işlem motorun opsiyon kaydında da alınmış görünmez; Şef karar verene kadar "bekliyor"dur */
 export const OPT_CHIEF_ONLY_FROM = "2026-12-31";
+/** Şef'in hiç görmediği tetik: canlıda yoktu, veri sonradan düzelince motor geriye dönük buldu. v4.11'den beri tabloda gösterilmez */
+export const CHIEF_NONE = "Şef bu tetikte işlem açmadı";
 /** Şef tetiği en geç bu kadar sn içinde görür (followStore LATE_SEC + okuma payı) */
 const CHIEF_SEE_SEC = 90;
 export interface ChiefFill { side: OptSide; trigAt: number; manual?: boolean; buy: { t: number; prem: number; under: number | null; n: number } | null; sells?: { t: number; prem: number; n: number; why: string }[]; out: { t: number; prem: number; pct: number; under: number | null; why: string } | null; pass?: { t: number; why: string } | null }
@@ -620,7 +622,7 @@ export function withChief(r: OptRec, items: readonly ChiefFill[] | null, now = M
   if (r.sym !== "SPY" || r.date < OPT_CHIEF_FROM) return r;
   const only = r.date >= OPT_CHIEF_ONLY_FROM, wait = (): OptRec => (only ? { ...r, wait: true } : r);
   const f = items?.find((x) => !x.manual && x.side === r.side && x.trigAt === t0);
-  if (!f) return !only || !items || now - t0 < CHIEF_SEE_SEC ? wait() : asSkip(r, { ...ev(t0, r.buy.prem, S0), why: "Şef bu tetikte işlem açmadı", by: "kapı" });
+  if (!f) return !only || !items || now - t0 < CHIEF_SEE_SEC ? wait() : asSkip(r, { ...ev(t0, r.buy.prem, S0), why: CHIEF_NONE, by: "kapı" });
   if (f.pass) return asSkip(r, { ...ev(f.pass.t, r.buy.prem, S0), why: f.pass.why, by: "kapı" });
   if (!f.buy) return wait();
   const b = f.buy, rp = (v: number) => Math.round(v * 1000) / 1000, re = <T extends OptEvent & { pct: number }>(e: T | null) => (e ? { ...e, pct: rp(e.prem / b.prem - 1) } : null);

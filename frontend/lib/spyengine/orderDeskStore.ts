@@ -239,7 +239,7 @@ function autoTrend(t0: number): Promise<void> {
     const ts = need();
     for (const t of ts) trendTicket(t, nowSec());
     if (!ts.some((t) => t.trend)) return;
-    autoNote(`${nyClock(t0)} ${ts[0].side} ${ts[0].strike}: trend günü, kâr koruma yok, son kontrat 15m yön dönene kadar taşınır`);
+    autoNote(`${nyClock(t0)} ${ts[0].side} ${ts[0].strike}: trend günü, kâr koruma yok, son kontrat momentum bitene kadar taşınır`);
     await save();
   });
 }
