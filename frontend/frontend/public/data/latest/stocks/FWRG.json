@@ -1,0 +1,89 @@
+{
+  "ticker": "FWRG",
+  "company": "First Watch Restaurant Group, Inc.",
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T17:40:47.453Z",
+  "sector": "Consumer Cyclical",
+  "industry": "Restaurants",
+  "price": {
+    "current": 13.489999771118164,
+    "open": 13.947999954223633,
+    "high": 14.079999923706055,
+    "low": 13.359999656677246,
+    "prev_close": 14.210000038146973,
+    "change_pct": -5.066856193497229,
+    "change_pct_1w": -2.387843205449883,
+    "change_pct_1m": -7.221459377507782,
+    "change_pct_1y": -10.54376764344925,
+    "volume": 450205,
+    "avg_volume_30d": 36113905
+  },
+  "scores": {
+    "master_score": 67,
+    "technical_score": 85,
+    "fundamental_score": 46.7,
+    "momentum_score": 50,
+    "sentiment_score": 70,
+    "signal_type": "BUY",
+    "score_type": "POSITIVE_BIAS",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 48.51126475020967,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 13.753478332302793,
+    "ema_50": 13.17083304513341,
+    "ema_200": 12.737900064477698,
+    "ema_stack_bullish": true,
+    "bb_upper": 14.164499759674072,
+    "bb_middle": 13.489999771118164,
+    "bb_lower": 12.815499782562256,
+    "bb_width": 10,
+    "atr": 0.62,
+    "atr_pct": 4.58,
+    "rvol": 0.6329980100462689,
+    "52w_high": 17.70400047302246,
+    "52w_low": 9.880000114440918
+  },
+  "fundamental": {
+    "pe_ratio": 43.51613,
+    "pb_ratio": 1.2932605,
+    "gross_margin": 0.20566,
+    "operating_margin": 0.02557,
+    "net_margin": 0.0145000005,
+    "market_cap": 832690880,
+    "revenue_growth_ttm": 0.107,
+    "fcf_yield": -0.04797068511186288,
+    "institutional_ownership_pct": 1.14646,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 13.12,
+    "entry_range_high": 13.55,
+    "target_range_low": 14,
+    "target_range_high": 15.34,
+    "target_1": 14,
+    "target_2": 14.67,
+    "target_3": 15.34,
+    "stop_loss": 12.69,
+    "risk_reward_ratio": 2.05,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $13.12 – $13.55 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $13.92 direnci veya $13.00 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $12.69 olarak belirlenmiştir. Fiyatın EMA200 ($12.74) veya günlük VWAP ($13.86) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat 50 günlük EMA'nın ($13.17) üzerinde seyrediyor, kısa vadeli yapı ise nötr/karışık bir görünümde.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($13.86) altında seyrediyor — gün içi satıcı baskısının öne çıktığı bir görünüme işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın altında (0.6x) — hacim teyidi zayıf kalabilir, pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 49 ile dengeli/nötr bir görünümde."
+  }
+}

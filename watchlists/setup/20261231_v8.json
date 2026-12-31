@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "FCX",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 56.38,
+        "entry_zone": "55.41 - 57.35",
+        "SL": 52.51,
+        "TP": 64.12
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "HBM",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 20.33,
+        "entry_zone": "19.96 - 20.71",
+        "SL": 18.83,
+        "TP": 23.34
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "AB",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 32.19,
+        "entry_zone": "31.72 - 32.66",
+        "SL": 30.3,
+        "TP": 35.97
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "AKAM",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 122.37,
+        "entry_zone": "119.99 - 124.75",
+        "SL": 112.84,
+        "TP": 141.42
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "EOG",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 149.03,
+        "entry_zone": "147.38 - 150.68",
+        "SL": 142.45,
+        "TP": 162.2
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "PLTR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 208.17,
+        "entry_zone": "204.69 - 211.65",
+        "SL": 194.24,
+        "TP": 236.04
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "MPC",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 379.29,
+        "entry_zone": "373.96 - 384.61",
+        "SL": 358.0,
+        "TP": 421.85
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "WPM",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 134.87,
+        "entry_zone": "133.01 - 136.73",
+        "SL": 127.41,
+        "TP": 149.78
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "TKO",
+        "sector": "Communication Services",
+        "action": "WATCH",
+        "price": 220.05,
+        "entry_zone": "217.22 - 222.88",
+        "SL": 208.74,
+        "TP": 237.02
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "VGNT",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 46.01,
+        "entry_zone": "45.20 - 46.82",
+        "SL": 42.76,
+        "TP": 50.89
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "PRIM",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 73.95,
+        "entry_zone": "72.50 - 75.39",
+        "SL": 68.17,
+        "TP": 85.51
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "SCCO",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 146.95,
+        "entry_zone": "144.66 - 149.24",
+        "SL": 137.78,
+        "TP": 165.28
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "MSTR",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 63.56,
+        "entry_zone": "61.49 - 65.63",
+        "SL": 55.3,
+        "TP": 80.09
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "ARW",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 171.71,
+        "entry_zone": "169.33 - 174.10",
+        "SL": 162.16,
+        "TP": 190.82
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "BHP",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 75.54,
+        "entry_zone": "74.69 - 76.39",
+        "SL": 72.15,
+        "TP": 82.32
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "DOLE",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 14.19,
+        "entry_zone": "14.05 - 14.33",
+        "SL": 13.63,
+        "TP": 15.32
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "IONQ",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 32.83,
+        "entry_zone": "31.45 - 34.20",
+        "SL": 27.32,
+        "TP": 43.83
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "RIO",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 77.69,
+        "entry_zone": "77.01 - 78.37",
+        "SL": 74.95,
+        "TP": 83.16
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "XEL",
+        "sector": "Utilities",
+        "action": "WATCH",
+        "price": 78.43,
+        "entry_zone": "77.85 - 79.02",
+        "SL": 76.1,
+        "TP": 83.1
+    },
+    {
+        "date": "2026-12-31 18:00",
+        "symbol": "AER",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 172.95,
+        "entry_zone": "171.29 - 174.60",
+        "SL": 166.31,
+        "TP": 186.22
+    }
+]
