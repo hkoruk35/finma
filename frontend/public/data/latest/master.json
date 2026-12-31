@@ -1,9 +1,9 @@
 {
   "date": "2026-12-31",
-  "generated_at": "2026-12-31T09:03:54.507340-05:00",
+  "generated_at": "2026-12-31T14:03:18.040527-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 27,
-  "market_regime": "BULLISH",
+  "active_scores_count": 29,
+  "market_regime": "HIGH_VOLATILITY",
   "menus": {
     "top_scores": {
       "count": 10,

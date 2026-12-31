@@ -297,6 +297,28 @@
       "change_pct": -0.66,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.0 | System: DEFAULT"
+    },
+    {
+      "ticker": "PANW",
+      "company": "PANW",
+      "sector": "Technology",
+      "master_score": 37.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 511.20001220703125,
+      "change_pct": -2.24,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 37.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "DAL",
+      "company": "DAL",
+      "sector": "Industrials",
+      "master_score": 35.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 81.2750015258789,
+      "change_pct": -3.78,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
     }
   ]
 }

@@ -1,11 +1,11 @@
-# BOGA AI Swing Watchlist - 2026-12-31 19:00
-FCX
+# BOGA AI Swing Watchlist - 2026-12-31 19:30
 HBM
 AB
 AKAM
 EOG
 PLTR
 MPC
+FCX
 WPM
 TKO
 VGNT
