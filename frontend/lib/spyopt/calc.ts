@@ -101,6 +101,16 @@ export function picksOf(items: readonly Follow[], warn?: { occ: string; side: Op
   const last = (p: Pick1) => p.trades.at(-1)?.trigAt ?? p.at;
   return [...m.values()].sort((a, b) => last(b) - last(a));
 }
+/** Önerilen kontratın 1 ve 2 strike uzağı (2026-12-31, kullanıcı talebi): yalnız takip ve arşiv, Engine ve Şef ATM ile çalışır */
+export const otmOf = (p: Pick<Pick1, "occ" | "side" | "strike">) => ([1, 2] as const).map((otm) => { const strike = strikeOf(p.side, p.strike, otm); return { otm, strike, occ: p.occ.slice(0, -8) + String(Math.round(strike * 1000)).padStart(8, "0") }; });
+/** önerilenlerin OTM1 / OTM2 kontratları; kendisi de önerilmiş olanlar ve tekrarlar çıkar */
+export const otmOccs = (picks: readonly Pick1[]): string[] => [...new Set(picks.flatMap(otmOf).map((x) => x.occ))].filter((o) => !picks.some((p) => p.occ === o));
+/** bir andaki prim: o dakikanın mumundan (ilk yarı açılış, ikinci yarı kapanış); işlem yoksa en çok 5 dk önceki kapanış */
+export function premAt(b: Bar[], t: number): number | null {
+  const m = Math.floor(t / 60) * 60;
+  for (let i = b.length - 1; i >= 0; i--) if (b[i].time <= m) return b[i].time === m && t - m < 30 ? b[i].open : m - b[i].time <= 300 ? b[i].close : null;
+  return null;
+}
 export interface FillRow { t: number; buy: boolean; n: number; px: number; /** satışta ortalama alışa göre kazanç */ pct: number | null; why: string }
 /** bir işlemin alış ve satışları, saat sırasıyla */
 export function fillsOf(f: Follow): FillRow[] {

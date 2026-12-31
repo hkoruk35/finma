@@ -9,7 +9,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTradingDay, nyDateTimeToEpoch, nyParts, rthCloseMinOf } from "../spyengine/core";
 import { occSymbol } from "../spyengine/tradier";
 import { followView } from "../spyengine/followStore";
-import { picksOf, type DayDoc, type DayLeg, type OptBar } from "./calc";
+import { otmOf, picksOf, type DayDoc, type DayLeg, type OptBar } from "./calc";
 import { engineDay } from "./engineDay";
 import { dayBars } from "./feed";
 
@@ -57,9 +57,9 @@ export async function collectDay(date: string, gap = 1700): Promise<DayDoc | nul
     }
     if (bars.length) legs.push({ occ, side, strike, bars });
   }
-  // önerilen ama aralık dışında kalan (ya da vadesi başka gün olan) kontratlar
+  // önerilen (ve OTM1 / OTM2'si) ama aralık dışında kalan ya da vadesi başka gün olan kontratlar
   const { items } = await followView(date);
-  for (const p of picksOf(items)) if (!legs.some((l) => l.occ === p.occ)) {
+  for (const p of picksOf(items).flatMap((x) => [x, ...otmOf(x).map((o) => ({ ...o, side: x.side }))])) if (!legs.some((l) => l.occ === p.occ)) {
     await wait(gap);
     const b = await dayBars(p.occ, date);
     if (!b) missing++; else if (b.length) legs.push({ occ: p.occ, side: p.side, strike: p.strike, bars: b });

@@ -4,12 +4,13 @@
  * SPY Opsiyon arşivi: kayıtlı bir seans, canlı sayfayla aynı düzende — BOGA Şef'in adımları, SPY 1m/5m (SPY Engine işaretleriyle), o gün önerilen kontratlar ve alış/satışları.
  * 30 Aralık 2026'dan önceki kayıtlarda Şef'in adımları kendi kaydından okunur; uyarı işaretleri yoktur.
  */
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import LiveCharts from "@/components/admin/spyengine/LiveCharts";
 import { engineMarks } from "@/lib/spyengine/engineMarks";
 import { bucketAggregate, nyClock, type Bar } from "@/lib/spyengine/core";
 import { picksOf, toBars, type DayDoc, type OptLeg } from "@/lib/spyopt/calc";
 import { createSync } from "./OptChart";
+import { OtmCards, OtmTable, otmViews } from "./OtmTrack";
 import { Cell, ChartLegend, chartMarks, DaySteps, PickCard, PickTable, PremNote, Relation, Shell, usd, useFollow, viewOf } from "./SpyOptPage";
 
 const ends = (b: Bar[]) => {
@@ -34,6 +35,7 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
     const bars = doc.legs.find((l) => l.occ === p.occ)?.bars ?? [], leg: OptLeg = { occ: p.occ, side: p.side, strike: p.strike, otm: 0, q: null, bars, delta: false };
     return viewOf(p, leg, bars, day.close, end, date);
   }) : []), [doc, day, follow, end, date]);
+  const otms = useMemo(() => views.map((v) => otmViews(v, (o) => doc?.legs.find((l) => l.occ === o)?.bars, () => null, day?.close ?? 0, end, date)), [views, doc, day, end, date]);
   const ch = day ? day.close - day.open : 0;
   return (
     <Shell pick={pick} right={<span className="rounded border border-sky-500/40 px-2 py-1 text-sky-300">Arşiv · {date.split("-").reverse().join(".")}</span>}>
@@ -50,7 +52,8 @@ export default function SpyOptArchive({ date, pick }: { date: string; pick: Reac
         <h2 className="mb-2 mt-3 text-[15px] font-semibold text-slate-100">SPY Engine&apos;in o gün önerdiği kontratlar</h2>
         {!views.length ? <p className="rounded-md border border-[#1c2635] py-8 text-center text-[13px] text-slate-400">Bu gün öneri yok.</p> : <>
           <PickTable views={views} closed />
-          <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">{views.map((v) => <PickCard key={v.p.occ} v={v} sync={sync} closed />)}</div>
+          <OtmTable views={views} otms={otms} closed />
+          <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">{views.map((v, i) => <Fragment key={v.p.occ}><PickCard v={v} sync={sync} closed /><OtmCards list={otms[i]} sync={sync} closed /></Fragment>)}</div>
           <div className="mt-2"><Relation views={views} m1={m1} now={end} /></div>
           <PremNote />
         </>}

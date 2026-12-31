@@ -2,12 +2,12 @@
 
 /**
  * SPY OPSİYON: elle takip sayfası. Tek ekranda: BOGA Şef'in sözü, SPY 1m/5m grafikleri (işaretler SPY Engine ile TEK kaynaktan: engineMarks.ts) ve
- * YALNIZ SPY Engine'in bugün önerdiği kontratlar (2026-12-30 kullanıcı kararı; önerilmeyen yön gösterilmez): alış/satış saati, adedi ve fiyatı, prim grafiği, limit alış.
+ * YALNIZ SPY Engine'in bugün önerdiği kontratlar (2026-12-30 kullanıcı kararı; önerilmeyen yön gösterilmez) ve 2026-12-31'den beri onların OTM1 / OTM2'si (OtmTrack.tsx): alış/satış saati, adedi ve fiyatı, prim grafiği, limit alış.
  * Kontrat, adet ve fiyatlar BOGA Şef'in kaydından gelir (FollowPanel ile aynı okuma). Günlük arşiv aynı düzeni açar (SpyOptArchive.tsx).
  * Yalnız takip: emir göndermez, otomasyonlara bağlı değildir; motorun ve Şef'in verisini okur, hiçbirini değiştirmez.
  */
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import FollowPanel from "@/components/admin/spyengine/FollowPanel";
 import LiveCharts, { type ChartMark } from "@/components/admin/spyengine/LiveCharts";
 import { PriceStrip } from "@/components/admin/spyengine/TrackerEnginePage";
@@ -19,15 +19,16 @@ import { liveTurnWarns, type TurnWarn } from "@/lib/spyengine/turnWarn";
 import { isRthBar, nyClock, nyParts, rthCloseMinOf, type Bar } from "@/lib/spyengine/core";
 import { fmtPct, gainOf, heldOf, openOn, type Follow } from "@/lib/spyengine/follow";
 import type { OptSide } from "@/lib/spyengine/optionPick";
-import { closeBefore, fillsOf, mergeLeg, peakBar, picksOf, readLeg, SPANS, toBars, type EngineDay, type LegRead, type OptBar, type OptBoard, type OptLeg, type Pick1 } from "@/lib/spyopt/calc";
+import { closeBefore, fillsOf, mergeLeg, otmOccs, peakBar, picksOf, readLeg, SPANS, toBars, type EngineDay, type LegRead, type OptBar, type OptBoard, type OptLeg, type Pick1 } from "@/lib/spyopt/calc";
 import { readLimit, readPull, type LimitRead } from "@/lib/spyopt/limit";
 import OptChart, { createSync, type OptMark, type Sync } from "./OptChart";
+import { OtmCards, OtmTable, otmViews } from "./OtmTrack";
 import SpyOptArchive from "./SpyOptArchive";
 import { useSpyLive } from "./useSpyLive";
 
 export const usd = (v: number | null | undefined) => (v == null ? "—" : v.toFixed(2));
-const pct = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}%${Math.abs(Math.round(v * 100))}`);
-const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-slate-300" : v > 0 ? "text-[#4ade80]" : "text-[#f87171]");
+export const pct = (v: number | null | undefined) => (v == null ? "—" : `${v > 0 ? "+" : v < 0 ? "−" : ""}%${Math.abs(Math.round(v * 100))}`);
+export const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-slate-300" : v > 0 ? "text-[#4ade80]" : "text-[#f87171]");
 export const COL: Record<OptSide, { head: string; border: string }> = { CALL: { head: "text-emerald-300", border: "border-emerald-500/40" }, PUT: { head: "text-rose-300", border: "border-rose-500/40" } };
 export const nameOf = (p: { strike: number; side: OptSide }) => `${p.strike}${p.side === "CALL" ? "C" : "P"}`;
 export interface View { p: Pick1; leg: OptLeg; bars: Bar[]; r: LegRead }
@@ -37,21 +38,21 @@ export function viewOf(p: Pick1, leg: OptLeg, all: OptBar[], spot: number, now: 
   return { p, leg, bars, r: readLeg(leg, bars, spot, p.expiry, now) };
 }
 
-function useBoard(occs: string) {
+function useBoard(occs: string, otm: string) {
   const [b, setB] = useState<OptBoard | null>(null), [bars, setBars] = useState<Record<string, OptBar[]>>({}), [err, setErr] = useState<string | null>(null);
   const keep = useRef<Record<string, OptBar[]>>({}), busy = useRef(false);
   const load = useCallback(async () => {
     if (!occs || busy.current || document.visibilityState !== "visible") return;
     busy.current = true;
     try {
-      const have = Object.keys(keep.current).filter((k) => keep.current[k].length), last = Math.min(...have.map((k) => keep.current[k].at(-1)?.[0] ?? 0)), q = new URLSearchParams({ occs });
+      const have = Object.keys(keep.current).filter((k) => keep.current[k].length), last = Math.min(...have.map((k) => keep.current[k].at(-1)?.[0] ?? 0)), q = new URLSearchParams({ occs, otm });
       if (have.length && last > 0) { q.set("have", have.join(",")); q.set("since", String(last - 240)); }
       const j = (await (await fetch(`/api/admin/spyopsiyon?${q}`, { credentials: "include", cache: "no-store" })).json()) as OptBoard & { ok: boolean; error?: string };
       if (!j.ok) { setErr(j.error ?? "Primler okunamadı"); return; }
       keep.current = Object.fromEntries(j.legs.map((l) => [l.occ, mergeLeg(keep.current[l.occ], l)]));
       setBars(keep.current); setB(j); setErr(null);
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } finally { busy.current = false; }
-  }, [occs]);
+  }, [occs, otm]);
   useEffect(() => { const first = setTimeout(() => void load(), 0), id = setInterval(() => void load(), 3000); return () => { clearTimeout(first); clearInterval(id); }; }, [load]);
   return { b, bars, err };
 }
@@ -287,7 +288,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
   const s = useSpyLive();
   const [chef, setChef] = useState<FollowView | null>(null), follow = useMemo(() => chef?.items ?? [], [chef]), eng = useEngineDay(), chefDay = chef?.date ?? "";
   const w = chef?.live ? chef.warn : null, picks = useMemo(() => picksOf(follow, w), [follow, w]);
-  const { b, bars, err } = useBoard(picks.map((p) => p.occ).join(","));
+  const { b, bars, err } = useBoard(picks.map((p) => p.occ).join(","), otmOccs(picks).join(","));
   const [sync] = useState(createSync);
   const lastT = s.m1.at(-1)?.time ?? 0, live = !!s.data?.session.isLive && s.data.session.phase === "RTH";
 
@@ -296,6 +297,7 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
     const t = Math.max(0, ...Object.values(bars).map((x) => x.at(-1)?.[0] ?? 0)), at = live ? b.now : t;
     return picks.flatMap((p) => { const leg = b.legs.find((l) => l.occ === p.occ); return leg ? [viewOf(p, leg, bars[p.occ] ?? [], b.spot, at, chefDay)] : []; });
   }, [b, bars, live, picks, chefDay]);
+  const otms = useMemo(() => views.map((v) => otmViews(v, (o) => bars[o], (o) => b?.legs.find((l) => l.occ === o)?.q ?? null, b?.spot ?? 0, live && b ? b.now : lastT, chefDay)), [views, bars, b, live, lastT, chefDay]);
   // SPY Engine ile aynı işaretler: erken uyarı, giriş, çıkış, +%20, dönüş uyarısı
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const turns = useMemo<TurnWarn[]>(() => liveTurnWarns(s.m1, s.date), [lastT, s.date, s.m1.length]);
@@ -343,8 +345,9 @@ function SpyOptLive({ pick }: { pick: ReactNode }) {
       <h2 className="mb-2 mt-3 text-[15px] font-semibold text-slate-100">SPY Engine&apos;in bugün önerdiği kontratlar</h2>
       {!picks.length ? <p className="rounded-md border border-[#1c2635] py-8 text-center text-[13px] text-slate-400">{chef ? "Bugün henüz öneri yok. SPY Engine kontrat önerince burada görünür." : "Yükleniyor…"}</p> : !b ? <p className="py-10 text-center text-[13px] text-slate-500">Primler yükleniyor…</p> : <>
         <PickTable views={views} />
+        <OtmTable views={views} otms={otms} />
         <div className="mt-2 grid grid-cols-1 gap-2 lg:grid-cols-2">
-          {cards.map((x) => <PickCard key={x.v.p.occ} v={x.v} sync={sync} alarm={x.alarm} held={held[x.key] ?? null} limit={x.limit} />)}
+          {cards.map((x, i) => <Fragment key={x.v.p.occ}><PickCard v={x.v} sync={sync} alarm={x.alarm} held={held[x.key] ?? null} limit={x.limit} /><OtmCards list={otms[i] ?? []} sync={sync} /></Fragment>)}
         </div>
         <div className="mt-2"><Relation views={views} m1={s.m1} now={live ? b.now : lastT} /></div>
         <PremNote />

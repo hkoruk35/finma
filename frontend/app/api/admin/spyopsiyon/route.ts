@@ -1,4 +1,4 @@
-/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?occs=<SPY Engine'in önerdiği kontratlar>&since=<sn>&have=<occ,occ> · ?atm=737 (OTM2 çifti) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
+/** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?occs=<SPY Engine'in önerdiği kontratlar>&otm=<onların OTM1 / OTM2'leri>&since=<sn>&have=<occ,occ> · ?atm=737 (OTM2 çifti) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
 import { listDays, readDay } from "@/lib/spyopt/archive";
@@ -21,10 +21,10 @@ export async function GET(req: NextRequest) {
       const doc = /^\d{4}-\d{2}-\d{2}$/.test(date) ? await readDay(date) : null;
       return doc ? NextResponse.json({ ok: true, doc }, H) : NextResponse.json({ ok: false, error: "Bu günün kaydı yok" }, { status: 404 });
     }
-    const occs = p.get("occs")?.split(",").slice(0, 12), have = new Set((p.get("have") ?? "").split(",").slice(0, 12));
+    const occs = p.get("occs")?.split(",").slice(0, 12), otm = (p.get("otm") ?? "").split(",").filter(Boolean).slice(0, 24), have = new Set((p.get("have") ?? "").split(",").slice(0, 36));
     if (occs) {
-      if (!occs.every((o) => OCC.test(o))) return NextResponse.json({ ok: false, error: "Geçersiz istek" }, { status: 400 });
-      return NextResponse.json({ ok: true, ...(await picksBoard(occs, have, since)) }, H);
+      if (![...occs, ...otm].every((o) => OCC.test(o))) return NextResponse.json({ ok: false, error: "Geçersiz istek" }, { status: 400 });
+      return NextResponse.json({ ok: true, ...(await picksBoard(occs, otm, have, since)) }, H);
     }
     return NextResponse.json({ ok: true, ...(await board(atm ? Number(atm) : null, have, since)) }, H);
   } catch (e) { return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : String(e) }, { status: 502 }); }

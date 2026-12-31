@@ -111,10 +111,10 @@ export async function board(want: number | null, have: Set<string>, since: numbe
 }
 
 export const OCC = /^SPY(\d{6})([CP])(\d{8})$/;
-/** SPY Opsiyon sayfası: yalnız SPY Engine'in bugün önerdiği kontratlar. have / since: board ile aynı */
-export async function picksBoard(occs: string[], have: Set<string>, since: number): Promise<OptBoard> {
-  const now = sec(), open = isOpen(now), calm = occs.length > 4;
-  const [q, all] = await Promise.all([quotes(["SPY", ...occs], open), Promise.all(occs.map((o) => bars(o, now, open, calm)))]);
+/** SPY Opsiyon sayfası: SPY Engine'in bugün önerdiği kontratlar (picks) ve onların OTM1 / OTM2'leri (otm; mumları daha seyrek okunur, anlık fiyatı aynı istekte gelir). have / since: board ile aynı */
+export async function picksBoard(picks: string[], otm: string[], have: Set<string>, since: number): Promise<OptBoard> {
+  const now = sec(), open = isOpen(now), calm = picks.length > 4, occs = [...picks, ...otm];
+  const [q, all] = await Promise.all([quotes(["SPY", ...occs], open), Promise.all(occs.map((o, i) => bars(o, now, open, calm || i >= picks.length)))]);
   M.spot = q?.v.SPY?.last ?? M.spot;
   if (M.spot == null) throw new Error(M.err ?? "SPY fiyatı okunamadı");
   const legs: OptLeg[] = occs.map((occ, i) => {
