@@ -56,8 +56,8 @@ async function engineTrades(sym: OnSym, now: number): Promise<TrackTrade[]> {
   const refSym = refSymbolOf(sym);
   const refSide15 = refSym ? refSide15Of(await m5Of(refSym, "1mo"), D, now) : null;
   const base = ENGINES[sym].cfg;
-  // 3DTE kaydı 0DTE'nin 12:00 ve 11:30 kurallarına (noonStopFrom, lastNew) bağlı değildir
-  const cfg = { ...base, noonStopFrom: "", lastNew: 0, lastEntry: Math.max(base.lastEntry, ON_TO), trackEnd: Math.max(base.trackEnd, ON_TO) };
+  // 3DTE kaydı 0DTE'nin 12:00 kuralına (noonStopFrom, pmStrongRvol) bağlı değildir
+  const cfg = { ...base, noonStopFrom: "", pmStrongRvol: 0, lastEntry: Math.max(base.lastEntry, ON_TO), trackEnd: Math.max(base.trackEnd, ON_TO) };
   if (sym === "SPY") await (await import("./dayStyleStore")).loadDayCtx(now);
   const r = trackerRead({ date: D, m5, nowSec: now, rvol: rvolBaseline(m5, D), cfg, refSide15 });
   return r?.trades ?? [];

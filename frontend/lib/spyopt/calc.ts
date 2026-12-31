@@ -1,7 +1,7 @@
 /** SPY OPSİYON sayfası: OTM2 CALL ve PUT primlerinin hesapları (saf; istemci + sunucu). Karar üretmez, emir vermez. */
 import { ema, isRthBar, nextTradingDay, nyDateTimeToEpoch, nyParts, isTradingDay, rthCloseMinOf, sessionVwap, type Bar } from "../spyengine/core";
 import type { EngineMarkInput } from "../spyengine/engineMarks";
-import { LATE_STOP, NOON_STOP, type Follow } from "../spyengine/follow";
+import { NOON_STOP, type Follow } from "../spyengine/follow";
 import { bs, impliedVol, yearsToExpiry, type OptSide } from "../spyengine/optionPick";
 
 /** [zaman, açılış, tepe, dip, kapanış, hacim] */
@@ -93,7 +93,7 @@ export interface Pick1 { occ: string; side: OptSide; strike: number; expiry: str
 export function picksOf(items: readonly Follow[], warn?: { occ: string; side: OptSide; strike: number; expiry: string; bar: number; qty: number } | null): Pick1[] {
   const m = new Map<string, Pick1>();
   for (const f of items) {
-    if (f.pass?.open || f.pass?.why === NOON_STOP.why || f.pass?.why === LATE_STOP.why) continue;
+    if (f.pass?.open || f.pass?.why === NOON_STOP.why) continue;
     const p = m.get(f.occ);
     if (p) { p.trades.push(f); p.qty = f.qty; } else m.set(f.occ, { occ: f.occ, side: f.side, strike: f.strike, expiry: f.expiry, at: f.trigAt, qty: f.qty, trades: [f] });
   }

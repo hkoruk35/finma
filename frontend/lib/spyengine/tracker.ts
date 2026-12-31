@@ -240,7 +240,7 @@ import { pivotFrames, pivotLevelsAt, type PivotFrames } from "./mtfPivots";
 import { detectCandlePatterns } from "./candlePatterns";
 
 /** Motor sürümü — değişince sunucu günlüğündeki geriye dönük kayıtlar yeniden üretilir */
-export const TRACK_VERSION = "4.11";
+export const TRACK_VERSION = "4.12";
 /** Geçmiş günleri yeniden üretme sürümü (sunucu Takip günlüğü + ders deposu bunu karşılaştırır) — YALNIZ geçmiş günlerin sonucunu
  *  değiştiren kural değişikliğinde artırılır. v3.31 kontrat kuralı 2026-12-10'dan itibaren geçerli, geçmiş günleri değiştirmez
  *  (kullanıcı: "arşivi oluşanları değiştirme") → 3.30'da kalır; aksi halde 7–14 Eki yeniden oynatma günleri veri kaymasıyla değişirdi. */
@@ -576,10 +576,13 @@ export const TRACK_CFG = {
   /** v3.95 (2026-12-29, KULLANICI KURALI: "12'ye kadar işlem açmadıysa ne şef açsın ne engine önersin; 0DTE için geçerli"): bu tarihten (dahil) itibaren
    *  kesime kadar 0DTE işlemi yoksa o gün HİÇ yeni giriş yok (dteAfterCutoff vadesiyle de önerilmez) · "" = kapalı. 3DTE Adayları kaydı ayrıdır (overnightStore) */
   noonStopFrom: "2026-12-29",
-  /** v4.11 (KULLANICI KURALI 2026-12-31: "11:30'dan sonra engine yeni işlem önermemeli, Şef de almamalı"): 0DTE'de günün son tetiği bu dakikanın (ET)
-   *  5m kapanışıdır; önce işlem açılmış olsa da · 0 = kapalı (yalnız SPY açık, engines.ts). 3DTE Adayları kaydı ayrıdır */
-  lastNew: 0,
-  lastNewFrom: "",
+  /** v4.12 TEK 12:00 KURALI (KULLANICI KURALI 2026-12-31: "12'den sonra çok yüksek momentum, geri dönen trend hareketi gibi yüksek hacimli işlemler olmadıkça
+   *  engine yeni işlem önermez, Şef de almaz"): 0DTE'de 12:00 sonrası tetik ancak RVOL ≥ pmStrongRvol VE (30 dk itki yönde ≥ pmStrongImpulse ATR5 ya da sert
+   *  kırılım/dönüş mumu) ise alınır; o zaman sabah işlem açılmamış olması, 30m/1s yönü ve "zayıf giriş" süzgeci engellemez (dönüşte bunlar henüz ters olur).
+   *  noonStopFrom'un yerine geçer · 0 = kapalı (yalnız SPY açık, engines.ts) · 3DTE Adayları kaydı ayrıdır */
+  pmStrongRvol: 0,
+  pmStrongImpulse: 2,
+  pmStrongFrom: "",
   /** v3.98 (KULLANICI KURALI 2026-12-29): 12:00 kuralında motorun kendi işlemine değil BOGA Şef'in alışına bakılır (chiefNoon.ts; yalnız SPY) */
   noonByChief: false,
   /** sayfadaki kontrat tablosunun vade merdiveni (takvim günü) */
@@ -1322,16 +1325,16 @@ export function trackerRead(inp: TrackInput): TrackRead {
     // ── v3.17 VADE: 12:00'ye kadar 0DTE işlemi açılmadıysa yeni 0DTE girişi yok; tetikler dteAfterCutoff vadesiyle sürer ──
     const daily0 = C.optLabel === "0DTE" && C.zeroDteCutoff > 0;
     const had0 = chiefBuy ?? trades.some((t) => t.dte === 0);
-    const zeroOpen = !daily0 || m <= C.zeroDteCutoff || had0;
+    // v4.12: 12:00 sonrası yalnız çok güçlü tetik (noonStop yerine geçer)
+    const pmStrong = daily0 && C.pmStrongRvol > 0 && date >= C.pmStrongFrom, pmMin = pmStrong ? C.pmStrongRvol : C.pmRvolMin;
+    const zeroOpen = !daily0 || pmStrong || m <= C.zeroDteCutoff || had0;
     const dteNow: number | null = C.optLabel === "0DTE" ? (zeroOpen ? 0 : C.dteAfterCutoff) : null;
     zeroOpenLast = zeroOpen;
     // v3.95: kesime kadar işlem yoksa günün son girişi 12:00 kapanışıdır; işlem açıldıysa son giriş saati değişmez
-    // v4.11: lastNew açıksa işlem açılmış olsa da son giriş odur
-    const lateRule = daily0 && C.lastNew > 0 && date >= C.lastNewFrom;
-    const noonRule = lateRule || (daily0 && !!C.noonStopFrom && date >= C.noonStopFrom && !had0);
-    const lastEntry = noonRule ? Math.min(C.lastEntry, lateRule ? C.lastNew : C.zeroDteCutoff) : C.lastEntry;
-    const noonStop = lateRule ? m > C.lastNew : noonRule && !zeroOpen;
-    const noonWhy = lateRule ? `${hm(C.lastNew)}'dan sonra yeni işlem yok` : `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;
+    const noonRule = daily0 && !pmStrong && !!C.noonStopFrom && date >= C.noonStopFrom && !had0;
+    const lastEntry = noonRule ? Math.min(C.lastEntry, C.zeroDteCutoff) : C.lastEntry;
+    const noonStop = noonRule && !zeroOpen;
+    const noonWhy = `${hm(C.zeroDteCutoff)}'ye kadar işlem açılmadı, bugün yeni işlem yok`;
     noonStopLast = noonStop;
     if (noonStop && !zeroCutNoted) {
       zeroCutNoted = true;
@@ -1675,6 +1678,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
       if ((C.reentry15 === "impulse" || C.reentry15 === "all") && dd * impulse < C.reentryImpulse) miss.push(`30 dk itki zayıf (${(dd * impulse).toFixed(1).replace(".", ",")} < ${String(C.reentryImpulse).replace(".", ",")} ATR5)`);
       return miss.length ? `yeni işlem için momentum yok: ${miss.join(", ")}` : "";
     };
+    /** v4.12: 12:00 sonrası izin verilen çok güçlü hareket */
+    const pmBig = (dd: D): boolean => pmStrong && m > C.zeroDteCutoff && (rvol5 ?? 0) >= C.pmStrongRvol && (dd * impulse >= C.pmStrongImpulse || brkActive(dd) === dd);
     // ── sıçrama kırılımı (T5_BRK): 15m teyidi beklenmez ──
     if (C.brkSpike) {
       const eX = emaExtMap.get(b.time) ?? null;
@@ -1758,7 +1763,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
           || (!!prev && prevVw != null && prevE != null && (dS * (prev.close - prevVw) <= 0 || dS * (prev.close - prevE) <= 0));
         const strong = (Math.abs(c - b.open) / rngS) * 100 >= C.brkBodyPct && rngS >= C.brkRangeAtr5 * atr5;
         const heavy = (rvol5 ?? 0) >= C.brkRvolMin;
-        const spikeBlock = beyondNow && wasNot && strong && heavy ? (gapGateWhy(dS) || reWait(dS, T + 300) || (C.brkBiasAlign && k0.bias !== "NÖTR" && k0.bias !== (dS > 0 ? "CALL" : "PUT") && `seans öncesi eğilim ${k0.bias}`)) : false;
+        const spikeBlock = beyondNow && wasNot && strong && heavy ? (gapGateWhy(dS) || (pmStrong && m + 5 > C.zeroDteCutoff && (rvol5 ?? 0) < C.pmStrongRvol && `12:00 sonrası RVOL ${(rvol5 ?? 0).toFixed(2)} < ${C.pmStrongRvol}`) || reWait(dS, T + 300) || (C.brkBiasAlign && k0.bias !== "NÖTR" && k0.bias !== (dS > 0 ? "CALL" : "PUT") && `seans öncesi eğilim ${k0.bias}`)) : false;
         if (spikeBlock) {
           const sk: Side = dS > 0 ? "CALL" : "PUT";
           ev.push(`${sk} sıçrama kırılımı görüldü ama alınmadı — ${spikeBlock}`);
@@ -2002,9 +2007,9 @@ export function trackerRead(inp: TrackInput): TrackRead {
       // v3.35 12:00 SONRASI HACİM TEYİDİ: net trend günü istisnası yok (trend günü değilse eski kapı aşağıda aynen çalışır). fakeWhy'a yazılır,
       // "giriş kapalı" sayılmaz: hacim mumdan muma değişir, trend gününde HAZIR / ön uyarı sürer; giriş yalnız hacimli kapanışta açılır.
       const pmVolNeed = C.pmRvolStrict && C.pmRvolMin > 0 && m > 12 * 60 && (!C.pmRvolStrictFrom || date >= C.pmRvolStrictFrom);
-      const pmVolWhy = pmVolNeed && (rvol5 ?? 0) < C.pmRvolMin
-        ? `12:00 sonrası hacim teyidi yok (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.pmRvolMin})` : "";
-      if (pmVolNeed) checklist.push({ key: "pmvol", ok: !pmVolWhy, text: `12:00 sonrası hacim teyidi: 5m RVOL ≥ ${C.pmRvolMin} (şu an ${rvol5 != null ? rvol5.toFixed(2) : "—"})` });
+      const pmVolWhy = pmVolNeed && (rvol5 ?? 0) < pmMin
+        ? `12:00 sonrası hacim teyidi yok (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${pmMin})` : "";
+      if (pmVolNeed) checklist.push({ key: "pmvol", ok: !pmVolWhy, text: `12:00 sonrası hacim teyidi: 5m RVOL ≥ ${pmMin} (şu an ${rvol5 != null ? rvol5.toFixed(2) : "—"})` });
       // stop
       const two = today.slice(Math.max(0, i - C.stopBars + 1), i + 1);
       let stop = C.stopMode === "bar"
@@ -2050,7 +2055,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       const lessonNow = learnBlock ? lessonHitNow : null;
       // v3.32: 12:00 sonrası zayıf giriş (1s trend yönünde değil / açılıştan yönde az ilerleme)
       const pmOpenMove = atr5 && today.length ? d * (c - today[0].open) / atr5 : null;
-      const pmWeakWhy = C.pmWeakMode !== "off" && m > 12 * 60 && (!C.pmWeakFrom || date >= C.pmWeakFrom) && !(C.pmWeakTrendExempt && trendDay(d))
+      const pmWeakWhy = !pmBig(d) && C.pmWeakMode !== "off" && m > 12 * 60 && (!C.pmWeakFrom || date >= C.pmWeakFrom) && !(C.pmWeakTrendExempt && trendDay(d))
         ? [h1.d !== d && `1s trend ${h1.d ? "ters" : "yatay"}`, pmOpenMove != null && pmOpenMove < C.pmWeakOpenAtr5 && `açılıştan yönde ${pmOpenMove.toFixed(1).replace(".", ",")} ATR5 (< ${C.pmWeakOpenAtr5})`].filter(Boolean).join(" · ")
         : "";
       // v3.33: 30m ters yön süzgeci — ters yöndeki son işlem stop olduysa ya da bu yönde trend günü varsa kalkar (m30Release)
@@ -2063,6 +2068,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
       // sembol başına ek giriş süzgeçleri — engellenen tetik olay olarak yazılır
       const blockWhy = [
         noonStop && noonWhy,
+        pmStrong && m > C.zeroDteCutoff && !pmBig(d) && `12:00 sonrası yalnız çok güçlü hareket alınır (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"}, gereken ${C.pmStrongRvol} · 30 dk itki ${(d * impulse).toFixed(1)}, gereken ${C.pmStrongImpulse} ATR5 ya da sert kırılım)`,
         gapWhy,
         reWhy(d),
         roomWhy(d, Math.abs(c - stop)),
@@ -2072,8 +2078,8 @@ export function trackerRead(inp: TrackInput): TrackRead {
         C.maxStopAtr5 > 0 && atr5 && Math.abs(c - stop) > C.maxStopAtr5 * atr5 && `stop ${f2(Math.abs(c - stop))} > ${C.maxStopAtr5} ATR5`,
         C.maxEntryDevAtr5 > 0 && vwap != null && atr5 && d * (c - vwap) > C.maxEntryDevAtr5 * atr5 && `kovalama: kapanış VWAP'tan ${(d * (c - vwap) / atr5).toFixed(2)} ATR5 uzakta (> ${C.maxEntryDevAtr5})`,
         C.freshFlipRvolMin > 0 && side15Since === i && (rvol5 ?? 0) < C.freshFlipRvolMin && `taze 15m dönüşü hacimsiz (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.freshFlipRvolMin})`,
-        C.block30Against && m30.d === -d && !m30Released(d) && `30m yönü ters (${arrow(-d as D)})`,
-        C.pmAlign && m > 12 * 60 && (!C.v333From || date >= C.v333From) && (m30.d !== d || h1.d !== d)
+        C.block30Against && !pmBig(d) && m30.d === -d && !m30Released(d) && `30m yönü ters (${arrow(-d as D)})`,
+        C.pmAlign && !pmBig(d) && m > 12 * 60 && (!C.v333From || date >= C.v333From) && (m30.d !== d || h1.d !== d)
           && `12:00 sonrası 30m/1s yönü ${d > 0 ? "yukarı" : "aşağı"} değil (30m ${arrow(m30.d)} · 1s ${arrow(h1.d)})`,
         C.flipHoldBars > 0 && i - side15Since < C.flipHoldBars && `15m dönüşü yeni (${i - side15Since + 1}. mum) — tutması bekleniyor`,
         C.minEntryRvol > 0 && (rvol5 ?? 0) < C.minEntryRvol && `hacim zayıf (RVOL ${rvol5 != null ? rvol5.toFixed(2) : "—"} < ${C.minEntryRvol})`,
@@ -2192,7 +2198,7 @@ export function trackerRead(inp: TrackInput): TrackRead {
         const armed = !gapWhy && !blockNote && m + 5 <= lastEntry && missing.length >= 1 && missing.every((x) => x.price) && Number.isFinite(line);
         setup = {
           tag: "T5_TREND", side: s, status: armed ? "ARMED" : "WATCH", trigger: Number.isFinite(line) ? r2(line) : null,
-          triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + ${pmVolNeed ? `hacim (12:00 sonrası RVOL ≥ ${C.pmRvolMin})` : "hacim çubuğu ya da formasyon"}`,
+          triggerText: `5m kapanış ${Number.isFinite(line) ? f2(line) : "—"} (VWAP+EMA20) ${d > 0 ? "üstünde" : "altında"} + ${pmVolNeed ? `hacim (12:00 sonrası RVOL ≥ ${pmMin})` : "hacim çubuğu ya da formasyon"}`,
           stop, missing: missingText,
         };
         if (armed) armedNext = { tag: "T5_TREND", side: s, trigger: r2(line), stop };

@@ -14,7 +14,7 @@ import { putChiefNoon } from "./chiefNoon";
 import { ENGINES } from "./engines";
 import { expAt } from "./experienceStore";
 import { pulseNow } from "./pulseStore";
-import { addFollow, closeFollow, deskOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, lateShut, LATE_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, trendOn, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
+import { addFollow, closeFollow, deskOf, halfFollow, heldOf, manualFollow, newFollow, noonShut, NOON_STOP, boughtByNoon, openOn, passNoon, passOpen, readEntry, readFollow, stepFollow, strongZone, trendOn, type EntryRead, type Follow, type FollowRead, type StrongZone } from "./follow";
 import { livePrewarnSpy, liveTrackSpy } from "./liveTrack";
 import { dayLevels, levelsNow, type Level } from "./zones";
 import { dayIv } from "./optArchiveStore";
@@ -61,8 +61,8 @@ const pickOf = async (t: TrackTrade, date: string) => {
   return { p, side: t.side as OptSide, strike: p.strike, expiry: p.expiry, occ: occSymbol("SPY", p.expiry, t.side as OptSide, p.strike) };
 };
 
-/** 11:30 kuralı ve 12:00 kuralı; 12:00 kuralı Şef'in kendi alışlarına bakar; simülasyon da aynı karara uyar */
-const noonNow = (t: number): string | null => (lateShut(M.date, t) ? LATE_STOP.why : noonShut(M.date, M.items.flatMap((f) => (f.buy ? [f.trigAt] : [])), t) ? NOON_STOP.why : null);
+/** 12:00 kuralı Şef'in kendi alışlarına bakar; simülasyon da aynı karara uyar */
+const noonNow = (t: number) => noonShut(M.date, M.items.flatMap((f) => (f.buy ? [f.trigAt] : [])), t);
 const px = () => M.q.SPY?.last ?? barsOf("SPY").at(-1)?.close ?? null;
 /** şu an yönün önündeki güçlü bölge */
 function ahead(side: OptSide, t: number): StrongZone | null {
@@ -148,8 +148,7 @@ async function tick(): Promise<void> {
       if (M.tday === (f.side === "CALL" ? 1 : -1) && !M.items.some((x) => x.desk === f)) trendOn(f);
       const by = f.buy ? undefined : openOn(own, f.side, f);
       if (by) { passOpen(f, by, t); M.dirty = true; continue; }
-      const shut = !f.buy && f.expiry === f.date ? noonNow(f.trigAt) : null;
-      if (shut) { passNoon(f, t, shut); M.dirty = true; continue; }
+      if (!f.buy && f.expiry === f.date && noonNow(f.trigAt)) { passNoon(f, t); M.dirty = true; continue; }
       const x = ok(f.occ);
       if (!x) { bad ??= `${f.strike} ${f.side} canlı fiyatı gelmiyor, karar verilmiyor`; continue; }
       const e = stepFollow(f, { t, ...x, under: px(), c1: lastClose(t), ahead: ahead(f.side, t), read: M.read[f.side] ?? null, entry: M.entry[f.side] ?? null, endAt: ends.get(f.trend ? `trend|${f.id}` : f.id) ?? nyDateTimeToEpoch(f.date, close - 10) });
@@ -248,6 +247,6 @@ export async function followView(date?: string) {
     return { now, date: day, items: (data?.value as { items?: Follow[] } | undefined)?.items ?? [], warn: null, prem: {}, read: {}, vix: null, error: null, live: false, noon: null };
   }
   const prem = Object.fromEntries(Object.entries(M.q).filter(([k]) => k !== "SPY" && k !== "VIX").map(([k, q]) => [k, { bid: q.bid, ask: q.ask }]));
-  return { now, date: day, items: M.items, warn: M.warn, prem, read: M.read, vix: M.q.VIX?.last ?? null, error: M.err, live: now - M.qAt < 60, noon: noonNow(now) };
+  return { now, date: day, items: M.items, warn: M.warn, prem, read: M.read, vix: M.q.VIX?.last ?? null, error: M.err, live: now - M.qAt < 60, noon: noonNow(now) ? NOON_STOP.why : null };
 }
 export type FollowView = Awaited<ReturnType<typeof followView>>;

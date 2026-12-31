@@ -196,20 +196,18 @@ export function passOpen(f: Follow, by: Follow, t: number): Follow {
   f.events.push({ t, step: "PAS", prem: null, under: null, text: why });
   return f;
 }
-/** v3.95 KULLANICI KURALI (2026-12-29'dan, 0DTE): 12:00'ye kadar (12:00 dakikası dahil) alış yapmadıysa o gün yeni alış yok */
-export const NOON_STOP = { from: "2026-12-29", min: 720, why: "12:00'ye kadar işlem açılmadı, bugün yeni işlem yok" } as const;
+/** v3.95 KULLANICI KURALI (2026-12-29'dan, 0DTE): 12:00'ye kadar (12:00 dakikası dahil) alış yapmadıysa o gün yeni alış yok.
+ *  v4.12: 31 Ara 2026'dan itibaren yerini motorun tek 12:00 kuralı aldı (tracker.ts pmStrongRvol); Şef yalnız motorun tetiğini alır */
+export const NOON_STOP = { from: "2026-12-29", to: "2026-12-31", min: 720, why: "12:00'ye kadar işlem açılmadı, bugün yeni işlem yok" } as const;
 export const noonShut = (date: string, boughtAt: readonly number[], now: number): boolean => {
   const end = nyDateTimeToEpoch(date, NOON_STOP.min + 1);
-  return date >= NOON_STOP.from && now >= end && !boughtAt.some((t) => t < end);
+  return date >= NOON_STOP.from && date < NOON_STOP.to && now >= end && !boughtAt.some((t) => t < end);
 };
-/** v4.11 KULLANICI KURALI (2026-12-31'den, 0DTE): 11:30 tetiğinden sonra yeni alış yok, önce alış yapılmış olsa da (motordaki karşılığı: lastNew) */
-export const LATE_STOP = { from: "2026-12-31", min: 690, why: "11:30'dan sonra yeni işlem yok" } as const;
-export const lateShut = (date: string, now: number): boolean => date >= LATE_STOP.from && now >= nyDateTimeToEpoch(date, LATE_STOP.min + 1);
 /** Şef bu gün 12:00'ye kadar alış yaptı mı (motorun 12:00 kuralı da buna bakar, chiefNoon.ts) */
 export const boughtByNoon = (date: string, items: readonly Follow[]): boolean => items.some((f) => !!f.buy && f.trigAt < nyDateTimeToEpoch(date, NOON_STOP.min + 1));
-export function passNoon(f: Follow, t: number, why: string = NOON_STOP.why): Follow {
-  f.pass = { t, why }; f.phase = "BİTTİ"; f.say = why;
-  f.events.push({ t, step: "PAS", prem: null, under: null, text: why });
+export function passNoon(f: Follow, t: number): Follow {
+  f.pass = { t, why: NOON_STOP.why }; f.phase = "BİTTİ"; f.say = NOON_STOP.why;
+  f.events.push({ t, step: "PAS", prem: null, under: null, text: NOON_STOP.why });
   return f;
 }
 /** n kontratın satış planı: 1 kontrat +%20; daha çoğu +%20…+%50 kademelerine bölünür, artan yakın hedefe. above: yalnız bu kazancın üstündeki hedefler */
