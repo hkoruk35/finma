@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-31T08:00:11.025706",
+  "generated_at": "2027-01-01T08:00:11.169092",
   "options": {
     "MRNA": {
       "dte_30": {
         "strike": 260.0,
-        "lastPrice": 23.77,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 32,
+        "lastPrice": 22.0,
+        "bid": 20.6,
+        "ask": 23.95,
+        "volume": 17,
         "openInterest": 56,
-        "impliedVolatility": 0.0004982763671875,
+        "impliedVolatility": 0.8547377807617188,
         "expiry": "2027-01-29",
         "type": "CALL"
       },
       "dte_45": {
         "strike": 260.0,
-        "lastPrice": 35.45,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 129,
+        "lastPrice": 32.9,
+        "bid": 30.5,
+        "ask": 33.6,
+        "volume": 42,
         "openInterest": 1036,
-        "impliedVolatility": 0.0004982763671875,
+        "impliedVolatility": 0.9113168048095703,
         "expiry": "2027-02-19",
         "type": "CALL"
       },
       "dte_60": {
         "strike": 260.0,
-        "lastPrice": 35.45,
-        "bid": 0.0,
-        "ask": 0.0,
-        "volume": 129,
+        "lastPrice": 32.9,
+        "bid": 30.5,
+        "ask": 33.6,
+        "volume": 42,
         "openInterest": 1036,
-        "impliedVolatility": 0.0004982763671875,
+        "impliedVolatility": 0.9113168048095703,
         "expiry": "2027-02-19",
         "type": "CALL"
       }

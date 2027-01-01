@@ -1,0 +1,89 @@
+{
+  "ticker": "EPAM",
+  "company": "EPAM Systems, Inc.",
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T07:50:51.032Z",
+  "sector": "Technology",
+  "industry": "Information Technology Services",
+  "price": {
+    "current": 159.6199951171875,
+    "open": 159,
+    "high": 160.25,
+    "low": 158.52000427246094,
+    "prev_close": 159.64999389648438,
+    "change_pct": -0.018790341649700244,
+    "change_pct_1w": 2.4321332487962026,
+    "change_pct_1m": 6.962406813050023,
+    "change_pct_1y": -22.090984325929156,
+    "volume": 558000,
+    "avg_volume_30d": 27594300
+  },
+  "scores": {
+    "master_score": 76,
+    "technical_score": 100,
+    "fundamental_score": 56.6,
+    "momentum_score": 74,
+    "sentiment_score": 70,
+    "signal_type": "STRONG_BUY",
+    "score_type": "HIGH_CONVICTION",
+    "micro_15m": {
+      "is_valid": true,
+      "score_bonus": 1,
+      "msg": "⚖️ 15m Yatay/Sıkışma: Gürültü yok"
+    }
+  },
+  "technical": {
+    "rsi_14": 57.1210764536861,
+    "macd": 0.1,
+    "macd_signal": 0.1,
+    "macd_histogram": 0,
+    "ema_20": 156.7835666736571,
+    "ema_50": 150.27907573200926,
+    "ema_200": 137.47223662079747,
+    "ema_stack_bullish": true,
+    "bb_upper": 167.6009948730469,
+    "bb_middle": 159.6199951171875,
+    "bb_lower": 151.6389953613281,
+    "bb_width": 10,
+    "atr": 3.53,
+    "atr_pct": 2.21,
+    "rvol": 0.4535501897130929,
+    "52w_high": 222.52999877929688,
+    "52w_low": 73.05999755859375
+  },
+  "fundamental": {
+    "pe_ratio": 20.027603,
+    "pb_ratio": 2.2597542,
+    "gross_margin": 0.29896998,
+    "operating_margin": 0.114379995,
+    "net_margin": 0.07527,
+    "market_cap": 8144344576,
+    "revenue_growth_ttm": 0.023,
+    "fcf_yield": 0.0763233640472139,
+    "institutional_ownership_pct": 1.10193,
+    "dividend_rate": 0,
+    "dividend_yield": 0
+  },
+  "scores_detail": {
+    "entry_range_low": 157.5,
+    "entry_range_high": 159.97,
+    "target_range_low": 168.56,
+    "target_range_high": 222.26,
+    "target_1": 168.56,
+    "target_2": 174.61,
+    "target_3": 222.26,
+    "stop_loss": 151.64,
+    "risk_reward_ratio": 2.24,
+    "entry_engine": {
+      "valid": false,
+      "type": "WAITING_FOR_VOLUME_OR_SWEEP",
+      "confidence": 0
+    },
+    "entry_condition": "Hesaplanan giriş aralığı $157.50 – $159.97 seviyeleridir. Karar verilirken hacim artışı, RSI yönü ve bir önceki mum kapanışının $160.80 direnci veya $156.79 desteği üzerindeki seyri takip edilebilir.",
+    "stop_rationale": "Hesaplanan stop-loss seviyesi $151.64 olarak belirlenmiştir. Fiyatın EMA50 ($150.28) veya günlük VWAP ($159.24) altında gün kapatması durumunda teknik yapı geçersizlik kazanabilir.",
+    "rationale_ema": "Fiyat yükseliş sıralamasındaki EMA dizilimi (20>50>200) üzerinde seyrediyor — pozitif trend yapısına işaret etmektedir.",
+    "rationale_vwap": "Fiyat gün içi VWAP'ın ($159.24) üzerinde seyrediyor — gün içi alıcı ağırlıklı bir yapıya işaret edebilir.",
+    "rationale_volume": "Hacim ortalamanın çok altında (0.5x) — bu zayıf bir teyit sinyali, tek başına likidite riski göstergesi değildir; pozisyon büyüklüğü kişisel risk yönetiminize göre ayarlanabilir.",
+    "rationale_rsi": "RSI 57 seviyesinde pozitif momentumu destekliyor."
+  }
+}
