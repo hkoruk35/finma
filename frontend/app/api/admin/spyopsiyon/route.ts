@@ -1,6 +1,7 @@
 /** SPY Opsiyon sayfasının prim verisi (yalnız okuma): GET ?occs=<SPY Engine'in önerdiği kontratlar>&otm=<onların OTM1 / OTM2'leri>&since=<sn>&have=<occ,occ> · ?atm=737 (OTM2 çifti) · ?engine=1 (SPY Engine'in bugünkü işlem ve uyarıları, grafik işaretleri için) · arşiv: ?days=1 (kayıtlı günler) · ?date=YYYY-MM-DD (o gün) */
 import { NextRequest, NextResponse } from "next/server";
 import { isEngineAuthed } from "@/lib/apiAuth";
+import { isPcReader } from "@/lib/pcReader";
 import { listDays, readDay } from "@/lib/spyopt/archive";
 import { engineNow } from "@/lib/spyopt/engineDay";
 import { board, OCC, picksBoard } from "@/lib/spyopt/feed";
@@ -10,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET(req: NextRequest) {
-  if (!isEngineAuthed(req)) return NextResponse.json({ ok: false, error: "Yetkisiz" }, { status: 401 });
+  if (!isEngineAuthed(req) && !isPcReader(req)) return NextResponse.json({ ok: false, error: "Yetkisiz" }, { status: 401 });
   const p = req.nextUrl.searchParams, atm = p.get("atm"), since = Number(p.get("since") ?? 0);
   if ((atm && !/^\d{2,4}$/.test(atm)) || !Number.isFinite(since)) return NextResponse.json({ ok: false, error: "Geçersiz istek" }, { status: 400 });
   const date = p.get("date"), H = { headers: { "Cache-Control": "no-store, max-age=0" } };
