@@ -27,12 +27,12 @@
       "ticker": "TKO",
       "company": "TKO",
       "sector": "Communication Services",
-      "master_score": 49.5,
+      "master_score": 46.5,
       "score_type": "POSITIVE_BIAS",
       "price": 220.1199951171875,
       "change_pct": -1.89,
       "volume": 0,
-      "ai_short_summary": "BOGA AI Score: 49.5 | System: DEFAULT"
+      "ai_short_summary": "BOGA AI Score: 46.5 | System: DEFAULT"
     },
     {
       "ticker": "SUNC",
@@ -308,6 +308,61 @@
       "change_pct": -0.2,
       "volume": 0,
       "ai_short_summary": "BOGA AI Score: 35.5 | System: DEFAULT"
+    },
+    {
+      "ticker": "DHT",
+      "company": "DHT",
+      "sector": "Energy",
+      "master_score": 52.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 25.510000228881836,
+      "change_pct": 0.55,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 52.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "MOH",
+      "company": "MOH",
+      "sector": "Healthcare",
+      "master_score": 50.5,
+      "score_type": "POSITIVE_BIAS",
+      "price": 230.5500030517578,
+      "change_pct": -0.84,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 50.5 | System: TREND_CONT"
+    },
+    {
+      "ticker": "ELV",
+      "company": "ELV",
+      "sector": "Healthcare",
+      "master_score": 48.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 391.07000732421875,
+      "change_pct": -0.26,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 48.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "KD",
+      "company": "KD",
+      "sector": "Technology",
+      "master_score": 46.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 17.299999237060547,
+      "change_pct": -0.86,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 46.0 | System: TREND_CONT"
+    },
+    {
+      "ticker": "P",
+      "company": "P",
+      "sector": "Technology",
+      "master_score": 44.0,
+      "score_type": "POSITIVE_BIAS",
+      "price": 136.02000427246094,
+      "change_pct": -2.26,
+      "volume": 0,
+      "ai_short_summary": "BOGA AI Score: 44.0 | System: DEFAULT"
     }
   ]
 }

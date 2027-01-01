@@ -1,8 +1,8 @@
 {
   "date": "2027-01-01",
-  "generated_at": "2027-01-01T14:04:04.469150-05:00",
+  "generated_at": "2027-01-01T17:03:21.262191-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 28,
+  "active_scores_count": 33,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
@@ -54,7 +54,7 @@
     },
     {
       "ticker": "TKO",
-      "score": 49.5,
+      "score": 46.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],
