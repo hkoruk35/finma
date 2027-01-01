@@ -1,31 +1,28 @@
 {
-  "date": "2026-12-31",
-  "generated_at": "2026-12-31T17:03:39.162365-05:00",
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T14:04:04.469150-05:00",
   "total_tickers_scanned": 500,
-  "active_scores_count": 33,
+  "active_scores_count": 28,
   "market_regime": "BULLISH",
   "menus": {
     "top_scores": {
       "count": 10,
       "tickers": [
-        "MAIR",
-        "OSPN",
-        "P",
-        "CSL",
-        "META",
-        "IOT",
-        "UAL",
-        "GE",
-        "FWRG",
-        "TXRH"
+        "VNO",
+        "SNX",
+        "TKO",
+        "SUNC",
+        "VGNT",
+        "PANW",
+        "DAL",
+        "AKAM",
+        "RVTY",
+        "CHEF"
       ]
     },
     "breakout": {
-      "count": 2,
-      "tickers": [
-        "OSPN",
-        "QMCO"
-      ]
+      "count": 0,
+      "tickers": []
     },
     "value": {
       "count": 0,
@@ -46,42 +43,37 @@
   },
   "top_3_overall": [
     {
-      "ticker": "MAIR",
-      "score": 51.0,
+      "ticker": "VNO",
+      "score": 35.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "OSPN",
+      "ticker": "SNX",
       "score": 49.0,
       "score_type": "POSITIVE_BIAS"
     },
     {
-      "ticker": "P",
-      "score": 44.0,
+      "ticker": "TKO",
+      "score": 49.5,
       "score_type": "POSITIVE_BIAS"
     }
   ],
   "market_indices": {
     "SP500": {
-      "value": 723.41,
-      "change_pct": -0.85
+      "value": 5200,
+      "change_pct": 0.5
     },
     "NASDAQ": {
-      "value": 662.52,
-      "change_pct": -1.06
+      "value": 16000,
+      "change_pct": 0.8
     },
     "DOW": {
-      "value": 494.26,
-      "change_pct": -0.91
+      "value": 39000,
+      "change_pct": 0.2
     },
     "VIX": {
-      "value": 17.69,
-      "change_pct": 0.0
-    },
-    "RUSSELL2000": {
-      "value": 259.94,
-      "change_pct": -0.96
+      "value": 15.0,
+      "change_pct": -2.0
     }
-  },
-  "price_updated_at": "2027-01-01T15:30:08.824502-05:00"
+  }
 }

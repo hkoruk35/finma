@@ -1,0 +1,202 @@
+[
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "DPZ",
+        "sector": "Consumer Cyclical",
+        "action": "BUY",
+        "price": 378.11,
+        "entry_zone": "374.19 - 382.03",
+        "SL": 362.43,
+        "TP": 409.46
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "LPG",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 50.84,
+        "entry_zone": "49.82 - 51.86",
+        "SL": 46.77,
+        "TP": 58.98
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "OKTA",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 249.58,
+        "entry_zone": "244.06 - 255.10",
+        "SL": 227.48,
+        "TP": 293.78
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "INSW",
+        "sector": "Energy",
+        "action": "WATCH",
+        "price": 118.06,
+        "entry_zone": "115.91 - 120.22",
+        "SL": 109.45,
+        "TP": 135.3
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "GSL",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 43.0,
+        "entry_zone": "42.56 - 43.44",
+        "SL": 41.25,
+        "TP": 46.49
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "WEN",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 10.12,
+        "entry_zone": "9.97 - 10.27",
+        "SL": 9.52,
+        "TP": 11.33
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "NOC",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 586.22,
+        "entry_zone": "579.60 - 592.84",
+        "SL": 559.74,
+        "TP": 639.18
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "APEI",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 48.59,
+        "entry_zone": "47.50 - 49.68",
+        "SL": 44.24,
+        "TP": 57.29
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "HBM",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 20.57,
+        "entry_zone": "20.20 - 20.95",
+        "SL": 19.07,
+        "TP": 23.58
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "NVRI",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 24.56,
+        "entry_zone": "24.27 - 24.85",
+        "SL": 23.41,
+        "TP": 26.86
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "SGHC",
+        "sector": "Consumer Cyclical",
+        "action": "WATCH",
+        "price": 11.74,
+        "entry_zone": "11.56 - 11.92",
+        "SL": 11.01,
+        "TP": 13.2
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "FCX",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 56.0,
+        "entry_zone": "55.03 - 56.97",
+        "SL": 52.13,
+        "TP": 63.74
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "SATS",
+        "sector": "Financial Services",
+        "action": "WAIT",
+        "price": 84.49,
+        "entry_zone": null,
+        "SL": null,
+        "TP": null
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "SCCO",
+        "sector": "Basic Materials",
+        "action": "WATCH",
+        "price": 146.7,
+        "entry_zone": "144.41 - 148.99",
+        "SL": 137.53,
+        "TP": 165.03
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "BG",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 91.16,
+        "entry_zone": "90.17 - 92.15",
+        "SL": 87.21,
+        "TP": 99.06
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "FRPT",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 63.17,
+        "entry_zone": "62.13 - 64.21",
+        "SL": 59.01,
+        "TP": 71.49
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "GD",
+        "sector": "Industrials",
+        "action": "WATCH",
+        "price": 380.81,
+        "entry_zone": "377.81 - 383.81",
+        "SL": 368.82,
+        "TP": 404.78
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "MSCI",
+        "sector": "Financial Services",
+        "action": "WATCH",
+        "price": 648.12,
+        "entry_zone": "643.23 - 653.01",
+        "SL": 628.55,
+        "TP": 687.25
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "VRSN",
+        "sector": "Technology",
+        "action": "WATCH",
+        "price": 349.98,
+        "entry_zone": "347.00 - 352.96",
+        "SL": 338.08,
+        "TP": 373.78
+    },
+    {
+        "date": "2027-01-01 20:33",
+        "symbol": "TSN",
+        "sector": "Consumer Defensive",
+        "action": "WATCH",
+        "price": 64.2,
+        "entry_zone": "63.62 - 64.78",
+        "SL": 61.87,
+        "TP": 68.85
+    }
+]

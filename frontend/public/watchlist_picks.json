@@ -1,16 +1,64 @@
 {
-  "generated_at": "2026-12-31T17:03:39.175642-05:00",
+  "generated_at": "2027-01-01T14:04:04.899565-05:00",
   "picks": [
     {
-      "ticker": "NAT",
-      "sector": "Energy",
-      "date_added": "2026-12-31",
-      "score": 25.5
+      "ticker": "HPQ",
+      "sector": "Technology",
+      "date_added": "2027-01-01",
+      "score": 38.5
+    },
+    {
+      "ticker": "SILC",
+      "sector": "Technology",
+      "date_added": "2027-01-01",
+      "score": 36.0
+    },
+    {
+      "ticker": "GCT",
+      "sector": "Technology",
+      "date_added": "2027-01-01",
+      "score": 33.5
+    },
+    {
+      "ticker": "TPC",
+      "sector": "Industrials",
+      "date_added": "2027-01-01",
+      "score": 32.5
+    },
+    {
+      "ticker": "MRNA",
+      "sector": "Healthcare",
+      "date_added": "2027-01-01",
+      "score": 31.5
+    },
+    {
+      "ticker": "CXT",
+      "sector": "Industrials",
+      "date_added": "2027-01-01",
+      "score": 31.0
+    },
+    {
+      "ticker": "SG",
+      "sector": "Consumer Cyclical",
+      "date_added": "2027-01-01",
+      "score": 30.5
+    },
+    {
+      "ticker": "ATRC",
+      "sector": "Healthcare",
+      "date_added": "2027-01-01",
+      "score": 30.5
+    },
+    {
+      "ticker": "NUE",
+      "sector": "Basic Materials",
+      "date_added": "2027-01-01",
+      "score": 26.0
     },
     {
       "ticker": "AVGO",
       "sector": "Technology",
-      "date_added": "2026-12-31",
+      "date_added": "2027-01-01",
       "score": 25.0
     }
   ]
